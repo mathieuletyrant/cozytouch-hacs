@@ -1196,6 +1196,29 @@ caller, and the setpoint asks for one refresh once both writes are done.
 Choosing a preset on its own still refreshes as before.
 `tests/test_setpoint_writes.py` pins the order.
 
+### "none" and "basic" are one preset, and "none" leaves the programme
+
+Both mean manual : `none` came with activity, eco and boost, `basic` with
+the programme. A heater reporting activity and a programme -- Sauter Malao
+Auto and Ipala behind a CozyBox, issue #237 -- was offered both, and neither
+worked. `none` cleared activity, eco and boost but never wrote the programme
+to 0, so the heater stayed on it ; `basic` did write it, but a programme at 0
+reads back as `none` whenever `none` is listed, so it was never shown.
+
+So `none` now writes the programme and its override to 0 as well, and
+`basic` is offered only where `none` is not -- a device with a programme and
+nothing else, which keeps its name and its `schedule_stopped` trigger. On the
+others that trigger is no longer offered ; it could not fire there anyway.
+
+### A preset change writes every capability, even past a refusal
+
+A preset can take five writes, each its own execution, and the first one
+refused used to raise out of `_write_preset` with the rest unsent : a heater
+asked to leave its programme could end with activity off and the programme
+still running. So each write is attempted, the first refusal is raised once
+they all have been -- as the absence does across devices -- and the preset
+reads back from the cloud whatever happened.
+
 ### The temperatures go under the names the running release reads
 
 Home Assistant 2026.11 moved the climate temperatures to `native_*` names :
@@ -2841,8 +2864,8 @@ renamed in the app should not keep its old `longName`.
 ### A write waits for its execution
 
 A write is not fire-and-forget : the POST answers with an execution id, and the
-state of that execution is polled — once immediately, then up to five more times
-a second apart — until it reports 3. Returning False means the local value must
+state of that execution is polled — once immediately, then up to fourteen more
+times a second apart (`EXECUTION_POLLS`) — until it reports 3. Returning False means the local value must
 stay as it was, and the next poll will say what actually happened.
 
 A write is attempted even while the account is backing off from a 429, unlike
@@ -2850,8 +2873,18 @@ the polls : somebody just pressed a button, and refusing to send it because a
 *reader* was throttled would be a worse answer than letting the server refuse
 it. A 429 here still arms the backoff, so the readers learn from a write's
 rejection. The execution loop is the burstiest thing the integration does — up
-to six requests in five seconds for one button press — so it is the likeliest
-place to meet the limit, and the last place to keep hammering after meeting it.
+to fifteen requests in fourteen seconds for one button press — so it is the
+likeliest place to meet the limit, and the last place to keep hammering after
+meeting it.
+
+It used to give up after six polls, five seconds. Issue #237 (Sauter Malao
+Auto, Ipala and Asama/Alutu behind a CozyBox, 2026-12-01) had 19 of 27 writes
+reported as not carried out, about half of which were applied a few seconds
+later : the cloud there routinely confirms after the window closed. Fifteen
+polls is the maintainer's choice, not a measurement ; the reporter's dump,
+whose `writeRefusals` say how each one ended, is what would settle it. A
+Navizone, the only hardware this can be checked on, confirms well inside
+either window.
 
 `fetch_capabilities` raises rather than returning a sentinel : the caller is a
 coordinator, and an empty list is a legitimate answer that must not read as a
