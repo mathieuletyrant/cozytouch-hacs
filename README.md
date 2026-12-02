@@ -10,6 +10,7 @@ Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 [![Release](https://img.shields.io/github/v/release/mathieuletyrant/cozytouch-hacs?color=3b5bdb)](https://github.com/mathieuletyrant/cozytouch-hacs/releases)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-41bdf5?logo=homeassistant&logoColor=white)
 [![Custom repository](https://img.shields.io/badge/Marketplace%20%2F%20HACS-custom%20repository-41bdf5)](#-installation)
+[![Discord](https://img.shields.io/badge/Discord-join-5865f2?logo=discord&logoColor=white)](https://discord.gg/DyVCfaaT9w)
 
 </div>
 
@@ -122,6 +123,9 @@ with three things:
 When a device reports values nothing names yet, Home Assistant says so in
 **Repairs** and links to that form. Nothing is broken; it clears itself once
 the mapping catches up.
+
+💬 Questions, help setting it up, or just to talk about your devices: the
+[Discord](https://discord.gg/DyVCfaaT9w).
 
 Anything that is not about a device, or that you would rather not post in
 public: <midtown_saucers9e@icloud.com>.
