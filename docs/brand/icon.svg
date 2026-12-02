@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 16 216 216" width="256" height="256">
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="40" y1="32" x2="232" y2="216">
+      <stop offset="0" stop-color="#22B8C8"/>
+      <stop offset="1" stop-color="#0A5F8F"/>
+    </linearGradient>
+    <linearGradient id="fire" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#FF6A1F"/>
+      <stop offset="1" stop-color="#FFC247"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#sky)">
+    <circle cx="84" cy="136" r="56"/>
+    <circle cx="146" cy="104" r="72"/>
+    <circle cx="200" cy="150" r="44"/>
+    <rect x="28" y="136" width="216" height="80" rx="40"/>
+  </g>
+  <path d="M90 200 V150 L128 118 L166 150 V200 Z" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M128 148 C141 162 146 170 146 179 A18 18 0 0 1 110 179 C110 170 115 164 121 156 C123 163 126 166 129 167 C131 161 130 155 128 148 Z" fill="url(#fire)"/>
+</svg>
