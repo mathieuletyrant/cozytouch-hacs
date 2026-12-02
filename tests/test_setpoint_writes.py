@@ -111,7 +111,7 @@ def test_back_to_the_programme_clears_the_override():
 
     run(CozytouchClimate.async_set_preset_mode(fake, PRESET_PROG))
 
-    assert writes == [(50, "1"), (52, "0"), (51, "0"), "refresh"]
+    assert writes == [(50, "1"), (51, "0"), "refresh"]
     assert fake._attr_preset_mode == PRESET_PROG
 
 
@@ -161,7 +161,7 @@ def test_none_leaves_the_programme_and_its_override():
 
     run(CozytouchClimate.async_set_preset_mode(fake, PRESET_NONE))
 
-    assert writes == [(60, "0"), (50, "0"), (52, "0"), (51, "0"), "refresh"]
+    assert writes == [(60, "0"), (50, "0"), (51, "0"), "refresh"]
     assert fake._attr_preset_mode == PRESET_NONE
 
 
@@ -183,5 +183,28 @@ def test_a_refused_write_does_not_cut_the_preset_short():
     with pytest.raises(HomeAssistantError, match="not carried out"):
         run(CozytouchClimate.async_set_preset_mode(fake, PRESET_NONE))
 
-    assert writes == [(60, "0"), (50, "0"), (52, "0"), (51, "0"), "refresh"]
+    assert writes == [(60, "0"), (50, "0"), (51, "0"), "refresh"]
     assert fake._attr_preset_mode == PRESET_PROG
+
+
+def test_activity_leaves_the_programme_too():
+    """Issue #237, on the beta : prog -> activity changed nothing, since a
+    programme at 1 reads back as prog whatever activity says.
+    """
+    fake, writes = climate(PRESET_PROG)
+    fake._capability.activityCapabilityId = 60
+
+    run(CozytouchClimate.async_set_preset_mode(fake, PRESET_ACTIVITY))
+
+    assert writes == [(60, "1"), (50, "0"), (51, "0"), "refresh"]
+
+
+def test_leaving_an_override_never_writes_its_remaining_time():
+    """159 is read-only : the Sauter rooms of #237 answer 403 to it, every
+    time, and the catalogue gives it accessType 3.
+    """
+    fake, writes = climate(PRESET_OVERRIDE)
+
+    run(CozytouchClimate.async_set_preset_mode(fake, PRESET_PROG))
+
+    assert all(write[0] != 52 for write in writes if write != "refresh")
