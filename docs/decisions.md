@@ -2203,6 +2203,26 @@ not worth the change on its own. Leaving it on pip also keeps a standing
 proof that the requirements install without uv, which is what a contributor
 following the README has.
 
+### A beta is a prerelease named after its issue
+
+A fix nobody here can check on hardware is better tried by the person who
+reported it before everybody gets it. Issue #237 (Sauter heaters behind a
+CozyBox, 2026-12-01) was the first : the release job took CalVer only, so
+the one way to hand the reporter a build was a release every HACS user would
+be offered.
+
+So the job also takes `YEAR.MONTH.PATCHbN`, where N is the issue the beta is
+for, and publishes it as a GitHub prerelease. HACS lists a prerelease only to
+somebody who turned on beta versions for this repository, and orders it
+below the release of the same number, so `2026.12.0` supersedes
+`2026.12.0b237`. The form is PEP 440's, as Home Assistant's own betas are,
+which is what the manifest's version is checked against.
+
+The changelog of a release starts from the last tag that is not a beta,
+otherwise a release cut after a beta would list only what came since it.
+The job can be dispatched from the pull request's branch, so a beta needs no
+merge ; the manifest on that branch has to carry its version all the same.
+
 ## `custom_components/cozytouch/hub.py`
 
 ### The poll is the account's, every 60 seconds, and a write does not wait
