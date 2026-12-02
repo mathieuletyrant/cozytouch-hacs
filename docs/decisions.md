@@ -5041,8 +5041,36 @@ the repository, which is how the move is tried on one account first. It
 reads the manifest of whichever directory is under `custom_components/`,
 so the same job releases the new domain.
 
+### The release under the new domain (2027.1)
+
+The directory, the domain and the manifest name change ; nothing keyed on
+them by a user does. Every unique id keeps its `cozytouch_` prefix
+(`UNIQUE_ID_PREFIX`), so the snapshots did not move and a moved entity is
+found under the same id. The schedule card keeps its URL,
+`/cozytouch/cozytouch-schedule-card.js`, which dashboards hold as a
+resource.
+
+`migration.py` finishes either way in. After the bridge, the entry carries
+`legacy_entry_id` and the registries are already moved : it removes the key.
+Without the bridge, a cozytouch entry is still there ; the config flow opens
+on a take-over step, disables the old entry if its code still runs, creates
+the same account with the same subentry ids, and setup moves the devices and
+entities. Both were run on the test HA (navizone.json, 282 entities,
+customised first) : the same entity and device ids, no difference in any
+field compared, Assist exposure and history kept.
+
+The services answer under both names. `cozytouch.*` runs the same handler
+and raises a repair naming the new one, so a script written before the move
+keeps working and is told what to change. The LLM tools are renamed
+`cozytouch_cloud__…` : Assist reads them fresh at every turn, nothing stores
+their names.
+
 ### Left alone
 
-The services, `cozytouch.*`, become `cozytouch_cloud.*` with the new domain ;
-that belongs to the release that changes it. Device triggers carry
-`domain: cozytouch` in saved automations, same.
+A device trigger saved in an automation carries `domain: cozytouch`, which
+now resolves to Home Assistant's virtual integration and finds no trigger.
+Nothing can answer for it under that domain ; the release notes say to
+re-pick those triggers.
+
+Dropping the old service names is for a later release, once the repairs
+have had time to be read.

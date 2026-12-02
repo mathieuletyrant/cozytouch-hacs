@@ -21,7 +21,7 @@ from types import SimpleNamespace
 from _harness import set_up
 import pytest
 
-from custom_components.cozytouch import (
+from custom_components.cozytouch_cloud import (
     consumption,
     diagnostics,
     sensor as sensor_platform,
@@ -200,7 +200,7 @@ def test_they_belong_to_the_setup_not_to_a_device():
     entity = sensors(answer())["energy_today"]
 
     assert entity.unique_id == "cozytouch_entry123_consumption_energy_today"
-    assert entity.device_info["identifiers"] == {("cozytouch", "entry123")}
+    assert entity.device_info["identifiers"] == {("cozytouch_cloud", "entry123")}
     assert entity.device_info["name"] == "Maison"
 
 

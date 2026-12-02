@@ -17,7 +17,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, PROGRAM_BLOCKS, WRITABLE_PROGRAM_BLOCKS
+from .const import PROGRAM_BLOCKS, UNIQUE_ID_PREFIX, WRITABLE_PROGRAM_BLOCKS
 from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub
 from .services import (
     build_matrix,
@@ -101,7 +101,7 @@ class CozytouchProgramCalendar(CozytouchDeviceEntity, CalendarEntity):
         # The service's words for these blocks, so one vocabulary covers all
         # three. See docs/decisions.md.
         self._attr_translation_key = f"{program}_program"
-        self._attr_unique_id = f"{DOMAIN}_{config_uniq_id}_{program}_program"
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_{program}_program"
 
         if program in WRITABLE_PROGRAM_BLOCKS:
             self._attr_supported_features = (

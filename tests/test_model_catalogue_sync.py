@@ -15,11 +15,11 @@ import json
 import pathlib
 import re
 
-from custom_components.cozytouch.model_catalogue import (
+from custom_components.cozytouch_cloud.model_catalogue import (
     DROPPED_FROM_CATALOGUE,
     MODEL_CATALOGUE,
 )
-from custom_components.cozytouch.model_product_ids import (
+from custom_components.cozytouch_cloud.model_product_ids import (
     LEARNED_FROM_DUMPS,
     PRODUCT_IDS,
 )

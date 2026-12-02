@@ -1,4 +1,4 @@
-# 🏠 Atlantic Cozytouch
+# 🏠 Cozytouch Cloud
 
 A Home Assistant integration for Atlantic's Cozytouch cloud -- boilers, heat
 pumps, water heaters, towel rails and air conditioners.
@@ -7,6 +7,12 @@ Atlantic runs several protocols behind the Cozytouch brand. This one talks to
 the API the Cozytouch mobile app uses, which is not the one the official
 `overkiz` integration covers -- so it fills the gap for the hardware Overkiz
 does not see.
+
+It used to be installed as `cozytouch`, the domain of Home Assistant's own
+Atlantic Cozytouch entry (which points at Overkiz), and showed that entry's
+name and logo. It is `cozytouch_cloud` now, with a logo of its own. Coming
+from the old name, install 2026.12 first and follow the notice it raises in
+Settings → Repairs : your entities, names and history come along.
 
 ## 📬 Contact
 
@@ -112,8 +118,8 @@ about HACS [here](https://hacs.xyz/).
 
 ### Manually
 
-Clone this repository, copy `custom_components/cozytouch` into your Home
-Assistant config directory (so `config/custom_components/cozytouch`), and
+Clone this repository, copy `custom_components/cozytouch_cloud` into your Home
+Assistant config directory (so `config/custom_components/cozytouch_cloud`), and
 restart Home Assistant.
 
 ## ⚙️ Configuration
@@ -199,7 +205,7 @@ data:
 Releases use CalVer : `YEAR.MONTH.PATCH` (ex : `2026.8.0`).
 
 `main` is protected, so a release is two steps. First a pull request setting
-`version` in `custom_components/cozytouch/manifest.json` to the version being
+`version` in `custom_components/cozytouch_cloud/manifest.json` to the version being
 released ; then a `Release` workflow dispatch naming that same version. The
 workflow refuses to run while the manifest says something else, and otherwise
 tags the commit and writes the notes from the commit subjects since the

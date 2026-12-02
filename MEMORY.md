@@ -79,8 +79,9 @@ overturn one, edit the line here in the same pull request.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across
   a domain change and an uninstall while an entry exists, so a release in
-  between (`move.py`) hands the entry over first. `docs/decisions.md`, *A
-  domain of its own*.
+  between (`move.py`, 2026.12) hands the entry over first ; 2027.1 finishes it
+  (`migration.py`) and keeps the `cozytouch_` unique-id prefix and the old
+  service names. `docs/decisions.md`, *A domain of its own*.
 
 ## Rejected — do not re-propose
 

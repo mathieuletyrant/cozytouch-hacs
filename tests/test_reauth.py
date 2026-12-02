@@ -20,13 +20,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch import account as account_module, config_flow as cf
-from custom_components.cozytouch.account import (
+from custom_components.cozytouch_cloud import (
+    account as account_module,
+    config_flow as cf,
+)
+from custom_components.cozytouch_cloud.account import (
     CannotConnect,
     CozytouchAccount,
     InvalidAuth,
 )
-from custom_components.cozytouch.hub import Hub
+from custom_components.cozytouch_cloud.hub import Hub
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 

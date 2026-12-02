@@ -21,10 +21,10 @@ import zoneinfo
 from _harness import TRANSLATIONS
 import pytest
 
-from custom_components.cozytouch.capability_table import CAPABILITIES
-from custom_components.cozytouch.const import CozytouchCapabilityVariableType
-from custom_components.cozytouch.infos import CapabilityInfos
-from custom_components.cozytouch.sensor import (
+from custom_components.cozytouch_cloud.capability_table import CAPABILITIES
+from custom_components.cozytouch_cloud.const import CozytouchCapabilityVariableType
+from custom_components.cozytouch_cloud.infos import CapabilityInfos
+from custom_components.cozytouch_cloud.sensor import (
     CozytouchAwayModeSensor,
     CozytouchAwayModeTimestampSensor,
     CozytouchErrorCodeSensor,

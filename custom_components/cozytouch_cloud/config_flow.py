@@ -13,6 +13,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import (
     ConfigEntry,
+    ConfigEntryDisabler,
     ConfigFlow as BaseConfigFlow,
     ConfigFlowResult,
     ConfigSubentryFlow,
@@ -34,6 +35,7 @@ from .hub import (
     MIN_POLL_INTERVAL,
     POLL_INTERVAL_OPTION,
 )
+from .migration import import_data, legacy_entries, legacy_is_running
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -131,6 +133,8 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         """Handle the initial step: the account."""
+        if user_input is None and legacy_entries(self.hass):
+            return await self.async_step_take_over()
         errors = {}
         if user_input is not None:
             try:
@@ -166,6 +170,30 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 {vol.Required("username"): str, vol.Required("password"): str}
             ),
             errors=errors,
+        )
+
+    async def async_step_take_over(self, user_input=None):
+        """Carry over an account the old cozytouch domain still holds."""
+        old = legacy_entries(self.hass)[0]
+        await self.async_set_unique_id(old.unique_id)
+        self._abort_if_unique_id_configured()
+        if user_input is None:
+            return self.async_show_form(
+                step_id="take_over",
+                description_placeholders={"title": old.title},
+            )
+        if legacy_is_running(old):
+            # The old code is still installed : stop it polling, so the two
+            # never run together, and free its entities to be moved.
+            await self.hass.config_entries.async_set_disabled_by(
+                old.entry_id, ConfigEntryDisabler.USER
+            )
+        moved = import_data(old)
+        return self.async_create_entry(
+            title=moved["title"],
+            data=moved["data"],
+            options=moved["options"],
+            subentries=moved["subentries"],
         )
 
     async def async_step_devices(self, user_input=None):

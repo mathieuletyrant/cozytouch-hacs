@@ -1,5 +1,5 @@
 {
-    "title": "Cozytouch",
+    "title": "Cozytouch Cloud",
     "config": {
         "step": {
             "user": {
@@ -7,6 +7,10 @@
                     "username": "Username",
                     "password": "Password"
                 }
+            },
+            "take_over": {
+                "title": "Take over your Cozytouch account",
+                "description": "The account {title} is still set up under the old integration name (cozytouch). Cozytouch Cloud takes it over: devices, entities, entity ids, names, areas, labels, aliases, voice exposure and history are all kept. If the old integration is still running, it is disabled first."
             },
             "reauth_confirm": {
                 "title": "Re-enter your Cozytouch password",
@@ -748,29 +752,15 @@
             "title": "{device_name} reports a fault",
             "description": "The device is reporting fault code `{code}`. Atlantic names it:\n\n**{label}**\n\nTheir own repair instructions:\n\n{repair}\n\nThere is nothing for Home Assistant to fix here. This notice clears by itself once the device stops reporting the code."
         },
-        "move_to_cozytouch_cloud": {
-            "title": "Cozytouch is moving to Cozytouch Cloud",
-            "fix_flow": {
-                "step": {
-                    "confirm": {
-                        "title": "Move to Cozytouch Cloud",
-                        "description": "Version {version} of this integration is called **Cozytouch Cloud**: a name, a domain and a logo of its own, so it is no longer mistaken for Home Assistant's own Atlantic Cozytouch (Overkiz). The Marketplace cannot update across that change, so it takes two steps.\n\n**Step 1, here:** your account, devices and entities are handed over to Cozytouch Cloud. Entity ids, names, areas, labels, aliases, voice exposure and history are all kept. Your devices stop updating until step 2 is done, so only start when you have five minutes.\n\nStep 2 is shown next."
-                    },
-                    "reinstall": {
-                        "title": "Now reinstall from the Marketplace",
-                        "description": "Your account now belongs to Cozytouch Cloud. To finish:\n\n1. Open **Marketplace**, then **Atlantic Cozytouch**, the three dots, **Uninstall**. It no longer asks to delete anything.\n2. On the same page, **Install** version {version}.\n3. **Restart** Home Assistant.\n\nIf Home Assistant says *cozytouch_cloud* cannot be found before you are done, do **not** remove the entry: it is your account, waiting for step 2.\n\nScripts and automations that call `cozytouch.*` services need `cozytouch_cloud.*` afterwards."
-                    }
-                },
-                "abort": {
-                    "entry_gone": "The account this notice was about is no longer set up here."
-                }
-            }
+        "legacy_service": {
+            "title": "{old} has moved to {new}",
+            "description": "A script or automation called **{old}**. Cozytouch is now Cozytouch Cloud, and its services are called **{new}**. The old name still works for now but will stop answering in a later release: replace it wherever you use it.\n\nThis notice goes away after the next restart if nothing calls the old name again."
         },
         "unnamed_capabilities": {
             "title": "Some capabilities are not named yet",
             "description": "{devices} of this account's devices report {count} capability ids the integration does not name, so they reach Home Assistant as nothing at all: {ids}.\n\nThis is a gap in the mapping, not a fault on the hardware, and nothing here is broken. If you would like them read, open an issue with your diagnostics file attached (device page, three dots, Download diagnostics). The file carries what each of your devices reports, and what Atlantic's own capability catalogue says about the ids it knows — which is most of what naming one takes.\n\nThis notice clears by itself once the mapping catches up."
         }
-    },
+        },
     "selector": {
         "days": {
             "options": {

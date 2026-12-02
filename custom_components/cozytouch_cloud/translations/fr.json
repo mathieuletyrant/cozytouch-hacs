@@ -1,5 +1,5 @@
 {
-    "title": "Cozytouch",
+    "title": "Cozytouch Cloud",
     "config": {
         "step": {
             "user": {
@@ -7,6 +7,10 @@
                     "username": "Utilisateur",
                     "password": "Mot de passe"
                 }
+            },
+            "take_over": {
+                "title": "Reprendre votre compte Cozytouch",
+                "description": "Le compte {title} est encore configuré sous l'ancien nom de l'intégration (cozytouch). Cozytouch Cloud le reprend : appareils, entités, entity_id, noms, pièces, labels, alias, exposition à Assist et historique sont conservés. Si l'ancienne intégration tourne encore, elle est d'abord désactivée."
             },
             "reauth_confirm": {
                 "title": "Saisissez à nouveau votre mot de passe Cozytouch",
@@ -748,23 +752,9 @@
             "title": "{device_name} signale un défaut",
             "description": "L'appareil remonte le code défaut `{code}`. Atlantic le nomme ainsi :\n\n**{label}**\n\nLeurs propres instructions de réparation :\n\n{repair}\n\nIl n'y a rien à corriger côté Home Assistant. Cet avis disparaît de lui-même dès que l'appareil cesse de remonter le code."
         },
-        "move_to_cozytouch_cloud": {
-            "title": "Cozytouch déménage dans Cozytouch Cloud",
-            "fix_flow": {
-                "step": {
-                    "confirm": {
-                        "title": "Passer à Cozytouch Cloud",
-                        "description": "La version {version} de cette intégration s'appelle **Cozytouch Cloud** : un nom, un domaine et un logo à elle, pour ne plus la confondre avec l'intégration Atlantic Cozytouch de Home Assistant (Overkiz). Le Marketplace ne sait pas mettre à jour à travers ce changement, il faut donc deux étapes.\n\n**Étape 1, ici :** votre compte, vos appareils et vos entités passent à Cozytouch Cloud. Les entity_id, noms, pièces, labels, alias, l'exposition à Assist et l'historique sont conservés. Vos appareils ne se mettent plus à jour tant que l'étape 2 n'est pas faite : commencez quand vous avez cinq minutes.\n\nL'étape 2 s'affiche ensuite."
-                    },
-                    "reinstall": {
-                        "title": "Réinstallez maintenant depuis le Marketplace",
-                        "description": "Votre compte appartient maintenant à Cozytouch Cloud. Pour terminer :\n\n1. Ouvrez le **Marketplace**, puis **Atlantic Cozytouch**, les trois points, **Désinstaller**. Il ne demande plus de rien supprimer.\n2. Sur la même page, **Installez** la version {version}.\n3. **Redémarrez** Home Assistant.\n\nSi Home Assistant signale que *cozytouch_cloud* est introuvable avant la fin, ne supprimez **pas** l'entrée : c'est votre compte, qui attend l'étape 2.\n\nLes scripts et automatisations qui appellent des services `cozytouch.*` devront appeler `cozytouch_cloud.*` ensuite."
-                    }
-                },
-                "abort": {
-                    "entry_gone": "Le compte dont parlait cet avis n'est plus configuré ici."
-                }
-            }
+        "legacy_service": {
+            "title": "{old} s'appelle maintenant {new}",
+            "description": "Un script ou une automatisation a appelé **{old}**. Cozytouch est devenu Cozytouch Cloud, et ses services s'appellent **{new}**. L'ancien nom marche encore pour l'instant mais cessera de répondre dans une prochaine version : remplacez-le partout où vous l'utilisez.\n\nCet avis disparaît au prochain redémarrage si plus rien n'appelle l'ancien nom."
         },
         "unnamed_capabilities": {
             "title": "Des capacités ne sont pas encore nommées",

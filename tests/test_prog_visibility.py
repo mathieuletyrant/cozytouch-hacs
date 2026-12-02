@@ -27,19 +27,19 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, entry_over, set_up
 import pytest
 
-from custom_components.cozytouch import (
+from custom_components.cozytouch_cloud import (
     _covered_prog_unique_ids,
     async_migrate_entry,
     sensor as sensor_platform,
 )
-from custom_components.cozytouch.capability import get_capability_infos
-from custom_components.cozytouch.const import DOMAIN
-from custom_components.cozytouch.infos import (
+from custom_components.cozytouch_cloud.capability import get_capability_infos
+from custom_components.cozytouch_cloud.const import UNIQUE_ID_PREFIX
+from custom_components.cozytouch_cloud.infos import (
     CapabilityCategory,
     CapabilityInfos,
     CapabilityType,
 )
-from custom_components.cozytouch.model import get_model_infos
+from custom_components.cozytouch_cloud.model import get_model_infos
 from homeassistant.helpers import entity_registry as er
 
 HEATING = frozenset(range(196, 203))
@@ -49,7 +49,7 @@ HOT_WATER = frozenset(range(237, 244))
 
 def block_uids(subentry_id, first):
     return {
-        f"{DOMAIN}_{subentry_id}_{capabilityId}"
+        f"{UNIQUE_ID_PREFIX}_{subentry_id}_{capabilityId}"
         for capabilityId in range(first, first + 7)
     }
 
@@ -132,9 +132,10 @@ def test_a_whole_registered_block_is_covered():
 
 
 def test_a_partial_block_is_not_covered_and_neither_is_anything_else():
-    existing = (block_uids(SUBENTRY_ID, 196) - {f"{DOMAIN}_{SUBENTRY_ID}_202"}) | {
-        f"{DOMAIN}_{SUBENTRY_ID}_40",
-        f"{DOMAIN}_{SUBENTRY_ID}_102004",
+    dropped = {f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_202"}
+    existing = (block_uids(SUBENTRY_ID, 196) - dropped) | {
+        f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_40",
+        f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_102004",
     }
 
     assert _covered_prog_unique_ids({SUBENTRY_ID}, existing) == set()
@@ -144,8 +145,8 @@ def test_a_block_is_counted_per_subentry_not_across_them():
     """Six days on one device and the seventh on another is two partial
     blocks, not one whole one.
     """
-    existing = (block_uids("sub-1", 196) - {f"{DOMAIN}_sub-1_202"}) | {
-        f"{DOMAIN}_sub-2_202"
+    existing = (block_uids("sub-1", 196) - {f"{UNIQUE_ID_PREFIX}_sub-1_202"}) | {
+        f"{UNIQUE_ID_PREFIX}_sub-2_202"
     }
 
     assert _covered_prog_unique_ids({"sub-1", "sub-2"}, existing) == set()
@@ -239,7 +240,7 @@ def make_entry(version=2, minor_version=1, subentry_ids=(SUBENTRY_ID,)):
 
 def test_the_migration_disables_a_covered_block_and_bumps_the_entry(monkeypatch):
     entities = [registered(uid) for uid in sorted(block_uids(SUBENTRY_ID, 196))]
-    entities.append(registered(f"{DOMAIN}_{SUBENTRY_ID}_40"))
+    entities.append(registered(f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_40"))
 
     result, registry, bumps = migrate(monkeypatch, make_entry(), entities)
 
@@ -299,9 +300,9 @@ def test_the_migration_drops_the_number_312_used_to_build(monkeypatch):
     on the device page forever.
     """
     entities = [
-        registered(f"{DOMAIN}_{SUBENTRY_ID}_312", domain="number"),
-        registered(f"{DOMAIN}_{SUBENTRY_ID}_312"),
-        registered(f"{DOMAIN}_{SUBENTRY_ID}_40", domain="number"),
+        registered(f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_312", domain="number"),
+        registered(f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_312"),
+        registered(f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_40", domain="number"),
     ]
 
     result, registry, bumps = migrate(
@@ -309,12 +310,12 @@ def test_the_migration_drops_the_number_312_used_to_build(monkeypatch):
     )
 
     assert result is True
-    assert registry.removed == [f"number.{DOMAIN}_{SUBENTRY_ID}_312"]
+    assert registry.removed == [f"number.{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_312"]
     assert bumps == [3, 4, 5]
 
 
 def test_an_entry_already_at_2_3_only_moves_on(monkeypatch):
-    entities = [registered(f"{DOMAIN}_{SUBENTRY_ID}_312", domain="number")]
+    entities = [registered(f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_312", domain="number")]
 
     result, registry, bumps = migrate(
         monkeypatch, make_entry(minor_version=3), entities
@@ -333,8 +334,8 @@ def test_the_migration_drops_the_switch_the_fan_replaced(monkeypatch):
     102024 at all, so its registry entry would sit unavailable forever.
     """
     entities = [
-        registered(f"{DOMAIN}_{SUBENTRY_ID}_switch_102024", domain="switch"),
-        registered(f"{DOMAIN}_{SUBENTRY_ID}_switch_40", domain="switch"),
+        registered(f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_switch_102024", domain="switch"),
+        registered(f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_switch_40", domain="switch"),
     ]
 
     result, registry, bumps = migrate(
@@ -342,7 +343,9 @@ def test_the_migration_drops_the_switch_the_fan_replaced(monkeypatch):
     )
 
     assert result is True
-    assert registry.removed == [f"switch.{DOMAIN}_{SUBENTRY_ID}_switch_102024"]
+    assert registry.removed == [
+        f"switch.{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_switch_102024"
+    ]
     assert bumps == [4, 5]
 
 
@@ -353,7 +356,7 @@ def test_the_migration_disables_the_speed_select_rather_than_dropping_it(
     have it. A removed entity cannot be re-enabled.
     """
     entities = [
-        registered(f"{DOMAIN}_{SUBENTRY_ID}_102004", domain="select")
+        registered(f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_102004", domain="select")
     ]
 
     result, registry, _ = migrate(
@@ -364,7 +367,7 @@ def test_the_migration_disables_the_speed_select_rather_than_dropping_it(
     assert registry.removed == []
     assert registry.disabled == [
         (
-            f"select.{DOMAIN}_{SUBENTRY_ID}_102004",
+            f"select.{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_102004",
             er.RegistryEntryDisabler.INTEGRATION,
         )
     ]
@@ -372,7 +375,7 @@ def test_the_migration_disables_the_speed_select_rather_than_dropping_it(
 
 def test_a_speed_select_re_enabled_after_2_5_stays_re_enabled(monkeypatch):
     entities = [
-        registered(f"{DOMAIN}_{SUBENTRY_ID}_102004", domain="select")
+        registered(f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_102004", domain="select")
     ]
 
     _, registry, bumps = migrate(
