@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release, CalVer (ex: 2026.8.0)"
+        description: "Version to release, CalVer (ex: 2026.8.0, or 2027.1.0b0 for a beta)"
         required: true
 
 permissions:
@@ -18,10 +18,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      # A trailing bN is a beta : published as a prerelease, which the
+      # Marketplace offers only to whoever turned betas on for the repository.
       - name: Check the version looks like CalVer
         run: |
-          echo "${{ github.event.inputs.version }}" | grep -Eq '^[0-9]{4}\.[0-9]{1,2}\.[0-9]+$' \
-            || { echo "Expected YEAR.MONTH.PATCH, got '${{ github.event.inputs.version }}'"; exit 1; }
+          echo "${{ github.event.inputs.version }}" | grep -Eq '^[0-9]{4}\.[0-9]{1,2}\.[0-9]+(b[0-9]+)?$' \
+            || { echo "Expected YEAR.MONTH.PATCH or YEAR.MONTH.PATCHbN, got '${{ github.event.inputs.version }}'"; exit 1; }
 
       - name: Refuse to reuse an existing tag
         run: |
@@ -34,13 +36,15 @@ jobs:
       # forgotten bump costs seconds rather than a minute of pip.
       - name: Check the manifest carries the version being released
         run: |
-          CURRENT=$(jq -r .version custom_components/cozytouch/manifest.json)
+          # The one integration directory, whatever its domain.
+          MANIFEST=$(ls custom_components/*/manifest.json)
+          CURRENT=$(jq -r .version "$MANIFEST")
           if [ "$CURRENT" != "$VERSION" ]; then
             echo "manifest.json says $CURRENT, not $VERSION."
             echo
             echo "Set \"version\" to $VERSION in"
-            echo "custom_components/cozytouch/manifest.json, merge that pull"
-            echo "request, then dispatch this workflow again."
+            echo "$MANIFEST, merge that pull request (or, for a beta, push"
+            echo "it to the branch dispatched), then dispatch this workflow again."
             exit 1
           fi
         env:
@@ -107,8 +111,12 @@ jobs:
 
       - name: Create the GitHub release
         run: |
-          gh release create "${{ github.event.inputs.version }}" \
-            --title "${{ github.event.inputs.version }}" \
+          PRERELEASE=""
+          case "$VERSION" in *b*) PRERELEASE="--prerelease" ;; esac
+          gh release create "$VERSION" \
+            --title "$VERSION" \
+            $PRERELEASE \
             --notes-file release-notes.md
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.event.inputs.version }}

@@ -5025,6 +5025,22 @@ The update entity is found by its `release_url` (HACS and Marketplace) or its
 `entity_picture` (Marketplace). The real Marketplace was not exercised :
 the test HA has no GitHub access, so the entity was a state set by hand.
 
+### The icon
+
+The brand folder carries Atlantic's own Cozytouch icon and logo, recoloured
+from magenta to blue, at the maintainer's request : recognisable as
+Cozytouch, distinguishable from the official integration beside it. The
+dark logo lightens the word mark, which the blue left unreadable on a dark
+background.
+
+### Betas
+
+`release.yaml` takes `YEAR.MONTH.PATCHbN` and publishes it as a
+prerelease : the Marketplace offers one only to whoever turned betas on for
+the repository, which is how the move is tried on one account first. It
+reads the manifest of whichever directory is under `custom_components/`,
+so the same job releases the new domain.
+
 ### Left alone
 
 The services, `cozytouch.*`, become `cozytouch_cloud.*` with the new domain ;
