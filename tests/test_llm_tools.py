@@ -24,8 +24,8 @@ pytest.importorskip("homeassistant.components.llm")
 from test_services import FakeHub, make_hass
 import voluptuous as vol
 
-from custom_components.cozytouch import llm, services
-from custom_components.cozytouch.hub import Hub
+from custom_components.cozytouch_cloud import llm, services
+from custom_components.cozytouch_cloud.hub import Hub
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.llm import LLM_API_ASSIST, ToolInput
 
@@ -74,7 +74,7 @@ class WritingHub(FakeHub):
 
 
 def registries(
-    monkeypatch, entity_id="climate.salon", platform="cozytouch", extra=()
+    monkeypatch, entity_id="climate.salon", platform="cozytouch_cloud", extra=()
 ):
     """The registries the tools walk to list what Assist may reach."""
     entries = {
@@ -120,8 +120,8 @@ def hass(monkeypatch):
 def test_assist_is_offered_the_two_tools(hass):
     tools = llm.async_get_tools(hass[0], CONTEXT, LLM_API_ASSIST)
     assert [tool.name for tool in tools.tools] == [
-        "cozytouch__get_schedule",
-        "cozytouch__set_schedule_period",
+        "cozytouch_cloud__get_schedule",
+        "cozytouch_cloud__set_schedule_period",
     ]
 
 
@@ -134,8 +134,8 @@ def test_every_tool_says_it_is_ours_the_way_home_assistant_checks_it(away):
 
     assert tools.tools
     for tool in tools.tools:
-        assert tool.integration == "cozytouch"
-        assert tool.name.startswith("cozytouch__")
+        assert tool.integration == "cozytouch_cloud"
+        assert tool.name.startswith("cozytouch_cloud__")
 
 
 def test_another_api_is_offered_nothing(hass):
@@ -288,18 +288,18 @@ def away(monkeypatch):
 def test_assist_is_offered_the_absence_tools_where_there_is_a_switch(away):
     tools = llm.async_get_tools(away[0], CONTEXT, LLM_API_ASSIST)
     assert [tool.name for tool in tools.tools] == [
-        "cozytouch__get_schedule",
-        "cozytouch__set_schedule_period",
-        "cozytouch__get_away_mode",
-        "cozytouch__set_away_mode",
-        "cozytouch__clear_away_mode",
+        "cozytouch_cloud__get_schedule",
+        "cozytouch_cloud__set_schedule_period",
+        "cozytouch_cloud__get_away_mode",
+        "cozytouch_cloud__set_away_mode",
+        "cozytouch_cloud__clear_away_mode",
     ]
     assert "whole home" in tools.prompt
 
 
 def test_a_home_without_an_away_switch_is_offered_no_absence_tool(hass):
     tools = llm.async_get_tools(hass[0], CONTEXT, LLM_API_ASSIST)
-    assert "cozytouch__set_away_mode" not in [tool.name for tool in tools.tools]
+    assert "cozytouch_cloud__set_away_mode" not in [tool.name for tool in tools.tools]
 
 
 def test_setting_an_absence_goes_through_the_service_and_reads_it_back(away):
@@ -349,4 +349,4 @@ def test_a_switch_kept_from_assist_is_not_offered(monkeypatch, away):
         llm, "async_should_expose", lambda hass, a, eid: eid != AWAY_SWITCH
     )
     tools = llm.async_get_tools(away[0], CONTEXT, LLM_API_ASSIST)
-    assert "cozytouch__set_away_mode" not in [tool.name for tool in tools.tools]
+    assert "cozytouch_cloud__set_away_mode" not in [tool.name for tool in tools.tools]

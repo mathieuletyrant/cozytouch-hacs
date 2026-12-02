@@ -10,8 +10,8 @@ reproduces that, and these pin the pairs it turns on. See docs/decisions.md.
 
 import pytest
 
-from custom_components.cozytouch.capability import get_capability_infos
-from custom_components.cozytouch.model import PRODUCT_IDS, get_model_infos
+from custom_components.cozytouch_cloud.capability import get_capability_infos
+from custom_components.cozytouch_cloud.model import PRODUCT_IDS, get_model_infos
 
 IDENTIFY = 100078
 

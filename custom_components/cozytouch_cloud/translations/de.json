@@ -1,5 +1,5 @@
 {
-    "title": "Cozytouch",
+    "title": "Cozytouch Cloud",
     "config": {
         "step": {
             "user": {
@@ -7,6 +7,10 @@
                     "username": "Benutzername",
                     "password": "Passwort"
                 }
+            },
+            "take_over": {
+                "title": "Ihr Cozytouch-Konto übernehmen",
+                "description": "Das Konto {title} ist noch unter dem alten Namen der Integration (cozytouch) eingerichtet. Cozytouch Cloud übernimmt es: Geräte, Entitäten, Entitäts-IDs, Namen, Bereiche, Labels, Aliase, Sprachfreigabe und Verlauf bleiben erhalten. Läuft die alte Integration noch, wird sie zuerst deaktiviert."
             },
             "reauth_confirm": {
                 "title": "Cozytouch-Passwort erneut eingeben",
@@ -754,23 +758,9 @@
             "title": "{device_name} meldet eine Störung",
             "description": "Das Gerät meldet den Fehlercode `{code}`. Atlantic bezeichnet ihn als:\n\n**{label}**\n\nIhre eigenen Reparaturhinweise:\n\n{repair}\n\nFür Home Assistant gibt es hier nichts zu beheben. Dieser Hinweis verschwindet von selbst, sobald das Gerät den Code nicht mehr meldet."
         },
-        "move_to_cozytouch_cloud": {
-            "title": "Zu Cozytouch Cloud wechseln",
-            "fix_flow": {
-                "step": {
-                    "confirm": {
-                        "title": "Zu Cozytouch Cloud wechseln (1/2)",
-                        "description": "Version {version} heißt **Cozytouch Cloud**. Sie lässt sich nicht als Update installieren, daher sind zwei Schritte nötig.\n\n**Schritt 1, hier:** Ihr Konto wechselt zu Cozytouch Cloud.\n\n- Entitäts-IDs, Namen, Bereiche, Labels und Verlauf bleiben erhalten.\n- Ihre Geräte werden bis Schritt 2 nicht aktualisiert.\n- Rechnen Sie mit etwa 5 Minuten."
-                    },
-                    "reinstall": {
-                        "title": "Über den Marketplace neu installieren (2/2)",
-                        "description": "1. **Marketplace** → **Cozytouch** → ⋮ → **Deinstallieren**\n2. Gleiche Seite → {version} **installieren**\n3. Home Assistant **neu starten**\n\n⚠️ Niemals **Löschen und deinstallieren**, niemals **Aktualisieren**.\n\nSkripte, die `cozytouch.*` aufrufen, funktionieren weiter; stellen Sie sie bei Gelegenheit auf `cozytouch_cloud.*` um."
-                    }
-                },
-                "abort": {
-                    "entry_gone": "Das Konto, um das es in diesem Hinweis ging, ist hier nicht mehr eingerichtet."
-                }
-            }
+        "legacy_service": {
+            "title": "{old} heißt jetzt {new}",
+            "description": "Ein Skript oder eine Automation hat **{old}** aufgerufen. Cozytouch heißt jetzt Cozytouch Cloud, und seine Dienste heißen **{new}**. Der alte Name funktioniert vorerst noch, wird aber in einer späteren Version nicht mehr antworten: Ersetzen Sie ihn überall, wo Sie ihn verwenden.\n\nDieser Hinweis verschwindet nach dem nächsten Neustart, wenn nichts mehr den alten Namen aufruft."
         },
         "unnamed_capabilities": {
             "title": "Einige Fähigkeiten sind noch nicht benannt",

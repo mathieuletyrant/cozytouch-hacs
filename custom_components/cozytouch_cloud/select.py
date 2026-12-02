@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .capability import describe_capability_value
-from .const import DOMAIN, SERVICE_VALUES, declared_dhw_modes, narrowed_modes
+from .const import SERVICE_VALUES, UNIQUE_ID_PREFIX, declared_dhw_modes, narrowed_modes
 from .hub import (
     CozytouchConfigEntry,
     CozytouchDeviceEntity,
@@ -165,7 +165,7 @@ class CozytouchDurationSelect(SelectEntity, CozytouchSensor):
             capability=capability,
             config_title=config_title,
             config_uniq_id=config_uniq_id,
-            attr_uniq_id=f"{DOMAIN}_{config_uniq_id}_select_{capabilityId!s}",
+            attr_uniq_id=f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_select_{capabilityId!s}",
             name=name,
             icon=icon,
         )
@@ -241,7 +241,9 @@ class CozytouchSystemServiceSelect(CozytouchDeviceEntity, SelectEntity):
         self._capability = capability
         self._device_uniq_id = config_uniq_id
         self._attr_translation_key = capability.name
-        self._attr_unique_id = f"{DOMAIN}_{config_uniq_id}_select_{capabilityId!s}"
+        self._attr_unique_id = (
+            f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_select_{capabilityId!s}"
+        )
 
         modes = narrowed_modes(
             coordinator.get_model_infos().get("HVACModes", {}),

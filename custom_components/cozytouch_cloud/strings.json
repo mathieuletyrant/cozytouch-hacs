@@ -1,5 +1,5 @@
 {
-    "title": "Cozytouch",
+    "title": "Cozytouch Cloud",
     "config": {
         "step": {
             "user": {
@@ -7,6 +7,10 @@
                     "username": "Username",
                     "password": "Password"
                 }
+            },
+            "take_over": {
+                "title": "Take over your Cozytouch account",
+                "description": "The account {title} is still set up under the old integration name (cozytouch). Cozytouch Cloud takes it over: devices, entities, entity ids, names, areas, labels, aliases, voice exposure and history are all kept. If the old integration is still running, it is disabled first."
             },
             "reauth_confirm": {
                 "title": "Re-enter your Cozytouch password",
@@ -754,23 +758,9 @@
             "title": "{device_name} reports a fault",
             "description": "The device is reporting fault code `{code}`. Atlantic names it:\n\n**{label}**\n\nTheir own repair instructions:\n\n{repair}\n\nThere is nothing for Home Assistant to fix here. This notice clears by itself once the device stops reporting the code."
         },
-        "move_to_cozytouch_cloud": {
-            "title": "Move to Cozytouch Cloud",
-            "fix_flow": {
-                "step": {
-                    "confirm": {
-                        "title": "Move to Cozytouch Cloud (1/2)",
-                        "description": "Version {version} is called **Cozytouch Cloud**. It cannot be installed as an update, so it takes two steps.\n\n**Step 1, here:** your account moves to Cozytouch Cloud.\n\n- Entity ids, names, areas, labels and history are kept.\n- Your devices stop updating until step 2.\n- It takes about 5 minutes."
-                    },
-                    "reinstall": {
-                        "title": "Reinstall from the Marketplace (2/2)",
-                        "description": "1. **Marketplace** → **Cozytouch** → ⋮ → **Uninstall**\n2. Same page → **Install** {version}\n3. **Restart** Home Assistant\n\n⚠️ Never **Delete and uninstall**, never **Update**.\n\nScripts calling `cozytouch.*` keep working; switch them to `cozytouch_cloud.*` when you can."
-                    }
-                },
-                "abort": {
-                    "entry_gone": "The account this notice was about is no longer set up here."
-                }
-            }
+        "legacy_service": {
+            "title": "{old} has moved to {new}",
+            "description": "A script or automation called **{old}**. Cozytouch is now Cozytouch Cloud, and its services are called **{new}**. The old name still works for now but will stop answering in a later release: replace it wherever you use it.\n\nThis notice goes away after the next restart if nothing calls the old name again."
         },
         "unnamed_capabilities": {
             "title": "Some capabilities are not named yet",

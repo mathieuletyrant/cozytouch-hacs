@@ -14,13 +14,13 @@ import asyncio
 from functools import partial
 from types import SimpleNamespace
 
-from custom_components.cozytouch.climate import (
+from custom_components.cozytouch_cloud.climate import (
     PRESET_BASIC,
     PRESET_OVERRIDE,
     PRESET_PROG,
     CozytouchClimate,
 )
-from custom_components.cozytouch.infos import CapabilityInfos
+from custom_components.cozytouch_cloud.infos import CapabilityInfos
 from homeassistant.components.climate import HVACMode
 
 PROG = {

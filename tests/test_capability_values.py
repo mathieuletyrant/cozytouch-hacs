@@ -13,7 +13,7 @@ past the last member the table knows is reported rather than dropped.
 
 import pytest
 
-from custom_components.cozytouch.capability import (
+from custom_components.cozytouch_cloud.capability import (
     describe_capability_value,
     read_setpoint,
 )
