@@ -99,7 +99,7 @@ force-sort-within-sections = true
 combine-as-imports = true
 split-on-trailing-comma = false
 # homeassistant sits in its own block, before the local imports, which is what
-# every module in custom_components/cozytouch already does.
+# every module in custom_components/cozytouch_cloud already does.
 known-first-party = ["homeassistant", "custom_components", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
@@ -113,7 +113,7 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 "scripts/*" = ["T20", "S310", "D1"]
 # A scraped table, kept in the vendor's own spelling. Five of the Alfea names
 # run past 88 columns; wrapping them would be editing the data.
-"custom_components/cozytouch/model_catalogue.py" = ["E501"]
+"custom_components/cozytouch_cloud/model_catalogue.py" = ["E501"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"
@@ -122,10 +122,10 @@ convention = "pep257"
 # The typed core, not the tree -- the scope and its reasons are in
 # docs/decisions.md.
 include = [
-    "custom_components/cozytouch/capability.py",
-    "custom_components/cozytouch/capability_table.py",
-    "custom_components/cozytouch/infos.py",
-    "custom_components/cozytouch/model.py",
+    "custom_components/cozytouch_cloud/capability.py",
+    "custom_components/cozytouch_cloud/capability_table.py",
+    "custom_components/cozytouch_cloud/infos.py",
+    "custom_components/cozytouch_cloud/model.py",
 ]
 typeCheckingMode = "basic"
 # The floor's Python, not the pinned one: syntax the floor cannot parse has to

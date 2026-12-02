@@ -15,9 +15,9 @@ import asyncio
 
 import pytest
 
-from custom_components.cozytouch import number as number_module
-from custom_components.cozytouch.infos import CapabilityInfos
-from custom_components.cozytouch.number import (
+from custom_components.cozytouch_cloud import number as number_module
+from custom_components.cozytouch_cloud.infos import CapabilityInfos
+from custom_components.cozytouch_cloud.number import (
     MinutesAdjustmentNumber,
     TemperatureAdjustmentNumber,
     clamp,

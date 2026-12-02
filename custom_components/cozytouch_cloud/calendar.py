@@ -18,7 +18,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    DOMAIN,
+    UNIQUE_ID_PREFIX,
     PROGRAM_BLOCKS,
     PROGRAM_DAYS,
     WRITABLE_PROGRAM_BLOCKS,
@@ -127,7 +127,7 @@ class CozytouchProgramCalendar(CozytouchDeviceEntity, CalendarEntity):
         # The service's words for these blocks, so one vocabulary covers all
         # three. See docs/decisions.md.
         self._attr_translation_key = f"{program}_program"
-        self._attr_unique_id = f"{DOMAIN}_{config_uniq_id}_{program}_program"
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_{program}_program"
 
         if program in WRITABLE_PROGRAM_BLOCKS:
             self._attr_supported_features = (
@@ -374,7 +374,7 @@ class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):
         key = f"{program}_program" if zone == 1 else f"{program}_program_z{zone}"
         self._key = key
         self._attr_translation_key = key
-        self._attr_unique_id = f"{DOMAIN}_{config_uniq_id}_{key}"
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_{key}"
 
     @property
     def event(self) -> CalendarEvent | None:

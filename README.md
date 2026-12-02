@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="custom_components/cozytouch/brand/icon.png" width="96" alt="Cozytouch" />
+<img src="custom_components/cozytouch_cloud/brand/icon.png" width="96" alt="Cozytouch Cloud" />
 
-# Cozytouch
+# Cozytouch Cloud
 
 **Your Atlantic, Thermor and Sauter devices in Home Assistant, through the Cozytouch cloud.**
 Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
@@ -20,11 +20,12 @@ the Cozytouch mobile app talks to. If Overkiz does not see your device, this is
 the one you want.
 
 > [!IMPORTANT]
-> **2027.1 becomes Cozytouch Cloud**, with its own name and logo.
+> **Coming from Cozytouch (domain `cozytouch`)?** Your devices, entities and history come along.
 >
-> - **Now**: install 2026.12. Nothing else to do.
-> - **When 2027.1 is out**: open **Settings → Repairs** and follow the notice. Your devices, entities and history are kept.
-> - **Never** click *Update* on 2027.1, and never *Delete and uninstall*.
+> - **From 2026.12**: open **Settings → Repairs** and follow *Move to Cozytouch Cloud*.
+> - **From an older version**: in the Marketplace, install **2026.12.0** first (⋮ → choose a version), then follow the notice.
+> - **From gduteil/cozytouch 2026.10**: install this one next to it, restart, then **Add integration → Cozytouch Cloud** takes your account over.
+> - **Never** click *Update*, and never *Delete and uninstall* the old one before your account has moved.
 
 ## ✨ Features
 
@@ -57,22 +58,18 @@ the one you want.
 
 Or by hand: **⋮ → Custom repositories**, add
 `https://github.com/mathieuletyrant/cozytouch-hacs`, type **Integration**.
-Open **Cozytouch**, **Install**, then restart Home Assistant. The Marketplace
+Open **Cozytouch Cloud**, **Install**, then restart Home Assistant. The Marketplace
 (Home Assistant 2026.11+) needs a GitHub account connected for custom
 repositories.
 
-The Marketplace warns that this replaces the built-in `cozytouch`
-integration: that is the Overkiz pointer described above, and it is why the
-integration is moving to its own domain.
-
 ### Manually
 
-Copy `custom_components/cozytouch` into your `config/custom_components/`
+Copy `custom_components/cozytouch_cloud` into your `config/custom_components/`
 and restart Home Assistant.
 
 ## ⚙️ Configuration
 
-**Settings → Devices & Services → Add integration → Cozytouch**, then your
+**Settings → Devices & Services → Add integration → Cozytouch Cloud**, then your
 Cozytouch app credentials. Tick the devices you want: you get one entry for
 the account, with a device each.
 
@@ -83,7 +80,7 @@ the account, with a device each.
 ## 🗓️ Programs
 
 The device keeps running its weekly program when Home Assistant is off.
-Reach it with the `cozytouch.set_schedule` and `cozytouch.get_schedule`
+Reach it with the `cozytouch_cloud.set_schedule` and `cozytouch_cloud.get_schedule`
 actions, the calendars, five device triggers, Assist, or the
 `custom:cozytouch-schedule-card` the integration serves. Ten slots a day,
 whole degrees, heating and cooling.
@@ -99,21 +96,21 @@ has one. Set the dates on the device page and turn the *Away mode* switch on,
 or in one action:
 
 ```yaml
-action: cozytouch.set_away_mode
+action: cozytouch_cloud.set_away_mode
 target:
   entity_id: switch.boiler_away_mode
 data:
   duration: {days: 7}            # or start / end
 ```
 
-`cozytouch.clear_away_mode` ends it.
+`cozytouch_cloud.clear_away_mode` ends it.
 
 ## ❓ Something missing or wrong
 
 Open a [device report](https://github.com/mathieuletyrant/cozytouch-hacs/issues/new?template=device_report.yml)
 with three things:
 
-1. **The diagnostics file**: **Settings → Devices & Services → Cozytouch → ⋮ →
+1. **The diagnostics file**: **Settings → Devices & Services → Cozytouch Cloud → ⋮ →
    Download diagnostics**. One file covers the whole account, credentials and
    address removed.
 2. **Screenshots of the Cozytouch app**: the dump says what a device

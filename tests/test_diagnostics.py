@@ -16,10 +16,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch import diagnostics
-from custom_components.cozytouch.account import CozytouchAccount
-from custom_components.cozytouch.diagnostics import describe
-from custom_components.cozytouch.hub import Hub
+from custom_components.cozytouch_cloud import diagnostics
+from custom_components.cozytouch_cloud.account import CozytouchAccount
+from custom_components.cozytouch_cloud.diagnostics import describe
+from custom_components.cozytouch_cloud.hub import Hub
 
 
 def make_hub(devices, deviceId, zones=None):
