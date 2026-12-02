@@ -2718,6 +2718,15 @@ the control setpoint equal to the comfort one (58773 = 18, eco 41 = 19). So
 an event is a period, titled "Comfort", and nothing is drawn outside them.
 The title is ignored on writing : a period has no temperature.
 
+A second Alfea of the same model (#236, 2026-12-01) reads the same way the
+other way round : taken at 08:05 local, inside 06:10-09:00, with profile 1 at
+1 and the control setpoint 17 at 20, the comfort one (58773 = 20, eco 41 =
+18). It also says comfort starts before the period does : 17 moved at 05:18
+and profile 1 at 05:37 for a 06:10 start, which reads as the heat pump
+anticipating, so a period's start is when comfort is wanted, not when the
+heating changes. That unit reports 103 with 176 = 1 and 190 = 0, so it gets
+the heating calendar alone.
+
 **An edit writes the week back in the device's own string**, spacing
 included (`json.dumps` with `(",", ": ")`), and the test holds that an
 untouched week comes back byte for byte. The catalogue says the four are
@@ -2732,7 +2741,11 @@ It refuses every write to this device, not 103 alone : the same afternoon
 dump still read 86 empty and 184 at 1, while 103 moved again from the app
 (14:03 UTC). The device reads `isAvailable: false` and 218 = 5 (`cloud_issue`)
 since 2026-03-10, which is the likeliest cause and nothing the integration
-decides ; how the app's writes still land is not known. A new period merges
+decides ; how the app's writes still land is not known. The reporter then
+added the official `overkiz` integration with the same account, and it drives
+the heat pump, so #229 was closed there. #236's unit of the same model reads
+`isAvailable: true` and 218 = 0 : whether our writes land on a unit the cloud
+calls reachable is what it can answer. A new period merges
 into any
 it overlaps or touches ; a fourth is refused. A week that does not read as
 seven days is not rewritten, since a day that did not read would go back
