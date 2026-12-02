@@ -11,8 +11,6 @@ Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-41bdf5?logo=homeassistant&logoColor=white)
 [![Custom repository](https://img.shields.io/badge/Marketplace%20%2F%20HACS-custom%20repository-41bdf5)](#-installation)
 
-<img src="docs/images/schedule-card.png" width="420" alt="The schedule card, one program open and one closed" />
-
 </div>
 
 Atlantic runs several protocols behind the Cozytouch brand. Home Assistant's
@@ -88,6 +86,8 @@ Reach it with the `cozytouch.set_schedule` and `cozytouch.get_schedule`
 actions, the calendars, five device triggers, Assist, or the
 `custom:cozytouch-schedule-card` the integration serves. Ten slots a day,
 whole degrees, heating and cooling.
+
+![The schedule card, one program open and one closed.](docs/images/schedule-card.png)
 
 📖 Everything in [docs/scheduling.md](docs/scheduling.md).
 
