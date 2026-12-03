@@ -2474,6 +2474,24 @@ Twenty is a session's worth of pressing a button that does nothing, not a
 history ; it is in memory and starts empty at every restart. The warning is
 still logged for each one.
 
+### The dump carries every recent write, and what Atlantic answered (issue #236)
+
+"Execution ended in state 4" was all two reports could say about a refused
+write : #229's Alfea, flagged unavailable, and #236's of the same model,
+flagged available (`isAvailable: true`, 218 = 0) and refusing 103 just the
+same. The execution poll answers a whole object and only its `state` was
+read ; nobody had ever looked at the rest, so whether Atlantic says why was
+unknown.
+
+So each refusal now keeps `answer` : every answer the execution polls got,
+in order, or the body of a request that did not come back 201, cut to 2000
+characters. And the dump gains `writes`, the last twenty writes landed or
+not, the same fields plus `landed`, so one dump says whether anything at all
+reaches a device -- the question #229 took three dumps and a day to settle.
+A landed write keeps its answers too, as the baseline a refused one is read
+against. It is the answer to our own command, so nothing in it is a
+credential ; it is in memory, like the refusals, and gone at a restart.
+
 ### The diagnostics dump describes the account, not the hub that was asked
 
 Every device the setup returns is listed, whether or not somebody added it,
@@ -2764,8 +2782,13 @@ since 2026-03-10, which is the likeliest cause and nothing the integration
 decides ; how the app's writes still land is not known. The reporter then
 added the official `overkiz` integration with the same account, and it drives
 the heat pump, so #229 was closed there. #236's unit of the same model reads
-`isAvailable: true` and 218 = 0 : whether our writes land on a unit the cloud
-calls reachable is what it can answer. A new period merges
+`isAvailable: true` and 218 = 0, and refused 103 the same way : two
+`set_periods` on 2026-12-03 (Monday 06:10 moved to 06:30, the rest as
+stored) both ended in state 4, and 103 kept its 19 November value from the
+app. So the unavailable flag was not the cause, and the refusal is about how
+103 is written ; the string sent is the stored one to the character, so the
+app likely writes it another way. The dump now carries the execution's whole
+answer (see *The dump carries every recent write* under `account.py`). A new period merges
 into any
 it overlaps or touches ; a fourth is refused. A week that does not read as
 seven days is not rewritten, since a day that did not read would go back

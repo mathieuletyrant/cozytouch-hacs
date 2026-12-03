@@ -77,18 +77,21 @@ overturn one, edit the line here in the same pull request.
   #229's Alfea model 73). The app writes 103 ; every write of ours to that
   device fails (103 state 4, 86 and 184 never complete), which reads
   isAvailable false and 218 = 5 since March (2026-11-24) ; Overkiz drives
-  it. #236's model 73 reads isAvailable true, 218 = 0, and confirms comfort
-  inside a period (2026-12-01). `docs/decisions.md`, *The Alfea's program is
-  a week of comfort periods*.
+  it. #236's model 73 reads isAvailable true, 218 = 0, confirms comfort
+  inside a period, and still refuses our 103 in state 4 (2026-12-03), so
+  availability is not the cause ; how the app writes 103 is unknown.
+  `docs/decisions.md`, *The Alfea's program is a week of comfort periods*.
 - **Atlantic named eleven hot-water ids once**, on gduteil/cozytouch#129
   (234-288). Check that list before reverse-engineering an id in that range.
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
 
-- **Readable but never writable means try Overkiz first.** A device whose
-  reads stay fresh while every write ends in state 4 or never completes,
-  reading `isAvailable: false` and 218 = 5, was driven by the official
-  `overkiz` integration and not by us (#229, a day of tests before asking).
-  Ask for that test as soon as the dump shows it.
+- **Readable but never writable : ask about Overkiz early.** #229's device
+  had fresh reads, every write ending in state 4 or never completing, and
+  turned out driven by the official `overkiz` integration, after a day of
+  tests. Ask for that test as soon as a dump shows writes refused. It is no
+  verdict : #236's unit of the same model refuses 103 too while flagged
+  available, and its owner finds Overkiz too limited. The dump's `writes`
+  says whether anything lands.
 
 ## Rejected — do not re-propose
 
