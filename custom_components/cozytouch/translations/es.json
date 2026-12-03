@@ -754,6 +754,24 @@
             "title": "{device_name} informa de un fallo",
             "description": "El aparato informa del código de fallo `{code}`. Atlantic lo denomina:\n\n**{label}**\n\nSus propias instrucciones de reparación:\n\n{repair}\n\nNo hay nada que Home Assistant pueda corregir aquí. Este aviso desaparece solo cuando el aparato deja de informar del código."
         },
+        "move_to_cozytouch_cloud": {
+            "title": "Pasar a Cozytouch Cloud",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Pasar a Cozytouch Cloud (1/2)",
+                        "description": "La versión {version} se llama **Cozytouch Cloud**. No se instala como una actualización, así que hacen falta dos pasos.\n\n**Paso 1, aquí:** su cuenta pasa a Cozytouch Cloud.\n\n- Se conservan los entity_id, nombres, áreas, etiquetas y el historial.\n- Sus dispositivos dejan de actualizarse hasta el paso 2.\n- Cuente unos 5 minutos."
+                    },
+                    "reinstall": {
+                        "title": "Reinstalar desde el Marketplace (2/2)",
+                        "description": "1. **Marketplace** → **Cozytouch** → ⋮ → **Desinstalar**\n2. Misma página → **Instalar** {version}\n3. **Reiniciar** Home Assistant\n\n⚠️ Nunca **Eliminar y desinstalar**, nunca **Actualizar**.\n\nLos scripts que llaman a `cozytouch.*` siguen funcionando; páselos a `cozytouch_cloud.*` cuando pueda."
+                    }
+                },
+                "abort": {
+                    "entry_gone": "La cuenta de este aviso ya no está configurada aquí."
+                }
+            }
+        },
         "unnamed_capabilities": {
             "title": "Algunas capacidades aún no tienen nombre",
             "description": "{devices} dispositivo(s) de esta cuenta informan de {count} identificadores de capacidad que la integración no nombra, por lo que no llegan a Home Assistant: {ids}.\n\nEs una laguna del mapeo, no un fallo del aparato, y no hay nada roto. Si desea que se lean, abra una incidencia adjuntando su archivo de diagnóstico (página del dispositivo, tres puntos, Descargar diagnósticos). El archivo contiene lo que informa cada uno de sus aparatos y lo que el catálogo de capacidades de Atlantic dice de los identificadores que conoce, que es la mayor parte del trabajo.\n\nEste aviso desaparece solo en cuanto el mapeo se pone al día."

@@ -5114,3 +5114,73 @@ the write and `get_schedule` returned the same schedule for all seven days.
 of the selected run. The extended heating run (100320) and its cooling
 counterpart (100327) use triplets. The legacy runs (196 and 203) still use
 pairs. The hardware check covered the heating run, not the cooling run.
+
+## A domain of its own : the move to cozytouch_cloud
+
+### Why the domain has to change
+
+Home Assistant ships `homeassistant/components/cozytouch/manifest.json`, a
+virtual integration named "Atlantic Cozytouch" whose `supported_by` is
+`overkiz`. With the same domain, this integration replaces it : it takes its
+name and, through the brands repository, Atlantic's logo, so the two cannot be
+told apart in the integration list. The Marketplace catalogue (the same
+catalogue as hacs/default) does not list an integration that replaces a
+built-in one, and the Marketplace asks for confirmation before installing it.
+The next releases therefore move to `cozytouch_cloud`, named "Cozytouch
+Cloud".
+
+### Why a release in between
+
+Read in the Marketplace shipped with HA 2026.11.1 :
+
+- updating an installed repository whose manifest names another domain fails
+  with `domain_changed`, "uninstall it and install it again"
+  (`repositories/integration.py`, `_use_integration_manifest`) ;
+- uninstalling is refused while a config entry of the domain exists
+  (`repository_in_use`, `websocket/repository.py`), which is why the UI
+  offers "Delete and uninstall", and that deletes the entities.
+
+`move.py` is the step between the two. Once the update entity of this
+repository offers `MOVE_VERSION` or later, a fixable repair appears. Its flow
+unloads the entry, creates the same account under `cozytouch_cloud` (same data,
+options and subentry ids, plus `legacy_entry_id`), moves every entity
+(`async_update_entity_platform`) and device (new identifiers) onto it, and
+removes the old entry. A plain uninstall then goes through, and installing
+the repository again brings the new domain. Before the new release is offered
+the repair does not exist : preparing earlier would leave the account on a
+domain nothing installed serves.
+
+Measured on the test HA (HA 2026.11.1, navizone.json, 282 entities), with a
+prototype of the new release installed afterwards : the same entity ids and
+device ids, and no difference in name, area, labels, aliases, icon, disabled
+state, Assist exposure or history. Two traps found along the way :
+`async_update_entity_platform` refuses a `new_unique_id` equal to the current
+one (in use, by itself), so it is passed only when it changes, which is only
+for the consumption sensors, keyed on the entry id. And `async_add` of the new
+entry raises `integration_not_found.cozytouch_cloud`, whose fix deletes the
+entry ; the move deletes that issue, but it comes back on a restart before
+the reinstall, and the reinstall step says not to act on it.
+
+The update entity is found by its `release_url` (HACS and Marketplace) or its
+`entity_picture` (Marketplace). The real Marketplace was not exercised :
+the test HA has no GitHub access, so the entity was a state set by hand.
+
+### The icon
+
+The brand folder carries Atlantic's own Cozytouch icon and logo, recoloured
+from magenta to blue, at the maintainer's request : recognisable as
+Cozytouch, distinguishable from the official integration beside it. The
+dark logo lightens the word mark, which the blue left unreadable on a dark
+background.
+
+### The release job finds the manifest by globbing
+
+`release.yaml` reads the manifest of whichever directory is under
+`custom_components/`, so the same job releases the new domain. Betas
+themselves are *A beta is a prerelease named after its issue*.
+
+### Left alone
+
+The services, `cozytouch.*`, become `cozytouch_cloud.*` with the new domain ;
+that belongs to the release that changes it. Device triggers carry
+`domain: cozytouch` in saved automations, same.

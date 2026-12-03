@@ -754,6 +754,24 @@
             "title": "{device_name} segnala un guasto",
             "description": "Il dispositivo segnala il codice di guasto `{code}`. Atlantic lo chiama:\n\n**{label}**\n\nLe loro istruzioni di riparazione:\n\n{repair}\n\nNon c'è nulla da correggere in Home Assistant. Questo avviso scompare da solo quando il dispositivo smette di segnalare il codice."
         },
+        "move_to_cozytouch_cloud": {
+            "title": "Passa a Cozytouch Cloud",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Passa a Cozytouch Cloud (1/2)",
+                        "description": "La versione {version} si chiama **Cozytouch Cloud**. Non si installa come aggiornamento, quindi servono due passaggi.\n\n**Passaggio 1, qui:** il suo account passa a Cozytouch Cloud.\n\n- Entity_id, nomi, aree, etichette e cronologia vengono mantenuti.\n- I dispositivi non si aggiornano fino al passaggio 2.\n- Servono circa 5 minuti."
+                    },
+                    "reinstall": {
+                        "title": "Reinstallare dal Marketplace (2/2)",
+                        "description": "1. **Marketplace** → **Cozytouch** → ⋮ → **Disinstalla**\n2. Stessa pagina → **Installa** {version}\n3. **Riavvia** Home Assistant\n\n⚠️ Mai **Elimina e disinstalla**, mai **Aggiorna**.\n\nGli script che chiamano `cozytouch.*` continuano a funzionare; li passi a `cozytouch_cloud.*` quando può."
+                    }
+                },
+                "abort": {
+                    "entry_gone": "L'account di cui parlava questo avviso non è più configurato qui."
+                }
+            }
+        },
         "unnamed_capabilities": {
             "title": "Alcune capacità non hanno ancora un nome",
             "description": "{devices} dispositivo/i di questo account segnalano {count} identificatori di capacità che l'integrazione non nomina, e che quindi non arrivano affatto in Home Assistant: {ids}.\n\nÈ una lacuna della mappatura, non un guasto dell'apparecchio, e non c'è nulla di rotto. Se desidera che vengano letti, apra una segnalazione allegando il file di diagnostica (pagina del dispositivo, tre punti, Scarica diagnostica). Il file riporta ciò che ciascuno dei suoi dispositivi segnala e ciò che il catalogo delle capacità di Atlantic dice degli identificatori che conosce, cioè gran parte del lavoro.\n\nQuesto avviso scompare da solo non appena la mappatura recupera."

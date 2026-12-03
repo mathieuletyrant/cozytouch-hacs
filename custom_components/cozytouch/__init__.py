@@ -22,6 +22,7 @@ from .hub import (
     Hub,
     device_info_for,
 )
+from .move import async_watch_move
 from .services import async_register_services
 
 PLATFORMS: list[Platform] = [
@@ -249,6 +250,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Only for a setup that got this far : a failed one is not worth a word.
+    async_watch_move(hass, entry)
 
     return True
 

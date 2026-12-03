@@ -36,12 +36,14 @@ jobs:
       # forgotten bump costs seconds rather than a minute of pip.
       - name: Check the manifest carries the version being released
         run: |
-          CURRENT=$(jq -r .version custom_components/cozytouch/manifest.json)
+          # The one integration directory, whatever its domain.
+          MANIFEST=$(ls custom_components/*/manifest.json)
+          CURRENT=$(jq -r .version "$MANIFEST")
           if [ "$CURRENT" != "$VERSION" ]; then
             echo "manifest.json says $CURRENT, not $VERSION."
             echo
             echo "Set \"version\" to $VERSION in"
-            echo "custom_components/cozytouch/manifest.json, merge that pull"
+            echo "$MANIFEST, merge that pull"
             echo "request, then dispatch this workflow again."
             exit 1
           fi

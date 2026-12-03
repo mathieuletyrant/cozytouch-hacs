@@ -754,6 +754,24 @@
             "title": "{device_name} signale un défaut",
             "description": "L'appareil remonte le code défaut `{code}`. Atlantic le nomme ainsi :\n\n**{label}**\n\nLeurs propres instructions de réparation :\n\n{repair}\n\nIl n'y a rien à corriger côté Home Assistant. Cet avis disparaît de lui-même dès que l'appareil cesse de remonter le code."
         },
+        "move_to_cozytouch_cloud": {
+            "title": "Passer à Cozytouch Cloud",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Passer à Cozytouch Cloud (1/2)",
+                        "description": "La version {version} s'appelle **Cozytouch Cloud**. Elle ne s'installe pas comme une mise à jour : il faut deux étapes.\n\n**Étape 1, ici :** votre compte passe à Cozytouch Cloud.\n\n- Les entity_id, noms, pièces, labels et l'historique sont conservés.\n- Vos appareils ne se mettent plus à jour jusqu'à l'étape 2.\n- Comptez environ 5 minutes."
+                    },
+                    "reinstall": {
+                        "title": "Réinstaller depuis le Marketplace (2/2)",
+                        "description": "1. **Marketplace** → **Cozytouch** → ⋮ → **Désinstaller**\n2. Même page → **Installer** {version}\n3. **Redémarrer** Home Assistant\n\n⚠️ Jamais **Supprimer et désinstaller**, jamais **Mettre à jour**.\n\nLes scripts qui appellent `cozytouch.*` continuent de marcher ; passez-les à `cozytouch_cloud.*` quand vous pouvez."
+                    }
+                },
+                "abort": {
+                    "entry_gone": "Le compte dont parlait cet avis n'est plus configuré ici."
+                }
+            }
+        },
         "unnamed_capabilities": {
             "title": "Des capacités ne sont pas encore nommées",
             "description": "{devices} appareil(s) de ce compte remontent {count} identifiants de capacité que l'intégration ne nomme pas, ils n'arrivent donc pas du tout dans Home Assistant : {ids}.\n\nC'est un manque dans le mappage, pas un défaut du matériel, et rien n'est cassé. Si vous souhaitez qu'ils soient lus, ouvrez un ticket en joignant votre fichier de diagnostic (page de l'appareil, trois points, Télécharger les diagnostics). Le fichier contient ce que chacun de vos appareils remonte, et ce que le catalogue de capacités d'Atlantic dit des identifiants qu'il connaît — soit l'essentiel du travail.\n\nCet avis disparaît de lui-même dès que le mappage rattrape son retard."

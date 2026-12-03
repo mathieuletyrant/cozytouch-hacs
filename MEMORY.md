@@ -90,6 +90,11 @@ overturn one, edit the line here in the same pull request.
   says : the Alfea, #229 and #236. Ask whether the official `overkiz`
   integration sees it as soon as a dump shows writes refused, and make that
   control read-only rather than probe further.
+- **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
+  integration (supported_by overkiz). The Marketplace refuses an update across
+  a domain change and an uninstall while an entry exists, so a release in
+  between (`move.py`) hands the entry over first. `docs/decisions.md`, *A
+  domain of its own*.
 
 ## Rejected — do not re-propose
 
