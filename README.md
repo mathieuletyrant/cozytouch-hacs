@@ -20,11 +20,11 @@ the Cozytouch mobile app talks to. If Overkiz does not see your device, this is
 the one you want.
 
 > [!IMPORTANT]
-> **The integration is moving to Cozytouch Cloud** (domain `cozytouch_cloud`)
-> in 2027.1, so it no longer overrides Home Assistant's own Cozytouch entry.
-> Install 2026.12 first: when the new version is out, a notice in
-> **Settings → Repairs** carries your devices, entities and history across.
-> Never use *Delete and uninstall* before it has.
+> **2027.1 becomes Cozytouch Cloud**, with its own name and logo.
+>
+> - **Now**: install 2026.12. Nothing else to do.
+> - **When 2027.1 is out**: open **Settings → Repairs** and follow the notice. Your devices, entities and history are kept.
+> - **Never** click *Update* on 2027.1, and never *Delete and uninstall*.
 
 ## ✨ Features
 
