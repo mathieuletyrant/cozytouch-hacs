@@ -16,6 +16,7 @@ import asyncio
 import pytest
 
 from custom_components.cozytouch import number as number_module
+from custom_components.cozytouch.hub import Hub
 from custom_components.cozytouch.infos import CapabilityInfos
 from custom_components.cozytouch.number import (
     MinutesAdjustmentNumber,
@@ -44,6 +45,8 @@ class FakeHub:
 
     async def async_request_refresh(self):
         self.refreshes += 1
+
+    set_setpoint = Hub.set_setpoint
 
 
 def build(cls, hub, **capability_fields):
@@ -237,3 +240,53 @@ def test_the_module_still_exposes_one_class_per_capability_type():
     """
     for cls in ALL_CLASSES:
         assert getattr(number_module, cls.__name__) is cls
+
+
+# --- a room setpoint under the programme ------------------------------------
+
+PROGRAMME = {
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
+}
+
+
+def set_room_setpoint(values, **capability_fields):
+    hub = FakeHub(values)
+    entity = TemperatureAdjustmentNumber(
+        coordinator=hub,
+        capability=CapabilityInfos(capabilityId=40, name="x", **capability_fields),
+        config_title="Title",
+        config_uniq_id="subentry",
+    )
+    entity.async_write_ha_state = lambda: None
+    asyncio.run(entity.async_set_native_value(18.5))
+    return hub.writes
+
+
+def test_a_room_setpoint_under_the_programme_starts_an_override():
+    """Issue #237 : the number wrote 40 alone on a Sauter room, and no
+    override started ; the app writes the override, the setpoint, then the
+    duration, and that one held.
+    """
+    writes = set_room_setpoint({184: "1", 157: "0", 158: "120"}, **PROGRAMME)
+
+    assert writes == [(157, "1"), (40, "18.5"), (158, "120")]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {184: "0", 157: "0", 158: "120"},
+        {184: "1", 157: "1", 158: "120"},
+        {},
+    ],
+    ids=["manual", "already overriding", "no programme reported"],
+)
+def test_a_room_setpoint_outside_the_programme_is_written_alone(values):
+    assert set_room_setpoint(values, **PROGRAMME) == [(40, "18.5")]
+
+
+def test_a_number_with_no_programme_wired_is_written_alone():
+    """The ids come from the row ; a number without them never overrides."""
+    assert set_room_setpoint({184: "1", 157: "0", 158: "120"}) == [(40, "18.5")]

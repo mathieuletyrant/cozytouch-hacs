@@ -1,8 +1,9 @@
 """What a setpoint or preset change from Home Assistant writes, and when it reads back.
 
 A setpoint typed while the room follows its programme has to leave the
-programme first, so it is two writes : the override, then the setpoint. The
-read-back comes once, after both. A read between them lands while the cloud
+programme first : the override, the setpoint, then the override's
+duration, in the vendor app's order (#237). The read-back comes once, after
+all of them. A read between them lands while the cloud
 still holds the programme's setpoint, publishes it, and the debouncer holds
 the second read back for its cooldown -- the dial jumps back to the old value
 for about ten seconds before settling (Navizone room, 2026-10-03). The
@@ -23,6 +24,7 @@ from custom_components.cozytouch.climate import (
     PRESET_PROG,
     CozytouchClimate,
 )
+from custom_components.cozytouch.hub import Hub
 from custom_components.cozytouch.infos import CapabilityInfos
 from homeassistant.components.climate import PRESET_NONE, ClimateEntityFeature, HVACMode
 from homeassistant.exceptions import HomeAssistantError
@@ -51,15 +53,26 @@ def climate(preset, hvac_mode=HVACMode.COOL):
     async def async_request_refresh():
         writes.append("refresh")
 
+    # The programme (50) and its override (51) read as the preset says ;
+    # every duration reads 60.
+    values = {
+        50: "1" if preset in (PRESET_PROG, PRESET_OVERRIDE) else "0",
+        51: "1" if preset == PRESET_OVERRIDE else "0",
+    }
+    coordinator = SimpleNamespace(
+        set_capability_value=set_capability_value,
+        async_request_refresh=async_request_refresh,
+        get_capability_value=lambda capabilityId, default="0": values.get(
+            capabilityId, "60"
+        ),
+    )
+    coordinator.set_setpoint = partial(Hub.set_setpoint, coordinator)
+
     fake = SimpleNamespace(
         _capability=capability,
         _attr_preset_mode=preset,
         _attr_hvac_mode=hvac_mode,
-        coordinator=SimpleNamespace(
-            set_capability_value=set_capability_value,
-            async_request_refresh=async_request_refresh,
-            get_capability_value=lambda capabilityId, default="0": "60",
-        ),
+        coordinator=coordinator,
     )
     fake._write_preset = partial(CozytouchClimate._write_preset, fake)
     fake.async_set_preset_mode = partial(
@@ -77,7 +90,8 @@ def test_a_setpoint_under_the_programme_overrides_it_then_reads_back_once():
 
     run(CozytouchClimate.async_set_temperature(fake, temperature=23.0))
 
-    assert writes == [(53, "60"), (51, "1"), (41, "23.0"), "refresh"]
+    # The vendor app's order (#237) : override, setpoint, duration.
+    assert writes == [(51, "1"), (41, "23.0"), (53, "60"), "refresh"]
     assert fake._attr_preset_mode == PRESET_OVERRIDE
 
 
@@ -102,7 +116,7 @@ def test_choosing_the_override_preset_still_reads_back_on_its_own():
 
     run(CozytouchClimate.async_set_preset_mode(fake, PRESET_OVERRIDE))
 
-    assert writes == [(53, "60"), (51, "1"), "refresh"]
+    assert writes == [(51, "1"), (53, "60"), "refresh"]
     assert fake._attr_preset_mode == PRESET_OVERRIDE
 
 
