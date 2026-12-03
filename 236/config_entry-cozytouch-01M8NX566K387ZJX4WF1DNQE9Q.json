@@ -38,7 +38,7 @@
     },
     "frigate": {
       "documentation": "https://github.com/blakeblackshear/frigate",
-      "version": "5.15.7",
+      "version": "5.16.0",
       "requirements": [
         "hass-web-proxy-lib==0.0.8",
         "titlecase==2.4.1"
@@ -56,7 +56,7 @@
     },
     "cozytouch": {
       "documentation": "https://github.com/mathieuletyrant/cozytouch-hacs",
-      "version": "2026.11.6",
+      "version": "2026.12.0b236",
       "requirements": []
     },
     "nodered": {
@@ -80,18 +80,18 @@
     "iot_class": "cloud_polling",
     "issue_tracker": "https://github.com/mathieuletyrant/cozytouch-hacs/issues",
     "requirements": [],
-    "version": "2026.11.6",
+    "version": "2026.12.0b236",
     "is_built_in": false,
     "overwrites_built_in": true
   },
   "setup_times": {
     "null": {
-      "setup": 1.7845000002125744e-05
+      "setup": 1.9831000827252865e-05
     },
     "01M8NX566K387ZJX4WF1DNQE9Q": {
-      "wait_import_platforms": -2.896925785999997,
-      "wait_base_component": -0.0014107989999985193,
-      "config_entry_setup": 8.661616531000007
+      "wait_import_platforms": -1.931288174004294,
+      "wait_base_component": -0.0008410740119870752,
+      "config_entry_setup": 7.746319924015552
     }
   },
   "data": {
@@ -106,7 +106,43 @@
       }
     },
     "online": true,
-    "writeRefusals": [],
+    "writeRefusals": [
+      {
+        "at": 1796285978,
+        "deviceId": 28376822,
+        "capabilityId": 103,
+        "value": "[{\"monday\": [{\"start\": \"06:30\",\"end\": \"09:00\"},{\"start\": \"18:30\",\"end\": \"21:30\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"tuesday\": [{\"start\": \"06:10\",\"end\": \"09:00\"},{\"start\": \"18:30\",\"end\": \"21:30\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"wednesday\": [{\"start\": \"06:10\",\"end\": \"09:00\"},{\"start\": \"18:30\",\"end\": \"21:30\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"thursday\": [{\"start\": \"06:10\",\"end\": \"09:00\"},{\"start\": \"18:30\",\"end\": \"21:30\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"friday\": [{\"start\": \"06:10\",\"end\": \"09:00\"},{\"start\": \"18:30\",\"end\": \"21:30\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"saturday\": [{\"start\": \"06:10\",\"end\": \"09:00\"},{\"start\": \"18:30\",\"end\": \"21:30\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"sunday\": [{\"start\": \"06:10\",\"end\": \"09:00\"},{\"start\": \"18:30\",\"end\": \"21:30\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]}]",
+        "reason": "execution ended in state 4"
+      },
+      {
+        "at": 1796286135,
+        "deviceId": 28376822,
+        "capabilityId": 184,
+        "value": "0",
+        "reason": "execution not completed after 6 polls"
+      },
+      {
+        "at": 1796286146,
+        "deviceId": 28376822,
+        "capabilityId": 184,
+        "value": "0",
+        "reason": "execution not completed after 6 polls"
+      },
+      {
+        "at": 1796286153,
+        "deviceId": 28376822,
+        "capabilityId": 184,
+        "value": "0",
+        "reason": "execution not completed after 6 polls"
+      },
+      {
+        "at": 1796286250,
+        "deviceId": 28376822,
+        "capabilityId": 184,
+        "value": "0",
+        "reason": "execution not completed after 6 polls"
+      }
+    ],
     "consumptions": {
       "declared": null,
       "status": 200,
@@ -126,267 +162,6 @@
         {
           "serialNumber": "**REDACTED**",
           "deviceId": 28376822,
-          "category": 2,
-          "type": 1,
-          "unit": 1,
-          "currency": 101,
-          "deviceUrl": "**REDACTED**",
-          "zoneId": null,
-          "zoneLabel": null,
-          "consumptionPeriods": [
-            {
-              "consumedQuantity": 3,
-              "cost": 0.5955,
-              "date": 1793491200,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 1,
-              "cost": 0.1985,
-              "date": 1793577600,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 3,
-              "cost": 0.5955,
-              "date": 1793664000,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1793750400,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1793836800,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 3,
-              "cost": 0.5955,
-              "date": 1793923200,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1794009600,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 1,
-              "cost": 0.1985,
-              "date": 1794096000,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1794182400,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 1,
-              "cost": 0.1985,
-              "date": 1794268800,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 1,
-              "cost": 0.1985,
-              "date": 1794355200,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 1,
-              "cost": 0.1985,
-              "date": 1794441600,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 1,
-              "cost": 0.1985,
-              "date": 1794528000,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1794614400,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1794700800,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 3,
-              "cost": 0.5955,
-              "date": 1794787200,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 1,
-              "cost": 0.1985,
-              "date": 1794873600,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1794960000,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1795046400,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 1,
-              "cost": 0.1985,
-              "date": 1795132800,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 3,
-              "cost": 0.5955,
-              "date": 1795219200,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1795305600,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1795392000,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1795478400,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 3,
-              "cost": 0.5955,
-              "date": 1795564800,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1795651200,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1795737600,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1795824000,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 3,
-              "cost": 0.5955,
-              "date": 1795910400,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1795996800,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 2,
-              "cost": 0.397,
-              "date": 1796083200,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            }
-          ]
-        },
-        {
-          "serialNumber": "**REDACTED**",
-          "deviceId": 28376822,
           "category": 1,
           "type": 1,
           "unit": 1,
@@ -395,22 +170,6 @@
           "zoneId": null,
           "zoneLabel": null,
           "consumptionPeriods": [
-            {
-              "consumedQuantity": 12,
-              "cost": 2.382,
-              "date": 1793491200,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
-            {
-              "consumedQuantity": 15,
-              "cost": 2.9775002,
-              "date": 1793577600,
-              "mode": 0,
-              "producedQuantity": 0,
-              "profil": 0
-            },
             {
               "consumedQuantity": 10,
               "cost": 1.98500013,
@@ -636,9 +395,286 @@
               "profil": 0
             },
             {
-              "consumedQuantity": 9,
-              "cost": 1.7865001,
+              "consumedQuantity": 20,
+              "cost": 3.97000027,
               "date": 1796083200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 16,
+              "cost": 3.176,
+              "date": 1796169600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 13,
+              "cost": 2.58050013,
+              "date": 1796256000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            }
+          ]
+        },
+        {
+          "serialNumber": "**REDACTED**",
+          "deviceId": 28376822,
+          "category": 2,
+          "type": 1,
+          "unit": 1,
+          "currency": 101,
+          "deviceUrl": "**REDACTED**",
+          "zoneId": null,
+          "zoneLabel": null,
+          "consumptionPeriods": [
+            {
+              "consumedQuantity": 3,
+              "cost": 0.5955,
+              "date": 1793664000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1793750400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1793836800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3,
+              "cost": 0.5955,
+              "date": 1793923200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1794009600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1,
+              "cost": 0.1985,
+              "date": 1794096000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1794182400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1,
+              "cost": 0.1985,
+              "date": 1794268800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1,
+              "cost": 0.1985,
+              "date": 1794355200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1,
+              "cost": 0.1985,
+              "date": 1794441600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1,
+              "cost": 0.1985,
+              "date": 1794528000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1794614400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1794700800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3,
+              "cost": 0.5955,
+              "date": 1794787200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1,
+              "cost": 0.1985,
+              "date": 1794873600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1794960000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1795046400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1,
+              "cost": 0.1985,
+              "date": 1795132800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3,
+              "cost": 0.5955,
+              "date": 1795219200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1795305600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1795392000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1795478400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3,
+              "cost": 0.5955,
+              "date": 1795564800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1795651200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1795737600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1795824000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3,
+              "cost": 0.5955,
+              "date": 1795910400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1795996800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3,
+              "cost": 0.5955,
+              "date": 1796083200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1,
+              "cost": 0.1985,
+              "date": 1796169600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2,
+              "cost": 0.397,
+              "date": 1796256000,
               "mode": 0,
               "producedQuantity": 0,
               "profil": 0
@@ -724,10 +760,10 @@
             "94": "product_number",
             "96": "target_temperature_comfort_cool_z1",
             "97": "target_temperature_eco_cool_z1",
-            "101": "Capability_101",
-            "102": "Capability_102",
-            "103": "Capability_103",
-            "104": "Capability_104",
+            "101": "heating_periods_z2",
+            "102": "cooling_periods_z2",
+            "103": "heating_periods_z1",
+            "104": "cooling_periods_z1",
             "106": "nominal_heating_power",
             "107": "nominal_dhw_power",
             "117": "thermostat_temperature_z1",
@@ -757,7 +793,7 @@
           "unmapped": [],
           "values": {
             "1": "1",
-            "3": "2",
+            "3": "1",
             "4": "0",
             "6": "0",
             "7": "4",
@@ -765,14 +801,14 @@
             "9": "3",
             "11": "1",
             "15": "2",
-            "17": "20.0",
+            "17": "18.0",
             "22": "48",
             "23": "52",
             "39": "48",
             "41": "18.0",
-            "57": "361000",
-            "59": "62000",
-            "60": "423000",
+            "57": "401000",
+            "59": "67000",
+            "60": "468000",
             "73": "2",
             "86": null,
             "87": null,
@@ -787,8 +823,8 @@
             "104": "[{\"monday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"tuesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"wednesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"thursday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"friday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"saturday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"sunday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]}]",
             "106": "14",
             "107": "14",
-            "117": "19.8",
-            "119": "6.5",
+            "117": "19.2",
+            "119": "5.1",
             "120": "5",
             "152": null,
             "154": "Cuisine",
@@ -804,13 +840,13 @@
             "188": "3",
             "190": "0",
             "218": "0",
-            "335": "002411610304534",
+            "335": "00241XXXXX04534",
             "58773": "20.0",
             "107106": null
           },
           "modificationDates": {
-            "1": 1796099877,
-            "3": 1796097836,
+            "1": 1796229524,
+            "3": 1796252669,
             "4": 1793366731,
             "6": 1793366728,
             "7": 1796035004,
@@ -818,14 +854,14 @@
             "9": 1793366726,
             "11": 1793366727,
             "15": 1793366729,
-            "17": 1796098728,
-            "22": 1796097840,
+            "17": 1796241698,
+            "22": 1796227468,
             "23": 1793424036,
             "39": 1793424039,
             "41": 1793432219,
-            "57": 1796108677,
-            "59": 1796079867,
-            "60": 1796108672,
+            "57": 1796285128,
+            "59": 1796256320,
+            "60": 1796285120,
             "73": 1793366731,
             "86": 1796033035,
             "87": 1796036624,
@@ -840,8 +876,8 @@
             "104": 1793366728,
             "106": 1793366726,
             "107": 1793366726,
-            "117": 1796108731,
-            "119": 1796108639,
+            "117": 1796285947,
+            "119": 1796281480,
             "120": 1793366726,
             "152": 1793366728,
             "154": 1795322129,
