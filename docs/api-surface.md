@@ -459,11 +459,16 @@ Navizone gateway and its room units are magellan-only, there is no
 self-describing `widget` / `uiClass` mirror to fall back on, and `model.py`
 stays the source of truth rather than becoming an override layer.
 
-What it does not settle: whether a *different* Atlantic product -- one sold
-with a TaHoma-style box -- puts the same account on both planes, and what the
-JWT of step 2 is actually for, since something mints it. Neither is worth a
-further probe until somebody reports hardware that appears in both
-integrations at once.
+What it did not settle at the time, and what the Alfea answered since
+(2026-12-03, #229 and #236) : **an account can be on both planes.** An
+Alfea Excellia Duo AI shows in `setupviewv2` with its program mirrored into
+101-104, refuses every Magellan write, and is driven by the official
+`overkiz` integration with the same credentials. The Android app (3.35.0)
+treats it as an Overkiz device and writes its program as an Overkiz command
+on its `deviceURL` ; the JWT of step 2 is how the app opens that session. So
+the 401 above most likely means "no Overkiz device on this account", not a
+refused credential. Writing over Overkiz was then declined
+(`docs/decisions.md`, *The Alfea's program is a week of comfort periods*).
 
 Two things checked before calling the 401 genuine, since the first two runs
 failed on this script being wrong rather than the server:

@@ -24,7 +24,6 @@ from homeassistant.util import dt as dt_util
 from .capability import read_setpoint
 from .const import (
     DOMAIN,
-    PERIODS_PER_DAY,
     PROGRAM_BLOCKS,
     PROGRAM_DAYS,
     WRITABLE_PROGRAM_BLOCKS,
@@ -36,7 +35,6 @@ _LOGGER = logging.getLogger(__name__)
 
 SERVICE_SET_SCHEDULE = "set_schedule"
 SERVICE_GET_SCHEDULE = "get_schedule"
-SERVICE_SET_PERIODS = "set_periods"
 SERVICE_SET_AWAY_MODE = "set_away_mode"
 SERVICE_CLEAR_AWAY_MODE = "clear_away_mode"
 
@@ -93,33 +91,6 @@ SET_SCHEDULE_SCHEMA = vol.Schema(
                     {
                         vol.Required("time"): cv.time,
                         vol.Required("temperature"): vol.Coerce(float),
-                    }
-                )
-            ],
-        ),
-    }
-)
-
-SET_PERIODS_SCHEMA = vol.Schema(
-    {
-        vol.Required("entity_id"): cv.entity_ids,
-        vol.Required("program"): vol.In(WRITABLE_PROGRAM_BLOCKS),
-        vol.Required("days"): vol.All(
-            cv.ensure_list,
-            vol.Length(min=1),
-            [vol.In([*PROGRAM_DAYS, *DAY_GROUPS])],
-            expand_days,
-        ),
-        # Empty is a day without comfort, which the device stores as three
-        # 00:00 to 00:00 periods.
-        vol.Required("periods"): vol.All(
-            cv.ensure_list,
-            vol.Length(max=PERIODS_PER_DAY),
-            [
-                vol.Schema(
-                    {
-                        vol.Required("start"): cv.time,
-                        vol.Required("end"): cv.time,
                     }
                 )
             ],
@@ -317,85 +288,6 @@ def parse_periods(value: str | None) -> dict[str, list[dict]]:
     return week
 
 
-def add_period(periods: list[dict], start: time, end: time) -> list[dict]:
-    """A day's periods with one more, merged into any it overlaps or touches.
-
-    Midnight as an end is refused : the device's own empty period is 00:00 to
-    00:00, and how it stores one running to midnight has not been seen. See
-    docs/decisions.md.
-    """
-    if end == time(0, 0):
-        raise ServiceValidationError(
-            "A period has to end by 23:59: how the device stores one running "
-            "to midnight is not known yet"
-        )
-
-    if end <= start:
-        raise ServiceValidationError(
-            f"A period has to end after it starts, and {end:%H:%M} is not "
-            f"after {start:%H:%M}"
-        )
-
-    merged = []
-    for period in periods:
-        other_start = _as_time(period["start"])
-        other_end = _as_time(period["end"])
-        runs_to_midnight = other_end == time(0, 0)
-        touches = other_start <= end and (runs_to_midnight or other_end >= start)
-        if touches:
-            start = min(start, other_start)
-            end = other_end if runs_to_midnight else max(end, other_end)
-            continue
-
-        merged.append({"start": f"{other_start:%H:%M}", "end": f"{other_end:%H:%M}"})
-
-    merged.append({"start": f"{start:%H:%M}", "end": f"{end:%H:%M}"})
-    merged.sort(key=lambda period: period["start"])
-
-    if len(merged) > PERIODS_PER_DAY:
-        raise ServiceValidationError(
-            f"A day holds {PERIODS_PER_DAY} periods at most, this would make "
-            f"{len(merged)}"
-        )
-
-    return merged
-
-
-def build_week(week: dict[str, list[dict]]) -> str:
-    """Write a week of periods the way the device stores it, spacing included.
-
-    Days missing from `week` are written empty.
-    """
-    entries = []
-    for day in PROGRAM_DAYS:
-        periods = [
-            {"start": period["start"], "end": period["end"]}
-            for period in week.get(day, [])
-        ]
-        periods += [{"start": "00:00", "end": "00:00"}] * (
-            PERIODS_PER_DAY - len(periods)
-        )
-        entries.append({day: periods})
-
-    return json.dumps(entries, separators=(",", ": "))
-
-
-def editable_week(value: str | None, program: str) -> dict[str, list[dict]]:
-    """A stored week to edit, refused unless all seven days read.
-
-    The week is written whole, so a day that did not read would be written
-    back empty.
-    """
-    week = parse_periods(value)
-    if len(week) != len(PROGRAM_DAYS):
-        raise ServiceValidationError(
-            f"The {program} program does not read as a whole week, so it is "
-            "not rewritten"
-        )
-
-    return week
-
-
 def period_week_of(hub, program: str) -> int | None:
     """The capability a device holds a zone 1 period program in, or None."""
     for found, zone, week in period_programs(
@@ -559,7 +451,8 @@ def _block_of(hub, entity_id: str, program: str) -> int:
     if first is None and period_week_of(hub, program) is not None:
         raise ServiceValidationError(
             f"{entity_id} holds its {program} program as comfort periods, "
-            "not setpoints: edit it from its calendar"
+            "which the Cozytouch cloud lets nobody but the app write: read it "
+            "with get_schedule, change it from the app"
         )
 
     if first is None:
@@ -640,38 +533,6 @@ def async_register_services(hass: HomeAssistant) -> None:
 
         return response
 
-    async def async_set_periods(call: ServiceCall) -> None:
-        """Write the same comfort periods to every requested day."""
-        program = call.data["program"]
-
-        periods: list[dict] = []
-        for period in call.data["periods"]:
-            periods = add_period(periods, period["start"], period["end"])
-
-        for entity_id in call.data["entity_id"]:
-            hub = _resolve_hub(hass, entity_id)
-            week_id = period_week_of(hub, program)
-            if week_id is None:
-                raise ServiceValidationError(
-                    f"{entity_id} holds no {program} program as comfort "
-                    "periods; use set_schedule"
-                )
-
-            week = editable_week(hub.get_capability_value(week_id, None), program)
-            for day in call.data["days"]:
-                week[day] = periods
-
-            value = build_week(week)
-            _LOGGER.debug(
-                "set_periods %s %s -> capability %d = %s",
-                entity_id,
-                program,
-                week_id,
-                value,
-            )
-            await hub.set_capability_value(week_id, value)
-            await hub.async_request_refresh()
-
     async def async_set_away_mode(call: ServiceCall) -> None:
         """Send the window and switch the absence on, as one action."""
         timestampStart, timestampEnd = away_window(
@@ -695,10 +556,6 @@ def async_register_services(hass: HomeAssistant) -> None:
 
     hass.services.async_register(
         DOMAIN, SERVICE_SET_SCHEDULE, async_set_schedule, schema=SET_SCHEDULE_SCHEMA
-    )
-
-    hass.services.async_register(
-        DOMAIN, SERVICE_SET_PERIODS, async_set_periods, schema=SET_PERIODS_SCHEMA
     )
 
     hass.services.async_register(

@@ -2765,51 +2765,63 @@ anticipating, so a period's start is when comfort is wanted, not when the
 heating changes. That unit reports 103 with 176 = 1 and 190 = 0, so it gets
 the heating calendar alone.
 
-**An edit writes the week back in the device's own string**, spacing
-included (`json.dumps` with `(",", ": ")`), and the test holds that an
-untouched week comes back byte for byte. The catalogue says the four are
-writable (`accessType` 7), and the app does write 103 : on 2026-11-24 the
-reporter moved Monday's end to 20:30 from the app and 103 moved with it
-(1795527516). Home Assistant's writes did not land, twice ending in state 4,
-once with the old week and once with Monday ending at 22:30 after the app's
-edit. Both values are the stored string with only that end time differing,
-821 characters each, so the payload's shape is not what the cloud refuses.
-It refuses every write to this device, not 103 alone : the same afternoon
-86 = 1 (twice) and 184 = 0 ended "not completed after 6 polls", and the next
-dump still read 86 empty and 184 at 1, while 103 moved again from the app
-(14:03 UTC). The device reads `isAvailable: false` and 218 = 5 (`cloud_issue`)
-since 2026-03-10, which is the likeliest cause and nothing the integration
-decides ; how the app's writes still land is not known. The reporter then
-added the official `overkiz` integration with the same account, and it drives
-the heat pump, so #229 was closed there. #236's unit of the same model reads
-`isAvailable: true` and 218 = 0, and refused 103 the same way : two
-`set_periods` on 2026-12-03 (Monday 06:10 moved to 06:30, the rest as
-stored) both ended in state 4, and 103 kept its 19 November value from the
-app. So the unavailable flag was not the cause, and the refusal is about how
-103 is written ; the string sent is the stored one to the character, so the
-app likely writes it another way. The dump now carries the execution's whole
-answer (see *The dump carries every recent write* under `account.py`). A new period merges
-into any
-it overlaps or touches ; a fourth is refused. A week that does not read as
-seven days is not rewritten, since a day that did not read would go back
-empty.
+**Our writes never land.** The catalogue says the four are writable
+(`accessType` 7), and 103 does move when the app edits it : on 2026-11-24
+#229's reporter moved Monday's end to 20:30 from the app and 103 followed
+(1795527516). Ours did not. Twice on #229 a write of 103 ended in state 4,
+with the stored string sent back changed by one end time (821 characters
+both times), and the same afternoon 86 = 1 and 184 = 0 never completed.
+That device read `isAvailable: false` and 218 = 5 since March, which looked
+like the cause, until #236's unit of the same model, reading `isAvailable:
+true` and 218 = 0, refused 103 in state 4 three times (2026-12-03) and let
+four writes of 184 run out of polls. Its owner then added the official
+`overkiz` integration with the same account, and it drives the heat pump.
 
-**A period ending at midnight is read, not written.** The device's empty
-period is 00:00 to 00:00, so 20:00 to 00:00 reads as running to midnight ;
-whether the device stores it that way, or as 24:00, is unseen, so the
-calendar refuses to write one and asks for 23:59.
+**The app writes the Alfea over Overkiz, not Magellan.** Read off the
+Android app, 3.35.0 build 759 (2026-12-03) :
+
+- the Alfea's devices (heat pump, zones, hot water) are all classes of the
+  app's Overkiz layer ; its Magellan layer, the one behind every other
+  device here, has no heat pump at all ;
+- a zone saves a day of its program as the Overkiz command
+  `setTimeProgramById`, sent to the device's `deviceURL`, with two
+  parameters : the program id, and the week as a string in exactly the
+  shape 103 holds (seven `{day: [three {start, end}]}`) ;
+- the id is the one `core:ActiveHeatingTimeProgramState` names
+  (`core:ActiveCoolingTimeProgramState` in cooling), and the weeks are read
+  from `core:TimeProgram1State` to `core:TimeProgram4State` ; which of them
+  103 mirrors is not known ;
+- the app's own `writecapability` sends the same body as ours, so the
+  request is not what is refused ;
+- the account carries no flag saying it has Overkiz devices. The app loads
+  both setups and a device is written where it came from ; its setup layer
+  also lists Overkiz products that can migrate to Magellan, which reads as
+  the Alfea being half-migrated : mirrored into 101-104, driven over
+  Overkiz.
+
+So 101-104 are a mirror on this device, and Magellan cannot write them.
+
+**Read-only, and not over Overkiz.** Writing through Overkiz would mean a
+second plane : the JWT from `magellan/accounts/jwt` and `enduserAPI/login`
+(401 on an account with no Overkiz device, see `docs/api-surface.md`), a
+`deviceURL` matched to a Magellan `deviceId` by a rule nobody has measured,
+and a program id whose link to 101-104 is unknown, all of it unverifiable
+without an Overkiz account. The maintainer declined it (2026-12-03) :
+Overkiz is the legacy plane, and the official integration covers it. So the
+calendar takes no edits, the card shows the periods and says to change them
+from the app, `set_schedule` refuses the device and points at the app, and
+`set_periods`, which #230 had added, is gone. The 184 preset writes that
+also never land are left as they are, for lack of a decision.
+
+**A period ending at midnight** reads as running to the end of the day : the
+device's empty period is 00:00 to 00:00, so 20:00 to 00:00 can only mean
+that.
 
 `get_schedule` answers such a device with `periods` instead of `days`, a
-different key so nothing reading slots mistakes one for the other ;
-`set_schedule`, whose slots carry a temperature, refuses it, and
-`set_periods` writes the same periods to the days named, the rest of the
-week untouched. The schedule card reads which key came back and edits
-periods (start and end, three a day, none left meaning eco all day) through
-`set_periods`, one day per call as it does slots : the hub keeps what it
-wrote, so the second call reads the first one back rather than undoing it.
-Reading `days` blind, it threw on an Alfea before this. The four raw sensors are
-named and go diagnostic, off by default, as the per-day sensors did once a
-calendar covered them.
+different key so nothing reading slots mistakes one for the other. The card
+reads which key came back ; reading `days` blind, it threw on an Alfea
+before this. The four raw sensors are named and go diagnostic, off by
+default, as the per-day sensors did once a calendar covered them.
 
 ## `custom_components/cozytouch/account.py`
 

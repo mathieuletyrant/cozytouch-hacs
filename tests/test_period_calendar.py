@@ -7,9 +7,9 @@ device holds its comfort setpoint (the dump, taken at 18:08 inside 06:00-22:00,
 reads profile 1 "comfort" and the comfort setpoint 18), outside it eco.
 
 These pin which calendars a device gets (only where the availability next to
-the program says so), how the week turns into dated events, and what an edit
-writes back : the device's own string, spacing included, since nothing has
-measured how strict it is about it.
+the program says so), how the week turns into dated events, and that the
+calendar offers no edit : the cloud refuses every write to the week (#229,
+#236), since the Cozytouch app sends it over Overkiz. See docs/decisions.md.
 """
 
 import asyncio
@@ -24,8 +24,7 @@ from custom_components.cozytouch import calendar as calendar_platform
 from custom_components.cozytouch.calendar import CozytouchPeriodCalendar
 from custom_components.cozytouch.const import DOMAIN
 from custom_components.cozytouch.infos import ModelInfos
-from custom_components.cozytouch.services import add_period, build_week, parse_periods
-from homeassistant.exceptions import HomeAssistantError
+from custom_components.cozytouch.services import parse_periods
 from homeassistant.util import dt as dt_util
 
 MONDAY = datetime.date(2026, 8, 24)
@@ -77,42 +76,21 @@ def make_hub(values):
     )
 
 
-def writable(values=None, week=103):
-    values = dict(ISSUE_229 if values is None else values)
-    written = {}
-    hub = make_hub(values)
-
-    async def set_capability_value(capabilityId, value):
-        written[capabilityId] = value
-        values[capabilityId] = value
-
-    async def refresh():
-        return None
-
-    hub.set_capability_value = set_capability_value
-    hub.async_request_refresh = refresh
-
+def calendar_of(values=None, week=103):
+    hub = make_hub(dict(ISSUE_229 if values is None else values))
     zone = 1 if week in (103, 104) else 2
     program = "heating" if week in (101, 103) else "cooling"
-    calendar = CozytouchPeriodCalendar(
+    return CozytouchPeriodCalendar(
         coordinator=hub,
         config_uniq_id=SUBENTRY_ID,
         program=program,
         zone=zone,
         week=week,
     )
-    return calendar, written
 
 
 def events(calendar, start, end):
     return asyncio.run(calendar.async_get_events(None, start, end))
-
-
-def day_of(written, day):
-    for entry in json.loads(written):
-        if day in entry:
-            return entry[day]
-    raise AssertionError(day)
 
 
 # ------------------------------------------------------------ which entities
@@ -160,7 +138,7 @@ def test_the_dump_reads_as_one_period_a_day():
 
 
 def test_a_period_is_an_event_and_the_rest_of_the_day_is_nothing():
-    calendar, _ = writable()
+    calendar = calendar_of()
 
     found = events(calendar, at(MONDAY, 0), at(TUESDAY, 0))
 
@@ -170,8 +148,8 @@ def test_a_period_is_an_event_and_the_rest_of_the_day_is_nothing():
 
 
 def test_a_period_ending_at_midnight_runs_to_the_end_of_the_day():
-    stored = build_week({"monday": [{"start": "20:00", "end": "00:00"}]})
-    calendar, _ = writable({103: stored, 176: "1"})
+    stored = json.dumps([{"monday": [{"start": "20:00", "end": "00:00"}]}])
+    calendar = calendar_of({103: stored, 176: "1"})
 
     found = events(calendar, at(MONDAY, 0), at(TUESDAY, 0))
 
@@ -182,20 +160,20 @@ def test_a_period_ending_at_midnight_runs_to_the_end_of_the_day():
 
 @pytest.mark.parametrize("unreadable", [None, "", "0", "{}", "[1,2]", "not json"])
 def test_an_unreadable_week_has_no_events(unreadable):
-    calendar, _ = writable({103: unreadable, 176: "1"})
+    calendar = calendar_of({103: unreadable, 176: "1"})
 
     assert events(calendar, at(MONDAY, 0), at(TUESDAY, 0)) == []
 
 
 def test_the_current_event_is_the_period_covering_now(monkeypatch):
-    calendar, _ = writable()
+    calendar = calendar_of()
     monkeypatch.setattr(dt_util, "now", lambda: at(MONDAY, 12))
 
     assert calendar.event.start == at(MONDAY, 6)
 
 
 def test_outside_a_period_nothing_is_running(monkeypatch):
-    calendar, _ = writable()
+    calendar = calendar_of()
     monkeypatch.setattr(dt_util, "now", lambda: at(MONDAY, 23))
 
     assert calendar.event is None
@@ -204,95 +182,5 @@ def test_outside_a_period_nothing_is_running(monkeypatch):
 # ------------------------------------------------------------------- writing
 
 
-def test_an_untouched_week_writes_back_byte_for_byte():
-    assert build_week(parse_periods(ISSUE_229_WEEK)) == ISSUE_229_WEEK
-
-
-def test_a_created_event_adds_a_period_on_its_weekday():
-    calendar, written = writable()
-
-    asyncio.run(
-        calendar.async_create_event(
-            dtstart=at(TUESDAY, 1), dtend=at(TUESDAY, 3), summary="Comfort"
-        )
-    )
-
-    assert day_of(written[103], "tuesday") == [
-        {"start": "01:00", "end": "03:00"},
-        {"start": "06:00", "end": "22:00"},
-        {"start": "00:00", "end": "00:00"},
-    ]
-    assert day_of(written[103], "monday")[0] == {"start": "06:00", "end": "22:00"}
-
-
-def test_an_overlapping_event_widens_the_period():
-    calendar, written = writable()
-
-    asyncio.run(
-        calendar.async_create_event(
-            dtstart=at(MONDAY, 21), dtend=at(MONDAY, 23), summary=""
-        )
-    )
-
-    assert day_of(written[103], "monday")[0] == {"start": "06:00", "end": "23:00"}
-
-
-def test_a_fourth_period_is_refused():
-    periods = [
-        {"start": "01:00", "end": "02:00"},
-        {"start": "03:00", "end": "04:00"},
-        {"start": "05:00", "end": "06:00"},
-    ]
-
-    with pytest.raises(HomeAssistantError, match="3 periods"):
-        add_period(periods, datetime.time(8), datetime.time(9))
-
-
-def test_a_period_running_to_midnight_is_not_written():
-    calendar, written = writable()
-
-    with pytest.raises(HomeAssistantError, match="23:59"):
-        asyncio.run(
-            calendar.async_create_event(
-                dtstart=at(MONDAY, 23), dtend=at(TUESDAY, 0), summary=""
-            )
-        )
-
-    assert written == {}
-
-
-def test_a_deleted_event_leaves_the_day_on_eco():
-    calendar, written = writable()
-    uid = events(calendar, at(MONDAY, 0), at(TUESDAY, 0))[0].uid
-
-    asyncio.run(calendar.async_delete_event(uid))
-
-    assert day_of(written[103], "monday") == [{"start": "00:00", "end": "00:00"}] * 3
-
-
-def test_a_moved_event_leaves_its_old_day_in_one_write():
-    calendar, written = writable()
-    uid = events(calendar, at(MONDAY, 0), at(TUESDAY, 0))[0].uid
-
-    asyncio.run(
-        calendar.async_update_event(
-            uid, {"dtstart": at(MONDAY, 7), "dtend": at(MONDAY, 21), "summary": ""}
-        )
-    )
-
-    assert day_of(written[103], "monday")[0] == {"start": "07:00", "end": "21:00"}
-    assert list(written) == [103]
-
-
-def test_a_week_missing_a_day_is_not_rewritten():
-    partial = json.dumps(json.loads(ISSUE_229_WEEK)[:6])
-    calendar, written = writable({103: partial, 176: "1"})
-
-    with pytest.raises(HomeAssistantError, match="whole week"):
-        asyncio.run(
-            calendar.async_create_event(
-                dtstart=at(MONDAY, 1), dtend=at(MONDAY, 2), summary=""
-            )
-        )
-
-    assert written == {}
+def test_the_calendar_offers_no_edit():
+    assert not calendar_of().supported_features

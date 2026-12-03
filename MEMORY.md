@@ -73,28 +73,29 @@ overturn one, edit the line here in the same pull request.
   nothing. The circuit is `Water circuit`, the room behind an Alfea keeps
   `Heating circuit`. `docs/decisions.md`.
 - **101-104 are a week of comfort periods**, JSON, three a day, gated by
-  176/189/190/191 ; inside a period is comfort, outside eco (one reading,
-  #229's Alfea model 73). The app writes 103 ; every write of ours to that
-  device fails (103 state 4, 86 and 184 never complete), which reads
-  isAvailable false and 218 = 5 since March (2026-11-24) ; Overkiz drives
-  it. #236's model 73 reads isAvailable true, 218 = 0, confirms comfort
-  inside a period, and still refuses our 103 in state 4 (2026-12-03), so
-  availability is not the cause ; how the app writes 103 is unknown.
+  176/189/190/191 ; inside a period is comfort, outside eco (#229, #236,
+  Alfea model 73). **On the Alfea they are a mirror** : the app writes the
+  program over Overkiz (`setTimeProgramById` on the `deviceURL`, the week in
+  103's own shape), Android 3.35.0, 2026-12-03. Every Magellan write to
+  that device fails (103 state 4, 86 and 184 never complete), available or
+  not. Read-only by the maintainer's call : no Overkiz plane here.
   `docs/decisions.md`, *The Alfea's program is a week of comfort periods*.
 - **Atlantic named eleven hot-water ids once**, on gduteil/cozytouch#129
   (234-288). Check that list before reverse-engineering an id in that range.
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
 
-- **Readable but never writable : ask about Overkiz early.** #229's device
-  had fresh reads, every write ending in state 4 or never completing, and
-  turned out driven by the official `overkiz` integration, after a day of
-  tests. Ask for that test as soon as a dump shows writes refused. It is no
-  verdict : #236's unit of the same model refuses 103 too while flagged
-  available, and its owner finds Overkiz too limited. The dump's `writes`
-  says whether anything lands.
+- **Readable but never writable : suspect Overkiz first.** A device the app
+  drives over Overkiz still shows in `setupviewv2`, its values mirrored, and
+  refuses every write (state 4, or never completing) whatever `isAvailable`
+  says : the Alfea, #229 and #236. Ask whether the official `overkiz`
+  integration sees it as soon as a dump shows writes refused, and make that
+  control read-only rather than probe further.
 
 ## Rejected — do not re-propose
 
+- Writing over Overkiz (JWT + `enduserAPI`) for devices whose Magellan
+  writes are refused : declined by the maintainer (2026-12-03), Overkiz is
+  legacy and the official integration covers it.
 - Turning the capability branches into a `SIMPLE_CAPABILITIES` dict (#86).
 - An `OVERRIDES` entry typing LORIA 416-425 as a heat pump : deduced from the
   catalogue, not measured. Wait for a dump ; if it carries `modelFamily`, there

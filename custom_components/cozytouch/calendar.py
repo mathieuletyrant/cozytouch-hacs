@@ -26,10 +26,7 @@ from .const import (
 )
 from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub
 from .services import (
-    add_period,
     build_matrix,
-    build_week,
-    editable_week,
     in_charge_at,
     parse_periods,
     parse_slots,
@@ -348,20 +345,15 @@ class CozytouchProgramCalendar(CozytouchDeviceEntity, CalendarEntity):
 
 
 class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):
-    """A week of comfort periods, the program of the Alfea heat pumps.
+    """A week of comfort periods, the program of the Alfea heat pumps, read-only.
 
     An event is a period, when the device holds its comfort setpoint ; the
-    rest of the day is eco and shows as nothing. The whole week is one
-    capability, so every edit rewrites it. See docs/decisions.md, *issue #229*.
+    rest of the day is eco and shows as nothing. The cloud refuses every write
+    to it. See docs/decisions.md, *issue #229* and *issue #236*.
     """
 
     _attr_has_entity_name = True
     _attr_should_poll = False
-    _attr_supported_features = (
-        CalendarEntityFeature.CREATE_EVENT
-        | CalendarEntityFeature.DELETE_EVENT
-        | CalendarEntityFeature.UPDATE_EVENT
-    )
 
     def __init__(
         self,
@@ -408,11 +400,6 @@ class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):
     def _stored(self) -> dict[str, list[dict]]:
         return parse_periods(self.coordinator.get_capability_value(self._week, None))
 
-    def _editable(self) -> dict[str, list[dict]]:
-        return editable_week(
-            self.coordinator.get_capability_value(self._week, None), self._program
-        )
-
     def _events_between(
         self, start_date: datetime, end_date: datetime
     ) -> list[CalendarEvent]:
@@ -451,91 +438,6 @@ class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):
 
     def _uid(self, weekday: int, start: time) -> str:
         return f"{self._key}-{weekday}-{start.hour * 60 + start.minute}"
-
-    def _period_of(self, uid: str) -> tuple[int, time]:
-        """Read a uid back, refusing one this calendar did not write."""
-        try:
-            key, weekday, minute = uid.rsplit("-", 2)
-            if key != self._key:
-                raise ValueError
-            hours, minutes = divmod(int(minute), 60)
-            return int(weekday), time(hours, minutes)
-        except ValueError:
-            raise HomeAssistantError(
-                f"{uid} is not a period of the {self._program} program"
-            ) from None
-
-    async def async_create_event(self, **kwargs: Any) -> None:
-        """Add a comfort period on the event's weekday, merged with its neighbours."""
-        start = dt_util.as_local(kwargs["dtstart"])
-        end = dt_util.as_local(kwargs["dtend"])
-        if end.date() != start.date() and end.time() != time(0, 0):
-            raise HomeAssistantError("A comfort period has to end on the day it starts")
-
-        week = self._editable()
-        day = PROGRAM_DAYS[start.weekday()]
-        week[day] = add_period(
-            week.get(day, []),
-            start.time().replace(second=0, microsecond=0),
-            end.time().replace(second=0, microsecond=0),
-        )
-        await self._write(week)
-
-    async def async_delete_event(
-        self,
-        uid: str,
-        recurrence_id: str | None = None,
-        recurrence_range: str | None = None,
-    ) -> None:
-        """Drop a period : that stretch of the day goes back to eco."""
-        weekday, start = self._period_of(uid)
-        week = self._editable()
-        day = PROGRAM_DAYS[weekday]
-        week[day] = [
-            period
-            for period in week.get(day, [])
-            if time.fromisoformat(period["start"]) != start
-        ]
-        await self._write(week)
-
-    async def async_update_event(
-        self,
-        uid: str,
-        event: dict[str, Any],
-        recurrence_id: str | None = None,
-        recurrence_range: str | None = None,
-    ) -> None:
-        """Move or resize a period : the old one goes, the new one lands.
-
-        One write, so a refused new period leaves the old one where it was.
-        """
-        weekday, start = self._period_of(uid)
-        moved_start = dt_util.as_local(event["dtstart"])
-        moved_end = dt_util.as_local(event["dtend"])
-        if (
-            moved_end.date() != moved_start.date()
-            and moved_end.time() != time(0, 0)
-        ):
-            raise HomeAssistantError("A comfort period has to end on the day it starts")
-
-        week = self._editable()
-        old_day = PROGRAM_DAYS[weekday]
-        week[old_day] = [
-            period
-            for period in week.get(old_day, [])
-            if time.fromisoformat(period["start"]) != start
-        ]
-        new_day = PROGRAM_DAYS[moved_start.weekday()]
-        week[new_day] = add_period(
-            week.get(new_day, []),
-            moved_start.time().replace(second=0, microsecond=0),
-            moved_end.time().replace(second=0, microsecond=0),
-        )
-        await self._write(week)
-
-    async def _write(self, week: dict[str, list[dict]]) -> None:
-        await self.coordinator.set_capability_value(self._week, build_week(week))
-        await self.coordinator.async_request_refresh()
 
     @callback
     def _handle_coordinator_update(self) -> None:

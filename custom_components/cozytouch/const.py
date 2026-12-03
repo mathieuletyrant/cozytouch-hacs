@@ -107,9 +107,6 @@ PERIOD_PROGRAMS = (
     ("cooling", 2, 102, 191),
 )
 
-# How many periods a day holds, the unused ones being 00:00 to 00:00.
-PERIODS_PER_DAY = 3
-
 
 def period_programs(reports) -> list[tuple[str, int, int]]:
     """The period programs a device holds, as (program, zone, week).
