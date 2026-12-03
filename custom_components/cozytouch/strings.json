@@ -755,16 +755,16 @@
             "description": "The device is reporting fault code `{code}`. Atlantic names it:\n\n**{label}**\n\nTheir own repair instructions:\n\n{repair}\n\nThere is nothing for Home Assistant to fix here. This notice clears by itself once the device stops reporting the code."
         },
         "move_to_cozytouch_cloud": {
-            "title": "Cozytouch is moving to Cozytouch Cloud",
+            "title": "Move to Cozytouch Cloud",
             "fix_flow": {
                 "step": {
                     "confirm": {
-                        "title": "Move to Cozytouch Cloud",
-                        "description": "Version {version} of this integration is called **Cozytouch Cloud**: a name, a domain and a logo of its own, so it is no longer mistaken for Home Assistant's own Atlantic Cozytouch (Overkiz). The Marketplace cannot update across that change, so it takes two steps.\n\n**Step 1, here:** your account, devices and entities are handed over to Cozytouch Cloud. Entity ids, names, areas, labels, aliases, voice exposure and history are all kept. Your devices stop updating until step 2 is done, so only start when you have five minutes.\n\nStep 2 is shown next."
+                        "title": "Move to Cozytouch Cloud (1/2)",
+                        "description": "Version {version} is called **Cozytouch Cloud**. It cannot be installed as an update, so it takes two steps.\n\n**Step 1, here:** your account moves to Cozytouch Cloud.\n\n- Entity ids, names, areas, labels and history are kept.\n- Your devices stop updating until step 2.\n- It takes about 5 minutes."
                     },
                     "reinstall": {
-                        "title": "Now reinstall from the Marketplace",
-                        "description": "Your account now belongs to Cozytouch Cloud. To finish:\n\n1. Open **Marketplace**, then **Atlantic Cozytouch**, the three dots, **Uninstall**. It no longer asks to delete anything.\n2. On the same page, **Install** version {version}.\n3. **Restart** Home Assistant.\n\nIf Home Assistant says *cozytouch_cloud* cannot be found before you are done, do **not** remove the entry: it is your account, waiting for step 2.\n\nScripts and automations that call `cozytouch.*` services need `cozytouch_cloud.*` afterwards."
+                        "title": "Reinstall from the Marketplace (2/2)",
+                        "description": "1. **Marketplace** → **Cozytouch** → ⋮ → **Uninstall**\n2. Same page → **Install** {version}\n3. **Restart** Home Assistant\n\n⚠️ Never **Delete and uninstall**, never **Update**.\n\nScripts calling `cozytouch.*` keep working; switch them to `cozytouch_cloud.*` when you can."
                     }
                 },
                 "abort": {
