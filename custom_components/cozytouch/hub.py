@@ -690,6 +690,32 @@ class Hub(DataUpdateCoordinator):
         dev = device_of(self, deviceId)
         return dev.get("isAvailable") if dev else None
 
+    async def set_setpoint(self, capability, setpointId: int, value: str) -> bool:
+        """Write a setpoint ; under the programme, as an override.
+
+        The programme's ids are the entity's own. In the vendor app's order :
+        the override, the setpoint, then the duration. True when an override
+        was started. See docs/decisions.md.
+        """
+        progId = capability.get("progCapabilityId")
+        overrideId = capability.get("progOverrideCapabilityId")
+        if (
+            progId is None
+            or overrideId is None
+            or self.get_capability_value(progId, None) != "1"
+            or self.get_capability_value(overrideId, None) != "0"
+        ):
+            await self.set_capability_value(setpointId, value)
+            return False
+
+        await self.set_capability_value(overrideId, "1")
+        await self.set_capability_value(setpointId, value)
+        if (durationId := capability.get("progOverrideTotalTimeCapabilityId")) and (
+            duration := self.get_capability_value(durationId, None)
+        ) is not None:
+            await self.set_capability_value(durationId, duration)
+        return True
+
     async def set_capability_value(self, capabilityId: int, value: str):
         """Set value for a device capability, or say why it did not land.
 

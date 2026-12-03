@@ -39,6 +39,14 @@ _DHW_USER_TARGET_BOUNDS = {
     "step": 1,
 }
 
+# The programme a room setpoint overrides when it is set under it, as the
+# thermostat's. See docs/decisions.md.
+_ROOM_PROGRAMME = {
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
+}
+
 
 _CONTROL_MODE_BITS = (
     (1, "basic"),
@@ -500,6 +508,7 @@ CAPABILITIES: dict[int, Entity] = {
         extra={
             "lowestValueCapabilityId": 160,
             "highestValueCapabilityId": 161,
+            **_ROOM_PROGRAMME,
         },
     ),
     41: Entity(
@@ -1280,7 +1289,11 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=True,
         absent_on=(CozytouchDeviceType.GAZ_BOILER,),
         needs_flag="coolingAvailable",
-        extra={"lowestValueCapabilityId": 162, "highestValueCapabilityId": 163},
+        extra={
+            "lowestValueCapabilityId": 162,
+            "highestValueCapabilityId": 163,
+            **_ROOM_PROGRAMME,
+        },
     ),
     178: Entity(
         name="target_temperature_cool_z2",

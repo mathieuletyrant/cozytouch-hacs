@@ -1241,6 +1241,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 1381,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -2763,6 +2766,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 1381,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -4497,6 +4503,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 1457,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -6019,6 +6028,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 1457,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -7757,6 +7769,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 1505,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -9271,6 +9286,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 1505,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -11016,6 +11034,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 1641,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -12541,6 +12562,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 1641,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -14269,6 +14293,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 1734,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -15791,6 +15818,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 1734,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -17571,6 +17601,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 211,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -19110,6 +19143,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 211,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -20819,6 +20855,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 2374,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -22344,6 +22383,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 2374,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -24094,6 +24136,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 418,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -25616,6 +25661,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 418,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -27339,6 +27387,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 557,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -28861,6 +28912,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 557,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -32142,6 +32196,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 56,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -33889,6 +33946,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 562,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -35411,6 +35471,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 562,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -37152,6 +37215,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 76,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -38674,6 +38740,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 76,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
@@ -40417,6 +40486,9 @@
     "lowestValueCapabilityId": 162,
     "modelId": 999999,
     "name": "target_cool_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "178": {
@@ -41939,6 +42011,9 @@
     "lowestValueCapabilityId": 160,
     "modelId": 999999,
     "name": "target_temperature",
+    "progCapabilityId": 184,
+    "progOverrideCapabilityId": 157,
+    "progOverrideTotalTimeCapabilityId": 158,
     "type": "temperature_adjustment_number"
    },
    "41": {
