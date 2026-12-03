@@ -5203,6 +5203,9 @@ keeps working and is told what to change. The LLM tools are renamed
 `cozytouch_cloud__…` : Assist reads them fresh at every turn, nothing stores
 their names.
 
+The schedule card calls `cozytouch_cloud.*` : through the old names it
+would raise the moved-service repair at every use.
+
 ### Left alone
 
 A device trigger saved in an automation carries `domain: cozytouch`, which
