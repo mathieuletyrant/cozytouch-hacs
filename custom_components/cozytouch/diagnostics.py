@@ -147,6 +147,9 @@ async def async_get_config_entry_diagnostics(
             # Oldest first, so a report carries what the log would have said.
             # See docs/decisions.md.
             "writeRefusals": list(runtime.account.write_refusals),
+            # Every recent write, landed or not, with Atlantic's answers.
+            # See docs/decisions.md.
+            "writes": list(runtime.account.writes),
             # As the endpoint answered, so a report shows what a meter sends
             # -- or that this setup has none. See docs/decisions.md.
             "consumptions": {

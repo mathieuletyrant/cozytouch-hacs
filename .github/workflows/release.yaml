@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release, CalVer (ex: 2026.8.0, or 2027.1.0b0 for a beta)"
+        description: "Version to release, CalVer (ex: 2026.8.0), or a beta (ex: 2026.8.0b123)"
         required: true
 
 permissions:
@@ -18,8 +18,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      # A trailing bN is a beta : published as a prerelease, which the
-      # Marketplace offers only to whoever turned betas on for the repository.
+      # A beta is a prerelease, which HACS offers only to whoever turned on
+      # beta versions for this repository. See docs/decisions.md.
       - name: Check the version looks like CalVer
         run: |
           echo "${{ github.event.inputs.version }}" | grep -Eq '^[0-9]{4}\.[0-9]{1,2}\.[0-9]+(b[0-9]+)?$' \
@@ -43,8 +43,8 @@ jobs:
             echo "manifest.json says $CURRENT, not $VERSION."
             echo
             echo "Set \"version\" to $VERSION in"
-            echo "$MANIFEST, merge that pull request (or, for a beta, push"
-            echo "it to the branch dispatched), then dispatch this workflow again."
+            echo "$MANIFEST, merge that pull"
+            echo "request, then dispatch this workflow again."
             exit 1
           fi
         env:
@@ -80,7 +80,7 @@ jobs:
         # commit list stays, folded, because it is what somebody chasing a
         # behaviour change reads.
         run: |
-          PREVIOUS=$(git describe --tags --abbrev=0 "${{ github.event.inputs.version }}^" 2>/dev/null || true)
+          PREVIOUS=$(git describe --tags --abbrev=0 --exclude '*b*' "${{ github.event.inputs.version }}^" 2>/dev/null || true)
           NOTES=$(cat "release_notes/$VERSION.md" 2>/dev/null || true)
 
           {
@@ -111,12 +111,11 @@ jobs:
 
       - name: Create the GitHub release
         run: |
-          PRERELEASE=""
-          case "$VERSION" in *b*) PRERELEASE="--prerelease" ;; esac
+          PRERELEASE=
+          case "$VERSION" in *b*) PRERELEASE=--prerelease ;; esac
           gh release create "$VERSION" \
             --title "$VERSION" \
-            $PRERELEASE \
-            --notes-file release-notes.md
+            --notes-file release-notes.md $PRERELEASE
         env:
-          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ github.event.inputs.version }}
+          GH_TOKEN: ${{ github.token }}

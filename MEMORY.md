@@ -72,10 +72,24 @@ overturn one, edit the line here in the same pull request.
   gduteil c88). 106000 is a count of rooms (`TESC_RoomPresent`) and decides
   nothing. The circuit is `Water circuit`, the room behind an Alfea keeps
   `Heating circuit`. `docs/decisions.md`.
+- **101-104 are a week of comfort periods**, JSON, three a day, gated by
+  176/189/190/191 ; inside a period is comfort, outside eco (#229, #236,
+  Alfea model 73). **On the Alfea they are a mirror** : the app writes the
+  program over Overkiz (`setTimeProgramById` on the `deviceURL`, the week in
+  103's own shape), Android 3.35.0, 2026-12-03. Every Magellan write to
+  that device fails (103 state 4, 86 and 184 never complete), available or
+  not. Read-only by the maintainer's call : no Overkiz plane here.
+  `docs/decisions.md`, *The Alfea's program is a week of comfort periods*.
 - **Atlantic named eleven hot-water ids once**, on gduteil/cozytouch#129
   (234-288). Check that list before reverse-engineering an id in that range.
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
 
+- **Readable but never writable : suspect Overkiz first.** A device the app
+  drives over Overkiz still shows in `setupviewv2`, its values mirrored, and
+  refuses every write (state 4, or never completing) whatever `isAvailable`
+  says : the Alfea, #229 and #236. Ask whether the official `overkiz`
+  integration sees it as soon as a dump shows writes refused, and make that
+  control read-only rather than probe further.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across
   a domain change and an uninstall while an entry exists, so a release in
@@ -84,6 +98,9 @@ overturn one, edit the line here in the same pull request.
 
 ## Rejected — do not re-propose
 
+- Writing over Overkiz (JWT + `enduserAPI`) for devices whose Magellan
+  writes are refused : declined by the maintainer (2026-12-03), Overkiz is
+  legacy and the official integration covers it.
 - Turning the capability branches into a `SIMPLE_CAPABILITIES` dict (#86).
 - An `OVERRIDES` entry typing LORIA 416-425 as a heat pump : deduced from the
   catalogue, not measured. Wait for a dump ; if it carries `modelFamily`, there
