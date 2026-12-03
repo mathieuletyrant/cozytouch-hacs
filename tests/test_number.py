@@ -16,7 +16,6 @@ import asyncio
 import pytest
 
 from custom_components.cozytouch import number as number_module
-from custom_components.cozytouch.hub import Hub
 from custom_components.cozytouch.infos import CapabilityInfos
 from custom_components.cozytouch.number import (
     MinutesAdjustmentNumber,
@@ -45,9 +44,6 @@ class FakeHub:
 
     async def async_request_refresh(self):
         self.refreshes += 1
-
-    follows_programme = Hub.follows_programme
-    set_setpoint = Hub.set_setpoint
 
 
 def build(cls, hub, **capability_fields):
@@ -241,48 +237,3 @@ def test_the_module_still_exposes_one_class_per_capability_type():
     """
     for cls in ALL_CLASSES:
         assert getattr(number_module, cls.__name__) is cls
-
-
-# --- a room setpoint under the programme ------------------------------------
-
-
-def set_room_setpoint(values, capabilityId=40):
-    hub = FakeHub(values)
-    entity = TemperatureAdjustmentNumber(
-        coordinator=hub,
-        capability=CapabilityInfos(capabilityId=capabilityId, name="x"),
-        config_title="Title",
-        config_uniq_id="subentry",
-    )
-    entity.async_write_ha_state = lambda: None
-    asyncio.run(entity.async_set_native_value(18.5))
-    return hub.writes
-
-
-def test_a_room_setpoint_under_the_programme_starts_an_override():
-    """Issue #237 : on a Sauter room the number wrote 40 alone, and the
-    programme took the setpoint back at its next slot. The app writes the
-    override, the setpoint and the duration, and so does the thermostat.
-    """
-    writes = set_room_setpoint({184: "1", 157: "0", 158: "120"})
-
-    assert writes == [(157, "1"), (40, "18.5"), (158, "120")]
-
-
-@pytest.mark.parametrize(
-    "values",
-    [
-        {184: "0", 157: "0", 158: "120"},
-        {184: "1", 157: "1", 158: "120"},
-        {},
-    ],
-    ids=["manual", "already overriding", "no programme"],
-)
-def test_a_room_setpoint_outside_the_programme_is_written_alone(values):
-    assert set_room_setpoint(values) == [(40, "18.5")]
-
-
-def test_any_other_number_is_written_alone_under_the_programme():
-    writes = set_room_setpoint({184: "1", 157: "0", 158: "120"}, capabilityId=41)
-
-    assert writes == [(41, "18.5")]

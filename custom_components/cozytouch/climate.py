@@ -491,20 +491,30 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
         """Set new target temperature."""
         temperature = kwargs.get("temperature")
         if temperature is not None:
+            # If we are in "Prog mode", we need to switch to override before
+            # changing the temperature. Read back once, after both writes :
+            # see docs/decisions.md.
+            if (
+                hasattr(self, "_attr_preset_mode")
+                and self._attr_preset_mode == PRESET_PROG
+            ):
+                await self._write_preset(PRESET_OVERRIDE)
+
             if (
                 self._attr_hvac_mode in (
                     HVACMode.COOL,
                     HVACMode.DRY )
                 and "targetCoolCapabilityId" in self._capability
             ):
-                target = self._capability.targetCoolCapabilityId
+                await self.coordinator.set_capability_value(
+                    self._capability.targetCoolCapabilityId,
+                    str(temperature),
+                )
             else:
-                target = self._capability.targetCapabilityId
-
-            # Under the programme this starts an override, and reads back
-            # once, after every write : see docs/decisions.md.
-            if await self.coordinator.set_setpoint(target, str(temperature)):
-                self._attr_preset_mode = PRESET_OVERRIDE
+                await self.coordinator.set_capability_value(
+                    self._capability.targetCapabilityId,
+                    str(temperature),
+                )
 
             await self.coordinator.async_request_refresh()
 
@@ -627,9 +637,6 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
                 )
 
                 if preset_mode == PRESET_OVERRIDE:
-                    # The vendor app's order. See docs/decisions.md.
-                    await write(progOverrideCapabilityId, "1")
-
                     if (
                         progOverrideTimeCapabilityId
                         and progOverrideTotalTimeCapabilityId
@@ -640,6 +647,10 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
                         await write(
                             progOverrideTotalTimeCapabilityId, totalTime
                         )
+
+                    await write(
+                        progOverrideCapabilityId, "1"
+                    )
 
                 else:
                     # 159 is read-only. See docs/decisions.md.
