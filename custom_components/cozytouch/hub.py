@@ -67,6 +67,11 @@ AWAY_MODE_SWITCHES: dict[int, Mapping[str, object]] = {
 # Whether a room's absence is under way. A room has no switch of its own.
 ROOM_ABSENCE_CAPABILITY_ID = 100261
 
+# The programme, its override and the override's duration.
+PROG_CAPABILITY_ID = 184
+OVERRIDE_CAPABILITY_ID = 157
+OVERRIDE_DURATION_CAPABILITY_ID = 158
+
 # The `modelFamily` the API declares for air conditioning.
 AIR_CONDITIONING_FAMILY = "Air_Conditioning"
 
@@ -689,6 +694,30 @@ class Hub(DataUpdateCoordinator):
         """
         dev = device_of(self, deviceId)
         return dev.get("isAvailable") if dev else None
+
+    def follows_programme(self) -> bool:
+        """Whether the device runs its programme with no override on."""
+        return (
+            self.get_capability_value(PROG_CAPABILITY_ID, None) == "1"
+            and self.get_capability_value(OVERRIDE_CAPABILITY_ID, None) == "0"
+        )
+
+    async def set_setpoint(self, capabilityId: int, value: str) -> bool:
+        """Write a setpoint ; under the programme, as an override.
+
+        In the vendor app's order : the override, the setpoint, then the
+        duration. True when an override was started. See docs/decisions.md.
+        """
+        if not self.follows_programme():
+            await self.set_capability_value(capabilityId, value)
+            return False
+
+        await self.set_capability_value(OVERRIDE_CAPABILITY_ID, "1")
+        await self.set_capability_value(capabilityId, value)
+        duration = self.get_capability_value(OVERRIDE_DURATION_CAPABILITY_ID, None)
+        if duration is not None:
+            await self.set_capability_value(OVERRIDE_DURATION_CAPABILITY_ID, duration)
+        return True
 
     async def set_capability_value(self, capabilityId: int, value: str):
         """Set value for a device capability, or say why it did not land.

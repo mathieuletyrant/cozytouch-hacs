@@ -14,6 +14,9 @@ from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
 
+# The setpoints a room's thermostat writes, heating and cooling.
+ROOM_SETPOINTS = (40, 177)
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -109,9 +112,15 @@ class CozytouchAdjustmentNumber(NumberEntity, CozytouchSensor):
             value, self._attr_native_min_value, self._attr_native_max_value
         )
 
-        await self.coordinator.set_capability_value(
-            self._capability.capabilityId, self._to_api(new_value)
-        )
+        if self._capability.capabilityId in ROOM_SETPOINTS:
+            # As the thermostat does. See docs/decisions.md.
+            await self.coordinator.set_setpoint(
+                self._capability.capabilityId, self._to_api(new_value)
+            )
+        else:
+            await self.coordinator.set_capability_value(
+                self._capability.capabilityId, self._to_api(new_value)
+            )
 
         await self.coordinator.async_request_refresh()
 
