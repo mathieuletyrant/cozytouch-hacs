@@ -17,7 +17,7 @@ follows it, and shows it in its own `Absence` sensors.
 
 - Settings → Devices → `HUB` → Controls : `Absence`, `Absence Début`,
   `Absence Fin`.
-- The `cozytouch.set_away_mode` action, from an automation.
+- The `cozytouch_cloud.set_away_mode` action, from an automation.
 
 ## Driving it with run.py
 

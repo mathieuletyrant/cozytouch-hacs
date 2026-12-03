@@ -18,9 +18,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    UNIQUE_ID_PREFIX,
     PROGRAM_BLOCKS,
     PROGRAM_DAYS,
+    UNIQUE_ID_PREFIX,
     WRITABLE_PROGRAM_BLOCKS,
     period_programs,
 )
