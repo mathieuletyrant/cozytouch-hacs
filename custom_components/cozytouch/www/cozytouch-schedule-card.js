@@ -45,6 +45,9 @@ const dayNames = (language) => {
 
 const STRINGS = {
   en: { save: "Save", reload: "Reload", loading: "Loading…",
+        comfort: "Comfort", eco: "Eco",
+        noComfort: "Eco all day",
+        readOnly: "Read only: change this program from the Cozytouch app",
         writing: "Writing…", written: "Written to the device",
         add: "Add a slot", remove: "Remove this slot",
         empty: "A day keeps at least one slot",
@@ -53,6 +56,9 @@ const STRINGS = {
         heating: "Heating program", cooling: "Cooling program",
         hot_water: "Hot water program" },
   fr: { save: "Enregistrer", reload: "Recharger", loading: "Chargement…",
+        comfort: "Confort", eco: "Éco",
+        noComfort: "Éco toute la journée",
+        readOnly: "Lecture seule : modifiez ce programme dans l'app Cozytouch",
         writing: "Écriture…", written: "Écrit dans l'appareil",
         add: "Ajouter un créneau", remove: "Supprimer ce créneau",
         empty: "Une journée garde au moins un créneau",
@@ -61,6 +67,9 @@ const STRINGS = {
         heating: "Programme chauffage", cooling: "Programme refroidissement",
         hot_water: "Programme eau chaude" },
   es: { save: "Guardar", reload: "Recargar", loading: "Cargando…",
+        comfort: "Confort", eco: "Eco",
+        noComfort: "Eco todo el día",
+        readOnly: "Solo lectura: cambie este programa en la app Cozytouch",
         writing: "Escribiendo…", written: "Escrito en el dispositivo",
         add: "Añadir una franja", remove: "Eliminar esta franja",
         empty: "Un día conserva al menos una franja",
@@ -69,6 +78,9 @@ const STRINGS = {
         heating: "Programa de calefacción", cooling: "Programa de refrigeración",
         hot_water: "Programa de agua caliente" },
   de: { save: "Speichern", reload: "Neu laden", loading: "Wird geladen…",
+        comfort: "Komfort", eco: "Eco",
+        noComfort: "Den ganzen Tag Eco",
+        readOnly: "Nur lesbar: dieses Programm in der Cozytouch-App ändern",
         writing: "Wird geschrieben…", written: "Auf das Gerät geschrieben",
         add: "Zeitfenster hinzufügen", remove: "Dieses Zeitfenster entfernen",
         empty: "Ein Tag behält mindestens ein Zeitfenster",
@@ -77,6 +89,9 @@ const STRINGS = {
         heating: "Heizprogramm", cooling: "Kühlprogramm",
         hot_water: "Warmwasserprogramm" },
   it: { save: "Salva", reload: "Ricarica", loading: "Caricamento…",
+        comfort: "Comfort", eco: "Eco",
+        noComfort: "Eco tutto il giorno",
+        readOnly: "Sola lettura: modifica questo programma dall'app Cozytouch",
         writing: "Scrittura…", written: "Scritto sul dispositivo",
         add: "Aggiungi una fascia", remove: "Rimuovi questa fascia",
         empty: "Una giornata tiene almeno una fascia",
@@ -152,6 +167,10 @@ const STYLE = `
                  width: 20px; padding: 0; }
   .slot button:hover { color: rgba(0, 0, 0, .8); }
   .slot.fixed { padding-right: 8px; }
+  .slot.period { background: rgb(240, 213, 138); }
+  .slot.period .unit { padding: 0 6px; opacity: .6; }
+  .none { font-size: 12px; line-height: var(--chip-height);
+          color: var(--secondary-text-color); }
 
   .add { width: 30px; height: var(--chip-height); border-radius: var(--chip-radius);
          border: none; cursor: pointer; background: var(--fill);
@@ -264,6 +283,16 @@ export const addSlot = (slots, carried = null) => {
   ]);
 };
 
+/* A period's end in minutes, 00:00 standing for midnight at the end of the
+ * day, as the device writes it. */
+const endMinutes = (hhmm) => toMinutes(hhmm) || 24 * 60;
+
+/* Whether a minute falls in one of the day's comfort periods. */
+export const inPeriod = (periods, minute) =>
+  periods.some(
+    (period) => toMinutes(period.start) <= minute && minute < endMinutes(period.end)
+  );
+
 // The card's base in a browser, and something importable outside one : the
 // pure helpers above are held to their rules by tests/test_schedule_card.mjs,
 // which runs in node and has no DOM.
@@ -316,7 +345,10 @@ class CozytouchScheduleCard extends CardBase {
         target: { entity_id: this._config.entity },
         return_response: true,
       });
-      this._days = result.response[this._config.entity].days;
+      const answer = result.response[this._config.entity];
+      // A heat pump keeping comfort periods answers `periods`, not `days`.
+      this._periods = "periods" in answer;
+      this._days = (this._periods ? answer.periods : answer.days) || {};
     } catch (err) {
       this._status = `error|${this._say(err)}`;
     }
@@ -334,6 +366,7 @@ class CozytouchScheduleCard extends CardBase {
   }
 
   _temperaturesInUse() {
+    if (this._periods) return [];
     const seen = new Set();
     for (const slots of Object.values(this._days || {})) {
       for (const slot of slots) seen.add(slot.temperature);
@@ -427,6 +460,15 @@ class CozytouchScheduleCard extends CardBase {
     const { day, minute } = nowInWeek();
     const slots = this._days?.[day];
     if (!slots) return "";
+    if (this._periods) {
+      const comfort = inPeriod(slots, minute);
+      return `<div class="now" style="background:${
+        comfort ? "rgb(214,106,84)" : "rgb(124,165,214)"
+      }">
+        <span class="at">${toClock(minute)}</span>
+        <span>${comfort ? this._t.comfort : this._t.eco}</span>
+      </div>`;
+    }
     const temperature = inChargeAt(slots, minute, this._carriedInto(day));
     if (temperature === null) return "";
     return `<div class="now" style="background:${this._colour(temperature)}">
@@ -437,6 +479,7 @@ class CozytouchScheduleCard extends CardBase {
 
   /* What the day before `day` ends on, which holds until `day`'s first slot. */
   _carriedInto(day) {
+    if (this._periods) return null;
     const previous = this._days?.[DAYS[(DAYS.indexOf(day) + 6) % 7]];
     return previous?.length ? previous[previous.length - 1].temperature : null;
   }
@@ -447,6 +490,16 @@ class CozytouchScheduleCard extends CardBase {
 
   _week(days, kind, message) {
     const pending = this._dirty.size;
+    // The cloud refuses every write to a week of comfort periods : see
+    // docs/decisions.md, *issue #236*.
+    if (this._periods) {
+      return `
+        ${days.map((day) => this._row(day)).join("")}
+        <div class="foot">
+          <button class="action" id="reload">${this._t.reload}</button>
+          <div class="msg">${this._t.readOnly}</div>
+        </div>`;
+    }
     return `
       ${days.map((day) => this._row(day)).join("")}
       <div class="foot">
@@ -458,7 +511,27 @@ class CozytouchScheduleCard extends CardBase {
       </div>`;
   }
 
+  _periodRow(day) {
+    const chips = this._days[day]
+      .map(
+        (period) => `<div class="slot period fixed">
+          <span>${period.start}</span>
+          <span class="unit">→</span>
+          <span>${period.end}</span>
+        </div>`
+      )
+      .join("");
+
+    return `<div class="day">
+      <div class="name">${this._labels[day]}</div>
+      <div class="slots">
+        ${chips || `<div class="none">${this._t.noComfort}</div>`}
+      </div>
+    </div>`;
+  }
+
   _row(day) {
+    if (this._periods) return this._periodRow(day);
     const slots = this._days[day];
     const chips = slots
       .map((slot, index) => {
@@ -502,13 +575,11 @@ class CozytouchScheduleCard extends CardBase {
     root.querySelectorAll("input[data-field]").forEach((el) =>
       el.addEventListener("change", () => {
         const { day, index, field } = el.dataset;
-        const value = field === "time" ? el.value : Number(el.value);
+        const value = field === "temperature" ? Number(el.value) : el.value;
         // An emptied time field parses as "", which would leave the day
         // without the slot the user is still editing.
-        if (field === "time" && !value) return this._render();
-        this._apply(day, (slots) =>
-          writeSlot(slots, Number(index), { [field]: value })
-        );
+        if (field !== "temperature" && !value) return this._render();
+        this._apply(day, (slots) => writeSlot(slots, Number(index), { [field]: value }));
       })
     );
 

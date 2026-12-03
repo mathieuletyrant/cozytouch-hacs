@@ -12,6 +12,7 @@ import {
   nowInWeek,
   addSlot,
   inChargeAt,
+  inPeriod,
   writeSlot,
 } from "../custom_components/cozytouch/www/cozytouch-schedule-card.js";
 
@@ -153,4 +154,19 @@ test("the week's now is a Monday-first day and a minute of it", () => {
 test("the setpoint in charge is the last slot before the minute", () => {
   assert.equal(inChargeAt(DAY, nowInWeek(new Date(2026, 8, 14, 0, 30)).minute),
     DAY[0].temperature);
+});
+
+
+// --- comfort periods, the Alfea's program (#229) -------------------------
+
+const ALFEA_DAY = [{ start: "06:00", end: "22:00" }];
+
+test("inside a period is comfort, outside is eco", () => {
+  assert.equal(inPeriod(ALFEA_DAY, 5 * 60 + 59), false);
+  assert.equal(inPeriod(ALFEA_DAY, 6 * 60), true);
+  assert.equal(inPeriod(ALFEA_DAY, 22 * 60), false);
+});
+
+test("a period ending at 00:00 runs to midnight", () => {
+  assert.equal(inPeriod([{ start: "20:00", end: "00:00" }], 23 * 60 + 59), true);
 });

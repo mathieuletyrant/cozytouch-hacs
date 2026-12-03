@@ -1218,6 +1218,16 @@ job installed.
 
 ## `custom_components/cozytouch/select.py`
 
+### A select the device sends empty reads unknown (issue #229)
+
+An Alfea Excellia Duo AI (model 73) lists 86 and 87 in its capabilities with
+`value: null`, both dumps of #229 and #231. `int(None)` raised a `TypeError`
+the select caught only as `ValueError`, so the hot-water mode select threw on
+every poll, 47 times in 43 minutes in the reporter's log. It now reads as no
+option, as a value outside the list already did, rather than keeping the
+first option it was built with. Why the device sends the id empty is not
+known ; nothing is written to it on that account.
+
 ### The air-circulation duration is a select on the device's own grid
 
 Capability 102021 was a free number bounded 15-300, and the vendor app never
@@ -2193,6 +2203,26 @@ not worth the change on its own. Leaving it on pip also keeps a standing
 proof that the requirements install without uv, which is what a contributor
 following the README has.
 
+### A beta is a prerelease named after its issue
+
+A fix nobody here can check on hardware is better tried by the person who
+reported it before everybody gets it. Issue #237 (Sauter heaters behind a
+CozyBox, 2026-12-01) was the first : the release job took CalVer only, so
+the one way to hand the reporter a build was a release every HACS user would
+be offered.
+
+So the job also takes `YEAR.MONTH.PATCHbN`, where N is the issue the beta is
+for, and publishes it as a GitHub prerelease. HACS lists a prerelease only to
+somebody who turned on beta versions for this repository, and orders it
+below the release of the same number, so `2026.12.0` supersedes
+`2026.12.0b237`. The form is PEP 440's, as Home Assistant's own betas are,
+which is what the manifest's version is checked against.
+
+The changelog of a release starts from the last tag that is not a beta,
+otherwise a release cut after a beta would list only what came since it.
+The job can be dispatched from the pull request's branch, so a beta needs no
+merge ; the manifest on that branch has to carry its version all the same.
+
 ## `custom_components/cozytouch/hub.py`
 
 ### The poll is the account's, every 60 seconds, and a write does not wait
@@ -2444,6 +2474,24 @@ Twenty is a session's worth of pressing a button that does nothing, not a
 history ; it is in memory and starts empty at every restart. The warning is
 still logged for each one.
 
+### The dump carries every recent write, and what Atlantic answered (issue #236)
+
+"Execution ended in state 4" was all two reports could say about a refused
+write : #229's Alfea, flagged unavailable, and #236's of the same model,
+flagged available (`isAvailable: true`, 218 = 0) and refusing 103 just the
+same. The execution poll answers a whole object and only its `state` was
+read ; nobody had ever looked at the rest, so whether Atlantic says why was
+unknown.
+
+So each refusal now keeps `answer` : every answer the execution polls got,
+in order, or the body of a request that did not come back 201, cut to 2000
+characters. And the dump gains `writes`, the last twenty writes landed or
+not, the same fields plus `landed`, so one dump says whether anything at all
+reaches a device -- the question #229 took three dumps and a day to settle.
+A landed write keeps its answers too, as the baseline a refused one is read
+against. It is the answer to our own command, so nothing in it is a
+credential ; it is in memory, like the refusals, and gone at a restart.
+
 ### The diagnostics dump describes the account, not the hub that was asked
 
 Every device the setup returns is listed, whether or not somebody added it,
@@ -2682,6 +2730,98 @@ Kept so one vocabulary covers all three blocks. `capability.py` calls 203-209
 the zone 2 program outside air conditioners, which is the same unresolved naming
 `set_schedule` carries ; the program exists in both cool and heat, so nothing
 here decides it either.
+
+### The Alfea's program is a week of comfort periods (issue #229)
+
+An Alfea Excellia Duo AI (model 73, productId 2) reports no setpoint block at
+196 or 100320, so it got no calendar and `get_schedule` refused it. Its program
+is elsewhere, in the shape the catalogue describes for 101-104
+(`ROOM<n>_WeekProgrammingTimeSlot_<Heating|Cooling>`, "[0..6] of {Plage1,
+Plage2, Plage3}, tPlage : {Hd, Hf}") : one capability for the whole week,
+JSON, three periods a day, an unused one 00:00 to 00:00.
+
+| id | program | zone | offered when |
+| -- | ------- | ---- | ------------ |
+| 103 | heating | 1 | 176 reads 1 |
+| 104 | cooling | 1 | 190 reads 1 |
+| 101 | heating | 2 | 189 reads 1 |
+| 102 | cooling | 2 | 191 reads 1 |
+
+The availability gates it because the dump reports all four weeks, the zone 2
+and cooling ones included, on a one-zone heating-only unit ; only 176 reads 1.
+
+**A period is comfort, the rest eco.** One reading supports it : the dump was
+taken at 18:08 local, inside 06:00-22:00, and reads profile 1 (`comfort`) with
+the control setpoint equal to the comfort one (58773 = 18, eco 41 = 19). So
+an event is a period, titled "Comfort", and nothing is drawn outside them.
+The title is ignored on writing : a period has no temperature.
+
+A second Alfea of the same model (#236, 2026-12-01) reads the same way the
+other way round : taken at 08:05 local, inside 06:10-09:00, with profile 1 at
+1 and the control setpoint 17 at 20, the comfort one (58773 = 20, eco 41 =
+18). It also says comfort starts before the period does : 17 moved at 05:18
+and profile 1 at 05:37 for a 06:10 start, which reads as the heat pump
+anticipating, so a period's start is when comfort is wanted, not when the
+heating changes. That unit reports 103 with 176 = 1 and 190 = 0, so it gets
+the heating calendar alone.
+
+**Our writes never land.** The catalogue says the four are writable
+(`accessType` 7), and 103 does move when the app edits it : on 2026-11-24
+#229's reporter moved Monday's end to 20:30 from the app and 103 followed
+(1795527516). Ours did not. Twice on #229 a write of 103 ended in state 4,
+with the stored string sent back changed by one end time (821 characters
+both times), and the same afternoon 86 = 1 and 184 = 0 never completed.
+That device read `isAvailable: false` and 218 = 5 since March, which looked
+like the cause, until #236's unit of the same model, reading `isAvailable:
+true` and 218 = 0, refused 103 in state 4 three times (2026-12-03) and let
+four writes of 184 run out of polls. Its owner then added the official
+`overkiz` integration with the same account, and it drives the heat pump.
+
+**The app writes the Alfea over Overkiz, not Magellan.** Read off the
+Android app, 3.35.0 build 759 (2026-12-03) :
+
+- the Alfea's devices (heat pump, zones, hot water) are all classes of the
+  app's Overkiz layer ; its Magellan layer, the one behind every other
+  device here, has no heat pump at all ;
+- a zone saves a day of its program as the Overkiz command
+  `setTimeProgramById`, sent to the device's `deviceURL`, with two
+  parameters : the program id, and the week as a string in exactly the
+  shape 103 holds (seven `{day: [three {start, end}]}`) ;
+- the id is the one `core:ActiveHeatingTimeProgramState` names
+  (`core:ActiveCoolingTimeProgramState` in cooling), and the weeks are read
+  from `core:TimeProgram1State` to `core:TimeProgram4State` ; which of them
+  103 mirrors is not known ;
+- the app's own `writecapability` sends the same body as ours, so the
+  request is not what is refused ;
+- the account carries no flag saying it has Overkiz devices. The app loads
+  both setups and a device is written where it came from ; its setup layer
+  also lists Overkiz products that can migrate to Magellan, which reads as
+  the Alfea being half-migrated : mirrored into 101-104, driven over
+  Overkiz.
+
+So 101-104 are a mirror on this device, and Magellan cannot write them.
+
+**Read-only, and not over Overkiz.** Writing through Overkiz would mean a
+second plane : the JWT from `magellan/accounts/jwt` and `enduserAPI/login`
+(401 on an account with no Overkiz device, see `docs/api-surface.md`), a
+`deviceURL` matched to a Magellan `deviceId` by a rule nobody has measured,
+and a program id whose link to 101-104 is unknown, all of it unverifiable
+without an Overkiz account. The maintainer declined it (2026-12-03) :
+Overkiz is the legacy plane, and the official integration covers it. So the
+calendar takes no edits, the card shows the periods and says to change them
+from the app, `set_schedule` refuses the device and points at the app, and
+`set_periods`, which #230 had added, is gone. The 184 preset writes that
+also never land are left as they are, for lack of a decision.
+
+**A period ending at midnight** reads as running to the end of the day : the
+device's empty period is 00:00 to 00:00, so 20:00 to 00:00 can only mean
+that.
+
+`get_schedule` answers such a device with `periods` instead of `days`, a
+different key so nothing reading slots mistakes one for the other. The card
+reads which key came back ; reading `days` blind, it threw on an Alfea
+before this. The four raw sensors are named and go diagnostic, off by
+default, as the per-day sensors did once a calendar covered them.
 
 ## `custom_components/cozytouch/account.py`
 

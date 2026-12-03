@@ -114,11 +114,10 @@ def registered(hass, name):
 
 def call_with(**data):
     """A ServiceCall stand-in whose data went through the real schema."""
-    schema = (
-        services.GET_SCHEDULE_SCHEMA
-        if "slots" not in data
-        else services.SET_SCHEDULE_SCHEMA
-    )
+    if "slots" in data:
+        schema = services.SET_SCHEDULE_SCHEMA
+    else:
+        schema = services.GET_SCHEDULE_SCHEMA
     return SimpleNamespace(data=schema(data))
 
 
@@ -650,3 +649,55 @@ def test_a_triplet_program_reads_back_as_the_slots_that_were_written():
         {"time": "07:00", "temperature": 21},
         {"time": "09:00", "temperature": 17},
     ]
+
+
+# --- the comfort periods of issue #229 ------------------------------------
+
+PERIOD_WEEK = (
+    "["
+    + ",".join(
+        f'{{"{day}": [{{"start": "06:00","end": "22:00"}},{{"start": "00:00",'
+        f'"end": "00:00"}},{{"start": "00:00","end": "00:00"}}]}}'
+        for day in PROGRAM_DAYS
+    )
+    + "]"
+)
+
+
+def test_a_week_of_comfort_periods_reads_back_as_periods(monkeypatch):
+    """The Alfea holds its week in 103 ; get_schedule answers it as is."""
+    hass = make_hass(monkeypatch, FakeHub({103: PERIOD_WEEK, 176: "1"}))
+    handler = registered(hass, "get_schedule")
+
+    response = asyncio.run(
+        handler(call_with(entity_id=["climate.alfea"], program="heating"))
+    )
+
+    assert response["climate.alfea"]["periods"]["monday"] == [
+        {"start": "06:00", "end": "22:00"}
+    ]
+    assert list(response["climate.alfea"]["periods"]) == list(PROGRAM_DAYS)
+
+
+def test_set_schedule_points_a_period_program_at_the_app(monkeypatch):
+    """The cloud refuses every write to a week of periods (#236) : none is sent."""
+    hub = FakeHub({103: PERIOD_WEEK, 176: "1"})
+    hass = make_hass(monkeypatch, hub)
+    handler = registered(hass, "set_schedule")
+
+    call = call_with(
+        entity_id=["climate.alfea"],
+        program="heating",
+        days=["monday"],
+        slots=[{"time": "00:00", "temperature": 19}],
+    )
+
+    with pytest.raises(ServiceValidationError, match="from the app"):
+        asyncio.run(handler(call))
+
+    assert hub.written == []
+
+
+def test_no_service_writes_a_week_of_periods():
+    """Writing one lands nowhere (#229, #236), so nothing offers to."""
+    assert not hasattr(services, "SET_PERIODS_SCHEMA")

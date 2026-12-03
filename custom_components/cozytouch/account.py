@@ -13,6 +13,7 @@ import copy
 from datetime import UTC, datetime
 import json
 import logging
+from typing import Any
 
 from aiohttp import ClientError, ClientTimeout, ContentTypeError, FormData
 
@@ -41,6 +42,11 @@ RATE_LIMIT_BACKOFF = 300.0
 
 # How many refused writes the diagnostics dump carries. See docs/decisions.md.
 WRITE_REFUSALS_KEPT = 20
+
+# How many writes, landed or not, the dump carries, and how much of an answer
+# that is not JSON it keeps. See docs/decisions.md.
+WRITES_KEPT = 20
+ANSWER_TEXT_KEPT = 2000
 
 # What a throttling proxy puts in front of its answer, logged rather than
 # parsed. See docs/decisions.md.
@@ -113,6 +119,16 @@ SETUP_WRITABLE_FIELDS = (
 
 
 
+async def _answer_text(response) -> str | None:
+    """An answer's body as text, cut short, or None when it cannot be read."""
+    try:
+        text = await response.text()
+    except (ClientError, UnicodeDecodeError):
+        return None
+
+    return text[:ANSWER_TEXT_KEPT]
+
+
 def why(err: BaseException) -> str:
     """What to print for an exception that may carry no message.
 
@@ -154,6 +170,8 @@ class CozytouchAccount:
         self._pending_writes: dict[tuple[int, int], tuple[str, float]] = {}
         # The last writes that did not land, newest last, for the dump.
         self.write_refusals: deque[dict] = deque(maxlen=WRITE_REFUSALS_KEPT)
+        # Every recent write with what Atlantic answered, newest last.
+        self.writes: deque[dict] = deque(maxlen=WRITES_KEPT)
         # The vendor's fault table per model id, read once and kept. An empty
         # list is an answer -- most models have no table. See
         # docs/decisions.md.
@@ -745,7 +763,11 @@ class CozytouchAccount:
 
                 if response.status != 201:
                     return self._refused(
-                        deviceId, capabilityId, value, f"HTTP {response.status}"
+                        deviceId,
+                        capabilityId,
+                        value,
+                        f"HTTP {response.status}",
+                        await _answer_text(response),
                     )
 
                 executionId = await response.json()
@@ -754,9 +776,20 @@ class CozytouchAccount:
                 deviceId, capabilityId, value, f"network error: {why(err)}"
             )
 
-        if reason := await self._await_execution(executionId):
-            return self._refused(deviceId, capabilityId, value, reason)
+        reason, answer = await self._await_execution(executionId)
+        if reason:
+            return self._refused(deviceId, capabilityId, value, reason, answer)
 
+        self.writes.append(
+            {
+                "at": int(datetime.now(UTC).timestamp()),
+                "deviceId": deviceId,
+                "capabilityId": capabilityId,
+                "value": value,
+                "landed": True,
+                "answer": answer,
+            }
+        )
         self._pending_writes[(deviceId, capabilityId)] = (
             value,
             datetime.now(UTC).timestamp() + PENDING_WRITE_GRACE,
@@ -764,29 +797,45 @@ class CozytouchAccount:
         return True
 
     def _refused(
-        self, deviceId: int, capabilityId: int, value: str, reason: str
+        self,
+        deviceId: int,
+        capabilityId: int,
+        value: str,
+        reason: str,
+        answer: Any = None,
     ) -> bool:
-        """Log a write that did not land and keep it for the dump ; False."""
+        """Log a write that did not land and keep it for the dump ; False.
+
+        `answer` is what Atlantic said about it, whole : the body of a refused
+        request, or every answer the execution polls got. See
+        docs/decisions.md.
+        """
         _LOGGER.warning(
             "Writing capability %d of device %d failed: %s",
             capabilityId,
             deviceId,
             reason,
         )
-        self.write_refusals.append(
-            {
-                "at": int(datetime.now(UTC).timestamp()),
-                "deviceId": deviceId,
-                "capabilityId": capabilityId,
-                "value": value,
-                "reason": reason,
-            }
-        )
+        refusal = {
+            "at": int(datetime.now(UTC).timestamp()),
+            "deviceId": deviceId,
+            "capabilityId": capabilityId,
+            "value": value,
+            "reason": reason,
+            "answer": answer,
+        }
+        self.write_refusals.append(refusal)
+        self.writes.append({**refusal, "landed": False})
         return False
 
-    async def _await_execution(self, executionId) -> str | None:
-        """Poll one execution until it completes : None, or why it did not."""
+    async def _await_execution(self, executionId) -> tuple[str | None, Any]:
+        """Poll one execution until it completes.
+
+        Answers why it did not complete, None if it did, and every answer the
+        polls got, in order.
+        """
         nbRetry = 0
+        answers: list[Any] = []
         while True:
             try:
                 async with self._session.get(
@@ -798,13 +847,15 @@ class CozytouchAccount:
                     # hammering after a 429. See docs/decisions.md.
                     if response.status == 429:
                         self._note_rate_limited(response, "an execution poll")
-                        return "HTTP 429 polling the execution"
+                        return "HTTP 429 polling the execution", answers
 
                     try:
                         execution_data = await response.json()
+                        answers.append(execution_data)
                     except ContentTypeError:
                         self.online = False
-                        return "unreadable execution answer"
+                        answers.append(await _answer_text(response))
+                        return "unreadable execution answer", answers
 
                     execution_state = execution_data.get("state", False)
                     if execution_state == 1:
@@ -813,15 +864,21 @@ class CozytouchAccount:
                         _LOGGER.info("Execution_state in progress")
                     elif execution_state == 3:
                         _LOGGER.info("Execution_state completed")
-                        return None
+                        return None, answers
                     else:
-                        return f"execution ended in state {execution_state}"
+                        return f"execution ended in state {execution_state}", answers
             except (TimeoutError, ClientError) as err:
-                return f"network error polling the execution: {why(err)}"
+                return (
+                    f"network error polling the execution: {why(err)}",
+                    answers,
+                )
 
             nbRetry += 1
             if nbRetry > 5:
-                return f"execution not completed after {nbRetry} polls"
+                return (
+                    f"execution not completed after {nbRetry} polls",
+                    answers,
+                )
 
             await asyncio.sleep(1)
 
