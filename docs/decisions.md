@@ -1196,6 +1196,25 @@ caller, and the setpoint asks for one refresh once both writes are done.
 Choosing a preset on its own still refreshes as before.
 `tests/test_setpoint_writes.py` pins the order.
 
+### A setpoint under the programme is written in the app's order
+
+The override used to go first, as 158 rewritten to itself and then 157,
+with the setpoint after. That held on the Navizone. On a Sauter room
+behind a CozyBox (model 561, issue #237, 2026-12-02) a setpoint changed
+under the programme stayed at the new value, but no override started and
+159 never left 0. The reporter's dump, taken right after the app did the
+same thing, shows the app's order : 157 at 1, then 40, then 158 with the
+duration, about fifteen seconds in all -- and the override held, 159
+counting down from 360.
+
+So `Hub.set_setpoint` writes it that way, and both the thermostat and the
+room's setpoint number (40, 177) go through it. The number used to write
+40 alone, which the programme took back at its next slot ; it is the
+likelier of the two to have been what the reporter pressed, which is why
+it changes too. The `override` preset writes 157 then 158 for the same
+reason. Whether the Navizone takes the new order is unchecked at the time
+of writing.
+
 ### "none" and "basic" are one preset, and "none" leaves the programme
 
 Both mean manual : `none` came with activity, eco and boost, `basic` with
