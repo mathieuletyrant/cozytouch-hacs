@@ -20,6 +20,7 @@ these say.
 """
 
 import asyncio
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -88,6 +89,9 @@ class FakeResponse:
         if isinstance(self._payload, Exception):
             raise self._payload
         return self._payload
+
+    async def text(self):
+        return "" if self._payload is None else json.dumps(self._payload)
 
     async def __aenter__(self):
         return self
@@ -519,6 +523,60 @@ def test_an_execution_is_given_fifteen_seconds_to_complete(monkeypatch):
     assert account.write_refusals[-1]["reason"] == (
         "execution not completed after 15 polls"
     )
+
+
+def test_a_refusal_keeps_every_answer_the_execution_gave(monkeypatch):
+    """"state 4" alone never said why (#236) ; the answer may."""
+    account, session = connected(monkeypatch)
+    answer = {"state": 4, "id": 42, "failureType": "SOMETHING"}
+    session._answers.update(
+        {
+            "writecapability": FakeResponse(42, status=201),
+            "/magellan/executions/": FakeResponse(answer),
+        }
+    )
+
+    asyncio.run(account.write_capability(1, 103, "[]"))
+
+    [refusal] = account.write_refusals
+    assert refusal["answer"] == [answer]
+    assert account.writes[-1] == {**refusal, "landed": False}
+
+
+def test_a_refused_request_keeps_its_body(monkeypatch):
+    account, session = connected(monkeypatch)
+    session._answers["writecapability"] = FakeResponse(
+        {"error": "forbidden"}, status=403
+    )
+
+    asyncio.run(account.write_capability(1, 152, "0"))
+
+    [refusal] = account.write_refusals
+    assert refusal["reason"] == "HTTP 403"
+    assert json.loads(refusal["answer"]) == {"error": "forbidden"}
+
+
+def test_a_landed_write_is_kept_too(monkeypatch):
+    """So one dump says whether anything lands on a device, not only what fails."""
+    account, session = connected(monkeypatch)
+    session._answers.update(
+        {
+            "writecapability": FakeResponse(42, status=201),
+            "/magellan/executions/": FakeResponse({"state": 3}),
+        }
+    )
+
+    assert asyncio.run(account.write_capability(1, 184, "0")) is True
+
+    assert list(account.write_refusals) == []
+    [write] = account.writes
+    assert write["landed"] is True
+    assert write["answer"] == [{"state": 3}]
+    assert {key: write[key] for key in ("deviceId", "capabilityId", "value")} == {
+        "deviceId": 1,
+        "capabilityId": 184,
+        "value": "0",
+    }
 
 
 def test_only_the_last_refusals_are_kept(monkeypatch):

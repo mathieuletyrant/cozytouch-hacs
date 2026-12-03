@@ -27,6 +27,7 @@ from .const import (
     PROGRAM_BLOCKS,
     PROGRAM_DAYS,
     WRITABLE_PROGRAM_BLOCKS,
+    period_programs,
     stored_in,
 )
 
@@ -246,6 +247,58 @@ def parse_slots(value: str | None, capabilityId: int | None = None) -> list[dict
     return slots
 
 
+def parse_periods(value: str | None) -> dict[str, list[dict]]:
+    """Read a week of periods back, day by day, the empty ones left out.
+
+    The device stores `[{"monday": [{"start": "06:00","end": "22:00"}, ...]},
+    ...]`, three periods a day, an unused one being 00:00 to 00:00. A period
+    ending at 00:00 runs to midnight. Whatever cannot be read is dropped, so
+    one bad day does not take the week with it.
+    """
+    try:
+        entries = json.loads(value)
+    except (TypeError, ValueError):
+        return {}
+
+    if not isinstance(entries, list):
+        return {}
+
+    week: dict[str, list[dict]] = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+
+        for day, periods in entry.items():
+            if day not in PROGRAM_DAYS or not isinstance(periods, list):
+                continue
+
+            kept = []
+            for period in periods:
+                try:
+                    start = time.fromisoformat(period["start"])
+                    end = time.fromisoformat(period["end"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+
+                if start != end:
+                    kept.append({"start": f"{start:%H:%M}", "end": f"{end:%H:%M}"})
+
+            week[day] = sorted(kept, key=lambda period: period["start"])
+
+    return week
+
+
+def period_week_of(hub, program: str) -> int | None:
+    """The capability a device holds a zone 1 period program in, or None."""
+    for found, zone, week in period_programs(
+        lambda capabilityId: hub.get_capability_value(capabilityId, None)
+    ):
+        if found == program and zone == 1:
+            return week
+
+    return None
+
+
 def in_charge_at(
     slots: list[dict], moment: time, carried: float | None = None
 ) -> float | None:
@@ -395,6 +448,13 @@ def where_stored(hub, program: str) -> int | None:
 def _block_of(hub, entity_id: str, program: str) -> int:
     """Where this device stores a program, refusing one it does not hold."""
     first = where_stored(hub, program)
+    if first is None and period_week_of(hub, program) is not None:
+        raise ServiceValidationError(
+            f"{entity_id} holds its {program} program as comfort periods, "
+            "which the Cozytouch cloud lets nobody but the app write: read it "
+            "with get_schedule, change it from the app"
+        )
+
     if first is None:
         runs = " or ".join(str(candidate) for candidate in PROGRAM_BLOCKS[program])
         raise ServiceValidationError(
@@ -449,6 +509,15 @@ def async_register_services(hass: HomeAssistant) -> None:
         response: dict[str, Any] = {}
         for entity_id in call.data["entity_id"]:
             hub = _resolve_hub(hass, entity_id)
+
+            week = None if where_stored(hub, program) else period_week_of(hub, program)
+            if week is not None:
+                response[entity_id] = {
+                    "program": program,
+                    "periods": parse_periods(hub.get_capability_value(week, None)),
+                }
+                continue
+
             first = _block_of(hub, entity_id, program)
 
             days = {}

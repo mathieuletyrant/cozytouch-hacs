@@ -17,11 +17,18 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, PROGRAM_BLOCKS, WRITABLE_PROGRAM_BLOCKS
+from .const import (
+    DOMAIN,
+    PROGRAM_BLOCKS,
+    PROGRAM_DAYS,
+    WRITABLE_PROGRAM_BLOCKS,
+    period_programs,
+)
 from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub
 from .services import (
     build_matrix,
     in_charge_at,
+    parse_periods,
     parse_slots,
     slot_limit,
     stores_extended,
@@ -57,6 +64,25 @@ async def async_setup_entry(
                 for program in PROGRAM_BLOCKS
             )
             if first is not None
+        ]
+
+        # A program already held as setpoints keeps its calendar ; no device
+        # has been seen holding both shapes.
+        held = {calendar._program for calendar in calendars}
+        calendars += [
+            CozytouchPeriodCalendar(
+                coordinator=hub,
+                config_uniq_id=subentry_id,
+                program=program,
+                zone=zone,
+                week=week,
+            )
+            for program, zone, week in period_programs(
+                lambda capabilityId, hub=hub: hub.get_capability_value(
+                    capabilityId, None
+                )
+            )
+            if not (zone == 1 and program in held)
         ]
 
         if calendars:
@@ -311,6 +337,107 @@ class CozytouchProgramCalendar(CozytouchDeviceEntity, CalendarEntity):
             capabilityId, build_matrix(slots, stores_extended(self._first_capability))
         )
         await self.coordinator.async_request_refresh()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Publish the program the poll just brought back."""
+        self.async_write_ha_state()
+
+
+class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):
+    """A week of comfort periods, the program of the Alfea heat pumps, read-only.
+
+    An event is a period, when the device holds its comfort setpoint ; the
+    rest of the day is eco and shows as nothing. The cloud refuses every write
+    to it. See docs/decisions.md, *issue #229* and *issue #236*.
+    """
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+
+    def __init__(
+        self,
+        coordinator: Hub,
+        config_uniq_id: str,
+        program: str,
+        zone: int,
+        week: int,
+    ) -> None:
+        """Initialize a period calendar."""
+        super().__init__(coordinator)
+
+        self._program = program
+        self._week = week
+        self._device_uniq_id = config_uniq_id
+        # Zone 1 shares the setpoint calendars' key, so a heat pump's
+        # heating program reads the same as anybody else's.
+        key = f"{program}_program" if zone == 1 else f"{program}_program_z{zone}"
+        self._key = key
+        self._attr_translation_key = key
+        self._attr_unique_id = f"{DOMAIN}_{config_uniq_id}_{key}"
+
+    @property
+    def event(self) -> CalendarEvent | None:
+        """The comfort period running now, if one is."""
+        now = dt_util.now()
+        for event in self._events_between(
+            now - CURRENT_EVENT_WINDOW, now + CURRENT_EVENT_WINDOW
+        ):
+            if event.start <= now < event.end:
+                return event
+
+        return None
+
+    async def async_get_events(
+        self,
+        hass: HomeAssistant,
+        start_date: datetime,
+        end_date: datetime,
+    ) -> list[CalendarEvent]:
+        """Every comfort period between two dates."""
+        return self._events_between(start_date, end_date)
+
+    def _stored(self) -> dict[str, list[dict]]:
+        return parse_periods(self.coordinator.get_capability_value(self._week, None))
+
+    def _events_between(
+        self, start_date: datetime, end_date: datetime
+    ) -> list[CalendarEvent]:
+        """Expand the stored week over a range of real dates, local time."""
+        zone = dt_util.DEFAULT_TIME_ZONE
+        week = self._stored()
+        day = dt_util.as_local(start_date).date() - timedelta(days=1)
+        last = dt_util.as_local(end_date).date()
+
+        events: list[CalendarEvent] = []
+        while day <= last:
+            for period in week.get(PROGRAM_DAYS[day.weekday()], []):
+                start_time = time.fromisoformat(period["start"])
+                end_time = time.fromisoformat(period["end"])
+                start = datetime.combine(day, start_time, tzinfo=zone)
+                # 00:00 as an end is midnight, the end of the day.
+                end = datetime.combine(
+                    day + timedelta(days=1) if end_time == time(0, 0) else day,
+                    end_time,
+                    tzinfo=zone,
+                )
+
+                if end > start_date and start < end_date:
+                    events.append(
+                        CalendarEvent(
+                            start=start,
+                            end=end,
+                            summary="Comfort",
+                            uid=self._uid(day.weekday(), start_time),
+                        )
+                    )
+
+            day += timedelta(days=1)
+
+        return events
+
+    def _uid(self, weekday: int, start: time) -> str:
+        return f"{self._key}-{weekday}-{start.hour * 60 + start.minute}"
 
     @callback
     def _handle_coordinator_update(self) -> None:
