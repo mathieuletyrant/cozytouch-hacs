@@ -181,7 +181,8 @@ through only on repository paths. The `Issue attachments` workflow copies
 them, body and comments, onto the orphan `issue-attachments` branch under the
 issue's number whenever an issue or comment is posted or edited ; read them
 with `git fetch origin issue-attachments` and
-`git show FETCH_HEAD:<issue>/sources.tsv`. For an issue older than the
+`git show FETCH_HEAD:<issue>/sources.tsv` ; the issue's own text is
+`<issue>/issue.md` beside them, which is what the AI review reads. For an issue older than the
 workflow, dispatch it with the number.
 
 The `Create entities for unknown capabilities` option turns each unnamed
