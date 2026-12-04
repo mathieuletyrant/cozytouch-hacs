@@ -116,3 +116,9 @@ mathieuletyrant :
 
 Hey,
 Thanks for the report, I will check it tomorrow morning and keep you in touch :)
+
+---
+
+minimicro34 :
+
+Thanks Mathieu! I’m available to test a fix or a beta release on my three indoor units if needed. :)
