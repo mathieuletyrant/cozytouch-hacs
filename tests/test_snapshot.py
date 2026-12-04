@@ -166,12 +166,14 @@ def test_the_capability_mapping_answers_what_it_answered():
 def _digest(modelId, claimedIds):
     """Everything the chain answers for one model, as one line of the file."""
     answers = {}
+    available = set(claimedIds)
+    modelInfos = _model_infos(modelId)
     for capabilityId in claimedIds:
         infos = get_capability_infos(
-            _model_infos(modelId),
+            modelInfos,
             capabilityId,
             VALUES.get(capabilityId, "0"),
-            set(claimedIds),
+            available,
         )
         if infos:
             # modelId is the key of the line this digest goes on, and leaving

@@ -122,7 +122,6 @@ class CozytouchSensor(SensorEntity, CozytouchDeviceEntity):
 
         self._capability = capability
         self._config_title = config_title
-        self._config_uniq_id = config_uniq_id
         self._last_value: str | None = None
         self._raw_value: str | None = None
         self._device_uniq_id = config_uniq_id

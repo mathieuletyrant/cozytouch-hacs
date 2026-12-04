@@ -312,12 +312,11 @@ def in_charge_at(
     Before a day's first slot that is `carried`, the previous day's last
     setpoint : a day need not start at 00:00. See docs/decisions.md.
     """
-    held = carried
-    for slot in slots:
-        if _as_time(slot["time"]) <= moment:
-            held = slot["temperature"]
+    started = [slot for slot in slots if _as_time(slot["time"]) <= moment]
+    if not started:
+        return carried
 
-    return held
+    return max(started, key=lambda slot: _as_time(slot["time"]))["temperature"]
 
 
 def apply_period(
