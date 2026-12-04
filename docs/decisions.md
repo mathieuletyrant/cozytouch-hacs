@@ -3053,8 +3053,8 @@ renamed in the app should not keep its old `longName`.
 ### A write waits for its execution
 
 A write is not fire-and-forget : the POST answers with an execution id, and the
-state of that execution is polled — once immediately, then up to fourteen more
-times a second apart (`EXECUTION_POLLS`) — until it reports 3. Returning False means the local value must
+state of that execution is polled — once immediately, then up to fifty-nine more
+times two seconds apart (`EXECUTION_POLLS`, `EXECUTION_POLL_INTERVAL`) — until it reports 3. Returning False means the local value must
 stay as it was, and the next poll will say what actually happened.
 
 A write is attempted even while the account is backing off from a 429, unlike
@@ -3062,7 +3062,7 @@ the polls : somebody just pressed a button, and refusing to send it because a
 *reader* was throttled would be a worse answer than letting the server refuse
 it. A 429 here still arms the backoff, so the readers learn from a write's
 rejection. The execution loop is the burstiest thing the integration does — up
-to fifteen requests in fourteen seconds for one button press — so it is the
+to sixty requests in two minutes for one button press — so it is the
 likeliest place to meet the limit, and the last place to keep hammering after
 meeting it.
 
@@ -3070,19 +3070,22 @@ It used to give up after six polls, five seconds. Issue #237 (Sauter Malao
 Auto, Ipala and Asama/Alutu behind a CozyBox, 2026-12-01) had 19 of 27 writes
 reported as not carried out, about half of which were applied a few seconds
 later : the cloud there routinely confirms after the window closed. Fifteen
-polls is the maintainer's choice, not a measurement. The reporter's dump
+polls a second apart was the maintainer's first choice, not a measurement. The reporter's dump
 after a round of tests on the beta then listed twelve refusals and not one
 was a timeout : all twelve were 159 answering 403 (see *Leaving an override
 writes 157 alone*). That refusal is what made the writes before it look
-failed, so the six seconds were probably never the cause ; fifteen stays
-until a timeout is actually seen.
+failed, so the six seconds were probably never the cause.
 
-The write's POST gets `WRITE_TIMEOUT`, 60 seconds, where every other
-request keeps 30 : one timed out at 30 on issue #237 (2026-12-04, the
-157 of an override). 60 is the app's OkHttp connect and read timeout
-(3.35.0). The app also polls an execution for longer -- 60 times, two
-seconds apart -- which is left alone until a write is seen confirming
-after fifteen.
+It is now sixty polls two seconds apart, two minutes : what the Android app
+3.35.0 waits (`WriteCapabilityUseCase.awaitDoneExecution`), by the
+maintainer's call to do as the app does, for every device (2026-12-04). The
+cost is the wait before an error shows : two minutes for a write that
+really failed, four with the retry of an override step.
+
+A write's requests, its POST and its execution polls, get `WRITE_TIMEOUT`,
+60 seconds, where every other request keeps 30 : one timed out at 30 on
+issue #237 (2026-12-04, the 157 of an override). 60 is the app's OkHttp
+connect and read timeout (3.35.0).
 
 `fetch_capabilities` raises rather than returning a sentinel : the caller is a
 coordinator, and an empty list is a legitimate answer that must not read as a

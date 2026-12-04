@@ -556,10 +556,10 @@ def test_a_landed_write_is_kept_too(monkeypatch):
     }
 
 
-def test_an_execution_is_given_fifteen_seconds_to_complete(monkeypatch):
+def test_an_execution_is_given_two_minutes_to_complete(monkeypatch):
     """Issue #237 : behind a Sauter CozyBox the cloud often confirmed after the
     six seconds this used to wait, and a write that landed was reported as not
-    carried out.
+    carried out. Sixty polls two seconds apart is what the vendor app waits.
     """
     account, session = connected(monkeypatch)
     session._answers["writecapability"] = FakeResponse(42, status=201)
@@ -573,9 +573,9 @@ def test_an_execution_is_given_fifteen_seconds_to_complete(monkeypatch):
 
     assert asyncio.run(account.write_capability(1, 100, "21")) is False
 
-    assert sum(slept) == 14
+    assert slept == [2] * 59
     assert account.write_refusals[-1]["reason"] == (
-        "execution not completed after 15 polls"
+        "execution not completed after 60 polls"
     )
 
 
