@@ -1,0 +1,88 @@
+# Missing Eco mode on Atlantic Takao M2 Confort – capability 100507 suppressed (model 559)
+
+minimicro34 :
+
+### What the device is
+
+* Brand: Atlantic
+* Model: Takao M2 Confort
+* Model ID: 559
+* Gateway: CozyBox (500285)
+* Communication interface: Naviclim (875311)
+
+My installation consists of three Atlantic Takao M2 Confort indoor units of different capacities, connected to a multi-split outdoor unit. Each indoor unit has its own Naviclim interface.
+
+All three units are successfully discovered and controlled through the Cozytouch integration.
+
+### What is missing or wrong
+
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">The Eco mode available in the official Cozytouch application is not exposed in Home Assistant, whereas Powerful mode is correctly exposed.</span></p>
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">I performed a controlled test by enabling and disabling Eco mode from the official application, without changing any other settings, and downloaded diagnostics after synchronization.</span></p>
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">Comparing the two diagnostic files confirmed the following values:</span></p>
+
+Eco mode | Capability 100507
+-- | --
+Enabled | "1"
+Disabled | "0"
+
+
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">However, the diagnostics report:</span></p>
+<p style="margin: 0.0px 0.0px 0.0px 0.0px; font: 20.0px Courier; -webkit-text-stroke: #000000"><span style="font-family: 'Courier'; font-weight: normal; font-style: normal; font-size: 20.00px; font-kerning: none">"ecoModeAvailable": "False"</span></p>
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">Capability 100507 is also listed among the suppressed capabilities:</span></p>
+<p style="margin: 0.0px 0.0px 0.0px 0.0px; font: 20.0px Courier; -webkit-text-stroke: #000000"><span style="font-family: 'Courier'; font-weight: normal; font-style: normal; font-size: 20.00px; font-kerning: none">"suppressed": [172, 100507]</span></p>
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">This suppression is present on all three indoor units.</span></p>
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">The official application allows Eco mode to be enabled and disabled despite the reported availability flag.</span></p>
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">Expected behaviour: expose Eco mode as an independent Home Assistant switch, alongside the existing Powerful mode switch.</span></p>
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">Could the availability flag or suppression logic be incorrectly preventing this capability from being exposed?</span></p>
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">Reading the capability has been confirmed through diagnostics. Direct writes to capability 100507 from Home Assistant have not yet been tested.</span></p>
+<p style="margin: 0.0px 0.0px 12.0px 0.0px; font: 19.0px 'Times New Roman'; -webkit-text-stroke: #000000"><span style="font-family: 'Times New Roman'; font-weight: normal; font-style: normal; font-size: 19.00px; font-kerning: none">I am available to test a fix or a beta release.</span></p>
+<br class="Apple-interchange-newline">
+
+### What the Cozytouch app offers for it
+
+The official Cozytouch application exposes the following controls:
+
+* Operating modes: Off, Automatic, Heating, Cooling, Dry and Fan only.
+* Fan speeds: Low, Medium, High and Auto.
+* Quiet mode (QUIET).
+* Vertical airflow direction and oscillation.
+* Temperature setpoint.
+* Manual operation and native scheduling, depending on the operating mode.
+
+The Options tab exposes two separate controls:
+
+* Powerful
+* Eco
+
+Powerful is already available in Home Assistant.
+
+Eco can be enabled and disabled directly from the official application, and its state is reflected by capability 100507 in the diagnostic data.
+
+No corresponding Eco entity is currently available in Home Assistant.
+
+### Screenshots of the Cozytouch app
+
+<img width="1290" height="2796" alt="image" src="https://github.com/user-attachments/assets/a8e2c204-18c5-4c93-a1e5-4e2c0e8955b7" />
+
+<img width="1290" height="2796" alt="image" src="https://github.com/user-attachments/assets/ff77714c-84e1-44ad-a5b0-3f04e3bc2d41" />
+
+<img width="1290" height="2796" alt="image" src="https://github.com/user-attachments/assets/8a8188f8-03ec-4b8a-8cfb-38e205c66912" />
+
+
+### Diagnostics
+
+Two diagnostic files are attached to demonstrate the capability change:
+
+* Eco ON: capability 100507 = "1"
+* Eco OFF: capability 100507 = "0"
+
+Both files were captured from the same installation, after synchronization, without changing any other settings."
+       
+
+[Diagnostic_eco_on.json](https://github.com/user-attachments/files/35883639/Diagnostic_eco_on.json)
+
+[Diagnostic_eco_off.json](https://github.com/user-attachments/files/35883699/Diagnostic_eco_off.json)
+
+### Versions
+
+HA 2026.12.0, Cozytouch 2026.12.0, HAOS 18.5.rc1, Supervisor 2026.12.0
