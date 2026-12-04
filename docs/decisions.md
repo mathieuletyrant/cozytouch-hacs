@@ -1196,6 +1196,75 @@ caller, and the setpoint asks for one refresh once both writes are done.
 Choosing a preset on its own still refreshes as before.
 `tests/test_setpoint_writes.py` pins the order.
 
+### A setpoint under the programme is written in the app's order
+
+The thermostat used to start the override as 158 rewritten to itself, then
+157, with the setpoint after. That held on the Navizone. On a Sauter room
+behind a CozyBox (model 1734, issue #237, 2026-12-03) the thermostat set
+157 to 1, and the room put it back to 0 six seconds later : 159 never left
+0, and the app showed the programme with the new setpoint, no override.
+The same reporter's dump of the app doing it (model 561, 2026-12-02) shows
+157 at 1, then 40, then 158 with a duration, about fifteen seconds in all,
+and that override held with 159 counting down. A 158 written before 157,
+or written with the value it already holds, starts no countdown there.
+Whether the app's own 360 matters, against our rewrite of the current
+value, is not known.
+
+So `Hub.set_setpoint` writes it in the app's order, and both the thermostat
+and the room's setpoint number go through it. The number used to write 40
+alone, which the programme took back at its next slot ; rows 40 and 177 now
+carry the programme's ids (`_ROOM_PROGRAMME`), and the thermostat's come
+from `_wire_program` -- the hub holds none of its own. The `override`
+preset writes 157 then 158 for the same reason. Whether the Navizone takes
+the new order is unchecked at the time of writing.
+
+Each of the three is tried twice, and a second failure stops the
+sequence. The reporter's next test (2026.12.2b237, 2026-12-04) lost the
+override to one network timeout on the 157 POST : the room put 157 back
+to 0, and the next try saw it still at 1 and wrote 40 alone. The Android
+app 3.35.0 does the same three writes through `IDerogationFeature`, each
+`.retry(1)` and chained with `concatWith`, so an error past the retry
+ends the chain. Its order there is 158, 157, then the setpoint -- not the
+order its own traffic showed in the dump. No Java caller reaches that
+method, and the room screens are Flutter, whose compiled code was not
+read, so the order stays the one measured. Carrying on past a failure,
+as a preset change does, was the other option : it would write a setpoint
+into a programme that never left, which the app does not do.
+
+### "none" and "basic" are one preset, and "none" leaves the programme
+
+Both mean manual : `none` came with activity, eco and boost, `basic` with
+the programme. A heater reporting activity and a programme -- Sauter Malao
+Auto and Ipala behind a CozyBox, issue #237 -- was offered both, and neither
+worked. `none` cleared activity, eco and boost but never wrote the programme
+to 0, so the heater stayed on it ; `basic` did write it, but a programme at 0
+reads back as `none` whenever `none` is listed, so it was never shown.
+
+So `none` now writes the programme and its override to 0 as well -- and so
+does `activity`, which the beta showed doing nothing from `prog` : a
+programme at 1 reads back as `prog` whatever activity says. And
+`basic` is offered only where `none` is not -- a device with a programme and
+nothing else, which keeps its name and its `schedule_stopped` trigger. On the
+others that trigger is no longer offered ; it could not fire there anyway.
+
+### Leaving an override writes 157 alone
+
+Every preset but `override` used to write 159 (the override's remaining
+minutes) to 0 before 157. The catalogue gives 159 `accessType` 3, read and
+refresh, no write, and the Sauter rooms of issue #237 (model 560, CozyBox
+2447) answered 403 to it twelve times out of twelve on 2026-12-02, while the
+writes around it went through. The error toast came from that one refusal.
+157 at 0 is what ends the override ; 159 is the device's to count down.
+
+### A preset change writes every capability, even past a refusal
+
+A preset can take five writes, each its own execution, and the first one
+refused used to raise out of `_write_preset` with the rest unsent : a heater
+asked to leave its programme could end with activity off and the programme
+still running. So each write is attempted, the first refusal is raised once
+they all have been -- as the absence does across devices -- and the preset
+reads back from the cloud whatever happened.
+
 ### The temperatures go under the names the running release reads
 
 Home Assistant 2026.11 moved the climate temperatures to `native_*` names :
@@ -2215,7 +2284,10 @@ So the job also takes `YEAR.MONTH.PATCHbN`, where N is the issue the beta is
 for, and publishes it as a GitHub prerelease. HACS lists a prerelease only to
 somebody who turned on beta versions for this repository, and orders it
 below the release of the same number, so `2026.12.0` supersedes
-`2026.12.0b237`. The form is PEP 440's, as Home Assistant's own betas are,
+`2026.12.0b237`. A second beta for the same issue moves the patch on
+(`2026.12.1b237`) rather than take another issue's number, and the release
+that follows has to be at least that patch, or HACS shows it as older to
+whoever ran the beta. The form is PEP 440's, as Home Assistant's own betas are,
 which is what the manifest's version is checked against.
 
 The changelog of a release starts from the last tag that is not a beta,
@@ -2981,8 +3053,8 @@ renamed in the app should not keep its old `longName`.
 ### A write waits for its execution
 
 A write is not fire-and-forget : the POST answers with an execution id, and the
-state of that execution is polled — once immediately, then up to five more times
-a second apart — until it reports 3. Returning False means the local value must
+state of that execution is polled — once immediately, then up to fifty-nine more
+times two seconds apart (`EXECUTION_POLLS`, `EXECUTION_POLL_INTERVAL`) — until it reports 3. Returning False means the local value must
 stay as it was, and the next poll will say what actually happened.
 
 A write is attempted even while the account is backing off from a 429, unlike
@@ -2990,8 +3062,30 @@ the polls : somebody just pressed a button, and refusing to send it because a
 *reader* was throttled would be a worse answer than letting the server refuse
 it. A 429 here still arms the backoff, so the readers learn from a write's
 rejection. The execution loop is the burstiest thing the integration does — up
-to six requests in five seconds for one button press — so it is the likeliest
-place to meet the limit, and the last place to keep hammering after meeting it.
+to sixty requests in two minutes for one button press — so it is the
+likeliest place to meet the limit, and the last place to keep hammering after
+meeting it.
+
+It used to give up after six polls, five seconds. Issue #237 (Sauter Malao
+Auto, Ipala and Asama/Alutu behind a CozyBox, 2026-12-01) had 19 of 27 writes
+reported as not carried out, about half of which were applied a few seconds
+later : the cloud there routinely confirms after the window closed. Fifteen
+polls a second apart was the maintainer's first choice, not a measurement. The reporter's dump
+after a round of tests on the beta then listed twelve refusals and not one
+was a timeout : all twelve were 159 answering 403 (see *Leaving an override
+writes 157 alone*). That refusal is what made the writes before it look
+failed, so the six seconds were probably never the cause.
+
+It is now sixty polls two seconds apart, two minutes : what the Android app
+3.35.0 waits (`WriteCapabilityUseCase.awaitDoneExecution`), by the
+maintainer's call to do as the app does, for every device (2026-12-04). The
+cost is the wait before an error shows : two minutes for a write that
+really failed, four with the retry of an override step.
+
+A write's requests, its POST and its execution polls, get `WRITE_TIMEOUT`,
+60 seconds, where every other request keeps 30 : one timed out at 30 on
+issue #237 (2026-12-04, the 157 of an override). 60 is the app's OkHttp
+connect and read timeout (3.35.0).
 
 `fetch_capabilities` raises rather than returning a sentinel : the caller is a
 coordinator, and an empty list is a legitimate answer that must not read as a

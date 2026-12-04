@@ -264,7 +264,9 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
             self._attr_preset_modes.append(PRESET_BOOST)
 
         if "progCapabilityId" in self._capability:
-            self._attr_preset_modes.append(PRESET_BASIC)
+            # One way back to manual. See docs/decisions.md.
+            if PRESET_NONE not in self._attr_preset_modes:
+                self._attr_preset_modes.append(PRESET_BASIC)
             self._attr_preset_modes.append(PRESET_PROG)
 
             if "progOverrideCapabilityId" in self._capability:
@@ -489,30 +491,22 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
         """Set new target temperature."""
         temperature = kwargs.get("temperature")
         if temperature is not None:
-            # If we are in "Prog mode", we need to switch to override before
-            # changing the temperature. Read back once, after both writes :
-            # see docs/decisions.md.
-            if (
-                hasattr(self, "_attr_preset_mode")
-                and self._attr_preset_mode == PRESET_PROG
-            ):
-                await self._write_preset(PRESET_OVERRIDE)
-
             if (
                 self._attr_hvac_mode in (
                     HVACMode.COOL,
                     HVACMode.DRY )
                 and "targetCoolCapabilityId" in self._capability
             ):
-                await self.coordinator.set_capability_value(
-                    self._capability.targetCoolCapabilityId,
-                    str(temperature),
-                )
+                target = self._capability.targetCoolCapabilityId
             else:
-                await self.coordinator.set_capability_value(
-                    self._capability.targetCapabilityId,
-                    str(temperature),
-                )
+                target = self._capability.targetCapabilityId
+
+            # Under the programme this starts an override, and reads back
+            # once, after every write : see docs/decisions.md.
+            if await self.coordinator.set_setpoint(
+                self._capability, target, str(temperature)
+            ):
+                self._attr_preset_mode = PRESET_OVERRIDE
 
             await self.coordinator.async_request_refresh()
 
@@ -572,11 +566,25 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
         if preset_mode == PRESET_AWAY:
             return
 
-        await self._write_preset(preset_mode)
-        await self.coordinator.async_request_refresh()
+        try:
+            await self._write_preset(preset_mode)
+        finally:
+            await self.coordinator.async_request_refresh()
 
     async def _write_preset(self, preset_mode):
-        """Write a preset, leaving the read-back to the caller."""
+        """Write a preset, leaving the read-back to the caller.
+
+        Every write is attempted even after one is refused, and the first
+        refusal is raised once they all have been. See docs/decisions.md.
+        """
+        refusals: list[HomeAssistantError] = []
+
+        async def write(capabilityId, value):
+            try:
+                await self.coordinator.set_capability_value(capabilityId, value)
+            except HomeAssistantError as err:
+                refusals.append(err)
+
         activityCapabilityId = self._capability.get("activityCapabilityId", None)
         ecoCapabilityId = self._capability.get("ecoCapabilityId", None)
         boostCapabilityId = self._capability.get("boostCapabilityId", None)
@@ -587,30 +595,30 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
 
         if activityCapabilityId:
             if preset_mode == PRESET_ACTIVITY:
-                await self.coordinator.set_capability_value(activityCapabilityId, "1")
+                await write(activityCapabilityId, "1")
             elif preset_mode == PRESET_NONE:
-                await self.coordinator.set_capability_value(activityCapabilityId, "0")
+                await write(activityCapabilityId, "0")
 
         if ecoCapabilityId:
             if preset_mode == PRESET_ECO:
-                await self.coordinator.set_capability_value(ecoCapabilityId, "1")
+                await write(ecoCapabilityId, "1")
             elif preset_mode in (PRESET_ACTIVITY, PRESET_NONE):
-                await self.coordinator.set_capability_value(ecoCapabilityId, "0")
+                await write(ecoCapabilityId, "0")
                 # NOTE: PRESET_BOOST mode automatically disable PRESET_ECO mode
 
         if boostCapabilityId:
             if preset_mode == PRESET_BOOST:
-                await self.coordinator.set_capability_value(boostCapabilityId, "1")
+                await write(boostCapabilityId, "1")
             elif preset_mode in (PRESET_ACTIVITY, PRESET_NONE):
-                await self.coordinator.set_capability_value(boostCapabilityId, "0")
+                await write(boostCapabilityId, "0")
                 # NOTE: PRESET_ECO mode automatically disable PRESET_BOOST mode
 
         if progCapabilityId:
-            if preset_mode == PRESET_BASIC:
-                await self.coordinator.set_capability_value(progCapabilityId, "0")
+            if preset_mode in (PRESET_BASIC, PRESET_NONE, PRESET_ACTIVITY):
+                await write(progCapabilityId, "0")
 
             elif preset_mode == PRESET_PROG:
-                await self.coordinator.set_capability_value(progCapabilityId, "1")
+                await write(progCapabilityId, "1")
 
             if progOverrideCapabilityId:
                 progOverrideTimeCapabilityId = self._capability.get(
@@ -621,6 +629,9 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
                 )
 
                 if preset_mode == PRESET_OVERRIDE:
+                    # The vendor app's order. See docs/decisions.md.
+                    await write(progOverrideCapabilityId, "1")
+
                     if (
                         progOverrideTimeCapabilityId
                         and progOverrideTotalTimeCapabilityId
@@ -628,21 +639,13 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
                         totalTime = self.coordinator.get_capability_value(
                             progOverrideTotalTimeCapabilityId
                         )
-                        await self.coordinator.set_capability_value(
+                        await write(
                             progOverrideTotalTimeCapabilityId, totalTime
                         )
 
-                    await self.coordinator.set_capability_value(
-                        progOverrideCapabilityId, "1"
-                    )
-
                 else:
-                    if progOverrideTimeCapabilityId:
-                        await self.coordinator.set_capability_value(
-                            progOverrideTimeCapabilityId, "0"
-                        )
-
-                    await self.coordinator.set_capability_value(
-                        progOverrideCapabilityId, "0"
-                    )
+                    # 159 is read-only. See docs/decisions.md.
+                    await write(progOverrideCapabilityId, "0")
+        if refusals:
+            raise refusals[0]
         self._attr_preset_mode = preset_mode
