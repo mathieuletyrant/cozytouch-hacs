@@ -197,3 +197,19 @@ cap 158 was never written
 Result: 22 °C applied in PROG, but no override (remaining time 0, no hand/timer in the app). So the order is now right, but after the 157 timeout the sequence goes on too late and skips 158. Maybe retry 157 on timeout, and keep the three writes close together as the app does (~15 s)?
 
 [config_entry-cozytouch-01M76GYP52NT3F905WGX2MZ5YD (1).json](https://github.com/user-attachments/files/35884130/config_entry-cozytouch-01M76GYP52NT3F905WGX2MZ5YD.1.json)
+
+---
+
+mathieuletyrant :
+
+Just released 2026.12.3b237.
+
+I went through the official app's code and aligned the integration with how it does things. When you change the setpoint while the room is on its programme:
+
+1. it turns the override on (157),
+2. writes the new setpoint,
+3. writes the override duration (158).
+
+Each step is tried twice before giving up, and a write now gets up to 2 minutes to be confirmed, same as the app (it was 15 s before, which is likely why your 157 timed out).
+
+Could you give it a try and tell me if the override holds this time? Thanks!
