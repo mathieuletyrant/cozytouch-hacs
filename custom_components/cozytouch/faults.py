@@ -42,7 +42,7 @@ def active_rows(raw: str | None) -> list[list[int]] | None:
     try:
         matrix = json.loads(raw)
         rows = [[int(field) for field in row] for row in matrix]
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, OverflowError):
         return None
 
     active: list[list[int]] = []

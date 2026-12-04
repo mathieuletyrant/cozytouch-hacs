@@ -18,3 +18,4 @@ homeassistant==2025.12.0
 pycares<5
 
 pytest==9.1.1
+hypothesis==6.170.28

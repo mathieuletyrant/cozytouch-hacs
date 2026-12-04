@@ -230,7 +230,7 @@ def as_epoch(value) -> int | None:
     """
     try:
         epoch = int(float(value))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
     return epoch if epoch > 0 else None
