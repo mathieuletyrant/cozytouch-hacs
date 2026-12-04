@@ -32,16 +32,19 @@ _LOGGER = logging.getLogger(__name__)
 # will stall a poll forever, blocking every subsequent one.
 REQUEST_TIMEOUT = ClientTimeout(total=30)
 
-# The write's own POST waits longer. See docs/decisions.md.
+# A write's requests, its POST and its execution polls, wait longer. See
+# docs/decisions.md.
 WRITE_TIMEOUT = ClientTimeout(total=60)
 
 # How long a confirmed write outranks the setup view, in seconds. The lag
 # between the two is not documented anywhere; see docs/decisions.md.
 PENDING_WRITE_GRACE = 60.0
 
-# How many times an execution is polled, a second apart, before a write is
-# counted as not carried out. See docs/decisions.md.
-EXECUTION_POLLS = 15
+# How many times an execution is polled, and how many seconds apart, before a
+# write is counted as not carried out : the vendor app's two minutes. See
+# docs/decisions.md.
+EXECUTION_POLLS = 60
+EXECUTION_POLL_INTERVAL = 2
 
 # How long to stop asking after a 429 that does not say. A guess, deliberately
 # long -- see docs/decisions.md.
@@ -843,7 +846,7 @@ class CozytouchAccount:
                 async with self._session.get(
                     COZYTOUCH_ATLANTIC_API + "/magellan/executions/" + str(executionId),
                     headers=self._headers(),
-                    timeout=REQUEST_TIMEOUT,
+                    timeout=WRITE_TIMEOUT,
                 ) as response:
                     # The burstiest loop here, so the last place to keep
                     # hammering after a 429. See docs/decisions.md.
@@ -882,7 +885,7 @@ class CozytouchAccount:
                     answers,
                 )
 
-            await asyncio.sleep(1)
+            await asyncio.sleep(EXECUTION_POLL_INTERVAL)
 
     async def set_absence(self, timestampStart, timestampEnd) -> bool:
         """PUT the absence window on the setup, which is the account's."""
