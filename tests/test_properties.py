@@ -17,30 +17,30 @@ from types import SimpleNamespace
 
 from hypothesis import assume, given, strategies as st
 
-from custom_components.cozytouch import faults
-from custom_components.cozytouch.account import CozytouchAccount
-from custom_components.cozytouch.calendar import CozytouchProgramCalendar
-from custom_components.cozytouch.capability import (
+from custom_components.cozytouch_cloud import faults
+from custom_components.cozytouch_cloud.account import CozytouchAccount
+from custom_components.cozytouch_cloud.calendar import CozytouchProgramCalendar
+from custom_components.cozytouch_cloud.capability import (
     THERMOSTAT_PROG_IDS,
     describe_capability_value,
     read_setpoint,
 )
-from custom_components.cozytouch.capability_table import CAPABILITIES
-from custom_components.cozytouch.const import PROGRAM_DAYS
-from custom_components.cozytouch.hub import (
+from custom_components.cozytouch_cloud.capability_table import CAPABILITIES
+from custom_components.cozytouch_cloud.const import PROGRAM_DAYS
+from custom_components.cozytouch_cloud.hub import (
     MAX_POLL_INTERVAL,
     MIN_POLL_INTERVAL,
     as_epoch,
     poll_interval,
 )
-from custom_components.cozytouch.model import (
+from custom_components.cozytouch_cloud.model import (
     SPEED_SETS,
     declared_speeds,
     get_model_infos,
     read_mask,
 )
-from custom_components.cozytouch.sensor import decode_error_code
-from custom_components.cozytouch.services import (
+from custom_components.cozytouch_cloud.sensor import decode_error_code
+from custom_components.cozytouch_cloud.services import (
     DAY_GROUPS,
     MAX_SLOTS,
     apply_period,
