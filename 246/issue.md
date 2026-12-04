@@ -86,3 +86,26 @@ Both files were captured from the same installation, after synchronization, with
 ### Versions
 
 HA 2026.12.0, Cozytouch 2026.12.0, HAOS 18.5.rc1, Supervisor 2026.12.0
+
+---
+
+minimicro34 :
+
+Small correction after reviewing both attached diagnostic files:
+
+The filenames were accidentally swapped:
+
+* Diagnostic_eco_on.json actually contains Eco OFF (100507 = 0).
+* Diagnostic_eco_off.json actually contains Eco ON (100507 = 1).
+
+I also confirmed that my three indoor units are exposed with different room model IDs:
+
+* Living room: 557
+* Staircase: 559
+* Bedroom: 558
+
+All three have ecoModeAvailable: False and capability 100507 in the suppressed capabilities list.
+
+The controlled Eco ON/OFF test was performed on model 559. The original finding remains valid: capability 100507 reflects the Eco mode state in the official Cozytouch application.
+
+Sorry for the confusion!
