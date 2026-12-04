@@ -6,6 +6,8 @@ name: Issue attachments
 # github.com/user-attachments is not one. This copies every attachment of an
 # issue -- body and comments -- onto the `issue-attachments` branch, under
 # the issue's number, where a session reads them with a plain git fetch.
+# The issue's own text goes beside them as `issue.md`, attachments or not :
+# the AI reviewers have no network either, and read it from there.
 #
 # The branch is orphan and never merged. The files are already public on the
 # issue, so the copy exposes nothing new ; delete a folder once its issue is
@@ -51,16 +53,13 @@ jobs:
           case "$ISSUE" in ''|*[!0-9]*) echo "Not an issue number: $ISSUE"; exit 1;; esac
 
           {
-            gh api "repos/$REPO/issues/$ISSUE" --jq '.body // ""'
-            gh api --paginate "repos/$REPO/issues/$ISSUE/comments" --jq '.[].body // ""'
+            gh api "repos/$REPO/issues/$ISSUE" --jq '"# \(.title)\n\n\(.user.login) :\n\n\(.body // "")"'
+            gh api --paginate "repos/$REPO/issues/$ISSUE/comments" \
+              --jq '.[] | "\n---\n\n\(.user.login) :\n\n\(.body // "")"'
           } > "$RUNNER_TEMP/text.md"
 
           grep -oE 'https://github\.com/user-attachments/(assets|files)/[A-Za-z0-9._/-]+' "$RUNNER_TEMP/text.md" \
             | sort -u > "$RUNNER_TEMP/urls.txt" || true
-          if [ ! -s "$RUNNER_TEMP/urls.txt" ]; then
-            echo "No attachment on #$ISSUE."
-            exit 0
-          fi
 
           git init -q work
           cd work
@@ -75,6 +74,7 @@ jobs:
           fi
 
           mkdir -p "$ISSUE"
+          cp "$RUNNER_TEMP/text.md" "$ISSUE/issue.md"
           : > "$ISSUE/sources.tsv"
           while read -r url; do
             last=${url##*/}
@@ -112,6 +112,6 @@ jobs:
             echo "Nothing new for #$ISSUE."
             exit 0
           fi
-          git commit -q -m "Copy the attachments of #$ISSUE"
+          git commit -q -m "Copy #$ISSUE and its attachments"
           git push -q origin HEAD:issue-attachments
           git show --stat --format= HEAD
