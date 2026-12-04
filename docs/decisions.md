@@ -1205,10 +1205,21 @@ worked. `none` cleared activity, eco and boost but never wrote the programme
 to 0, so the heater stayed on it ; `basic` did write it, but a programme at 0
 reads back as `none` whenever `none` is listed, so it was never shown.
 
-So `none` now writes the programme and its override to 0 as well, and
+So `none` now writes the programme and its override to 0 as well -- and so
+does `activity`, which the beta showed doing nothing from `prog` : a
+programme at 1 reads back as `prog` whatever activity says. And
 `basic` is offered only where `none` is not -- a device with a programme and
 nothing else, which keeps its name and its `schedule_stopped` trigger. On the
 others that trigger is no longer offered ; it could not fire there anyway.
+
+### Leaving an override writes 157 alone
+
+Every preset but `override` used to write 159 (the override's remaining
+minutes) to 0 before 157. The catalogue gives 159 `accessType` 3, read and
+refresh, no write, and the Sauter rooms of issue #237 (model 560, CozyBox
+2447) answered 403 to it twelve times out of twelve on 2026-12-02, while the
+writes around it went through. The error toast came from that one refusal.
+157 at 0 is what ends the override ; 159 is the device's to count down.
 
 ### A preset change writes every capability, even past a refusal
 
@@ -2238,7 +2249,10 @@ So the job also takes `YEAR.MONTH.PATCHbN`, where N is the issue the beta is
 for, and publishes it as a GitHub prerelease. HACS lists a prerelease only to
 somebody who turned on beta versions for this repository, and orders it
 below the release of the same number, so `2026.12.0` supersedes
-`2026.12.0b237`. The form is PEP 440's, as Home Assistant's own betas are,
+`2026.12.0b237`. A second beta for the same issue moves the patch on
+(`2026.12.1b237`) rather than take another issue's number, and the release
+that follows has to be at least that patch, or HACS shows it as older to
+whoever ran the beta. The form is PEP 440's, as Home Assistant's own betas are,
 which is what the manifest's version is checked against.
 
 The changelog of a release starts from the last tag that is not a beta,
@@ -3021,10 +3035,12 @@ It used to give up after six polls, five seconds. Issue #237 (Sauter Malao
 Auto, Ipala and Asama/Alutu behind a CozyBox, 2026-12-01) had 19 of 27 writes
 reported as not carried out, about half of which were applied a few seconds
 later : the cloud there routinely confirms after the window closed. Fifteen
-polls is the maintainer's choice, not a measurement ; the reporter's dump,
-whose `writeRefusals` say how each one ended, is what would settle it. A
-Navizone, the only hardware this can be checked on, confirms well inside
-either window.
+polls is the maintainer's choice, not a measurement. The reporter's dump
+after a round of tests on the beta then listed twelve refusals and not one
+was a timeout : all twelve were 159 answering 403 (see *Leaving an override
+writes 157 alone*). That refusal is what made the writes before it look
+failed, so the six seconds were probably never the cause ; fifteen stays
+until a timeout is actually seen.
 
 `fetch_capabilities` raises rather than returning a sentinel : the caller is a
 coordinator, and an empty list is a legitimate answer that must not read as a

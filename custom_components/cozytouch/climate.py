@@ -622,7 +622,7 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
                 # NOTE: PRESET_ECO mode automatically disable PRESET_BOOST mode
 
         if progCapabilityId:
-            if preset_mode in (PRESET_BASIC, PRESET_NONE):
+            if preset_mode in (PRESET_BASIC, PRESET_NONE, PRESET_ACTIVITY):
                 await write(progCapabilityId, "0")
 
             elif preset_mode == PRESET_PROG:
@@ -653,14 +653,8 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
                     )
 
                 else:
-                    if progOverrideTimeCapabilityId:
-                        await write(
-                            progOverrideTimeCapabilityId, "0"
-                        )
-
-                    await write(
-                        progOverrideCapabilityId, "0"
-                    )
+                    # 159 is read-only. See docs/decisions.md.
+                    await write(progOverrideCapabilityId, "0")
         if refusals:
             raise refusals[0]
         self._attr_preset_mode = preset_mode
