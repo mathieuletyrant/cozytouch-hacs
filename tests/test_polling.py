@@ -556,6 +556,29 @@ def test_a_landed_write_is_kept_too(monkeypatch):
     }
 
 
+def test_an_execution_is_given_fifteen_seconds_to_complete(monkeypatch):
+    """Issue #237 : behind a Sauter CozyBox the cloud often confirmed after the
+    six seconds this used to wait, and a write that landed was reported as not
+    carried out.
+    """
+    account, session = connected(monkeypatch)
+    session._answers["writecapability"] = FakeResponse(42, status=201)
+    session._answers["/magellan/executions/"] = FakeResponse({"state": 2})
+    slept = []
+
+    async def sleep(seconds):
+        slept.append(seconds)
+
+    monkeypatch.setattr(account_module.asyncio, "sleep", sleep)
+
+    assert asyncio.run(account.write_capability(1, 100, "21")) is False
+
+    assert sum(slept) == 14
+    assert account.write_refusals[-1]["reason"] == (
+        "execution not completed after 15 polls"
+    )
+
+
 def test_only_the_last_refusals_are_kept(monkeypatch):
     account, session = connected(monkeypatch)
     session._answers["writecapability"] = FakeResponse(None, status=500)

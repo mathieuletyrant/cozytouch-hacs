@@ -14,14 +14,18 @@ import asyncio
 from functools import partial
 from types import SimpleNamespace
 
+import pytest
+
 from custom_components.cozytouch.climate import (
+    PRESET_ACTIVITY,
     PRESET_BASIC,
     PRESET_OVERRIDE,
     PRESET_PROG,
     CozytouchClimate,
 )
 from custom_components.cozytouch.infos import CapabilityInfos
-from homeassistant.components.climate import HVACMode
+from homeassistant.components.climate import PRESET_NONE, ClimateEntityFeature, HVACMode
+from homeassistant.exceptions import HomeAssistantError
 
 PROG = {
     "capabilityId": 7,
@@ -108,4 +112,76 @@ def test_back_to_the_programme_clears_the_override():
     run(CozytouchClimate.async_set_preset_mode(fake, PRESET_PROG))
 
     assert writes == [(50, "1"), (52, "0"), (51, "0"), "refresh"]
+    assert fake._attr_preset_mode == PRESET_PROG
+
+
+# --- back to manual, on a heater with presence detection and a programme ---
+#
+# Issue #237 : a Sauter Malao or Ipala behind a CozyBox reports activity (184)
+# and a programme. It was offered both "none" and "basic" ; "none" left the
+# programme running, and "basic" could never be shown.
+
+ACTIVITY_AND_PROG = PROG | {"activityCapabilityId": 60}
+
+
+def configured(capabilities):
+    capability = CapabilityInfos()
+    for key, value in capabilities.items():
+        capability[key] = value
+    fake = SimpleNamespace(
+        _capability=capability,
+        _attr_supported_features=ClimateEntityFeature(0),
+        coordinator=SimpleNamespace(reports_absence=lambda: False),
+    )
+    CozytouchClimate._configure_presets(fake)
+    return fake
+
+
+def test_a_heater_with_activity_gets_one_way_back_to_manual():
+    fake = configured(ACTIVITY_AND_PROG)
+
+    assert fake._attr_preset_modes == [
+        PRESET_NONE,
+        PRESET_ACTIVITY,
+        PRESET_PROG,
+        PRESET_OVERRIDE,
+    ]
+
+
+def test_a_programme_alone_still_leaves_it_through_basic():
+    fake = configured(PROG)
+
+    assert fake._attr_preset_modes == [PRESET_BASIC, PRESET_PROG, PRESET_OVERRIDE]
+    assert fake._attr_preset_mode == PRESET_BASIC
+
+
+def test_none_leaves_the_programme_and_its_override():
+    fake, writes = climate(PRESET_PROG)
+    fake._capability.activityCapabilityId = 60
+
+    run(CozytouchClimate.async_set_preset_mode(fake, PRESET_NONE))
+
+    assert writes == [(60, "0"), (50, "0"), (52, "0"), (51, "0"), "refresh"]
+    assert fake._attr_preset_mode == PRESET_NONE
+
+
+def test_a_refused_write_does_not_cut_the_preset_short():
+    """Each write is its own execution ; one the cloud is slow to confirm used
+    to abort the rest, leaving the heater half way between two presets.
+    """
+    fake, writes = climate(PRESET_PROG)
+    fake._capability.activityCapabilityId = 60
+    record = fake.coordinator.set_capability_value
+
+    async def refuse_the_first(capabilityId, value):
+        await record(capabilityId, value)
+        if capabilityId == 60:
+            raise HomeAssistantError("not carried out")
+
+    fake.coordinator.set_capability_value = refuse_the_first
+
+    with pytest.raises(HomeAssistantError, match="not carried out"):
+        run(CozytouchClimate.async_set_preset_mode(fake, PRESET_NONE))
+
+    assert writes == [(60, "0"), (50, "0"), (52, "0"), (51, "0"), "refresh"]
     assert fake._attr_preset_mode == PRESET_PROG

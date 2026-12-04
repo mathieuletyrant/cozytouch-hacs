@@ -36,6 +36,10 @@ REQUEST_TIMEOUT = ClientTimeout(total=30)
 # between the two is not documented anywhere; see docs/decisions.md.
 PENDING_WRITE_GRACE = 60.0
 
+# How many times an execution is polled, a second apart, before a write is
+# counted as not carried out. See docs/decisions.md.
+EXECUTION_POLLS = 15
+
 # How long to stop asking after a 429 that does not say. A guess, deliberately
 # long -- see docs/decisions.md.
 RATE_LIMIT_BACKOFF = 300.0
@@ -869,7 +873,7 @@ class CozytouchAccount:
                 )
 
             nbRetry += 1
-            if nbRetry > 5:
+            if nbRetry >= EXECUTION_POLLS:
                 return (
                     f"execution not completed after {nbRetry} polls",
                     answers,
