@@ -690,8 +690,8 @@ class Hub(DataUpdateCoordinator):
         """Write a setpoint ; under the programme, as an override.
 
         The programme's ids are the entity's own. In the vendor app's order :
-        the override, the setpoint, then the duration. True when an override
-        was started. See docs/decisions.md.
+        the override, the setpoint, then the duration, each tried twice. True
+        when an override was started. See docs/decisions.md.
         """
         progId = capability.get("progCapabilityId")
         overrideId = capability.get("progOverrideCapabilityId")
@@ -704,13 +704,20 @@ class Hub(DataUpdateCoordinator):
             await self.set_capability_value(setpointId, value)
             return False
 
-        await self.set_capability_value(overrideId, "1")
-        await self.set_capability_value(setpointId, value)
+        await self._write_twice(overrideId, "1")
+        await self._write_twice(setpointId, value)
         if (durationId := capability.get("progOverrideTotalTimeCapabilityId")) and (
             duration := self.get_capability_value(durationId, None)
         ) is not None:
-            await self.set_capability_value(durationId, duration)
+            await self._write_twice(durationId, duration)
         return True
+
+    async def _write_twice(self, capabilityId: int, value: str):
+        """Write once more before giving up, as the app does. See docs/decisions.md."""
+        try:
+            await self.set_capability_value(capabilityId, value)
+        except HomeAssistantError:
+            await self.set_capability_value(capabilityId, value)
 
     async def set_capability_value(self, capabilityId: int, value: str):
         """Set value for a device capability, or say why it did not land.

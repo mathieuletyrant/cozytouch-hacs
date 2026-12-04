@@ -67,6 +67,7 @@ def climate(preset, hvac_mode=HVACMode.COOL):
         ),
     )
     coordinator.set_setpoint = partial(Hub.set_setpoint, coordinator)
+    coordinator._write_twice = partial(Hub._write_twice, coordinator)
 
     fake = SimpleNamespace(
         _capability=capability,
@@ -93,6 +94,47 @@ def test_a_setpoint_under_the_programme_overrides_it_then_reads_back_once():
     # The vendor app's order (#237) : override, setpoint, duration.
     assert writes == [(51, "1"), (41, "23.0"), (53, "60"), "refresh"]
     assert fake._attr_preset_mode == PRESET_OVERRIDE
+
+
+def refusing(fake, writes, times):
+    """Refuse the override (51) the first `times` times it is written."""
+    record = fake.coordinator.set_capability_value
+    left = [times]
+
+    async def refuse(capabilityId, value):
+        await record(capabilityId, value)
+        if capabilityId == 51 and left[0]:
+            left[0] -= 1
+            raise HomeAssistantError("not carried out")
+
+    fake.coordinator.set_capability_value = refuse
+
+
+def test_an_override_write_that_fails_once_is_written_again():
+    """The 157 POST timed out once on the #237 Sauter room and the whole
+    override was lost. The app writes each step a second time (3.35.0,
+    `IDerogationFeature`).
+    """
+    fake, writes = climate(PRESET_PROG)
+    refusing(fake, writes, 1)
+
+    run(CozytouchClimate.async_set_temperature(fake, temperature=23.0))
+
+    assert writes == [(51, "1"), (51, "1"), (41, "23.0"), (53, "60"), "refresh"]
+    assert fake._attr_preset_mode == PRESET_OVERRIDE
+
+
+def test_an_override_write_that_fails_twice_stops_the_sequence():
+    """As in the app : past the second try, the setpoint and duration are
+    not written over a programme that never left.
+    """
+    fake, writes = climate(PRESET_PROG)
+    refusing(fake, writes, 2)
+
+    with pytest.raises(HomeAssistantError, match="not carried out"):
+        run(CozytouchClimate.async_set_temperature(fake, temperature=23.0))
+
+    assert writes == [(51, "1"), (51, "1")]
 
 
 def test_a_setpoint_already_overriding_writes_the_setpoint_alone():

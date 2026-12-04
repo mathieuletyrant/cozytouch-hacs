@@ -47,6 +47,7 @@ class FakeHub:
         self.refreshes += 1
 
     set_setpoint = Hub.set_setpoint
+    _write_twice = Hub._write_twice
 
 
 def build(cls, hub, **capability_fields):

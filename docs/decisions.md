@@ -1218,6 +1218,19 @@ from `_wire_program` -- the hub holds none of its own. The `override`
 preset writes 157 then 158 for the same reason. Whether the Navizone takes
 the new order is unchecked at the time of writing.
 
+Each of the three is tried twice, and a second failure stops the
+sequence. The reporter's next test (2026.12.2b237, 2026-12-04) lost the
+override to one network timeout on the 157 POST : the room put 157 back
+to 0, and the next try saw it still at 1 and wrote 40 alone. The Android
+app 3.35.0 does the same three writes through `IDerogationFeature`, each
+`.retry(1)` and chained with `concatWith`, so an error past the retry
+ends the chain. Its order there is 158, 157, then the setpoint -- not the
+order its own traffic showed in the dump. No Java caller reaches that
+method, and the room screens are Flutter, whose compiled code was not
+read, so the order stays the one measured. Carrying on past a failure,
+as a preset change does, was the other option : it would write a setpoint
+into a programme that never left, which the app does not do.
+
 ### "none" and "basic" are one preset, and "none" leaves the programme
 
 Both mean manual : `none` came with activity, eco and boost, `basic` with
@@ -3063,6 +3076,13 @@ was a timeout : all twelve were 159 answering 403 (see *Leaving an override
 writes 157 alone*). That refusal is what made the writes before it look
 failed, so the six seconds were probably never the cause ; fifteen stays
 until a timeout is actually seen.
+
+The write's POST gets `WRITE_TIMEOUT`, 60 seconds, where every other
+request keeps 30 : one timed out at 30 on issue #237 (2026-12-04, the
+157 of an override). 60 is the app's OkHttp connect and read timeout
+(3.35.0). The app also polls an execution for longer -- 60 times, two
+seconds apart -- which is left alone until a write is seen confirming
+after fifteen.
 
 `fetch_capabilities` raises rather than returning a sentinel : the caller is a
 coordinator, and an empty list is a legitimate answer that must not read as a
