@@ -109,3 +109,10 @@ All three have ecoModeAvailable: False and capability 100507 in the suppressed c
 The controlled Eco ON/OFF test was performed on model 559. The original finding remains valid: capability 100507 reflects the Eco mode state in the official Cozytouch application.
 
 Sorry for the confusion!
+
+---
+
+mathieuletyrant :
+
+Hey,
+Thanks for the report, I will check it tomorrow morning and keep you in touch :)
