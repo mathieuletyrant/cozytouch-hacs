@@ -13,7 +13,7 @@ and are worth reading before a change rather than after :
 | Document | What it answers |
 | -------- | --------------- |
 | `docs/architecture.md` | How a capability id becomes an entity, what the account owns and what the Hub owns, which invariants hold, and the rough edges that are real and inherited. |
-| `docs/api-surface.md` | What the API does and does not expose. Read it before probing anything : ~90 paths are already ruled out, and there is no capability catalogue to fetch. |
+| `docs/api-surface.md` | What the API does and does not expose. Read it before probing anything : ~90 paths are already ruled out. |
 | `docs/decisions.md` | Why a setting is the value it is — which run was measured, what was tried and dropped. This is where the reasoning lives that used to sit in comment blocks above the setting. |
 | `docs/research/` | How the vendor apps were read and may be read again (`methods.md`), and how to rebuild the capture corpus (`corpus.md`). |
 | `MEMORY.md` | What past sessions settled, rejected or parked — one line each. Imported below, so it is always loaded ; update it when a finding is overturned. |
@@ -72,7 +72,7 @@ camelCase locals mirror the field names the Atlantic API itself uses, and
 Do not "fix" code to satisfy a rule the config deliberately drops.
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
-`model.py`, `capability.py` — as `pyproject.toml` scopes it ; CI runs it in
+`model.py`, `capability.py`, `capability_table.py` — as `pyproject.toml` scopes it ; CI runs it in
 the pinned test venv (`.venv/bin/pyright`), and the scope's reasons are in
 `docs/decisions.md`.
 
@@ -101,8 +101,8 @@ The rules the docstrings do not repeat :
   the same commit.
 - `tests/test_floor.py` is how the supported HA floor is found : run it, do not
   read a changelog.
-- `tests/test_capability.py` walks `range(1, 2500)` ; a model id outside it
-  needs the range widened.
+- `tests/test_snapshot.py`'s `MODEL_ID_RANGE` is the span the tables are
+  walked over ; `tests/test_repo_rules.py` fails when the catalogue outgrows it.
 - `tests/test_polling.py`'s `FakeSession` is a deliberate copy of
   `tests/test_reauth.py`'s. Do not merge them.
 
@@ -147,7 +147,7 @@ always the other half : **what the capabilities mean**.
    where the unit is actually known.
 2. Translations — a new capability name needs an entry in **every** one of
    `strings.json` and the files under `translations/` (en, fr, es, de, it),
-   kept in the alphabetical order and column alignment already in the file.
+   at the same place in every file (`tests/test_repo_rules.py` checks the order).
    The tests glob that directory, so a language added later is held to the
    same completeness without anyone editing them.
 3. Tests — the snapshots regenerated in the same commit
