@@ -37,6 +37,22 @@ A finding that matches one of these is dropped.
 
 A security finding stays a finding even when an earlier reply waved the same class away.
 
+## Nothing for one device
+
+A change works for the whole family, never for the one device that was reported. `docs/architecture.md` "Where the
+boundaries are" and `CLAUDE.md` "Answering a device report" are the rule; each of these in a diff is a finding:
+
+- A branch, a table key or a default keyed on a model id (`if modelId == 1505`, a dict of model ids), or on a device's
+  name or serial. A device is typed from its `productId`, its parent's `productId` or its `modelFamily`.
+- A value hardcoded from one user's capture where the device reports it: a range, a step, a list of modes, a unit.
+  Read the capability that declares it.
+- A shared default of `capability_table.py` changed to fit one device. The difference goes on the row (`absent_on`,
+  `needs_flag`, `per_type`), or in the chain of `capability.py` when the row cannot decide.
+- A new `OVERRIDES` entry without the measured difference between what the device declares and what it is, in the
+  description or in `docs/decisions.md`.
+
+Where it can, the finding names another device of the same family that the change gets wrong or leaves out.
+
 ## Comments
 
 `CLAUDE.md`'s "House style" is the rule: reasoning goes in `docs/decisions.md`, and the code keeps a one-line pointer
