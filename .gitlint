@@ -1,0 +1,18 @@
+# Commit messages: a present-tense sentence saying what changed for the user,
+# then a body that leads with why. Run by scripts/check.sh and CI.
+[general]
+regex-style-search=true
+
+# Lines a wrap cannot shorten: links, trailers, indented code, squash bullets.
+[ignore-body-lines]
+regex=(https?://|^[\w-]+: |^    |^\t|^\* )
+
+[title-max-length]
+line-length=100
+
+# No `type(scope):` prefix, no ticket number, not past tense.
+[title-match-regex]
+regex=^(?![a-z]+(\([^)]*\))?!?: )(?!.*(#\d|\b[A-Z]{2,}-\d))(?!(?!Embed|Need|Shed)\w+ed\b|Adding|Fixing|Updating|Removing|Changing)
+
+[body-max-line-length]
+line-length=76
