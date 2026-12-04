@@ -21,7 +21,11 @@ ASSIGNED = re.compile(r"self\.(_attr_\w+)\s*(?::[^=]+)?=(?!=)")
 
 def entity_classes():
     for module in pkgutil.iter_modules(package.__path__):
-        loaded = importlib.import_module(f"{package.__name__}.{module.name}")
+        try:
+            loaded = importlib.import_module(f"{package.__name__}.{module.name}")
+        except ImportError:
+            # llm.py needs homeassistant.components.llm, which the floor lacks.
+            continue
         for _, cls in inspect.getmembers(loaded, inspect.isclass):
             if cls.__module__ == loaded.__name__ and any(
                 base.__module__.startswith("homeassistant.") for base in cls.__mro__
