@@ -14,3 +14,4 @@
 # pin here and there in step.
 homeassistant==2026.11.1
 pytest==9.1.1
+hypothesis==6.170.28

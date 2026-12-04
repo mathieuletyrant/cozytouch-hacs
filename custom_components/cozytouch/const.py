@@ -9,8 +9,6 @@ COZYTOUCH_CLIENT_ID = (
     "Q3RfMUpWeVRtSUxYOEllZkE3YVVOQmpGblpVYToyRWNORHpfZHkzNDJVSnFvMlo3cFNKTnZVdjBh"
 )
 
-CONF_DUMPJSON = "dumpJSON"
-
 
 class CozytouchCapabilityVariableType(IntEnum):
     """Capabilities types."""
@@ -27,7 +25,6 @@ SWING_MODE_MIDDLE_UP = "middle_up"
 SWING_MODE_MIDDLE_DOWN = "middle_down"
 SWING_MODE_DOWN = "down"
 
-HEATING_MODE_OFF = "off"
 HEATING_MODE_MANUAL = "manual"
 HEATING_MODE_ECO_PLUS = "eco_plus"
 HEATING_MODE_PROG = "prog"
