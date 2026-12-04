@@ -19,12 +19,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.const import DOMAIN
-from custom_components.cozytouch.hub import Hub
+from custom_components.cozytouch_cloud.const import DOMAIN
+from custom_components.cozytouch_cloud.hub import Hub
 from homeassistant.exceptions import HomeAssistantError
 
 DEVICE_ID = 27431459
-COMPONENT = Path(__file__).parent.parent / "custom_components/cozytouch"
+COMPONENT = Path(__file__).parent.parent / "custom_components/cozytouch_cloud"
 LANGUAGES = [COMPONENT / "strings.json", *sorted(COMPONENT.glob("translations/*.json"))]
 REASONS = ["cloud_unreachable", "device_offline", "write_not_completed"]
 

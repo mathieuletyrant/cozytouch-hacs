@@ -20,9 +20,9 @@ import pytest
 from test_services import make_hass
 import voluptuous as vol
 
-from custom_components.cozytouch import services
-from custom_components.cozytouch.hub import Hub, away_window_is_valid
-from custom_components.cozytouch.switch import CozytouchAwayModeSwitch
+from custom_components.cozytouch_cloud import services
+from custom_components.cozytouch_cloud.hub import Hub, away_window_is_valid
+from custom_components.cozytouch_cloud.switch import CozytouchAwayModeSwitch
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 NOW = datetime(2026, 9, 24, 12, 0, tzinfo=UTC)
@@ -340,7 +340,7 @@ def test_an_absence_already_over_is_refused():
 
 def registered(hass, name):
     services.async_register_services(hass)
-    return hass.services.registered[("cozytouch", name)][0]
+    return hass.services.registered[("cozytouch_cloud", name)][0]
 
 
 def test_the_service_switches_the_absence_on_in_one_call(monkeypatch):

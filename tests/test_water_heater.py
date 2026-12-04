@@ -13,10 +13,10 @@ PROG greyed out : 105011 = 7941 declares manual and auto, not prog.
 import asyncio
 from types import SimpleNamespace
 
-from custom_components.cozytouch.capability import get_capability_infos
-from custom_components.cozytouch.infos import CapabilityType
-from custom_components.cozytouch.model import get_model_infos
-from custom_components.cozytouch.water_heater import (
+from custom_components.cozytouch_cloud.capability import get_capability_infos
+from custom_components.cozytouch_cloud.infos import CapabilityType
+from custom_components.cozytouch_cloud.model import get_model_infos
+from custom_components.cozytouch_cloud.water_heater import (
     CozytouchWaterHeater,
     water_heater_for,
 )

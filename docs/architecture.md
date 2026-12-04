@@ -517,7 +517,7 @@ and why the dump now carries inputs, not conclusions.
 ## The services
 
 Two services, and they are the same shape read in either direction.
-`cozytouch.set_schedule` writes a weekly program, `cozytouch.get_schedule`
+`cozytouch_cloud.set_schedule` writes a weekly program, `cozytouch_cloud.get_schedule`
 reads one back in the shape the first one takes. A day is a
 `[[minutes, temperature], …]` matrix of ten slots, unused ones `[0, 0]`, and
 the days are seven consecutive capability ids — 196 for heating Monday, 203

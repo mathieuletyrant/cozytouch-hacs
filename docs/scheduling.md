@@ -23,14 +23,14 @@ shape the other action takes, so a program can be read, edited and written
 back rather than retyped :
 
 ```yaml
-- action: cozytouch.get_schedule
+- action: cozytouch_cloud.get_schedule
   target:
     entity_id: climate.salon
   data:
     program: heating
   response_variable: schedule
 
-- action: cozytouch.set_schedule
+- action: cozytouch_cloud.set_schedule
   target:
     entity_id: climate.salon
   data:
@@ -66,7 +66,7 @@ is a trigger rather than an automation with a timer in it.
 ```yaml
 triggers:
   - trigger: device
-    domain: cozytouch
+    domain: cozytouch_cloud
     device_id: 8dd8b7f4c3a24b1e9e0e4a6d5c7b2f10
     type: heating_schedule_changed
 ```

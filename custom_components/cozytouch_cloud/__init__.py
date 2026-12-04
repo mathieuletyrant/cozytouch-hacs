@@ -14,7 +14,13 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 import homeassistant.helpers.config_validation as cv
 
 from .account import CozytouchAccount
-from .const import DOMAIN, PROGRAM_BLOCKS, program_block
+from .const import (
+    DOMAIN,
+    LEGACY_DOMAIN,
+    PROGRAM_BLOCKS,
+    UNIQUE_ID_PREFIX,
+    program_block,
+)
 from .hub import (
     AccountCoordinator,
     CozytouchConfigEntry,
@@ -22,7 +28,7 @@ from .hub import (
     Hub,
     device_info_for,
 )
-from .move import async_watch_move
+from .migration import async_take_over
 from .services import async_register_services
 
 PLATFORMS: list[Platform] = [
@@ -40,7 +46,7 @@ PLATFORMS: list[Platform] = [
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-CARD_URL = f"/{DOMAIN}/cozytouch-schedule-card.js"
+CARD_URL = f"/{LEGACY_DOMAIN}/cozytouch-schedule-card.js"
 CARD_SERVED = f"{DOMAIN}_card_served"
 
 
@@ -115,7 +121,7 @@ def _covered_prog_unique_ids(
     for subentry_id in subentry_ids:
         for first in firsts:
             block = {
-                f"{DOMAIN}_{subentry_id}_{capabilityId}"
+                f"{UNIQUE_ID_PREFIX}_{subentry_id}_{capabilityId}"
                 for capabilityId in program_block(first)
             }
             if block <= existing_unique_ids:
@@ -210,6 +216,7 @@ async def _async_entry_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) -> bool:
     """Set up Atlantic Cozytouch from a config entry."""
+    await async_take_over(hass, entry)
     account = CozytouchAccount(hass, entry.data["username"], entry.data["password"])
     account.set_dump_json(_setting(entry, "dump_json"))
 
@@ -250,7 +257,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Only for a setup that got this far : a failed one is not worth a word.
-    async_watch_move(hass, entry)
 
     return True
 

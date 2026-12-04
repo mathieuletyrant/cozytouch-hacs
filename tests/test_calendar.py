@@ -27,13 +27,13 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, entry_over, set_up
 import pytest
 
-from custom_components.cozytouch import calendar as calendar_platform
-from custom_components.cozytouch.calendar import (
+from custom_components.cozytouch_cloud import calendar as calendar_platform
+from custom_components.cozytouch_cloud.calendar import (
     PROGRAM_BLOCKS,
     CozytouchProgramCalendar,
 )
-from custom_components.cozytouch.const import DOMAIN
-from custom_components.cozytouch.infos import ModelInfos
+from custom_components.cozytouch_cloud.const import DOMAIN, UNIQUE_ID_PREFIX
+from custom_components.cozytouch_cloud.infos import ModelInfos
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
@@ -346,7 +346,7 @@ def test_no_program_means_nothing_running(monkeypatch):
 def test_the_calendars_are_keyed_on_the_entry_and_the_block(program):
     calendar = calendar_over({0: stored((0, 17))}, program=program)
 
-    assert calendar.unique_id == f"{DOMAIN}_{SUBENTRY_ID}_{program}_program"
+    assert calendar.unique_id == f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_{program}_program"
 
 
 @pytest.mark.parametrize(

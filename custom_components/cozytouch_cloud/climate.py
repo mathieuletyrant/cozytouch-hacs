@@ -23,7 +23,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, SERVICE_OFF, narrowed_modes
+from .const import SERVICE_OFF, UNIQUE_ID_PREFIX, narrowed_modes
 from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
@@ -141,7 +141,7 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
             capability=capability,
             config_title=config_title,
             config_uniq_id=config_uniq_id,
-            attr_uniq_id=f"{DOMAIN}_{config_uniq_id}_climate_{capabilityId!s}",
+            attr_uniq_id=f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_climate_{capabilityId!s}",
             name=name,
             translation_key=name,
         )

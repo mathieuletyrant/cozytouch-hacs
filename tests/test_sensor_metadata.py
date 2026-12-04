@@ -26,12 +26,12 @@ from types import SimpleNamespace
 from _harness import entry_over, set_up
 import pytest
 
-from custom_components.cozytouch import sensor as sensor_platform
-from custom_components.cozytouch.binary_sensor import CloudConnectivity
-from custom_components.cozytouch.const import DOMAIN
-from custom_components.cozytouch.hub import SOFTWARE_VERSION_CAPABILITY_ID, Hub
-from custom_components.cozytouch.infos import CapabilityInfos, ModelInfos
-from custom_components.cozytouch.sensor import CozytouchSensor
+from custom_components.cozytouch_cloud import sensor as sensor_platform
+from custom_components.cozytouch_cloud.binary_sensor import CloudConnectivity
+from custom_components.cozytouch_cloud.const import DOMAIN
+from custom_components.cozytouch_cloud.hub import SOFTWARE_VERSION_CAPABILITY_ID, Hub
+from custom_components.cozytouch_cloud.infos import CapabilityInfos, ModelInfos
+from custom_components.cozytouch_cloud.sensor import CozytouchSensor
 from homeassistant.components.sensor.const import (
     DEVICE_CLASS_STATE_CLASSES,
     SensorDeviceClass,

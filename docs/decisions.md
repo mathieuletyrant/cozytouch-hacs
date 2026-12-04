@@ -180,7 +180,7 @@ a `str | None` device name into the zone's `name` field, which the
 `(deviceName or "")` guard hid from the checker. The run that stays green is
 the run that found one.
 
-## `custom_components/cozytouch/binary_sensor.py`
+## `custom_components/cozytouch_cloud/binary_sensor.py`
 
 ### Two connectivity sensors, not one
 
@@ -208,7 +208,7 @@ and it is the answer to "is my device reachable", which the freshness sensor
 (`last_device_update`) cannot give — a healthy but idle device has an old date
 without being down.
 
-## `custom_components/cozytouch/capability.py`
+## `custom_components/cozytouch_cloud/capability.py`
 
 ### Capability 218 is a connectivity code, and was never a wifi flag
 
@@ -321,7 +321,7 @@ The heat-pump branch used to carry `# capability.highestValueCapabilityId =
 171` commented out, which would have read the absence setpoint as a maximum
 bound. It was never live and is now gone.
 
-## `custom_components/cozytouch/model.py`
+## `custom_components/cozytouch_cloud/model.py`
 
 ### 1734-1737 are the room air conditioners a gateway numbers past its fifth (issue #61)
 
@@ -1121,7 +1121,7 @@ the app offers too, which is nothing.
 Limits. That 19 reads 0 for want of demand is inferred, not measured.
 Nothing here was checked on hardware : the maintainer has no heat pump.
 
-## `custom_components/cozytouch/climate.py`
+## `custom_components/cozytouch_cloud/climate.py`
 
 ### The mode list is the model's table, narrowed by what the unit reports
 
@@ -1216,7 +1216,7 @@ whatever the class declares. The branch goes when the floor reaches 2026.11.
 `tests/test_climate_temperatures.py` pins both sides on whichever release the
 job installed.
 
-## `custom_components/cozytouch/select.py`
+## `custom_components/cozytouch_cloud/select.py`
 
 ### A select the device sends empty reads unknown (issue #229)
 
@@ -1670,7 +1670,7 @@ the family cannot tell the head from the units. The user-facing name is
 capability 154 (the room name typed in the vendor app), then `customName` ;
 the commercial name is the one thing the derivation cannot produce.
 
-## `custom_components/cozytouch/sensor.py`
+## `custom_components/cozytouch_cloud/sensor.py`
 
 ### A reading of zero is a reading
 
@@ -1800,7 +1800,7 @@ though one account-level request refreshes everything, so the reading sits on
 the device whose values it dates -- the duplication is the account beat made
 visible, not N measurements.
 
-## `custom_components/cozytouch/__init__.py`
+## `custom_components/cozytouch_cloud/__init__.py`
 
 ### Setup registers every device itself, before the platforms
 
@@ -2107,7 +2107,7 @@ real tank setpoints, all above the threshold. Applying the rule there would
 turn a 65 °C tank into 0 °C, which is why `parse_slots` takes the
 capability id and does nothing without one.
 
-## `custom_components/cozytouch/number.py`
+## `custom_components/cozytouch_cloud/number.py`
 
 ### Four classes that were one
 
@@ -2223,7 +2223,7 @@ otherwise a release cut after a beta would list only what came since it.
 The job can be dispatched from the pull request's branch, so a beta needs no
 merge ; the manifest on that branch has to carry its version all the same.
 
-## `custom_components/cozytouch/hub.py`
+## `custom_components/cozytouch_cloud/hub.py`
 
 ### The poll is the account's, every 60 seconds, and a write does not wait
 
@@ -2561,7 +2561,7 @@ way, then withdrawn.
 
 It is shown, not chosen. The absence is the account's, so a preset that set
 it from one room would switch the whole house ; choosing `away` writes
-nothing, and the switch and `cozytouch.set_away_mode` stay what set it. A
+nothing, and the switch and `cozytouch_cloud.set_away_mode` stay what set it. A
 programmed absence (a switch at 2) does not show until it starts.
 
 ### An unset absence window reads as unknown, not as a word of our own
@@ -2607,7 +2607,7 @@ somebody is acting, cheap the rest of the time.
 still unused here (`docs/api-surface.md`) : it asks the cloud to re-read one
 capability from the hardware rather than waiting for the hardware to report.
 
-## `custom_components/cozytouch/calendar.py`
+## `custom_components/cozytouch_cloud/calendar.py`
 
 ### The program is a calendar
 
@@ -2823,7 +2823,7 @@ reads which key came back ; reading `days` blind, it threw on an Alfea
 before this. The four raw sensors are named and go diagnostic, off by
 default, as the per-day sensors did once a calendar covered them.
 
-## `custom_components/cozytouch/account.py`
+## `custom_components/cozytouch_cloud/account.py`
 
 ### The account owns the session, the token and the setup view
 
@@ -3044,7 +3044,7 @@ subclass of `CozytouchApiError` so a caller that only cares that the call failed
 keeps working ; what it adds is `retry_after`, and what it does not do is touch
 `online`.
 
-## `custom_components/cozytouch/repairs.py` and `diagnostics.py`
+## `custom_components/cozytouch_cloud/repairs.py` and `diagnostics.py`
 
 ### Why the integration asks, rather than waiting to be told
 
@@ -3147,7 +3147,7 @@ both. Any rule would be a guess, and the two ways of being wrong do not cost the
 same — a zone reported is an issue closed in seconds, a real device silenced is
 someone never finding out why their hardware is half-supported.
 
-## `custom_components/cozytouch/device_trigger.py`
+## `custom_components/cozytouch_cloud/device_trigger.py`
 
 ### Two gaps, and nothing else
 
@@ -3208,7 +3208,7 @@ carries no underscore. The two away-mode timestamps are the exception,
 `{subentry_id}_0` and `{subentry_id}_1`, and 0 and 1 fall outside every program
 block, so they rule themselves out.
 
-## `custom_components/cozytouch/datetime.py`
+## `custom_components/cozytouch_cloud/datetime.py`
 
 ### A room reads the absence window, it does not set it
 
@@ -3238,7 +3238,7 @@ The timezone id stays 315 on the room's row although no room reports it:
 `get_capability_value` answers "0" for an id a device does not carry, which is
 the offset a missing timezone should mean.
 
-## `custom_components/cozytouch/config_flow.py`
+## `custom_components/cozytouch_cloud/config_flow.py`
 
 ### One entry per account, one subentry per device
 
@@ -3277,7 +3277,7 @@ to work out what a value means. `poll_interval` has to be : there is one poll
 for the account, so a per-device interval would describe something that does not
 exist.
 
-## `custom_components/cozytouch/translations/`
+## `custom_components/cozytouch_cloud/translations/`
 
 ### Five languages, and why these five
 
@@ -3363,7 +3363,7 @@ says nothing when it does. That is the same trade 2.2 made for the per-day
 program sensors, and the reason the entity is removed rather than left to rot
 is that an unavailable entity is a worse silence than a missing one.
 
-## `custom_components/cozytouch/llm.py`
+## `custom_components/cozytouch_cloud/llm.py`
 
 A weekly program is the thing in this integration a person is most likely to
 want to say out loud -- "hold 21 in the morning", "stop heating the bedroom
@@ -3467,7 +3467,7 @@ only what a tool hands back to the agent is wrapped.
 `homeassistant.components.llm` does, and unwraps every answer, asserting it
 is a `ToolResult` wherever the release has one.
 
-## `custom_components/cozytouch/www/cozytouch-schedule-card.js`
+## `custom_components/cozytouch_cloud/www/cozytouch-schedule-card.js`
 
 The calendar came first and is the wrong shape for this. Home Assistant's
 calendar card draws a week as a diary : one column per day, events as boxes,
@@ -3515,7 +3515,7 @@ was the program's English key with `text-transform: capitalize`.
 schedules from Home Assistant : it calls `climate.set_temperature` when a
 cron-ish trigger fires, so the program lives in Home Assistant's database and
 stops when Home Assistant stops. This card writes capabilities 196-202 or
-203-209 through `cozytouch.set_schedule`, which is the program the device runs
+203-209 through `cozytouch_cloud.set_schedule`, which is the program the device runs
 on its own. The distinction is not academic -- a house heats correctly through
 a Home Assistant upgrade only in the second case.
 
@@ -5179,8 +5179,39 @@ background.
 `custom_components/`, so the same job releases the new domain. Betas
 themselves are *A beta is a prerelease named after its issue*.
 
+### The release under the new domain (2027.1)
+
+The directory, the domain and the manifest name change ; nothing keyed on
+them by a user does. Every unique id keeps its `cozytouch_` prefix
+(`UNIQUE_ID_PREFIX`), so the snapshots did not move and a moved entity is
+found under the same id. The schedule card keeps its URL,
+`/cozytouch/cozytouch-schedule-card.js`, which dashboards hold as a
+resource.
+
+`migration.py` finishes either way in. After the bridge, the entry carries
+`legacy_entry_id` and the registries are already moved : it removes the key.
+Without the bridge, a cozytouch entry is still there ; the config flow opens
+on a take-over step, disables the old entry if its code still runs, creates
+the same account with the same subentry ids, and setup moves the devices and
+entities. Both were run on the test HA (navizone.json, 282 entities,
+customised first) : the same entity and device ids, no difference in any
+field compared, Assist exposure and history kept.
+
+The services answer under both names. `cozytouch.*` runs the same handler
+and raises a repair naming the new one, so a script written before the move
+keeps working and is told what to change. The LLM tools are renamed
+`cozytouch_cloud__…` : Assist reads them fresh at every turn, nothing stores
+their names.
+
+The schedule card calls `cozytouch_cloud.*` : through the old names it
+would raise the moved-service repair at every use.
+
 ### Left alone
 
-The services, `cozytouch.*`, become `cozytouch_cloud.*` with the new domain ;
-that belongs to the release that changes it. Device triggers carry
-`domain: cozytouch` in saved automations, same.
+A device trigger saved in an automation carries `domain: cozytouch`, which
+now resolves to Home Assistant's virtual integration and finds no trigger.
+Nothing can answer for it under that domain ; the release notes say to
+re-pick those triggers.
+
+Dropping the old service names is for a later release, once the repairs
+have had time to be read.
