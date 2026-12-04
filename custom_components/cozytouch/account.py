@@ -32,6 +32,9 @@ _LOGGER = logging.getLogger(__name__)
 # will stall a poll forever, blocking every subsequent one.
 REQUEST_TIMEOUT = ClientTimeout(total=30)
 
+# The write's own POST waits longer. See docs/decisions.md.
+WRITE_TIMEOUT = ClientTimeout(total=60)
+
 # How long a confirmed write outranks the setup view, in seconds. The lag
 # between the two is not documented anywhere; see docs/decisions.md.
 PENDING_WRITE_GRACE = 60.0
@@ -754,7 +757,7 @@ class CozytouchAccount:
                     "value": value,
                 },
                 headers=self._headers(),
-                timeout=REQUEST_TIMEOUT,
+                timeout=WRITE_TIMEOUT,
             ) as response:
                 if response.status == 429:
                     self._note_rate_limited(response, "a capability write")
