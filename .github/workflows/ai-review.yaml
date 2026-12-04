@@ -10,6 +10,12 @@ on:
 jobs:
   review:
     uses: mathieuletyrant/ai-pr-review/.github/workflows/review.yml@v1
+    # The reviewers' shell has no network: the venv CLAUDE.md describes is built before they start.
+    with:
+      setup: |
+        pipx install uv==0.12.6
+        uv venv --python 3.14.2 .venv
+        uv pip install --python .venv/bin/python -r requirements_test.txt -r requirements_lint.txt
     secrets:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     permissions:
