@@ -239,7 +239,6 @@ def test_a_refused_switch_reads_the_device_again_at_once(turn, reported):
     switch = switch_over(hub)
     switch._capability = SimpleNamespace(capabilityId=152)
     switch._value_off = "0"
-    switch._value_pending = "2"
 
     with pytest.raises(HomeAssistantError):
         asyncio.run(turn(switch))

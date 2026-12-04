@@ -193,11 +193,6 @@ class CozytouchAccount:
         # every quarter of an hour.
         self._consumptions_unsupported = False
 
-    @property
-    def account_id(self) -> str:
-        """A stable id for this account, for logging and unique ids."""
-        return "cozytouch." + self._username.lower()
-
     def set_dump_json(self, dump_json: bool) -> None:
         """Set option from the config flow to dump JSON from the API."""
         self._dump_json = dump_json

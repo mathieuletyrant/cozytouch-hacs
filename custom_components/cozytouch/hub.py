@@ -312,10 +312,6 @@ class Hub(DataUpdateCoordinator):
         """Set option from config flow to create entities for unknown capabilities."""
         self._create_unknown = create_unknown
 
-    def get_create_entities_for_unknown_entities(self) -> bool:
-        """Get option from config flow to create entities for unknown capabilities."""
-        return self._create_unknown
-
     async def async_account_updated(self) -> None:
         """The account has a fresh setup view; publish it as this device's data.
 
