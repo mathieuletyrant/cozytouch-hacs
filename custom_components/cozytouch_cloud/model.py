@@ -491,7 +491,7 @@ def read_mask(value: str | None) -> int | None:
         return None
     try:
         return int(float(value))
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
 
 
@@ -526,7 +526,7 @@ def declared_speeds(table: dict[int, str], speedSet: str | None) -> dict[int, st
         return table
     try:
         names = SPEED_SETS.get(int(float(speedSet)))
-    except ValueError:
+    except (ValueError, OverflowError):
         return table
     if names is None:
         return table

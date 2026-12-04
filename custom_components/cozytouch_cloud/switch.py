@@ -112,7 +112,6 @@ class CozytouchAwayModeSwitch(CozytouchSwitch):
         """Initialize a Switch entity."""
         super().__init__(coordinator, capability, config_title, config_uniq_id, name)
         self._nb_ignore = 0
-        self._value_pending = capability.get("value_pending", "2")
 
     @property
     def is_on(self) -> bool:

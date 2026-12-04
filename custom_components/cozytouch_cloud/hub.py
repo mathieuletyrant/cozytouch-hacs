@@ -230,7 +230,7 @@ def as_epoch(value) -> int | None:
     """
     try:
         epoch = int(float(value))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
     return epoch if epoch > 0 else None
@@ -311,10 +311,6 @@ class Hub(DataUpdateCoordinator):
     def set_create_entities_for_unknown_entities(self, create_unknown: bool) -> None:
         """Set option from config flow to create entities for unknown capabilities."""
         self._create_unknown = create_unknown
-
-    def get_create_entities_for_unknown_entities(self) -> bool:
-        """Get option from config flow to create entities for unknown capabilities."""
-        return self._create_unknown
 
     async def async_account_updated(self) -> None:
         """The account has a fresh setup view; publish it as this device's data.
