@@ -163,3 +163,10 @@ I’m attaching the updated diagnostic file for your review.
 Thanks for the quick fix! :)
 
 [config_entry-cozytouch-01M90DD4NV25SX7WEJ71P0Q78R.json](https://github.com/user-attachments/files/35906509/config_entry-cozytouch-01M90DD4NV25SX7WEJ71P0Q78R.json)
+
+---
+
+mathieuletyrant :
+
+Fix will be available in the next release of 2026.12.x
+Have a good weekend
