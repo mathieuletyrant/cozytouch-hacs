@@ -18,7 +18,7 @@ import json
 import pathlib
 from types import SimpleNamespace
 
-from _harness import set_up
+from _harness import declared, set_up
 import pytest
 
 from custom_components.cozytouch import (
@@ -200,8 +200,9 @@ def test_they_belong_to_the_setup_not_to_a_device():
     entity = sensors(answer())["energy_today"]
 
     assert entity.unique_id == "cozytouch_entry123_consumption_energy_today"
-    assert entity.device_info["identifiers"] == {("cozytouch", "entry123")}
-    assert entity.device_info["name"] == "Maison"
+    info = declared(entity.device_info)
+    assert info["identifiers"] == {("cozytouch", "entry123")}
+    assert info["name"] == "Maison"
 
 
 def test_no_tariff_split_where_the_series_never_used_one():

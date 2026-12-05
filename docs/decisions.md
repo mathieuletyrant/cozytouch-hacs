@@ -1880,6 +1880,8 @@ Assistant removes `via_device` in 2027.8 and the branch expires on its own.
 In 2026.11 `DeviceInfo` became a dataclass. It still reads and writes as a
 mapping and keeps `via_device_id` in its annotations, so the check holds
 there ; only a test that merged one into a dict with `|` had to change.
+2026.12 deprecates the mapping side, and the link now travels as keywords :
+see *Home Assistant 2026.12's deprecations (issue #248)*.
 
 `tests/test_topology.py` pins both spellings on whichever release the job
 installed, rather than asserting whatever the installed `DeviceInfo` happens to
@@ -5258,3 +5260,57 @@ Never opened in 21 runs : `pr-description`, `release-notes`, `steward`,
 `verify-cozytouch`, `CODING_STANDARDS.md`, `docs/research/`,
 `docs/scheduling.md`. No task here triggers the last three skills, so this
 says nothing about them.
+
+## Home Assistant 2026.12's deprecations (issue #248)
+
+A reporter on 2026.12.0 sent two warnings from the log, read off the code
+rather than tested. Starting the test Home Assistant on 2026.12.0 with
+`main`'s integration (2026-12-05, `navizone.json` and `water_heater.json`
+with a setpoint added) logged four, all from code here :
+
+- `CozytouchWaterHeater provides the deprecated _attr_temperature_unit`,
+  breaking in 2027.11 ;
+- `DeviceInfo.update()`, `DeviceInfo.keys()` (the `**` of setup's
+  registration) and `DeviceInfo['name']` (the cloud sensor), breaking in
+  2027.12 : a device info is a dataclass, and reading or writing it as a
+  mapping is on its way out.
+
+The unit tests saw more, because they read entities the way the old API
+spelled them : `current_temperature` and `target_temperature` are deprecated
+on a water heater in the same release, for `native_current_temperature` and
+`native_target_temperature`.
+
+### A device is described as keywords
+
+`device_fields` returns the description as a plain dict, and it is the only
+form anything here manipulates : setup unpacks it into
+`async_get_or_create`, `device_info_for` builds the `DeviceInfo` from it in
+one call, the cloud sensor overrides `name` on the dict before building its
+own. `via_device_info` returns the link the same way. A `DeviceInfo` is
+built and handed to Home Assistant, never read back or edited.
+
+That is the one form both ends of the supported range read the same : below
+2026.11 `DeviceInfo` is a TypedDict, so `DeviceInfo(**fields)` is the dict
+itself ; from 2026.12 it is a dataclass, and keyword construction is what it
+is for. No version check is needed. The tests read what a device info
+declares through `_harness.declared`, which takes `as_dict()` when there is
+one and the mapping otherwise.
+
+### The water heater picks its names from the base class
+
+`native_temperature_unit` and its siblings do not exist before 2026.12, and
+the floor is 2025.12, so `NATIVE_TEMPERATURES` reads whether
+`WaterHeaterEntity` has `native_temperature_unit` -- the attribute itself,
+not a version, as `_VIA_DEVICE_ID_SUPPORTED` does -- and the class declares
+the unit and the two temperatures under the one set of names the running
+release reads. Declaring both is not an option : on 2026.12 the old names
+are descriptors that warn when a subclass provides them.
+
+The climate's `_attr_temperature_unit` is not deprecated in 2026.12 and was
+left alone. The branch goes when the floor reaches 2026.12, and Home
+Assistant removes the old names in 2027.11 either way.
+
+Checked on 2026.12.0 (tests and a running instance, no deprecation logged),
+2026.11.1 (the pin) and 2025.12.0 (the floor, tests and a running instance).
+Nothing of this is device-specific ; the water heater path ran on the
+Duralis fixture, not on hardware.

@@ -24,7 +24,7 @@ import datetime
 import json
 from types import SimpleNamespace
 
-from _harness import SUBENTRY_ID, entry_over, set_up
+from _harness import SUBENTRY_ID, declared, entry_over, set_up
 import pytest
 
 from custom_components.cozytouch import calendar as calendar_platform
@@ -368,7 +368,7 @@ def test_monday_is_the_first_capability_of_every_block(program, first):
 def test_a_calendar_lands_on_the_same_device_as_the_entities():
     calendar = calendar_over({0: stored((0, 17))})
 
-    assert calendar.device_info["identifiers"] == {(DOMAIN, SUBENTRY_ID)}
+    assert declared(calendar.device_info)["identifiers"] == {(DOMAIN, SUBENTRY_ID)}
 
 
 # ------------------------------------------------------------------- writing
