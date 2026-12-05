@@ -2883,9 +2883,8 @@ CAPABILITIES: dict[int, Entity] = {
         absent_on=(CozytouchDeviceType.TOWEL_RACK,),
     ),
     100507: Entity(
-        # Same story as the absence setpoint in 172: the air conditioners report
-        # eco mode without the Cozytouch app ever offering it. Reported is not
-        # supported, so let the model table decide.
+        # Reported is not offered : a room has it when 217 says so. See
+        # docs/decisions.md (#246).
         name="eco_mode",
         type=CapabilityType.SWITCH,
         enabled_by_default=True,
