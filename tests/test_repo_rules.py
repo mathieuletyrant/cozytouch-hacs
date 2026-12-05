@@ -147,7 +147,7 @@ def test_no_behaviour_is_keyed_on_a_model_id_outside_model_py(path):
     [
         ("Stop offering an eco mode", True),
         ("fix(ac): eco mode", False),
-        ("Name the flags (#199)", False),
+        ("Name the flags (#199)", True),
         ("Added the flags", False),
         ("Name the flags\n" + "x" * 77, False),
         ("Name the flags\nCo-Authored-By: " + "x" * 80, True),
