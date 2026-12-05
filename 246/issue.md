@@ -139,3 +139,27 @@ Can you test it and let me know if it works? Basically:
 - then download a new diagnostics file and attach it here
 
 Thanks!
+
+---
+
+minimicro34 :
+
+Hi Mathieu,
+
+I’ve tested 2026.12.1b246 on my three Atlantic Takao M2 Confort indoor units (models 557, 558 and 559).
+
+The Eco switches are now available on all three units and their states are correctly synchronized with the official CozyTouch app.
+
+The new diagnostics confirm:
+
+* ecoModeAvailable: true on all three models.
+* Capability 100507 is mapped to eco_mode and is no longer suppressed.
+* All five recorded Eco write operations completed successfully (landed: true, executionState: 3).
+* No write refusals.
+* No new CozyTouch errors or warnings related to Eco in the Home Assistant logs.
+
+I’m attaching the updated diagnostic file for your review.
+
+Thanks for the quick fix! :)
+
+[config_entry-cozytouch-01M90DD4NV25SX7WEJ71P0Q78R.json](https://github.com/user-attachments/files/35906509/config_entry-cozytouch-01M90DD4NV25SX7WEJ71P0Q78R.json)
