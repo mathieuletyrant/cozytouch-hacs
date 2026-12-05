@@ -148,6 +148,10 @@ overturn one, edit the line here in the same pull request.
   dump as a download (2026-11-23, #224).
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
+- **A beta is `YEAR.MONTH.<n>b<issue>`**, n counting that issue's betas
+  from 1 : the first for #246 is `2026.12.1b246`, whatever other issues'
+  betas reached. `docs/decisions.md`, *A beta is a prerelease named after
+  its issue*.
 - Releases are the maintainer's call : never run the release workflow, tag or
   `gh release create`.
 - Anything that logs into the real account is run by the maintainer, not by an

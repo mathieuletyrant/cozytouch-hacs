@@ -2214,7 +2214,9 @@ the one way to hand the reporter a build was a release every HACS user would
 be offered.
 
 So the job also takes `YEAR.MONTH.PATCHbN`, where N is the issue the beta is
-for, and publishes it as a GitHub prerelease. HACS lists a prerelease only to
+for and PATCH counts that issue's betas from 1 -- `2026.12.1b246` is the
+first beta for #246, `2026.12.2b246` the second -- never the next free
+number across every issue. It publishes it as a GitHub prerelease. HACS lists a prerelease only to
 somebody who turned on beta versions for this repository, and orders it
 below the release of the same number, so `2026.12.0` supersedes
 `2026.12.0b237`. The form is PEP 440's, as Home Assistant's own betas are,
