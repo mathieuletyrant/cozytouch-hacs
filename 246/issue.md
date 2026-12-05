@@ -122,3 +122,20 @@ Thanks for the report, I will check it tomorrow morning and keep you in touch :)
 minimicro34 :
 
 Thanks Mathieu! I’m available to test a fix or a beta release on my three indoor units if needed. :)
+
+---
+
+mathieuletyrant :
+
+Hi, thanks for the report and the two diagnostic files, they helped a lot.
+
+I checked how the Cozytouch app decides when to show the Eco option, and you were right, there was a bug on our side. The integration hid Eco on all AC rooms because another setup doesn't have it. The app actually decides room by room, and your Takao units do support it. It's fixed now.
+
+I'm releasing a beta with the fix: 2026.12.1b246. In HACS, open the integration, click Redownload, enable "Show beta versions" and pick 2026.12.1b246, then restart Home Assistant.
+
+Can you test it and let me know if it works? Basically:
+- you should see an Eco mode switch next to Powerful mode on each room
+- turn it on and off from Home Assistant and check if the Cozytouch app follows
+- then download a new diagnostics file and attach it here
+
+Thanks!
