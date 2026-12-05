@@ -587,7 +587,7 @@ def apply_capabilities(
         options = read_mask(capabilities.get(100024))
         if options is not None and not options & TEMPERATURE_OPTION:
             modelInfos.currentTemperatureAvailable = False
-        # The room says whether it has an eco mode. See docs/decisions.md (#246).
+        # See docs/decisions.md (#246).
         if "ecoModeAvailable" in modelInfos and not heated_only(
             capabilities.get(103026)
         ):

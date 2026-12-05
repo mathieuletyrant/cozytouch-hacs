@@ -2883,8 +2883,7 @@ CAPABILITIES: dict[int, Entity] = {
         absent_on=(CozytouchDeviceType.TOWEL_RACK,),
     ),
     100507: Entity(
-        # Reported is not offered : a room has it when 217 says so. See
-        # docs/decisions.md (#246).
+        # See docs/decisions.md (#246).
         name="eco_mode",
         type=CapabilityType.SWITCH,
         enabled_by_default=True,
