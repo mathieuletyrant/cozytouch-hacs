@@ -29,7 +29,7 @@ nothing a real coordinator would bring.
 import datetime
 from types import SimpleNamespace
 
-from _harness import SUBENTRY_ID, entry_over, set_up
+from _harness import SUBENTRY_ID, declared, entry_over, set_up
 import pytest
 
 from custom_components.cozytouch import sensor as sensor_platform
@@ -232,7 +232,7 @@ def test_the_sensor_lands_on_the_same_device_as_the_others():
     """Same identifiers as a capability sensor, or it appears as a second device."""
     sensor = build(CAPTURED)[0]
 
-    info = sensor.device_info
+    info = declared(sensor.device_info)
 
     assert info["identifiers"] == {(DOMAIN, SUBENTRY_ID)}
     assert info["serial_number"] == "1234-5678-0000"
@@ -317,7 +317,7 @@ def test_the_poll_sensor_lands_on_the_same_device_as_the_others():
     """Same identifiers as a capability sensor, or it appears as a second device."""
     sensor = build(None, last_poll=POLLED)[0]
 
-    info = sensor.device_info
+    info = declared(sensor.device_info)
 
     assert info["identifiers"] == {(DOMAIN, SUBENTRY_ID)}
 
