@@ -33,3 +33,11 @@ No urgency given the removal dates. I thought it might be useful to track these 
 Happy to test a future fix on my installation.
 
 Thanks again! :)
+
+---
+
+mathieuletyrant :
+
+Thanks for the heads-up! You were right, and there were a couple more (`DeviceInfo.keys()`, `DeviceInfo['name']`, and the water heater's temperatures). All are fixed in #249, still compatible with HA 2025.12. A test HA 2026.12.0 now logs no deprecation.
+
+Want to try it? Install the beta **2026.12.1b248** from HACS (turn on *Show beta versions*), do a full restart, and check the logs for `cozytouch` + `deprecated`. Nothing should change for your devices.
