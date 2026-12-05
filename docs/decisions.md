@@ -367,6 +367,8 @@ eco mode at all, where every neighbouring feature has an Available/Supported
 pair -- `IVentilationFeature` declares `isSavingEnergyModeEnabled()` alone,
 and neither `VentilationOption` nor `VentilationControls` names an energy
 member. So this is not derivable from a capability, and the flag stays.
+(Overturned by #246 : 217 carries it. See *A room's eco mode is the energy
+saving bit of 217*.)
 
 An eco switch disappears from an install that has 1734-1737. It wrote to a
 capability the vendor's own app does not offer, which is the reason to take
@@ -2212,7 +2214,9 @@ the one way to hand the reporter a build was a release every HACS user would
 be offered.
 
 So the job also takes `YEAR.MONTH.PATCHbN`, where N is the issue the beta is
-for, and publishes it as a GitHub prerelease. HACS lists a prerelease only to
+for and PATCH counts that issue's betas from 1 -- `2026.12.1b246` is the
+first beta for #246, `2026.12.2b246` the second -- never the next free
+number across every issue. It publishes it as a GitHub prerelease. HACS lists a prerelease only to
 somebody who turned on beta versions for this repository, and orders it
 below the release of the same number, so `2026.12.0` supersedes
 `2026.12.0b237`. The form is PEP 440's, as Home Assistant's own betas are,
@@ -4019,6 +4023,48 @@ split behind any gateway. Limits : one account, two rooms, one capture, in
 the heating season ; nothing checked on hardware, since the maintainer's
 Navizone rooms read 100024 at 1 and are unchanged by the second rule. The
 first one does change them : their heating action no longer falls to idle.
+
+### A room's eco mode is the energy saving bit of 217 (issue #246)
+
+Three Takao M2 behind a CozyBox (rooms 557, 558 and 559). The app's Options
+tab shows two switches, powerful and eco ; two dumps taken either side of
+the eco switch differ on 559 by 100507 alone, 0 and 1, which the catalogue
+names `ROOM_bEnergySavingModeEnable`. Home Assistant offered no eco : every
+room of an air conditioner carried `ecoModeAvailable` False, decided on the
+Navizone rooms and extended to #61's, on the belief that the app had no
+availability data for the feature at all.
+
+It has. The Android app (3.35.0) builds its options list from the control
+modes, not from the ventilation masks where the earlier reading looked :
+the eco option is supported when `AC_ENERGY_SAVING_MODE` (256) is in 100023
+(217 where 100023 is absent), available when it is in 217, and written as
+100507 at 0 or 1 through the ordinary capability write. The bit was already
+named in `_CONTROL_MODE_BITS`.
+
+| capture | 100023 | 217 | the app's Options tab |
+| ------- | -- | -- | -- |
+| Takao M2 behind a CozyBox (#246) | 3391 | 3331, 1283 on the room that was off | powerful and eco |
+| Murao behind a CozyBox (#224) | 3391 | 3075 | powerful alone |
+| Navizone rooms (`navizone.json`) | 3083 | 3083 | no eco |
+
+#224 is what picks between the two masks : its rooms declare the bit in
+100023 and the app shows no eco switch, so the supported set promises more
+than the screen gives, and 217 is the one that matches all three. A room is
+therefore given the eco switch when 217 carries 256, read in
+`apply_capabilities` beside the other things a room says about itself, and
+no model id is involved. A room reporting no 217 keeps False, and so does a
+room heated by electric heaters alone (103026) : nothing has shown the app
+offering it there.
+
+Limits. 217 is the *available* set and is read when the device is set up ;
+if a room gains or loses the bit with the season or the running mode, the
+switch follows only at the next reload, and no capture shows it moving --
+the #246 room that was off still carried it. #61's 217 was not at hand, so
+whether its Fujitsu rooms keep or regain the switch is not known ; the
+reporter said the app showed none. Writing 100507 from Home Assistant on a
+Takao is untested : the app's call is the same as ours, and the reporter
+has offered to try. Nothing checked on hardware beyond the Navizone rooms,
+which are unchanged.
 
 ### The third one, not taken
 

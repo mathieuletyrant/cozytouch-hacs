@@ -45,6 +45,10 @@ overturn one, edit the line here in the same pull request.
   Murao), so it is no running signal there and a room naming only a split
   no longer reads it. **100024 without bit 1 hides 117** in the app, which
   #224's rooms read at 0. `docs/decisions.md`.
+- **A room's eco mode is bit 256 of 217**, not of 100023 : #246's Takao
+  rooms carry it and show the switch, #224's Murao carry it in 100023 only
+  and show none, the Navizone in neither. Read in the Android app's options
+  list (3.35.0) ; 100507 is the state and the write. `docs/decisions.md`.
 - **Absence timestamps are plain unix time** ; 315 is not
   added. 2026-09-25 dump, `docs/decisions.md`.
 - **A model the catalogue drops keeps its name** and its productId, listed in
@@ -144,6 +148,10 @@ overturn one, edit the line here in the same pull request.
   dump as a download (2026-11-23, #224).
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
+- **A beta is `YEAR.MONTH.<n>b<issue>`**, n counting that issue's betas
+  from 1 : the first for #246 is `2026.12.1b246`, whatever other issues'
+  betas reached. `docs/decisions.md`, *A beta is a prerelease named after
+  its issue*.
 - Releases are the maintainer's call : never run the release workflow, tag or
   `gh release create`.
 - Anything that logs into the real account is run by the maintainer, not by an

@@ -484,6 +484,9 @@ _HEATER_MODES = frozenset({HVACMode.OFF, HVACMode.HEAT})
 SPLIT_GENERATOR = 8
 TEMPERATURE_OPTION = 1
 
+# The energy saving member of 217's control modes. See docs/decisions.md.
+ENERGY_SAVING_MODE = 256
+
 
 def read_mask(value: str | None) -> int | None:
     """A bitmask capability as an int, None where it is absent or unreadable."""
@@ -584,6 +587,12 @@ def apply_capabilities(
         options = read_mask(capabilities.get(100024))
         if options is not None and not options & TEMPERATURE_OPTION:
             modelInfos.currentTemperatureAvailable = False
+        # See docs/decisions.md (#246).
+        if "ecoModeAvailable" in modelInfos and not heated_only(
+            capabilities.get(103026)
+        ):
+            controlModes = read_mask(capabilities.get(217)) or 0
+            modelInfos.ecoModeAvailable = bool(controlModes & ENERGY_SAVING_MODE)
 
     for key, capabilityId in _SPEED_SET_IDS.items():
         if key not in modelInfos:
