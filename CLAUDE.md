@@ -192,8 +192,8 @@ than for reporting.
 ## Commit messages
 
 Subject is a sentence saying what changed for the user, in the present tense,
-no prefix and no ticket number : *"Stop offering an eco mode the room air
-conditioners do not have"*, not *"fix(ac): eco mode"*.
+no prefix : *"Stop offering an eco mode the room air conditioners do not
+have"*, not *"fix(ac): eco mode"*. An issue number may appear in it.
 
 The body leads with **why** — the observed behaviour, what the Cozytouch app
 does, what a capture showed — and only then what the change does. State the

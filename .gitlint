@@ -10,9 +10,9 @@ regex=(https?://|^[\w-]+: |^    |^\t|^\* )
 [title-max-length]
 line-length=100
 
-# No `type(scope):` prefix, no ticket number, not past tense.
+# No `type(scope):` prefix, not past tense. An issue number is allowed.
 [title-match-regex]
-regex=^(?![a-z]+(\([^)]*\))?!?: )(?!.*(#\d|\b[A-Z]{2,}-\d))(?!(?!Embed|Need|Shed)\w+ed\b|Adding|Fixing|Updating|Removing|Changing)
+regex=^(?![a-z]+(\([^)]*\))?!?: )(?!(?!Embed|Need|Shed)\w+ed\b|Adding|Fixing|Updating|Removing|Changing)
 
 [body-max-line-length]
 line-length=76
