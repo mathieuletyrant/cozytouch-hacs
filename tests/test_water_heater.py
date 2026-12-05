@@ -123,7 +123,7 @@ def test_a_tank_without_a_setpoint_gets_none():
 def reading(entity, name):
     """A temperature under the name the running Home Assistant reads.
 
-    `native_` from 2026.12 on, which deprecates the plain names ; the floor
+    `native_` from 2026.11 on, which deprecates the plain names ; the floor
     knows only those.
     """
     return getattr(entity, f"native_{name}" if NATIVE_TEMPERATURES else name)

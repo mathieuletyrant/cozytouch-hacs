@@ -23,8 +23,8 @@ TRANSLATIONS = (
 def declared(device_info) -> dict:
     """What a DeviceInfo sets, read the same at the floor and at the pin.
 
-    A TypedDict before Home Assistant 2026.12, a dataclass from it on, whose
-    dict-style access is deprecated.
+    A TypedDict before Home Assistant 2026.11, a dataclass from it on, whose
+    dict-style access 2026.12 deprecates.
     """
     if hasattr(device_info, "as_dict"):
         return device_info.as_dict()

@@ -5269,15 +5269,16 @@ rather than tested. Starting the test Home Assistant on 2026.12.0 with
 with a setpoint added) logged four, all from code here :
 
 - `CozytouchWaterHeater provides the deprecated _attr_temperature_unit`,
-  breaking in 2027.11 ;
+  breaking in 2027.11 -- already logged on the pin, 2026.11.1, where the
+  water heater gained its `native_` names ;
 - `DeviceInfo.update()`, `DeviceInfo.keys()` (the `**` of setup's
   registration) and `DeviceInfo['name']` (the cloud sensor), breaking in
-  2027.12 : a device info is a dataclass, and reading or writing it as a
-  mapping is on its way out.
+  2027.12 : a device info has been a dataclass since 2026.11, and 2026.12
+  deprecates reading or writing it as a mapping.
 
 The unit tests saw more, because they read entities the way the old API
 spelled them : `current_temperature` and `target_temperature` are deprecated
-on a water heater in the same release, for `native_current_temperature` and
+on a water heater since 2026.11, for `native_current_temperature` and
 `native_target_temperature`.
 
 ### A device is described as keywords
@@ -5291,26 +5292,26 @@ built and handed to Home Assistant, never read back or edited.
 
 That is the one form both ends of the supported range read the same : below
 2026.11 `DeviceInfo` is a TypedDict, so `DeviceInfo(**fields)` is the dict
-itself ; from 2026.12 it is a dataclass, and keyword construction is what it
+itself ; from 2026.11 it is a dataclass, and keyword construction is what it
 is for. No version check is needed. The tests read what a device info
 declares through `_harness.declared`, which takes `as_dict()` when there is
 one and the mapping otherwise.
 
 ### The water heater picks its names from the base class
 
-`native_temperature_unit` and its siblings do not exist before 2026.12, and
-the floor is 2025.12, so `NATIVE_TEMPERATURES` reads whether
+`native_temperature_unit` and its siblings arrived in 2026.11 (the pin has
+them ; 2025.12 has not), and the floor is 2025.12, so `NATIVE_TEMPERATURES` reads whether
 `WaterHeaterEntity` has `native_temperature_unit` -- the attribute itself,
 not a version, as `_VIA_DEVICE_ID_SUPPORTED` does -- and the class declares
 the unit and the two temperatures under the one set of names the running
-release reads. Declaring both is not an option : on 2026.12 the old names
+release reads. Declaring both is not an option : from 2026.11 the old names
 are descriptors that warn when a subclass provides them.
 
 The climate's `_attr_temperature_unit` is not deprecated in 2026.12 and was
-left alone. The branch goes when the floor reaches 2026.12, and Home
+left alone. The branch goes when the floor reaches 2026.11, and Home
 Assistant removes the old names in 2027.11 either way.
 
 Checked on 2026.12.0 (tests and a running instance, no deprecation logged),
-2026.11.1 (the pin) and 2025.12.0 (the floor, tests and a running instance).
+2026.11.1 (the pin, tests : the water heater's warning gone too) and 2025.12.0 (the floor, tests and a running instance).
 Nothing of this is device-specific ; the water heater path ran on the
 Duralis fixture, not on hardware.
