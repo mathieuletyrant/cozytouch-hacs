@@ -86,6 +86,11 @@ overturn one, edit the line here in the same pull request.
   `docs/decisions.md`, *The Alfea's program is a week of comfort periods*.
 - **Atlantic named eleven hot-water ids once**, on gduteil/cozytouch#129
   (234-288). Check that list before reverse-engineering an id in that range.
+- **The app retries each write once** and stops a sequence past that
+  (`IDerogationFeature`, `.retry(1)`), with 60 s HTTP timeouts and 60
+  execution polls 2 s apart. Android 3.35.0, 2026-12-04, room override.
+  Its Kotlin override order (158, 157, setpoint) differs from the dump's ;
+  the room screens are Flutter. `docs/decisions.md`.
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
 
 - **Readable but never writable : suspect Overkiz first.** A device the app
