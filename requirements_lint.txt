@@ -5,3 +5,5 @@
 #
 # pyproject.toml holds the configuration, including which rules are off and why.
 ruff==0.15.8
+# Pinned like ruff: a new release can change what passes.
+gitlint==0.19.1

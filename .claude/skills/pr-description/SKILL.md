@@ -32,7 +32,7 @@ to the user and stop.
 ## Title
 
 One sentence, present tense, what changed for the person using the thing.
-No `feat:`, no ticket number, no scope prefix.
+No `feat:`, no scope prefix.
 
 - Good: `Stop offering an eco mode the room air conditioners do not have`
 - Bad: `fix(ac): remove eco preset`
