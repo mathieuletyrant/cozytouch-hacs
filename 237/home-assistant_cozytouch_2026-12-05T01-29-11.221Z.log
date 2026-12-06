@@ -1,0 +1,477 @@
+/package/admin/s6-overlay/libexec/preinit: info: container permissions: uid=0 (root), euid=0, gid=0 (root), egid=0
+/package/admin/s6-overlay/libexec/preinit: info: /run permissions: uid=0 (root), gid=0 (root), perms=oxorgxgruxuwur
+s6-rc-compile: warning: source /etc/s6-overlay/s6-rc.d is empty
+s6-rc: info: service s6rc-oneshot-runner: starting
+s6-rc: info: service fix-attrs: starting
+s6-rc: info: service s6rc-oneshot-runner successfully started
+s6-rc: info: service legacy-cont-init: starting
+s6-rc: info: service fix-attrs successfully started
+s6-rc: info: service legacy-services: starting
+s6-rc: info: service legacy-cont-init successfully started
+services-up: info: copying legacy longrun home-assistant (no readiness notification)
+s6-rc: info: service legacy-services successfully started
+2026-12-05 00:50:45.751+01:00 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration cozytouch which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-12-05 00:50:45.752+01:00 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration tuya_local which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-12-05 00:50:51.688+01:00 WARNING (MainThread) [homeassistant.components.freebox.router] Router Freebox v8 (r1) API does not support RAID
+2026-12-05 00:51:02.447+01:00 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' calls `DeviceInfo.keys()` or unpacks it; use `as_dict()` instead, which is deprecated as device infos are dataclasses at custom_components/cozytouch/__init__.py, line 97: device_registry.async_get_or_create(. This will stop working in Home Assistant 2027.12.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-12-05 00:51:02.461+01:00 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' calls `DeviceInfo.update()`; set the attributes instead, which is deprecated as device infos are dataclasses at custom_components/cozytouch/hub.py, line 980: info.update(. This will stop working in Home Assistant 2027.12.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-12-05 00:51:02.635+01:00 WARNING (ImportExecutor_0) [custom_components.cozytouch.water_heater] custom_components.cozytouch.water_heater::CozytouchWaterHeater provides the deprecated _attr_temperature_unit, this will stop working in Home Assistant 2027.11, use _attr_native_temperature_unit instead, please report it to the custom integration author
+2026-12-05 00:51:04.471+01:00 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' sets `DeviceInfo['name']`; set the attribute instead, which is deprecated as device infos are dataclasses at custom_components/cozytouch/binary_sensor.py, line 61: info["name"] = self._title. This will stop working in Home Assistant 2027.12.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-12-05 01:35:03.250+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 01:35:03.252+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 01:35:03.254+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 01:35:03.256+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 01:35:03.257+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 01:35:03.258+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 01:35:03.259+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 01:35:03.260+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 01:35:03.261+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 01:35:03.263+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 01:35:03.264+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 01:35:03.270+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.058 seconds (success: True)
+2026-12-05 01:35:51.937+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 157 = 1
+2026-12-05 01:35:52.451+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 01:35:54.573+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 01:35:54.573+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 40 = 20.0
+2026-12-05 01:35:55.111+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 01:35:57.230+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 01:35:57.230+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 158 = 120
+2026-12-05 01:35:57.694+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 01:35:59.820+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 01:35:59.820+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28488919
+2026-12-05 01:36:03.838+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 01:36:03.838+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 01:36:03.839+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 01:36:03.840+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 01:36:03.851+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 01:36:03.852+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 01:36:03.854+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 01:36:03.855+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 01:36:03.856+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 01:36:03.857+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 01:36:03.858+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 01:36:03.867+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.896 seconds (success: True)
+2026-12-05 01:36:03.871+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28488919 data in 4.051 seconds (success: True)
+2026-12-05 01:36:18.852+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 01:36:18.853+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 01:36:18.854+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 01:36:18.855+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 01:36:18.857+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 01:36:18.859+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 01:36:18.860+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 01:36:18.862+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 01:36:18.863+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 01:36:18.865+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 01:36:18.866+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 01:36:18.874+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.900 seconds (success: True)
+2026-12-05 01:37:21.975+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 01:37:21.977+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 01:37:21.980+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 01:37:21.985+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 01:37:21.987+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 01:37:21.988+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 01:37:21.988+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 01:37:21.989+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 01:37:21.991+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 01:37:21.992+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 01:37:21.993+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 01:37:22.000+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.787 seconds (success: True)
+2026-12-05 01:55:15.062+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 01:55:15.063+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 01:55:15.064+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 01:55:15.065+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 01:55:15.066+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 01:55:15.066+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 01:55:15.069+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 01:55:15.070+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 01:55:15.071+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 01:55:15.072+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 01:55:15.073+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 01:55:15.080+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.868 seconds (success: True)
+2026-12-05 01:56:18.804+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 01:56:18.806+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 01:56:18.808+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 01:56:18.810+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 01:56:18.812+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 01:56:18.813+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 01:56:18.814+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 01:56:18.817+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 01:56:18.817+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 01:56:18.818+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 01:56:18.819+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 01:56:18.826+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.614 seconds (success: True)
+2026-12-05 01:57:22.237+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 01:57:22.239+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 01:57:22.242+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 01:57:22.246+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 01:57:22.272+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 01:57:22.274+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 01:57:22.275+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 01:57:22.277+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 01:57:22.278+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 01:57:22.280+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 01:57:22.281+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 01:57:22.287+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.076 seconds (success: True)
+2026-12-05 01:58:25.897+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 01:58:25.898+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 01:58:25.899+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 01:58:25.900+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 01:58:25.912+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 01:58:25.913+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 01:58:25.914+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 01:58:25.915+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 01:58:25.916+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 01:58:25.918+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 01:58:25.919+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 01:58:25.926+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.714 seconds (success: True)
+2026-12-05 01:59:30.302+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 01:59:30.303+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 01:59:30.304+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 01:59:30.305+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 01:59:30.306+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 01:59:30.307+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 01:59:30.308+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 01:59:30.309+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 01:59:30.311+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 01:59:30.311+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 01:59:30.312+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 01:59:30.319+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.106 seconds (success: True)
+2026-12-05 02:00:34.254+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:00:34.255+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:00:34.256+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:00:34.257+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:00:34.268+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:00:34.269+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:00:34.269+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:00:34.270+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:00:34.272+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:00:34.273+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:00:34.274+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:00:34.279+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.067 seconds (success: True)
+2026-12-05 02:01:38.062+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:01:38.063+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:01:38.064+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:01:38.065+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:01:38.066+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:01:38.067+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:01:38.069+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:01:38.070+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:01:38.071+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:01:38.072+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:01:38.072+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:01:38.080+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.868 seconds (success: True)
+2026-12-05 02:02:42.858+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:02:42.859+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:02:42.860+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:02:42.861+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:02:42.862+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:02:42.863+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:02:42.864+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:02:42.865+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:02:42.866+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:02:42.868+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:02:42.869+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:02:42.877+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.663 seconds (success: True)
+2026-12-05 02:03:46.130+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:03:46.131+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:03:46.132+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:03:46.133+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:03:46.134+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:03:46.135+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:03:46.137+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:03:46.138+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:03:46.139+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:03:46.139+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:03:46.140+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:03:46.148+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.934 seconds (success: True)
+2026-12-05 02:04:50.290+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:04:50.290+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:04:50.291+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:04:50.292+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:04:50.293+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:04:50.294+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:04:50.297+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:04:50.298+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:04:50.299+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:04:50.300+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:04:50.301+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:04:50.309+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.097 seconds (success: True)
+2026-12-05 02:05:14.964+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 100506 = 0
+2026-12-05 02:05:15.518+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:05:17.649+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:05:17.649+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 184 = 0
+2026-12-05 02:05:18.255+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:05:20.386+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:05:20.387+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 157 = 0
+2026-12-05 02:05:20.943+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:05:23.078+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:05:23.078+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28488919
+2026-12-05 02:05:27.763+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:05:27.764+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:05:27.765+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:05:27.766+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:05:27.768+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:05:27.770+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:05:27.771+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:05:27.772+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:05:27.773+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:05:27.774+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:05:27.775+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:05:27.782+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.509 seconds (success: True)
+2026-12-05 02:05:27.785+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28488919 data in 4.707 seconds (success: True)
+2026-12-05 02:05:30.790+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 40 = 17.0
+2026-12-05 02:05:31.320+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:05:33.444+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:05:37.787+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28488919
+2026-12-05 02:05:42.222+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:05:42.223+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:05:42.224+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:05:42.225+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:05:42.232+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:05:42.233+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:05:42.235+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:05:42.236+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:05:42.237+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:05:42.238+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:05:42.239+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:05:42.247+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.277 seconds (success: True)
+2026-12-05 02:05:42.254+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28488919 data in 4.467 seconds (success: True)
+2026-12-05 02:05:56.866+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:05:56.866+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:05:56.867+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:05:56.868+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:05:56.869+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:05:56.870+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:05:56.872+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:05:56.873+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:05:56.874+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:05:56.875+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:05:56.876+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:05:56.884+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.913 seconds (success: True)
+2026-12-05 02:16:38.472+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:16:38.473+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:16:38.474+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:16:38.475+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:16:38.476+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:16:38.477+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:16:38.479+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:16:38.480+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:16:38.481+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:16:38.482+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:16:38.483+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:16:38.491+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.279 seconds (success: True)
+2026-12-05 02:17:42.408+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:17:42.409+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:17:42.410+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:17:42.411+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:17:42.412+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:17:42.413+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:17:42.413+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:17:42.416+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:17:42.417+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:17:42.418+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:17:42.419+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:17:42.426+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.213 seconds (success: True)
+2026-12-05 02:18:46.429+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:18:46.430+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:18:46.431+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:18:46.431+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:18:46.432+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:18:46.433+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:18:46.435+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:18:46.436+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:18:46.437+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:18:46.438+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:18:46.439+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:18:46.447+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.234 seconds (success: True)
+2026-12-05 02:19:50.117+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:19:50.118+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:19:50.119+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:19:50.121+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:19:50.122+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:19:50.124+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:19:50.125+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:19:50.126+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:19:50.127+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:19:50.129+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:19:50.130+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:19:50.138+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.926 seconds (success: True)
+2026-12-05 02:20:54.277+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:20:54.277+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:20:54.278+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:20:54.279+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:20:54.280+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:20:54.281+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:20:54.283+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:20:54.285+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:20:54.286+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:20:54.287+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:20:54.288+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:20:54.295+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.083 seconds (success: True)
+2026-12-05 02:21:58.109+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:21:58.110+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:21:58.111+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:21:58.112+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:21:58.114+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:21:58.116+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:21:58.117+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:21:58.118+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:21:58.119+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:21:58.120+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:21:58.122+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:21:58.129+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.917 seconds (success: True)
+2026-12-05 02:22:44.309+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 157 = 1
+2026-12-05 02:22:44.923+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:22:47.052+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:22:47.052+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 40 = 20.0
+2026-12-05 02:22:47.470+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:22:49.594+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:22:49.595+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 158 = 180
+2026-12-05 02:22:50.089+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 158 = 240
+2026-12-05 02:22:50.250+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:22:50.728+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:22:52.363+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:22:52.363+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28488919
+2026-12-05 02:22:56.473+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:22:56.474+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:22:56.475+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:22:56.476+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:22:56.486+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:22:56.487+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:22:56.488+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:22:56.489+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:22:56.490+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:22:56.492+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:22:56.493+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:22:56.500+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.937 seconds (success: True)
+2026-12-05 02:22:56.504+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28488919 data in 4.141 seconds (success: True)
+2026-12-05 02:22:56.925+01:00 WARNING (MainThread) [custom_components.cozytouch.account] Writing capability 158 of device 28488919 failed: execution ended in state 4
+2026-12-05 02:22:56.926+01:00 ERROR (MainThread) [homeassistant.components.websocket_api.http.connection] [2806466948656] Error during service call to select.select_option with target {'entity_id': ['select.bureau_rdc_radiateur_bureau_rdc_derogation_duree_z1']}: Cozytouch did not carry out the command. The next update will show what the device is actually doing
+2026-12-05 02:23:11.520+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:23:11.520+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:23:11.521+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:23:11.522+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:23:11.523+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:23:11.524+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:23:11.525+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:23:11.527+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:23:11.528+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:23:11.529+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:23:11.529+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:23:11.536+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.972 seconds (success: True)
+2026-12-05 02:24:14.922+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:24:14.923+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:24:14.924+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:24:14.925+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:24:14.926+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:24:14.927+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:24:14.928+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:24:14.930+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:24:14.930+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:24:14.931+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:24:14.932+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:24:14.939+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.726 seconds (success: True)
+2026-12-05 02:25:20.488+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:25:20.490+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:25:20.492+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:25:20.493+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:25:20.496+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:25:20.496+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:25:20.497+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:25:20.498+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:25:20.499+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:25:20.501+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:25:20.502+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:25:20.509+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 5.297 seconds (success: True)
+2026-12-05 02:26:07.600+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28517291 : 40 = 16.0
+2026-12-05 02:26:08.151+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:26:10.306+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:26:10.306+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28517291
+2026-12-05 02:26:14.450+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:26:14.451+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:26:14.452+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:26:14.453+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:26:14.453+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:26:14.454+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:26:14.456+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:26:14.457+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:26:14.464+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:26:14.465+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:26:14.466+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:26:14.474+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.961 seconds (success: True)
+2026-12-05 02:26:14.477+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28517291 data in 4.171 seconds (success: True)
+2026-12-05 02:26:29.633+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:26:29.634+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:26:29.635+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:26:29.636+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:26:29.637+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:26:29.638+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:26:29.640+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:26:29.641+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:26:29.642+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:26:29.643+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:26:29.644+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:26:29.652+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.138 seconds (success: True)
+2026-12-05 02:27:43.243+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:27:43.245+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:27:43.250+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:27:43.253+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:27:43.258+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:27:43.261+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:27:43.266+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:27:43.269+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:27:43.273+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:27:43.276+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:27:43.280+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:27:43.301+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 14.088 seconds (success: True)
+2026-12-05 02:28:24.489+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 100506 = 0
+2026-12-05 02:28:25.035+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:28:27.178+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:28:27.179+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 184 = 0
+2026-12-05 02:28:27.677+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:28:29.795+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:28:29.795+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 157 = 0
+2026-12-05 02:28:30.261+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state in progress
+2026-12-05 02:28:32.402+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:28:32.403+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28488919
+2026-12-05 02:28:35.364+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:28:35.364+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:28:35.365+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:28:35.366+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:28:35.368+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:28:35.370+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:28:35.371+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:28:35.372+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:28:35.374+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:28:35.375+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:28:35.376+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:28:35.384+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 2.820 seconds (success: True)
+2026-12-05 02:28:35.388+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28488919 data in 2.985 seconds (success: True)
+2026-12-05 02:28:38.393+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Set_capability_value for 28488919 : 40 = 17.0
+2026-12-05 02:28:42.521+01:00 INFO (MainThread) [custom_components.cozytouch.account] Execution_state completed
+2026-12-05 02:28:45.390+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28488919
+2026-12-05 02:28:49.527+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:28:49.528+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:28:49.529+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:28:49.530+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:28:49.537+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:28:49.538+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:28:49.539+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:28:49.540+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:28:49.541+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:28:49.543+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:28:49.544+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:28:49.550+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 3.971 seconds (success: True)
+2026-12-05 02:28:49.553+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28488919 data in 4.163 seconds (success: True)
+2026-12-05 02:29:04.598+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488845 data
+2026-12-05 02:29:04.600+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488875 data
+2026-12-05 02:29:04.603+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488905 data
+2026-12-05 02:29:04.605+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488919 data
+2026-12-05 02:29:04.606+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488922 data
+2026-12-05 02:29:04.607+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488929 data
+2026-12-05 02:29:04.608+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28488950 data
+2026-12-05 02:29:04.609+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517291 data
+2026-12-05 02:29:04.610+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28517782 data
+2026-12-05 02:29:04.612+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518217 data
+2026-12-05 02:29:04.613+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Manually updated Cozytouch_28518706 data
+2026-12-05 02:29:04.620+01:00 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_01M76GYP52NT3F905WGX2MZ5YD data in 4.040 seconds (success: True)

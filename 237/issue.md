@@ -219,3 +219,27 @@ Could you give it a try and tell me if the override holds this time? Thanks!
 mathieuletyrant :
 
 @jcbertrand did you try the last release ?
+
+---
+
+jcbertrand :
+
+Thanks, 2026.12.3b237 works! Tested on room 28488919 (PROG), Dec 5 and 6.
+
+Overrides started from HA (setpoint change while in PROG):
+- 157 = 1, 40, then 158: each write is Done in 2–3 s, no more timeouts.
+- 4 out of 5 held (Dec 5 02:22, Dec 6 13:35, 13:44, 13:49), without touching the duration. Today none ended on its own; I stopped each one from the app.
+- Only the very first try (Dec 5 01:35) failed: 157 went back to 0 ~5 s after the last write. The official app showed the same behaviour that evening (the override dropped after a few seconds, it took me 3–4 tries), so it looks like an occasional box/cloud glitch rather than the integration.
+
+Also working:
+- Setpoint change during an active override: only 40 is written, the setpoint is applied and the countdown restarts (03:00).
+- Duration change during an override: only 158 is written, the app shows the new duration.
+- Overrides started from the app are read correctly (override in progress, preset).
+- Leaving PROG from HA: 100506 = 0, 184 = 0, 157 = 0, then 40. All Done.
+
+Minor: the remaining-time sensor (159) lags behind the app's countdown, and after the override ends it keeps its last value (e.g. 176 min) instead of going to 0.
+
+Debug log attached.
+
+[home-assistant_cozytouch_2026-12-06T13-00-26.118Z.log](https://github.com/user-attachments/files/35938778/home-assistant_cozytouch_2026-12-06T13-00-26.118Z.log)
+[home-assistant_cozytouch_2026-12-05T01-29-11.221Z.log](https://github.com/user-attachments/files/35938779/home-assistant_cozytouch_2026-12-05T01-29-11.221Z.log)
