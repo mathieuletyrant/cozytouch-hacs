@@ -213,3 +213,9 @@ I went through the official app's code and aligned the integration with how it d
 Each step is tried twice before giving up, and a write now gets up to 2 minutes to be confirmed, same as the app (it was 15 s before, which is likely why your 157 timed out).
 
 Could you give it a try and tell me if the override holds this time? Thanks!
+
+---
+
+mathieuletyrant :
+
+@jcbertrand did you try the last release ?
