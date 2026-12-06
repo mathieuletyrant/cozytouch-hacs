@@ -14,6 +14,7 @@ subentries, and neither needs a coordinator.
 
 from types import SimpleNamespace
 
+from _harness import declared
 import pytest
 
 from custom_components.cozytouch import _register_devices, hub as hub_module
@@ -313,7 +314,9 @@ def test_a_zone_the_account_has_not_named_keeps_the_name_the_app_shows():
 
 def test_an_entitys_device_info_never_carries_the_deprecated_key():
     """One function serves every platform, so this covers all of them."""
-    info = device_info_for(registering_hub((DOMAIN, "abc123"), FakeHass()), "def456")
+    info = declared(
+        device_info_for(registering_hub((DOMAIN, "abc123"), FakeHass()), "def456")
+    )
 
     assert info["via_device_id"] == "registry-id-of-abc123"
     assert "via_device" not in info
@@ -327,6 +330,6 @@ def test_the_cloud_sensor_describes_the_same_device_as_everything_else():
     sensor._title = "Cozytouch"
     sensor._device_uniq_id = "def456"
 
-    expected = {**device_info_for(hub, "def456"), "name": "Cozytouch"}
+    expected = declared(device_info_for(hub, "def456")) | {"name": "Cozytouch"}
 
-    assert sensor.device_info == expected
+    assert declared(sensor.device_info) == expected
