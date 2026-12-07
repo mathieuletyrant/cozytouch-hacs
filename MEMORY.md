@@ -130,8 +130,10 @@ overturn one, edit the line here in the same pull request.
   first. Needs a dump taken after the start of one programmed from the app.
 - A consumption series with a `deviceId` and a `deviceUrl` marks a device
   driven over Overkiz : the four seen (Alfea #229/#231/#236, Naema #252) do,
-  Magellan accounts' series are setup-wide with both null. The dump now keeps
-  the URL's scheme under `overkiz` ; needs one showing `io://`.
+  Magellan accounts' series are setup-wide with both null. The dump keeps
+  the URL's scheme under `overkiz`, and a repair points such a device at the
+  official integration (maintainer's call, 2026-12-07) ; controls stay
+  writable. Needs a dump showing `io://` before anything goes read-only.
   `docs/decisions.md`, *The dump marks a device driven over Overkiz*.
 - A room slot (557-561) is a room index behind a gateway, not a product ; read
   the gateway's model via `masterDeviceId` before touching `model.py`.

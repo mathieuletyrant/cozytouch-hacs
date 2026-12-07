@@ -754,6 +754,10 @@
             "title": "{device_name} meldet eine Störung",
             "description": "Das Gerät meldet den Fehlercode `{code}`. Atlantic bezeichnet ihn als:\n\n**{label}**\n\nIhre eigenen Reparaturhinweise:\n\n{repair}\n\nFür Home Assistant gibt es hier nichts zu beheben. Dieser Hinweis verschwindet von selbst, sobald das Gerät den Code nicht mehr meldet."
         },
+        "overkiz_device": {
+            "title": "{device_name} wird möglicherweise nicht unterstützt",
+            "description": "Atlantic nutzt zwei Protokolle für seine Geräte. {device_name} scheint das der offiziellen **Overkiz**-Integration zu nutzen und funktioniert mit dieser Integration möglicherweise nicht. Verwenden Sie in diesem Fall die offizielle Integration."
+        },
         "move_to_cozytouch_cloud": {
             "title": "Zu Cozytouch Cloud wechseln",
             "fix_flow": {

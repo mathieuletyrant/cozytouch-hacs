@@ -754,6 +754,10 @@
             "title": "{device_name} signale un défaut",
             "description": "L'appareil remonte le code défaut `{code}`. Atlantic le nomme ainsi :\n\n**{label}**\n\nLeurs propres instructions de réparation :\n\n{repair}\n\nIl n'y a rien à corriger côté Home Assistant. Cet avis disparaît de lui-même dès que l'appareil cesse de remonter le code."
         },
+        "overkiz_device": {
+            "title": "{device_name} n'est peut-être pas compatible",
+            "description": "Atlantic utilise deux protocoles pour ses appareils. {device_name} semble être sur celui de l'intégration officielle **Overkiz**, et peut ne pas fonctionner avec cette intégration. Dans ce cas, utilisez l'intégration officielle."
+        },
         "move_to_cozytouch_cloud": {
             "title": "Passer à Cozytouch Cloud",
             "fix_flow": {

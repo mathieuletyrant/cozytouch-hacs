@@ -3264,7 +3264,7 @@ alone that answered (#237, and `mmnlfrrr/cozytouch`'s Duralis capture,
 second device, 27400878, that the setup view does not list at all ; its app
 shows a "Salle de Bain" the dump has no trace of.
 
-Two limits, which is why this is a mark in the dump and not yet behaviour :
+Two limits, which is why the mark only informs and changes no control :
 
 - the dump used to redact the whole URL, so nobody has seen its scheme.
   `io://` would be Overkiz's radio protocol, and settle it ;
@@ -3274,8 +3274,19 @@ Two limits, which is why this is a mark in the dump and not yet behaviour :
 So `account.device_urls` reads the mark, and the dump carries it under
 `overkiz` : by device id, the URL down to its scheme (the rest names the
 gateway's serial) and whether the setup view lists the device. The answer
-itself keeps `deviceUrl` redacted. A repair, or the controls going
-read-only, waits for a report that shows the scheme.
+itself keeps `deviceUrl` redacted.
+
+**A repair points at the official integration.** The maintainer's call
+(2026-12-07) : a device someone added here that carries the mark gets a
+warning, `overkiz_<subentry>`, in as few words as it takes : Atlantic runs
+two protocols, the device seems to be on the one the official `overkiz`
+integration uses and may not work here, so use that one -- with a link to
+it. The planes and the mirror are for this file, not for the notice. That is what #229 and
+#236 were told by hand, and what their owners did. Not fixable : nothing
+here settles it. It is raised and cleared on the same sweep as the
+faults, so it goes by itself if the mark does. A device the setup view
+does not list gets none : nobody added it here. The controls stay as they
+are ; making them read-only waits for a report showing the scheme.
 
 
 ## `custom_components/cozytouch/device_trigger.py`
