@@ -41,11 +41,8 @@ _NATIVE_TEMPERATURES = hasattr(ClimateEntity, "native_current_temperature")
 
 
 def _read(entity, key, cast):
-    """A capability the entity wired up, cast ; None while the cloud sends none.
-
-    A device can report a capability with no value at all (issue #252), and
-    that reads as unknown rather than as a crash on every poll.
-    """
+    """A capability the entity wired up, cast ; None while the cloud sends none."""
+    # see docs/decisions.md
     value = entity.coordinator.get_capability_value(getattr(entity._capability, key))
     return None if value is None else cast(value)
 

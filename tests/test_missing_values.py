@@ -81,6 +81,22 @@ def test_a_value_coming_back_is_read_again():
     assert fake._attr_preset_mode == "prog"
 
 
+def test_a_setpoint_with_no_value_is_unknown():
+    fake = climate(NAEMA | {7: "4", 184: "1", 40: None})
+
+    CozytouchClimate._handle_coordinator_update(fake)
+
+    assert fake._native_value is None
+
+
+def test_a_setpoint_coming_back_is_read_again():
+    fake = climate(NAEMA | {7: "4", 184: "1", 40: "20.5"})
+
+    CozytouchClimate._handle_coordinator_update(fake)
+
+    assert fake._native_value == 20.5
+
+
 def switch(capabilityId, value):
     return SimpleNamespace(
         _capability=SimpleNamespace(capabilityId=capabilityId),
