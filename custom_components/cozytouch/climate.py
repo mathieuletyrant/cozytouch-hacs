@@ -40,6 +40,16 @@ SUPPORTED_HVAC_MODES_CAPABILITY_ID = 100022
 _NATIVE_TEMPERATURES = hasattr(ClimateEntity, "native_current_temperature")
 
 
+def _read(entity, key, cast):
+    """A capability the entity wired up, cast ; None while the cloud sends none.
+
+    A device can report a capability with no value at all (issue #252), and
+    that reads as unknown rather than as a crash on every poll.
+    """
+    value = entity.coordinator.get_capability_value(getattr(entity._capability, key))
+    return None if value is None else cast(value)
+
+
 def _bound(entity, coolKey, key) -> float | None:
     """The setpoint bound in force : the cooling one while cooling, if any."""
     if (
@@ -49,19 +59,16 @@ def _bound(entity, coolKey, key) -> float | None:
         key = coolKey
     elif key not in entity._capability:
         return None
-    return float(
-        entity.coordinator.get_capability_value(getattr(entity._capability, key))
-    )
+    return _read(entity, key, float)
 
 
 def _read_mode(entity, overrideKey, override, modeKey, tableKey) -> str | None:
     """The fan or swing mode reported, the on/off override winning."""
     capability = entity._capability
-    get = entity.coordinator.get_capability_value
-    if overrideKey in capability and int(get(getattr(capability, overrideKey))):
+    if overrideKey in capability and _read(entity, overrideKey, int):
         return override
     if modeKey in capability:
-        value = int(get(getattr(capability, modeKey)))
+        value = _read(entity, modeKey, int)
         return getattr(entity._modelInfos, tableKey).get(value)
     return None
 
@@ -298,10 +305,10 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
         if "systemServiceCapabilityId" in self._capability:
             self._attr_hvac_modes = self._offered_modes()
         HVACModes = self._modelInfos.HVACModes
-        currentMode = int(
-            self.coordinator.get_capability_value(self._capability.capabilityId)
-        )
-        if currentMode in HVACModes:
+        currentMode = _read(self, "capabilityId", int)
+        if currentMode is None:
+            self._attr_hvac_mode = None
+        elif currentMode in HVACModes:
             self._attr_hvac_mode = HVACModes[currentMode]
 
         # Effective mode, which can differ from the requested one: on a zoned
@@ -348,25 +355,15 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
                 HVACMode.DRY )
             and "targetCoolCapabilityId" in self._capability
         ):
-            self._native_value = float(
-                self.coordinator.get_capability_value(
-                    self._capability.targetCoolCapabilityId
-                )
-            )
+            self._native_value = _read(self, "targetCoolCapabilityId", float)
         else:
-            self._native_value = float(
-                self.coordinator.get_capability_value(
-                    self._capability.targetCapabilityId
-                )
-            )
+            self._native_value = _read(self, "targetCapabilityId", float)
 
         # Current value
         currentValueId = self._capability.get("currentValueCapabilityId", None)
         if currentValueId:
             # 103150 is not read here. See docs/decisions.md.
-            self._current_value = float(
-                self.coordinator.get_capability_value(currentValueId)
-            )
+            self._current_value = _read(self, "currentValueCapabilityId", float)
 
         lowest = _bound(self, "lowestCoolValueCapabilityId", "lowestValueCapabilityId")
         if lowest is not None:
@@ -391,56 +388,40 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
             self._attr_swing_mode = swingMode
 
         # Presets
-        activityModeValue, ecoModeValue, boostModeValue = 0, 0, 0
+        activityModeValue, ecoModeValue = 0, 0
         if "activityCapabilityId" in self._capability:
-            activityModeValue = int(
-                self.coordinator.get_capability_value(
-                    self._capability.activityCapabilityId
-                )
-            )
-            if activityModeValue == 1:
+            activity = _read(self, "activityCapabilityId", int)
+            activityModeValue = activity or 0
+            if activity == 1:
                 self._attr_preset_mode = PRESET_ACTIVITY
-            else:
+            elif activity is not None:
                 self._attr_preset_mode = PRESET_NONE
 
         if "ecoCapabilityId" in self._capability:
-            ecoModeValue = int(
-                self.coordinator.get_capability_value(
-                    self._capability.ecoCapabilityId
-                )
-            )
-            if ecoModeValue == 1:
+            eco = _read(self, "ecoCapabilityId", int)
+            ecoModeValue = eco or 0
+            if eco == 1:
                 self._attr_preset_mode = PRESET_ECO
-            elif activityModeValue == 0:
+            elif eco is not None and activityModeValue == 0:
                 self._attr_preset_mode = PRESET_NONE
 
         if "boostCapabilityId" in self._capability:
-            boostModeValue = int(
-                self.coordinator.get_capability_value(
-                    self._capability.boostCapabilityId
-                )
-            )
-            if boostModeValue == 1:
+            boost = _read(self, "boostCapabilityId", int)
+            if boost == 1:
                 self._attr_preset_mode = PRESET_BOOST
-            elif activityModeValue == 0 and ecoModeValue == 0:
+            elif boost is not None and activityModeValue == 0 and ecoModeValue == 0:
                 self._attr_preset_mode = PRESET_NONE
 
         if "progCapabilityId" in self._capability:
-            progModeValue = int(
-                self.coordinator.get_capability_value(
-                    self._capability.progCapabilityId
-                )
-            )
-            if progModeValue == 0:
+            progModeValue = _read(self, "progCapabilityId", int)
+            if progModeValue is None:
+                self._attr_preset_mode = None
+            elif progModeValue == 0:
                 if PRESET_NONE not in self._attr_preset_modes :
                     self._attr_preset_mode = PRESET_BASIC
             elif "progOverrideCapabilityId" in self._capability:
                 # In prog mode we can also be in override mode
-                progOverrideValue = int(
-                    self.coordinator.get_capability_value(
-                        self._capability.progOverrideCapabilityId
-                    )
-                )
+                progOverrideValue = _read(self, "progOverrideCapabilityId", int)
                 if progOverrideValue == 1:
                     self._attr_preset_mode = PRESET_OVERRIDE
                 else:
