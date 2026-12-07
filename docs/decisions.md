@@ -1125,6 +1125,26 @@ Nothing here was checked on hardware : the maintainer has no heat pump.
 
 ## `custom_components/cozytouch/climate.py`
 
+### A capability with no value reads as unknown (issue #252)
+
+A Naema 2 Duo 35 (model 64) reports 7, 86, 184 and 107106 with `value:
+null`, while the temperatures beside them keep updating. The climate cast
+7 with `int()` on every poll, so each update raised a TypeError and the
+entity stayed at what it was built with -- off, basic -- while the app
+showed the boiler heating on its programme. The switches read the same
+nulls as off, which the app contradicts.
+
+So the climate reads every capability it wired up through `_read`, which
+gives None for a null : the mode and the programme preset go unknown, the
+setpoint and the room temperature too, and the next poll that carries a
+value sets them again. A null activity, eco or boost flag leaves the preset
+as it was rather than claiming "none". The switches report unknown instead
+of off.
+
+Only the reading changes. Why that unit sends nulls is another question :
+it is one of the devices the app drives over Overkiz (*The dump marks a
+device driven over Overkiz by its `deviceUrl`*).
+
 ### The mode list is the model's table, narrowed by what the unit reports
 
 A model's `HVACModes` is the product *line*'s table, and two units off one

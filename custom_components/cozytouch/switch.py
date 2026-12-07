@@ -68,11 +68,11 @@ class CozytouchSwitch(SwitchEntity, CozytouchSensor):
         self._value_on = capability.get("value_on", "1")
 
     @property
-    def is_on(self) -> bool:
-        """Return the state."""
+    def is_on(self) -> bool | None:
+        """Return the state ; unknown while the cloud sends no value (#252)."""
         value = self.coordinator.get_capability_value(self._capability.capabilityId)
-        self._state = value is not None and value == self._value_on
-        return self._state
+        self._state = value == self._value_on
+        return None if value is None else self._state
 
     async def async_turn_on(self):
         """Turn On method."""
