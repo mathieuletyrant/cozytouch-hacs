@@ -754,6 +754,10 @@
             "title": "{device_name} informa de un fallo",
             "description": "El aparato informa del código de fallo `{code}`. Atlantic lo denomina:\n\n**{label}**\n\nSus propias instrucciones de reparación:\n\n{repair}\n\nNo hay nada que Home Assistant pueda corregir aquí. Este aviso desaparece solo cuando el aparato deja de informar del código."
         },
+        "overkiz_device": {
+            "title": "{device_name} puede no ser compatible",
+            "description": "Atlantic usa dos protocolos para sus aparatos. {device_name} parece estar en el de la integración oficial **Overkiz**, y puede no funcionar con esta integración. En ese caso, use la integración oficial."
+        },
         "move_to_cozytouch_cloud": {
             "title": "Pasar a Cozytouch Cloud",
             "fix_flow": {

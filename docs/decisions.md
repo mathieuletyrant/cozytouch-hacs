@@ -3247,6 +3247,48 @@ both. Any rule would be a guess, and the two ways of being wrong do not cost the
 same — a zone reported is an issue closed in seconds, a real device silenced is
 someone never finding out why their hardware is half-supported.
 
+### The dump marks a device driven over Overkiz by its `deviceUrl` (issue #252)
+
+Nothing in the setup view says a device is driven over Overkiz. The Alfea of
+#229, #231 and #236 and the Naema 2 Duo 35 of #252 look like any other
+device there ; what gives them away is their controls (86 and 107106 null on
+all four, 7 and 184 too on the Naema) and their writes, refused or never
+completing. The app drives them over Overkiz and Magellan holds a mirror :
+*The Alfea's program is a week of comfort periods*.
+
+The consumption endpoint does carry the mark. On those four reports a
+series names the device, by `deviceId`, and carries a `deviceUrl` -- what the
+app addresses an Overkiz command to. On the accounts driven over Magellan
+alone that answered (#237, and `mmnlfrrr/cozytouch`'s Duralis capture,
+`tests/fixtures/consumptions_daily.json`) both are null : one series for the whole setup. #252's answer also names a
+second device, 27400878, that the setup view does not list at all ; its app
+shows a "Salle de Bain" the dump has no trace of.
+
+Two limits, which is why the mark only informs and changes no control :
+
+- the dump used to redact the whole URL, so nobody has seen its scheme.
+  `io://` would be Overkiz's radio protocol, and settle it ;
+- no Magellan device has been seen with a series of its own, so a null URL
+  there may be the series' shape rather than the protocol.
+
+So `account.device_urls` reads the mark, and the dump carries it under
+`overkiz` : by device id, the URL down to its scheme (the rest names the
+gateway's serial) and whether the setup view lists the device. The answer
+itself keeps `deviceUrl` redacted.
+
+**A repair points at the official integration.** The maintainer's call
+(2026-12-07) : a device someone added here that carries the mark gets a
+warning, `overkiz_<subentry>`, in as few words as it takes : Atlantic runs
+two protocols, the device seems to be on the one the official `overkiz`
+integration uses and may not work here, so use that one -- with a link to
+it. The planes and the mirror are for this file, not for the notice. That is what #229 and
+#236 were told by hand, and what their owners did. Not fixable : nothing
+here settles it. It is raised and cleared on the same sweep as the
+faults, so it goes by itself if the mark does. A device the setup view
+does not list gets none : nobody added it here. The controls stay as they
+are ; making them read-only waits for a report showing the scheme.
+
+
 ## `custom_components/cozytouch/device_trigger.py`
 
 ### Two gaps, and nothing else
