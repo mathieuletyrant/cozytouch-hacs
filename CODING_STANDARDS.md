@@ -43,8 +43,8 @@ A finding that matches one of these is dropped.
   spec, not a bug. `docs/decisions.md` is long: search it for the setting or the capability id, do not read it whole.
 - **Premise.** A claim about what the Cozytouch API sends or accepts is checked against `docs/api-surface.md`, a
   snapshot under `tests/snapshots/` or a capture first; one about Home Assistant against the version
-  `requirements_test.txt` pins. The dependencies are not installed in the review's checkout: a claim nothing in the
-  repo settles is dropped, not guessed.
+  `requirements_test.txt` pins, installed in `.venv`: run it there (`.venv/bin/python -c …`) rather than guess. A
+  claim neither the repo nor the venv settles is dropped.
 - **Path.** A finding about an impossible-looking state names the caller, the device type or the payload that reaches
   it.
 - **Scope.** A gap the diff does not touch is pre-existing. Code the diff leaves behaviourally as it was is not
