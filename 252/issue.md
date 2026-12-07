@@ -48,3 +48,71 @@ The broken climate card was our bug (null values crashed the entity), fixed in #
 But your boiler seems to use Atlantic's other protocol, the one the official Overkiz integration uses, so controls may not work here. Can you try the DHW boost from HA and send a new diagnostics file? If the write is refused, the Overkiz integration is the way to go.
 
 Out of curiosity, what wasn't working with Overkiz?
+
+---
+
+astrmn :
+
+Hello, 
+
+basically I am missing some information like the pressure and modifying some basic values like "température absence", "temperature confort", "temperature ECS" and this is working with your integration. Values are changing in the app if I change values via the controls in the integration. 
+Also what Overkiz does not cover, is when someone is changing the value on the thermostat. This value will not be shown and the "temperature consigne confort/eco" will be shown.... >> Just checked and it seems that this value is not being reported in your integration too.
+
+Boost via HA is not working. But when I change it within the App, I get value 165 going from "false" to "true"
+When trying to change Consigne DHW I get following error message.
+<img width="668" height="82" alt="Capture d’écran 2026-12-07 à 21 26 48" src="https://github.com/user-attachments/assets/3d8e88db-f7e5-4dcc-83db-68bacc61cb2f" />
+
+So far what I identified:
+
+1 = Gaz Boiler (Chaudière) on 1 / off 0 
+3 =
+6 =
+7 =
+15 =
+17 = Temperature Target (Consigne Confort Switch?)
+19 =
+20 = 
+22 = warm water temperature (Consigne DHW Switch?)
+23 = warm water temperature ()
+39 = 
+41 = Eco Temperature
+44 = IO (8107644#6) Fossil energy consumption ch
+45 = IO (8107644#5) Fossil energy consumption dhw
+46 = IO (8107644#4) Fossil energy consumption total
+73 = 
+86 =
+87 =
+88 = 00000082 (AtlanticPassAPCBoiler) by Atlantic Group (Device name out of standard cozytouch integration (first line after « Device Info »))
+89 =
+90 =
+92 =
+93 =
+100 = 
+101 = 
+103 = Planing Zone 1
+106 =
+107 =
+108 =
+109 =
+110 = Current warm water temperature?!
+111 =
+116 =
+117 = Measured temperature
+120 =
+148 = away until
+149 = away from
+151 = Zone Name ( Out of UI HA)
+152 = Away mode (0 off / 2 on)
+154 = Zone Name ( Out of JSON file)
+159 = Durée dérogation
+165 = Boost DHW
+169 = Radio Signal
+170 =
+172 = Away temperature prog
+184 =
+185 =
+188 =
+218 =
+58773 = Temperature target prog
+107106 = 
+
