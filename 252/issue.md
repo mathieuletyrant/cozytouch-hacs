@@ -36,3 +36,15 @@ Boost for warm water
 ### Versions
 
 HA: 2026.12.0 Integration: 2026.12.3
+
+---
+
+mathieuletyrant :
+
+Thanks! 
+
+The broken climate card was our bug (null values crashed the entity), fixed in #253.
+
+But your boiler seems to use Atlantic's other protocol, the one the official Overkiz integration uses, so controls may not work here. Can you try the DHW boost from HA and send a new diagnostics file? If the write is refused, the Overkiz integration is the way to go.
+
+Out of curiosity, what wasn't working with Overkiz?
