@@ -253,6 +253,7 @@ def test_the_dump_carries_the_answer_without_the_serial_numbers():
         consumptions_status=200,
         consumption_declared=lambda: True,
         fetch_capability_catalogue=lambda: asyncio.sleep(0, {}),
+        devices=[],
     )
     entry = SimpleNamespace(
         runtime_data=SimpleNamespace(account=account, hubs={}),

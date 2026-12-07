@@ -139,6 +139,21 @@ async def _answer_text(response) -> str | None:
     return text[:ANSWER_TEXT_KEPT]
 
 
+def device_urls(consumptions) -> dict[int, str]:
+    """The `deviceUrl` the consumption series name, by the device they are for.
+
+    A series names one only for a device the app drives over Overkiz, as far as
+    the reports go. See docs/decisions.md.
+    """
+    return {
+        series["deviceId"]: series["deviceUrl"]
+        for series in consumptions or ()
+        if isinstance(series, dict)
+        and series.get("deviceId") is not None
+        and series.get("deviceUrl")
+    }
+
+
 def why(err: BaseException) -> str:
     """What to print for an exception that may carry no message.
 

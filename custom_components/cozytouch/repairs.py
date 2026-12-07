@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import issue_registry as ir
 
+from .account import device_urls
 from .const import DOMAIN
 from .move import async_prepare_move
 
@@ -33,6 +34,11 @@ FAULT_ISSUE = "fault_{subentry_id}_{code}"
 # One issue for the whole account, not one per device and not one per id: the
 # answer to all of them is the same single file. See docs/decisions.md.
 UNNAMED_ISSUE = "unnamed_capabilities"
+
+# One per device the app drives over Overkiz, pointing at the official
+# integration. See docs/decisions.md.
+OVERKIZ_ISSUE = "overkiz_{subentry_id}"
+OVERKIZ_INTEGRATION = "https://www.home-assistant.io/integrations/overkiz/"
 
 
 
@@ -98,6 +104,23 @@ def async_check_faults(hass: HomeAssistant, entry: ConfigEntry) -> None:
                     },
                 )
 
+    overkiz = device_urls(entry.runtime_data.account.consumptions)
+    for subentry_id, subentry in entry.subentries.items():
+        if subentry.data.get("deviceId") not in overkiz:
+            continue
+        issue_id = OVERKIZ_ISSUE.format(subentry_id=subentry_id)
+        raised.add(issue_id)
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            issue_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            learn_more_url=OVERKIZ_INTEGRATION,
+            translation_key="overkiz_device",
+            translation_placeholders={"device_name": subentry.title},
+        )
+
     # A fault that cleared, or a device that left, takes its issue with it.
     # The sweep covers every issue this integration has open, not only the
     # faults, so the unknown-model repairs an older version raised go with
@@ -123,7 +146,9 @@ def _open_issues(hass: HomeAssistant) -> set[str]:
         issue_id
         for (domain, issue_id) in registry.issues
         if domain == DOMAIN
-        and issue_id.startswith(("fault_", "unknown_model_", UNNAMED_ISSUE))
+        and issue_id.startswith(
+            ("fault_", "overkiz_", "unknown_model_", UNNAMED_ISSUE)
+        )
     }
 
 
