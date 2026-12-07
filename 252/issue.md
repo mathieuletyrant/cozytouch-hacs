@@ -65,7 +65,7 @@ When trying to change Consigne DHW I get following error message.
 
 So far what I identified:
 
-1 = Gaz Boiler (Chaudière) on 1 / off 0 / manual heating mode 7 (????)
+1 = Gaz Boiler (Chaudière) on 1 / off 0 / manual heating mode and warm water off 7 (????)
 3 =
 6 =
 7 =
