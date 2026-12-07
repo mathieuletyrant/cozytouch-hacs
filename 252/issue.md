@@ -58,7 +58,7 @@ Hello,
 basically I am missing some information like the pressure and modifying some basic values like "température absence", "temperature confort", ... and this is working with your integration. Values are changing in the app if I change values via the controls in the integration. 
 Also what Overkiz does not cover, is when someone is changing the value on the thermostat. This value will not be shown and the "temperature consigne confort/eco" will be shown.... >> Just checked and it seems that this value is not being reported in your integration too.
 
-Boost via HA is not working. But when I change it within the App, I get value 165 going from "false" to "true"
+Boost via HA is not working. But when I change it within the App, I get capability 165 going from "false" to "true"
 When trying to change Consigne DHW I get following error message.
 <img width="668" height="82" alt="Capture d’écran 2026-12-07 à 21 26 48" src="https://github.com/user-attachments/assets/3d8e88db-f7e5-4dcc-83db-68bacc61cb2f" />
 
