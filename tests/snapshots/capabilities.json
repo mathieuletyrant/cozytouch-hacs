@@ -42522,9 +42522,7 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
     "icon": "mdi:heating-coil",
-    "lowestValueCapabilityId": 160,
     "modelId": 1381,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42537,9 +42535,7 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
     "icon": "mdi:heating-coil",
-    "lowestValueCapabilityId": 160,
     "modelId": 1381,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42556,8 +42552,6 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 1457,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42570,8 +42564,6 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 1457,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42588,8 +42580,6 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 1505,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42602,8 +42592,6 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 1505,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42620,8 +42608,6 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 1641,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42634,8 +42620,6 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 1641,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42652,9 +42636,7 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
     "icon": "mdi:home-thermometer",
-    "lowestValueCapabilityId": 160,
     "modelId": 1734,
     "name": "room",
     "progCapabilityId": 184,
@@ -42667,9 +42649,7 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
     "icon": "mdi:home-thermometer",
-    "lowestValueCapabilityId": 160,
     "modelId": 1734,
     "name": "room",
     "progCapabilityId": 184,
@@ -42718,8 +42698,6 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 2374,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42732,8 +42710,6 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 2374,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42750,8 +42726,6 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 418,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42764,8 +42738,6 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 418,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42782,9 +42754,7 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
     "icon": "mdi:home-thermometer",
-    "lowestValueCapabilityId": 160,
     "modelId": 557,
     "name": "room",
     "progCapabilityId": 184,
@@ -42797,9 +42767,7 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
     "icon": "mdi:home-thermometer",
-    "lowestValueCapabilityId": 160,
     "modelId": 557,
     "name": "room",
     "progCapabilityId": 184,
@@ -42816,9 +42784,7 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
     "icon": "mdi:radiator",
-    "lowestValueCapabilityId": 160,
     "modelId": 56,
     "name": "central_heating",
     "progCapabilityId": 184,
@@ -42831,9 +42797,7 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
     "icon": "mdi:radiator",
-    "lowestValueCapabilityId": 160,
     "modelId": 56,
     "name": "central_heating",
     "progCapabilityId": 184,
@@ -42850,8 +42814,6 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 562,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42864,8 +42826,6 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 562,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42914,8 +42874,6 @@
    "7": {
     "capabilityId": 7,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 999999,
     "name": "heat",
     "progCapabilityId": 184,
@@ -42928,8 +42886,6 @@
    "8": {
     "capabilityId": 8,
     "category": "sensor",
-    "highestValueCapabilityId": 161,
-    "lowestValueCapabilityId": 160,
     "modelId": 999999,
     "name": "heat",
     "progCapabilityId": 184,

@@ -321,6 +321,31 @@ The heat-pump branch used to carry `# capability.highestValueCapabilityId =
 171` commented out, which would have read the absence setpoint as a maximum
 bound. It was never live and is now gone.
 
+### The climate's setpoint and bounds come from ids the device reports (issue #252)
+
+The climate used to wire 40 as its setpoint and 160/161 as its bounds
+whatever the device listed. #252's Naema 2 Duo 35 lists none of the three :
+its zone's setpoint is 17 (22.0 in the dump, the value the app shows), and
+the card read 0 °C with bounds of 0 to 0, since a missing capability reads
+as "0".
+
+So `_climate_entity` takes 40 where the device reports it, 17 where it
+reports 17 and not 40, and 40 otherwise ; and it sets each bound only where
+160 or 161 is listed, leaving the entity's own 0 to 30 when neither is.
+Every device that reported 40 keeps it, and the snapshot moves only on
+"none reported". 159 (56 on #252) is not taken as a bound : nothing says
+which one it is.
+
+### A switch writes the words the device reports (issue #252)
+
+Capability 165, the boost, reads `"false"` on #252's boiler ; the switch
+wrote `"1"` and the cloud refused it. A heat pump row already wrote
+`"true"`/`"false"`, per type. A boiler is not that type, and the encoding
+is the device's, not the type's, so a switch whose value at setup is
+`"true"` or `"false"` writes those words back, whatever its row says.
+A switch reporting `"0"`/`"1"`, or nothing yet, keeps its row's values ;
+the heat pump row stays for a unit whose first answer is null.
+
 ## `custom_components/cozytouch/model.py`
 
 ### 1734-1737 are the room air conditioners a gateway numbers past its fifth (issue #61)
@@ -1142,8 +1167,8 @@ as it was rather than claiming "none". The switches report unknown instead
 of off.
 
 Only the reading changes. Why that unit sends nulls is another question :
-it is one of the devices the app drives over Overkiz (*The dump marks a
-device driven over Overkiz by its `deviceUrl`*).
+it carries the Overkiz mark (*The dump marks a device driven over Overkiz
+by its `deviceUrl`*), and yet takes some Magellan writes.
 
 ### The mode list is the model's table, narrowed by what the unit reports
 
@@ -3272,8 +3297,8 @@ someone never finding out why their hardware is half-supported.
 Nothing in the setup view says a device is driven over Overkiz. The Alfea of
 #229, #231 and #236 and the Naema 2 Duo 35 of #252 look like any other
 device there ; what gives them away is their controls (86 and 107106 null on
-all four, 7 and 184 too on the Naema) and their writes, refused or never
-completing. The app drives them over Overkiz and Magellan holds a mirror :
+all four, 7 and 184 too on the Naema) and, on the Alfea, their writes,
+refused or never completing. The app drives them over Overkiz and Magellan holds a mirror :
 *The Alfea's program is a week of comfort periods*.
 
 The consumption endpoint does carry the mark. On those four reports a
@@ -3307,6 +3332,18 @@ here settles it. It is raised and cleared on the same sweep as the
 faults, so it goes by itself if the mark does. A device the setup view
 does not list gets none : nobody added it here. The controls stay as they
 are ; making them read-only waits for a report showing the scheme.
+
+**The mark alone raises nothing.** #252's owner, told by the notice, came
+back : the comfort setpoint (58773) and the absence temperature (172)
+landed from here, the boost and the hot-water setpoint did not, and his
+`overkiz` integration lists the boiler as `IO (…)`. So the device is on
+both planes, and the refusals that remained were the integration's own
+(*A switch writes the words the device reports*, *The climate's setpoint
+and bounds come from ids the device reports*). The notice now wants the
+Alfea's picture : the mark, writes refused, and none landed, read off
+`account.writes`. One landed write clears it. Those writes live in
+memory, so after a restart an open notice stays until a write says
+otherwise, and none is raised before a write has been tried.
 
 
 ## `custom_components/cozytouch/device_trigger.py`

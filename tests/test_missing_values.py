@@ -10,6 +10,10 @@ The values below are that dump's, the mapping the integration's own : the
 model and the capability ids go through `get_model_infos` and
 `get_capability_infos` as they do on setup. The entity is driven unbound,
 as test_hvac_action.py drives it.
+
+The same boiler lists 17 and not 40, and neither 160 nor 161 : the card
+showed 0 °C between bounds of 0. And its boost, 165, reads "false", so
+writing "1" was refused. Both are pinned below.
 """
 
 from types import SimpleNamespace
@@ -115,3 +119,41 @@ def test_a_switch_with_no_value_is_unknown_not_off():
 def test_a_switch_with_a_value_still_reads_it():
     assert CozytouchSwitch.is_on.fget(switch(86, "1")) is True
     assert CozytouchSwitch.is_on.fget(switch(86, "0")) is False
+
+
+def test_a_boiler_without_40_reads_its_setpoint_on_17():
+    """#252's boiler lists 17 and no 40 : the card showed 0 °C."""
+    fake = climate(NAEMA | {7: "4", 184: "1"})
+
+    assert fake._capability.targetCapabilityId == 17
+    CozytouchClimate._handle_coordinator_update(fake)
+    assert fake._native_value == 22.0
+
+
+def test_a_device_reporting_40_keeps_it():
+    fake = climate(NAEMA | {40: "20.5"})
+
+    assert fake._capability.targetCapabilityId == 40
+
+
+def test_bounds_come_only_from_ids_the_device_reports():
+    """No 160/161 on #252 : the bounds read 0, so HA's defaults stand."""
+    fake = climate(NAEMA)
+
+    assert "lowestValueCapabilityId" not in fake._capability
+    assert "highestValueCapabilityId" not in fake._capability
+
+    reported = climate(NAEMA | {160: "7", 161: "28"})._capability
+    assert reported.lowestValueCapabilityId == 160
+    assert reported.highestValueCapabilityId == 161
+
+
+def test_a_switch_writes_back_the_words_the_device_reports():
+    """#252's boost (165) reads "false" ; writing "1" was refused."""
+    ids = set(NAEMA) | {165}
+    for value in ("false", "true"):
+        capability = get_capability_infos(get_model_infos(64), 165, value, ids)
+        assert (capability.value_on, capability.value_off) == ("true", "false")
+
+    numeric = get_capability_infos(get_model_infos(64), 165, "0", ids)
+    assert "value_on" not in numeric

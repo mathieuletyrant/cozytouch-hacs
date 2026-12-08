@@ -176,14 +176,14 @@ class FakeRegistry:
         self.deleted.append(issue_id)
 
 
-def entry_reporting(described, unnamed=(), consumptions=None):
+def entry_reporting(described, unnamed=(), consumptions=None, writes=()):
     """An account entry whose one device reports the given faults."""
     return SimpleNamespace(
         subentries={
             "sub-1": SimpleNamespace(title="Chaudière", data={"deviceId": 503755})
         },
         runtime_data=SimpleNamespace(
-            account=SimpleNamespace(consumptions=consumptions),
+            account=SimpleNamespace(consumptions=consumptions, writes=list(writes)),
             hubs={
                 "sub-1": SimpleNamespace(
                     get_faults=lambda: described,
@@ -195,12 +195,17 @@ def entry_reporting(described, unnamed=(), consumptions=None):
 
 
 def check_faults(
-    monkeypatch, described, open_issues=(), unnamed=(), consumptions=None
+    monkeypatch,
+    described,
+    open_issues=(),
+    unnamed=(),
+    consumptions=None,
+    writes=(),
 ):
     registry = FakeRegistry(open_issues)
     monkeypatch.setattr(repairs, "ir", registry)
     repairs.async_check_faults(
-        None, entry_reporting(described, unnamed, consumptions)
+        None, entry_reporting(described, unnamed, consumptions, writes)
     )
     return registry
 
@@ -288,10 +293,17 @@ OVERKIZ_SERIES = [
 ]
 
 
-def test_a_device_driven_over_overkiz_points_at_the_official_integration(
+REFUSED = {"deviceId": 503755, "capabilityId": 165, "landed": False}
+LANDED = {"deviceId": 503755, "capabilityId": 58773, "landed": True}
+
+
+def test_a_marked_device_whose_writes_all_fail_points_at_the_official_one(
     monkeypatch,
 ):
-    registry = check_faults(monkeypatch, {}, consumptions=OVERKIZ_SERIES)
+    """The Alfea of #229 and #236 : marked, and every write refused."""
+    registry = check_faults(
+        monkeypatch, {}, consumptions=OVERKIZ_SERIES, writes=[REFUSED, REFUSED]
+    )
 
     assert [issue_id for issue_id, _ in registry.created] == ["overkiz_sub-1"]
     _, kwargs = registry.created[0]
@@ -301,9 +313,48 @@ def test_a_device_driven_over_overkiz_points_at_the_official_integration(
     assert kwargs["translation_placeholders"] == {"device_name": "Chaudière"}
 
 
+def test_the_mark_alone_raises_nothing(monkeypatch):
+    """#252's Naema is marked and takes writes : nothing to warn about yet."""
+    registry = check_faults(monkeypatch, {}, consumptions=OVERKIZ_SERIES)
+
+    assert registry.created == []
+
+
+def test_one_write_landing_clears_the_notice(monkeypatch):
+    """#252's comfort setpoint landed while its boost did not."""
+    registry = check_faults(
+        monkeypatch,
+        {},
+        open_issues=("overkiz_sub-1",),
+        consumptions=OVERKIZ_SERIES,
+        writes=[REFUSED, LANDED],
+    )
+
+    assert registry.created == []
+    assert registry.deleted == ["overkiz_sub-1"]
+
+
+def test_the_notice_outlives_a_restart_that_forgot_the_writes(monkeypatch):
+    """The writes are kept in memory : a notice already up stays while the
+    device is still marked and nothing has landed since.
+    """
+    registry = check_faults(
+        monkeypatch,
+        {},
+        open_issues=("overkiz_sub-1",),
+        consumptions=OVERKIZ_SERIES,
+    )
+
+    assert [issue_id for issue_id, _ in registry.created] == ["overkiz_sub-1"]
+    assert registry.deleted == []
+
+
 def test_a_setup_wide_series_raises_no_overkiz_notice(monkeypatch):
     registry = check_faults(
-        monkeypatch, {}, consumptions=[{"deviceId": None, "deviceUrl": None}]
+        monkeypatch,
+        {},
+        consumptions=[{"deviceId": None, "deviceUrl": None}],
+        writes=[REFUSED],
     )
 
     assert registry.created == []

@@ -104,11 +104,21 @@ def async_check_faults(hass: HomeAssistant, entry: ConfigEntry) -> None:
                     },
                 )
 
-    overkiz = device_urls(entry.runtime_data.account.consumptions)
+    account = entry.runtime_data.account
+    overkiz = device_urls(account.consumptions)
+    already_open = _open_issues(hass)
     for subentry_id, subentry in entry.subentries.items():
-        if subentry.data.get("deviceId") not in overkiz:
+        deviceId = subentry.data.get("deviceId")
+        if deviceId not in overkiz:
             continue
         issue_id = OVERKIZ_ISSUE.format(subentry_id=subentry_id)
+        # The mark alone is no reason : writes have to have failed, and none
+        # landed. Kept while nothing new is known. See docs/decisions.md.
+        writes = [w for w in account.writes if w.get("deviceId") == deviceId]
+        if any(w.get("landed") for w in writes):
+            continue
+        if not writes and issue_id not in already_open:
+            continue
         raised.add(issue_id)
         ir.async_create_issue(
             hass,

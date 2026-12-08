@@ -159,10 +159,16 @@ def _climate_entity(
     bounds, the mode and the program from half a dozen other ids, and which of
     them exist depends on the product and on what the device reports.
     """
-    # Default Ids
-    capability.targetCapabilityId = 40
-    capability.lowestValueCapabilityId = 160
-    capability.highestValueCapabilityId = 161
+    # Default Ids, each only where the device reports it. See
+    # docs/decisions.md.
+    capability.targetCapabilityId = (
+        17 if 40 not in availableCapabilityIds and 17 in availableCapabilityIds
+        else 40
+    )
+    if 160 in availableCapabilityIds:
+        capability.lowestValueCapabilityId = 160
+    if 161 in availableCapabilityIds:
+        capability.highestValueCapabilityId = 161
 
     if (
         modelInfos.get("currentTemperatureAvailable", True)
@@ -231,8 +237,8 @@ def _climate_entity(
             else:
                 capability.currentValueCapabilityId = None
 
-        del capability.lowestValueCapabilityId
-        del capability.highestValueCapabilityId
+        capability.pop("lowestValueCapabilityId", None)
+        capability.pop("highestValueCapabilityId", None)
         capability.icon = "mdi:heat-pump"
     else:
         capability.name = "heat"
@@ -259,6 +265,10 @@ def _climate_entity(
             capability.swingOnCapabilityId = 100804
 
     return capability
+
+
+# How some devices spell a switch's state, where most send "0" and "1".
+BOOLEAN_WORDS = ("false", "true")
 
 
 def get_capability_infos(
@@ -310,6 +320,14 @@ def get_capability_infos(
             capability.type = CapabilityType.SWITCH
         if hidden_by_a_calendar(capabilityId, availableCapabilityIds):
             capability.enabled_by_default = False
+        if (
+            capability.get("type") == CapabilityType.SWITCH
+            and capabilityValue in BOOLEAN_WORDS
+        ):
+            # A switch writes back the encoding the device reports. See
+            # docs/decisions.md.
+            capability.value_on = BOOLEAN_WORDS[1]
+            capability.value_off = BOOLEAN_WORDS[0]
 
     else:
         return None
