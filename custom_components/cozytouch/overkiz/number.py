@@ -16,7 +16,7 @@ from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
 from . import writes
 from .commands import Command
 from .coordinator import OverkizCoordinator
-from .devices import commands, is_zone, main_of, state
+from .devices import commands, is_zone, state
 from .entity import OverkizEntity
 
 
@@ -184,10 +184,8 @@ class OverkizNumber(OverkizEntity, NumberEntity):
                 pair = [sequence[0], (other_command, [other])]
                 sequence = pair if "Heating" in description.command else pair[::-1]
 
-        main = main_of(self._url, self.coordinator.data)
-        refreshes = writes.refreshes(device, main) if device else []
         await self.coordinator.async_execute(
-            {self._url: sequence}, {self._url: refreshes}
+            {self._url: sequence}, {self._url: self._refreshes()}
         )
 
 

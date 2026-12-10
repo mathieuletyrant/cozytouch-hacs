@@ -10,7 +10,7 @@ from homeassistant.util import dt as dt_util
 from . import writes
 from .commands import Command
 from .coordinator import OverkizCoordinator
-from .devices import MAIN_PART, address, commands, state
+from .devices import commands, main_url, state, url_of
 
 # see docs/decisions.md, *The override's time left and the absence's dates*
 STATES = {
@@ -19,6 +19,7 @@ STATES = {
 }
 
 PREFIX = "overkiz_"
+NOT_LISTED = "That appliance is no longer listed"
 
 
 def is_ours(unique_id: str | None) -> bool:
@@ -61,10 +62,10 @@ def is_dated_here(main: dict) -> bool:
     )
 
 
-def is_away(main: dict, now: datetime | None = None) -> bool:
+def is_away(main: dict) -> bool:
     """Whether an absence runs or is still to come : its end is ahead."""
     end = absence_date(state(main, STATES["end"]))
-    return end is not None and (now or dt_util.now()) < end
+    return end is not None and dt_util.now() < end
 
 
 def chosen(coordinator: OverkizCoordinator, url: str, bound: str) -> datetime | None:
@@ -76,11 +77,35 @@ def chosen(coordinator: OverkizCoordinator, url: str, bound: str) -> datetime | 
     return absence_date(state(main, STATES[bound])) if main else None
 
 
-async def async_start(coordinator: OverkizCoordinator, url: str) -> None:
-    """Send the absence the two dates describe, starting now without a start."""
+def _steps(
+    coordinator: OverkizCoordinator,
+    url: str,
+    start: datetime | None,
+    end: datetime | None,
+) -> list[writes.Step]:
+    """What dates an absence on an appliance, or ends it with no dates."""
     main = coordinator.data.get(url)
     if main is None:
-        raise ServiceValidationError("That appliance is no longer listed")
+        raise ServiceValidationError(NOT_LISTED)
+    try:
+        if start is None or end is None:
+            return writes.cancel_absence(main)
+        return writes.absence(main, start, end)
+    except writes.NotPossible as err:
+        raise ServiceValidationError(f"Not possible: {err}") from err
+
+
+async def _send(coordinator: OverkizCoordinator, steps: dict) -> None:
+    """Send, then forget the dates picked here : the appliance's are newer."""
+    await coordinator.async_execute(steps)
+    for url in steps:
+        coordinator.absence_dates.pop(url, None)
+
+
+async def async_start(coordinator: OverkizCoordinator, url: str) -> None:
+    """Send the absence the two dates describe, starting now without a start."""
+    if url not in coordinator.data:
+        raise ServiceValidationError(NOT_LISTED)
 
     now = dt_util.now()
     start, end = chosen(coordinator, url, "start"), chosen(coordinator, url, "end")
@@ -91,30 +116,13 @@ async def async_start(coordinator: OverkizCoordinator, url: str) -> None:
     if end <= start:
         raise ServiceValidationError("The absence has to end after it starts")
 
-    try:
-        steps = writes.absence(main, dt_util.as_local(start), dt_util.as_local(end))
-    except writes.NotPossible as err:
-        raise ServiceValidationError(f"Not possible: {err}") from err
-    await coordinator.async_execute({url: steps})
-    coordinator.absence_dates.pop(url, None)
+    steps = _steps(coordinator, url, dt_util.as_local(start), dt_util.as_local(end))
+    await _send(coordinator, {url: steps})
 
 
 async def async_cancel(coordinator: OverkizCoordinator, url: str) -> None:
     """End the absence of one appliance."""
-    main = coordinator.data.get(url)
-    if main is None:
-        raise ServiceValidationError("That appliance is no longer listed")
-    try:
-        steps = writes.cancel_absence(main)
-    except writes.NotPossible as err:
-        raise ServiceValidationError(f"Not possible: {err}") from err
-    await coordinator.async_execute({url: steps})
-    coordinator.absence_dates.pop(url, None)
-
-
-def _main_url(unique_id: str) -> str:
-    url = unique_id.removeprefix(PREFIX).rpartition("_")[0]
-    return f"{address(url)}#{MAIN_PART}"
+    await _send(coordinator, {url: _steps(coordinator, url, None, None)})
 
 
 async def async_set_absence(
@@ -127,17 +135,7 @@ async def async_set_absence(
 
     The dates are local, as the app's are.
     """
-    commands = {}
-    for url in dict.fromkeys(_main_url(unique_id) for unique_id in unique_ids):
-        main = coordinator.data.get(url)
-        if main is None:
-            raise ServiceValidationError("That appliance is no longer listed")
-        try:
-            if start is None or end is None:
-                commands[url] = writes.cancel_absence(main)
-            else:
-                commands[url] = writes.absence(main, start, end)
-        except writes.NotPossible as err:
-            raise ServiceValidationError(f"Not possible: {err}") from err
-
-    await coordinator.async_execute(commands)
+    urls = dict.fromkeys(main_url(url_of(unique_id)) for unique_id in unique_ids)
+    await _send(
+        coordinator, {url: _steps(coordinator, url, start, end) for url in urls}
+    )

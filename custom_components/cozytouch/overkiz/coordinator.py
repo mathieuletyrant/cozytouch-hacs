@@ -24,6 +24,7 @@ from homeassistant.util import dt as dt_util
 from .client import Connection, Failed, Refused, Unreachable
 from .devices import apply_events, is_appliance
 from .dump import Addresses, describe_setup
+from .writes import REFRESH_DELAY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -39,7 +40,6 @@ REFUSED_INTERVAL = timedelta(hours=1)
 # The app's own : see docs/decisions.md.
 EXECUTION_POLL = 2
 EXECUTION_POLLS = 60
-REFRESH_DELAY = 1
 
 LABEL = "Home Assistant"
 

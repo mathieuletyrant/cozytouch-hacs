@@ -149,7 +149,7 @@ ZONE_COMMANDS = [
 ]
 
 DHW_MODES = ["comfort", "eco", "internalScheduling", "manu", "stop"]
-DHW_PROFILES = ["absence", "comfort", "derogation", "eco", "stop"]
+DHW_PROFILES = ZONE_PROFILES
 DHW_COMMANDS = [
     "setDHWOnOffState",
     "setBoostOnOffState",

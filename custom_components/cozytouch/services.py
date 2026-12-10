@@ -159,6 +159,18 @@ def away_window(data: dict, now: datetime) -> tuple[int, int]:
     return timestampStart, timestampEnd
 
 
+def _overkiz_of(hass: HomeAssistant, entry_id: str | None):
+    """The Overkiz coordinator of a loaded entry, refusing any other."""
+    entry = hass.config_entries.async_get_entry(entry_id or "")
+    loaded = entry is not None and entry.state is ConfigEntryState.LOADED
+    overkiz = entry.runtime_data.overkiz if loaded else None
+    if overkiz is None:
+        raise ServiceValidationError(
+            "The Cozytouch entry behind that entity is not loaded"
+        )
+    return overkiz
+
+
 def _overkiz_entity(hass: HomeAssistant, entity_id: str):
     """An Overkiz entity's coordinator and unique id, None for any other."""
     found = er.async_get(hass).async_get(entity_id)
@@ -166,14 +178,7 @@ def _overkiz_entity(hass: HomeAssistant, entity_id: str):
     if not overkiz_absence.is_ours(unique_id):
         return None
 
-    entry = hass.config_entries.async_get_entry(found.config_entry_id or "")
-    loaded = entry is not None and entry.state is ConfigEntryState.LOADED
-    overkiz = entry.runtime_data.overkiz if loaded else None
-    if overkiz is None:
-        raise ServiceValidationError(
-            "The Cozytouch entry behind that entity is not loaded"
-        )
-    return overkiz, unique_id
+    return _overkiz_of(hass, found.config_entry_id), unique_id
 
 
 async def _overkiz_absence(
@@ -199,13 +204,7 @@ async def _overkiz_absence(
         by_entry.setdefault(found.config_entry_id or "", []).append(unique_id)
 
     for entry_id, unique_ids in by_entry.items():
-        entry = hass.config_entries.async_get_entry(entry_id)
-        loaded = entry is not None and entry.state is ConfigEntryState.LOADED
-        overkiz = entry.runtime_data.overkiz if loaded else None
-        if overkiz is None:
-            raise ServiceValidationError(
-                "The Cozytouch entry behind that entity is not loaded"
-            )
+        overkiz = _overkiz_of(hass, entry_id)
         await overkiz_absence.async_set_absence(overkiz, unique_ids, start, end)
 
     return others

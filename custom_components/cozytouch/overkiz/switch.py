@@ -10,7 +10,7 @@ from homeassistant.components.switch import SwitchEntity, SwitchEntityDescriptio
 from . import absence, writes
 from .commands import Command
 from .coordinator import OverkizCoordinator
-from .devices import commands, main_of, state
+from .devices import commands, state
 from .entity import OverkizEntity
 
 
@@ -74,12 +74,9 @@ class OverkizSwitch(OverkizEntity, SwitchEntity):
         return state(device, self.entity_description.key) == "on" if device else None
 
     async def _write(self, value: str) -> None:
-        device = self.device
-        main = main_of(self._url, self.coordinator.data)
-        refreshes = writes.refreshes(device, main) if device else []
         await self.coordinator.async_execute(
             {self._url: [(self.entity_description.command, [value])]},
-            {self._url: refreshes},
+            {self._url: self._refreshes()},
         )
 
     async def async_turn_on(self, **kwargs: Any) -> None:

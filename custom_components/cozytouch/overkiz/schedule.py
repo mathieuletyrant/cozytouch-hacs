@@ -2,32 +2,26 @@
 
 from __future__ import annotations
 
-import re
-
 from homeassistant.exceptions import ServiceValidationError
 
 from . import program
 from .coordinator import OverkizCoordinator
-from .devices import MAIN_PART, address, is_zone
+from .devices import is_zone, main_url, url_of
 from .writes import NotPossible
-
-ENTITY = re.compile(r"^overkiz_(.+#\d+)_")
 
 
 def _zone(coordinator: OverkizCoordinator, unique_id: str, side: str):
     """The zone an entity belongs to, its heat pump and its program's number."""
-    found = ENTITY.match(unique_id)
-    url = found.group(1) if found else ""
+    url = url_of(unique_id)
     zone = coordinator.data.get(url)
-    main_url = f"{address(url)}#{MAIN_PART}"
-    main = coordinator.data.get(main_url)
+    main = coordinator.data.get(main_url(url))
     if zone is None or main is None or not is_zone(zone):
         raise ServiceValidationError("A program belongs to a zone : name one")
 
     number = program.number_of(zone, main, side)
     if number is None:
         raise ServiceValidationError(f"That zone follows no {side} program")
-    return main_url, main, number
+    return main_url(url), main, number
 
 
 def periods_of(coordinator: OverkizCoordinator, unique_id: str, side: str) -> dict:

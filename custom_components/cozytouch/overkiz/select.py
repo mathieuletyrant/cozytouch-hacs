@@ -1,4 +1,4 @@
-"""The choices : the heat pump's mode, and a boiler's hot water mode."""
+"""The choices : the heat pump's mode, a boiler's hot water mode, a program."""
 
 from __future__ import annotations
 
@@ -168,10 +168,9 @@ class OverkizSelect(OverkizEntity, SelectEntity):
             )
             return
 
-        main = main_of(self._url, self.coordinator.data)
-        refreshes = {self._url: writes.refreshes(device, main) if device else []}
         await self.coordinator.async_execute(
-            {self._url: [(description.command, [value])]}, refreshes
+            {self._url: [(description.command, [value])]},
+            {self._url: self._refreshes()},
         )
 
 

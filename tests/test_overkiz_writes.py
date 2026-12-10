@@ -935,6 +935,17 @@ def test_a_date_changed_during_an_absence_is_sent_at_once():
     ]
 
 
+def test_an_absence_set_by_the_action_forgets_the_date_picked_before():
+    made = dated()
+    _, end_entity = build_datetimes(made)
+    end_entity.async_write_ha_state = lambda: None
+    asyncio.run(end_entity.async_set_value(dt_util.now() + timedelta(days=9)))
+
+    asyncio.run(absence.async_set_absence(made, [f"overkiz_{MAIN}_x"], START, END))
+
+    assert made.absence_dates == {}
+
+
 def test_turning_the_absence_off_is_the_cancelling():
     made = dated(dt_util.now() + timedelta(days=2))
 

@@ -12,11 +12,24 @@ import re
 from typing import Any
 
 MAIN_PART = 1
+# An entity's unique id : the prefix, the device URL, a key.
+ENTITY = re.compile(r"^overkiz_(.+#\d+)_")
 
 
 def address(url: str) -> str:
     """The appliance a device belongs to : its URL without the part."""
     return url.partition("#")[0]
+
+
+def main_url(url: str) -> str:
+    """The main component of the appliance a device belongs to, as a URL."""
+    return f"{address(url)}#{MAIN_PART}"
+
+
+def url_of(unique_id: str) -> str:
+    """The device an entity of this half reads, empty for any other id."""
+    found = ENTITY.match(unique_id)
+    return found.group(1) if found else ""
 
 
 def part(url: str) -> int | None:
@@ -143,7 +156,7 @@ def is_hot_water(device: dict) -> bool:
 
 def main_of(url: str, devices: dict[str, dict]) -> dict | None:
     """The main component of the appliance a device belongs to."""
-    return devices.get(f"{address(url)}#{MAIN_PART}")
+    return devices.get(main_url(url))
 
 
 def owner(url: str, devices: dict[str, dict]) -> str | None:
@@ -168,7 +181,7 @@ def owner(url: str, devices: dict[str, dict]) -> str | None:
         if zone in devices and is_zone(devices[zone]):
             return zone
 
-    main = f"{base}#{MAIN_PART}"
+    main = main_url(url)
     return main if main in devices and is_appliance(devices[main]) else None
 
 

@@ -7,8 +7,9 @@ import re
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from . import writes
 from .coordinator import OverkizCoordinator
-from .devices import MAIN_PART, address, attribute, is_hot_water, state
+from .devices import attribute, is_hot_water, main_of, main_url, state
 
 # The label the server gives a main component nobody named, and the product
 # types a name is translated for. See docs/decisions.md.
@@ -26,8 +27,7 @@ GENERATED = re.compile(r"^\S+ \(\S+#\d+\)$")
 def device_info(coordinator: OverkizCoordinator, url: str) -> DeviceInfo:
     """The registry's fields for a heat pump or a zone."""
     device = coordinator.data[url]
-    main_url = f"{address(url)}#{MAIN_PART}"
-    main = coordinator.data.get(main_url, device)
+    main = coordinator.data.get(main_url(url), device)
 
     info = DeviceInfo(
         identifiers={(coordinator.domain, url)},
@@ -43,8 +43,8 @@ def device_info(coordinator: OverkizCoordinator, url: str) -> DeviceInfo:
         info["translation_key"] = "overkiz_hot_water"
     else:
         info["name"] = device.get("label")
-    if url != main_url and main_url in coordinator.data:
-        info["via_device"] = (coordinator.domain, main_url)
+    if url != main_url(url) and main_url(url) in coordinator.data:
+        info["via_device"] = (coordinator.domain, main_url(url))
     return info
 
 
@@ -66,6 +66,13 @@ class OverkizEntity(CoordinatorEntity[OverkizCoordinator]):
     def device(self) -> dict | None:
         """The device as last read, None once the setup stops listing it."""
         return self.coordinator.data.get(self._url)
+
+    def _refreshes(self) -> list[writes.Step]:
+        """The refreshes that follow a change to this device."""
+        device = self.device
+        if device is None:
+            return []
+        return writes.refreshes(device, main_of(self._url, self.coordinator.data))
 
     @property
     def available(self) -> bool:

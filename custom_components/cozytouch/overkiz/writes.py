@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import Any
 
 from .commands import Command
-from .devices import commands, is_zone, state
+from .devices import commands, is_hot_water, is_zone, state
 
 Step = tuple[Command, list[Any]]
 
@@ -101,7 +101,7 @@ def _switch_on(zone: dict, current: str) -> list[Step]:
 
 def zone_switch(zone: dict, main: dict | None, on: bool) -> list[Step]:
     """Turn a zone on or off, on the side the system is on."""
-    return [(f"set{_side(main)}OnOffState", ["on" if on else "off"])]
+    return [(Command(f"set{_side(main)}OnOffState"), ["on" if on else "off"])]
 
 
 def zone_set_mode(zone: dict, main: dict | None, mode: str) -> list[Step]:
@@ -187,7 +187,7 @@ def hot_water_refreshes(tank: dict) -> list[Step]:
 
 def refreshes(device: dict, main: dict | None) -> list[Step]:
     """The refreshes that follow a change to a device, by what it is."""
-    if device.get("uiClass") == "WaterHeatingSystem":
+    if is_hot_water(device):
         return hot_water_refreshes(device)
     if is_zone(device):
         return zone_refreshes(device, main)

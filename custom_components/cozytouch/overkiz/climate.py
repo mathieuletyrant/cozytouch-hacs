@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from homeassistant.components.climate import (
@@ -17,7 +18,7 @@ from homeassistant.exceptions import HomeAssistantError
 from . import writes
 from .commands import Command
 from .coordinator import OverkizCoordinator
-from .devices import MAIN_PART, address, commands, is_zone, state, zone_sensor
+from .devices import commands, is_zone, main_of, state, zone_sensor
 from .entity import OverkizEntity
 
 PRESET_PROG = "prog"
@@ -52,11 +53,10 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
     def __init__(self, coordinator: OverkizCoordinator, url: str) -> None:
         """A zone is its own tile."""
         super().__init__(coordinator, url, url, "climate")
-        self._main_url = f"{address(url)}#{MAIN_PART}"
 
     @property
     def _main(self) -> dict | None:
-        return self.coordinator.data.get(self._main_url)
+        return main_of(self._url, self.coordinator.data)
 
     @property
     def _writable(self) -> bool:
@@ -161,20 +161,22 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
             raise HomeAssistantError("This zone takes no command")
         return device
 
+    async def _change(self, build: Callable[..., list[writes.Step]], *args) -> None:
+        """Send what a change of the zone comes to, or say why it cannot."""
+        try:
+            sequence = build(self._zone(), self._main, *args)
+        except writes.NotPossible as err:
+            raise HomeAssistantError(f"Not possible: {err}") from err
+        await self._send(sequence)
+
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Turn the zone off, or on for what the system is doing."""
-        device = self._zone()
+        self._zone()
         if hvac_mode not in self.hvac_modes:
             raise HomeAssistantError(
                 "A zone follows the heat pump : change the heat pump's mode"
             )
-        try:
-            sequence = writes.zone_switch(
-                device, self._main, hvac_mode != HVACMode.OFF
-            )
-        except writes.NotPossible as err:
-            raise HomeAssistantError(f"Not possible: {err}") from err
-        await self._send(sequence)
+        await self._change(writes.zone_switch, hvac_mode != HVACMode.OFF)
 
     async def async_turn_on(self) -> None:
         """Turn the zone on for what the system is doing."""
@@ -189,32 +191,23 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Put the zone on its program or on comfort."""
-        device = self._zone()
+        self._zone()
         mode = MODE_OF_PRESET.get(preset_mode)
         if mode is None:
             raise HomeAssistantError(f"{preset_mode} is shown, not chosen")
-        try:
-            sequence = writes.zone_set_mode(device, self._main, mode)
-        except writes.NotPossible as err:
-            raise HomeAssistantError(f"Not possible: {err}") from err
-        await self._send(sequence)
+        await self._change(writes.zone_set_mode, mode)
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Write the setpoint the zone's mode reads."""
-        device = self._zone()
+        self._zone()
         temperature = kwargs.get(ATTR_TEMPERATURE)
         if temperature is None:
             return
-        try:
-            sequence = writes.zone_set_temperature(
-                device,
-                self._main,
-                float(temperature),
-                getattr(self.coordinator, "override_hours", {}).get(self._url),
-            )
-        except writes.NotPossible as err:
-            raise HomeAssistantError(f"Not possible: {err}") from err
-        await self._send(sequence)
+        await self._change(
+            writes.zone_set_temperature,
+            float(temperature),
+            self.coordinator.override_hours.get(self._url),
+        )
 
 
 def build_climates(coordinator: OverkizCoordinator) -> list[OverkizZoneClimate]:

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -48,13 +46,8 @@ ENERGY_KEYS = {
 }
 
 
-@dataclass(frozen=True, kw_only=True)
-class OverkizSensorDescription(SensorEntityDescription):
-    """A sensor read from the state its key names."""
-
-
-def _temperature(key: str, translation_key: str | None) -> OverkizSensorDescription:
-    return OverkizSensorDescription(
+def _temperature(key: str, translation_key: str | None) -> SensorEntityDescription:
+    return SensorEntityDescription(
         key=key,
         translation_key=translation_key,
         device_class=SensorDeviceClass.TEMPERATURE,
@@ -63,8 +56,8 @@ def _temperature(key: str, translation_key: str | None) -> OverkizSensorDescript
     )
 
 
-def _enum(key: str, translation_key: str) -> OverkizSensorDescription:
-    return OverkizSensorDescription(
+def _enum(key: str, translation_key: str) -> SensorEntityDescription:
+    return SensorEntityDescription(
         key=key, translation_key=translation_key, device_class=SensorDeviceClass.ENUM
     )
 
@@ -103,14 +96,14 @@ ENUMS = (
     _enum("io:PassAPCDHWProfileState", "overkiz_dhw_profile"),
 )
 
-ERROR_CODE = OverkizSensorDescription(
+ERROR_CODE = SensorEntityDescription(
     key="core:ErrorCodeState",
     translation_key="overkiz_error_code",
     entity_category=EntityCategory.DIAGNOSTIC,
 )
 
 # see docs/decisions.md, *The override's time left and the absence's dates*
-DEROGATION_REMAINING = OverkizSensorDescription(
+DEROGATION_REMAINING = SensorEntityDescription(
     key="io:DerogationRemainingTimeState",
     translation_key="overkiz_derogation_remaining",
     device_class=SensorDeviceClass.DURATION,
@@ -118,12 +111,12 @@ DEROGATION_REMAINING = OverkizSensorDescription(
 )
 
 ABSENCE_DATES = (
-    OverkizSensorDescription(
+    SensorEntityDescription(
         key="core:AbsenceStartDateTimeState",
         translation_key="overkiz_absence_start",
         device_class=SensorDeviceClass.TIMESTAMP,
     ),
-    OverkizSensorDescription(
+    SensorEntityDescription(
         key="core:AbsenceEndDateTimeState",
         translation_key="overkiz_absence_end",
         device_class=SensorDeviceClass.TIMESTAMP,
@@ -143,7 +136,7 @@ def _is_a_control(device: dict, main: dict | None, key: str) -> bool:
 
 def _descriptions(
     device: dict, main: dict | None, zone_owned: bool
-) -> list[OverkizSensorDescription]:
+) -> list[SensorEntityDescription]:
     """Every sensor a device's states make."""
     found = [
         description
@@ -170,7 +163,7 @@ def _descriptions(
     if unit and state(device, "core:ElectricEnergyConsumptionState") is not None:
         name = device.get("controllableName") or ""
         found.append(
-            OverkizSensorDescription(
+            SensorEntityDescription(
                 key="core:ElectricEnergyConsumptionState",
                 translation_key=next(
                     (key for word, key in ENERGY_KEYS.items() if word in name), None
@@ -188,14 +181,14 @@ def _descriptions(
 class OverkizSensor(OverkizEntity, SensorEntity):
     """One state of one device."""
 
-    entity_description: OverkizSensorDescription
+    entity_description: SensorEntityDescription
 
     def __init__(
         self,
         coordinator: OverkizCoordinator,
         url: str,
         owner_url: str,
-        description: OverkizSensorDescription,
+        description: SensorEntityDescription,
     ) -> None:
         """Take the options an enumeration declares from the device itself."""
         super().__init__(coordinator, url, owner_url, description.key)

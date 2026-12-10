@@ -1,7 +1,8 @@
 """Atlantic's Overkiz server : its setup, its devices, and commands to them.
 
-`read_setup` is the dump's : one login, one read, one logout. `Connection`
-is the poll's and the writes', and keeps its session open. See
+`Connection` is the poll's, the writes' and the dump's, and keeps its
+session open ; `read_setup` is the dump's where no session could be opened :
+one login, one read, one logout. See
 docs/decisions.md.
 """
 
@@ -30,8 +31,10 @@ class SetupAnswer:
 
 # The sentences the server tells refusals apart by, under one `errorCode`.
 # Only these are ever repeated : see docs/decisions.md.
+LISTENER_GONE = ("No registered event listener", "Invalid event listener id")
+SESSION_DROPPED = "Not authenticated"
 KNOWN_REASONS = (
-    "Not authenticated",
+    SESSION_DROPPED,
     "Too many executions",
     "Too many concurrent requests",
     "Too many requests",
@@ -40,11 +43,8 @@ KNOWN_REASONS = (
     "No such command",
     "Access denied to gateway",
     "cannot be accessed through this application",
-    "No registered event listener",
-    "Invalid event listener id",
+    *LISTENER_GONE,
 )
-LISTENER_GONE = ("No registered event listener", "Invalid event listener id")
-SESSION_DROPPED = "Not authenticated"
 
 
 def _reason(sentence: object) -> str | None:
