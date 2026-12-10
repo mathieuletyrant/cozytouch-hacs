@@ -586,7 +586,8 @@ same table, so it stops in the same place — and so does the hot-water program
 
 ## The device triggers
 
-`device_trigger.py` adds five, and the interesting part is what it leaves out.
+The root's `device_trigger.py` adds five, and the interesting part is what
+it leaves out.
 Home Assistant builds device triggers from the entity domains a device happens
 to have — the connectivity binary sensor gives connected/disconnected, the
 away-mode switch gives turned on, the climate entity gives HVAC mode changed —

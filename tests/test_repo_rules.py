@@ -127,8 +127,8 @@ def _int_literals(node):
 
 @pytest.mark.parametrize(
     "path",
-    sorted(p for p in PACKAGE.glob("*.py") if not p.name.startswith("model")),
-    ids=lambda p: p.name,
+    sorted(p for p in PACKAGE.rglob("*.py") if not p.name.startswith("model")),
+    ids=lambda p: str(p.relative_to(PACKAGE)),
 )
 def test_no_behaviour_is_keyed_on_a_model_id_outside_model_py(path):
     """A device is typed from its productId, its parent's productId or its
