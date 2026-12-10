@@ -10,11 +10,12 @@ Background and evidence : `docs/decisions.md`, *A zone and the heat pump are wri
 
 What the app does (Android 3.35.0, read, not captured) : it sends the whole week to the main component, `setTimeProgramById(<program number>, <week>)`, the week in the shape `core:TimeProgram<n>State` reads (seven days, three comfort periods a day, an unused one `00:00`-`00:00`). The program edited is the one the zone's `core:ActiveHeatingTimeProgramState` / `core:ActiveCoolingTimeProgramState` names.
 
-- [ ] Read : a calendar per zone and per side (heating, cooling), an event per comfort period, as `CozytouchPeriodCalendar` does on the Magellan side.
-- [ ] Write : decide the shape. Either `set_schedule` extended to take start/end periods per day (recommended), or an editable calendar (create and delete events).
-- [ ] `get_schedule` answering for an Overkiz zone.
-- [ ] Unknown : whether the server takes the week as a JSON array or as its text ; whether the program number goes as a string. Needs one capture or one test on a real device.
-- [ ] `io:ThermalSchedulingModeState` (`heatingAndCoolingCommonScheduling` or separated) : which program a zone follows when scheduling is common.
+- [x] Read : a calendar per zone and per side (heating, cooling), an event per comfort period (3caf797).
+- [x] Write : `set_schedule` takes `periods` (start/end, three a day at most) for an Overkiz zone (3caf797). An editable calendar is not done.
+- [ ] Confirm on a real device : the write has only reached the fake cloud, and the `refreshTimeProgramById` that follows is a guess at its parameter.
+- [x] `get_schedule` answering for an Overkiz zone (3caf797).
+- [x] The app sends the number as a string and the week as an array (its library quotes only STRING parameters ; read 2026-12-10). What the server accepts is still unseen.
+- [x] `io:ThermalSchedulingModeState` : under common scheduling the heating program serves both sides.
 
 ## Commands not sent yet
 
@@ -28,17 +29,17 @@ What the app does (Android 3.35.0, read, not captured) : it sends the whole week
 
 - [ ] An entity showing a programmed or running absence : `core:AbsenceStartDateTimeState` / `core:AbsenceEndDateTimeState` have only been seen empty.
 - [ ] `io:DerogationRemainingTimeState` : unit unknown, so the override's remaining time is not shown.
-- [ ] Failed executions : an execution that is over is gone from `exec/current` either way. Telling a failure needs the event listener or the execution history.
+- [x] Failed executions : read from `history/executions` (ee7567c), and the dump keeps the last thirty changes with how they ended (ee2c4ab).
 - [ ] Polling : one read a minute, tolerance of the server unmeasured ; the event listener would replace it.
 
 ## To confirm on real hardware
 
-Nothing in #260's writes has reached a real device.
+One setpoint change is confirmed by the tester on build 2000.1.4b260 (Alfea Extensa R32, one zone, 2026-12-10), by their word. Nothing else has reached a real device.
 
 - [ ] Zone on/off, prog / comfort, setpoints, override with and without a duration.
 - [ ] Heat pump mode ; whether stopping it should also switch the hot water off, as the app does.
 - [ ] Hot water on/off, boost, comfort and eco setpoints (the app does not write those two ; the official integration does).
-- [ ] An absence : whether the date goes as an object `{year, month, day, hour, minute}` or as its text.
+- [ ] An absence : whether the date goes as an object `{year, month, day, hour, minute}` or as its text (the app sends the object).
 - [ ] A boiler (PassAPC `productId` 1) : its tank's mode select and its zone have never been seen from Overkiz.
 - [ ] The numbers' bounds (7-35 °C zone, 5-35 absence, 30-65 hot water) are ours ; replace them with the device's or the app's.
 
