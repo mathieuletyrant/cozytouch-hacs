@@ -31,7 +31,8 @@ login, and each device goes through the protocol the app uses for it.
 **Control**
 
 - 🌡️ **Climate**: temperature, modes, presets, fan and swing where the hardware has them
-- 🚿 **Water heater**: the hot-water modes the tank declares, and its setpoint
+- 🚿 **Water heater**: the hot-water modes the tank declares, and its setpoint,
+  a heat pump's or a boiler's tank included
 - ✈️ **Away mode** for the whole account, from a switch, an action or your voice
 - 🗓️ **Weekly programs** the device runs on its own: read, written, shown as calendars
 
@@ -85,8 +86,9 @@ actions, the calendars, five device triggers, Assist, or the
 whole degrees, heating and cooling.
 
 A zone behind an Overkiz heat pump works differently: its program is up to
-three comfort periods a day, eco outside them. It shows as a calendar, and
-`cozytouch_cloud.set_schedule` takes `periods` there instead of `slots`.
+three comfort periods a day, eco outside them. It shows as a calendar, the
+card edits its periods, and `cozytouch_cloud.set_schedule` takes `periods`
+there instead of `slots`.
 
 ![The schedule card, one program open and one closed.](docs/images/schedule-card.png)
 

@@ -69,8 +69,10 @@ two setpoints are numbers on the zone). The same two actions reach it, with
 
 Periods of one day cannot overlap, and an end at `00:00` is midnight. The
 program shows as a calendar per zone, one for heating and one for cooling.
-The triggers, the card and the voice tools below do not cover these zones
-yet, and the write is checked against a test server only.
+The card edits these periods, and Assist has a tool for them ; the triggers
+do not cover these zones yet. One tester's heat pump took a week written
+through the action ; the card and the voice tool were checked against a test
+server only.
 
 ## Triggering on the program
 

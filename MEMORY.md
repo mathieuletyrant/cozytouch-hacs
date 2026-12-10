@@ -127,7 +127,8 @@ overturn one, edit the line here in the same pull request.
   to the override, comfort or eco by the mode and starts an override on a
   program ; the heat pump is `setPassAPCOperatingMode`. Android 3.35.0,
   read 2026-12-10, sent to no real device yet. Setpoints are numbers ; the
-  tank is a third device (on/off, boost ; mode on a boiler) ; an absence
+  tank is a third device (on/off, boost ; mode on a boiler ; a water heater
+  entity over the same writes, order ours) ; an absence
   goes through `set_away_mode`, dates as `{year, month, day, hour, minute}`
   local, read back the same way, or through a switch and two date entities
   on the heat pump, as on the Magellan side ; the override's

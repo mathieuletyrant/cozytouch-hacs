@@ -4182,6 +4182,25 @@ only what a tool hands back to the agent is wrapped.
 `homeassistant.components.llm` does, and unwraps every answer, asserting it
 is a `ToolResult` wherever the release has one.
 
+### An Overkiz tank is a water heater too
+
+Its switches, its mode and its two setpoints were all it had, where a
+Magellan tank gets the card Home Assistant draws for one.
+`overkiz/water_heater.py` adds that entity beside them and removes nothing. Its
+operations are what the other entities already write : off
+(`setDHWOnOffState`), the boost (`setBoostOnOffState`), and between them
+the modes of the tank's select where it has one -- a boiler's -- or plain
+on. Off is read first and the boost before the mode. Choosing an operation
+turns the tank on where it is off and the boost off where it is on, in one
+execution, then writes the mode ; that order is ours, the app was not read
+for it. A temperature goes to the setpoint the tank is heating to : eco in
+eco mode or on a program whose profile says eco, comfort otherwise, a whole
+number between the numbers' own bounds. It shows no current temperature :
+no state seen carries one.
+
+Checked in the test HA against the fake. No tank has been seen on
+hardware, on a heat pump or a boiler.
+
 ### The voice tools reach the Overkiz half
 
 They were written before it existed, and found it by accident : a zone's
@@ -4371,6 +4390,23 @@ sits at.
 
 Two setpoints, which is what most programs have, land on the two ends and the
 middle never shows.
+
+### The card edits a zone's periods
+
+A week of comfort periods used to show read-only, whatever held it : the
+Alfea's Magellan mirror refuses every write (*issue #236*), and the card
+could not tell that week from a zone's on the Overkiz side, which
+`set_schedule` does write. So `get_schedule` says `writable: true` for an
+Overkiz zone and nothing for the mirror, and the card edits what says so :
+two times a period, a cross, a plus up to three, and a day may be left
+with none, which is eco all day. `writePeriod` and `addPeriod` hold the
+rules `program.day_of` enforces -- an end after its start, 00:00 being
+midnight, no overlap, three at most -- so a day is refused on screen. A new
+period takes the middle half of the longest stretch left in eco.
+
+Checked in the test HA against the fake : a period added on Monday went
+out as one `setTimeProgramById` carrying the whole week. On no hardware ;
+the tester's week (2000.1.5b260) was written through the action.
 
 ### What is not tested by CI
 

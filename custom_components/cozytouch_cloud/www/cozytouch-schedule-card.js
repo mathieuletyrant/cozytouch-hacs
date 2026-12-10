@@ -53,6 +53,11 @@ const STRINGS = {
         empty: "A day keeps at least one slot",
         duplicate: "Two slots cannot start at the same time",
         full: "A day holds %s slots at most",
+        addPeriod: "Add a comfort period", removePeriod: "Remove this period",
+        order: "A period ends after it starts",
+        overlap: "Two periods cannot overlap",
+        periodsFull: "A day holds three periods at most",
+        noRoom: "The day is in comfort from end to end already",
         heating: "Heating program", cooling: "Cooling program",
         hot_water: "Hot water program" },
   fr: { save: "Enregistrer", reload: "Recharger", loading: "Chargement…",
@@ -64,6 +69,11 @@ const STRINGS = {
         empty: "Une journée garde au moins un créneau",
         duplicate: "Deux créneaux ne peuvent pas commencer à la même heure",
         full: "Un jour ne tient que %s créneaux",
+        addPeriod: "Ajouter une période confort", removePeriod: "Supprimer cette période",
+        order: "Une période finit après son début",
+        overlap: "Deux périodes ne peuvent pas se chevaucher",
+        periodsFull: "Un jour ne tient que trois périodes",
+        noRoom: "La journée est déjà en confort d'un bout à l'autre",
         heating: "Programme chauffage", cooling: "Programme refroidissement",
         hot_water: "Programme eau chaude" },
   es: { save: "Guardar", reload: "Recargar", loading: "Cargando…",
@@ -75,6 +85,11 @@ const STRINGS = {
         empty: "Un día conserva al menos una franja",
         duplicate: "Dos franjas no pueden empezar a la misma hora",
         full: "Un día admite %s franjas como máximo",
+        addPeriod: "Añadir un periodo de confort", removePeriod: "Eliminar este periodo",
+        order: "Un periodo termina después de empezar",
+        overlap: "Dos periodos no pueden solaparse",
+        periodsFull: "Un día admite tres periodos como máximo",
+        noRoom: "El día ya está en confort de principio a fin",
         heating: "Programa de calefacción", cooling: "Programa de refrigeración",
         hot_water: "Programa de agua caliente" },
   de: { save: "Speichern", reload: "Neu laden", loading: "Wird geladen…",
@@ -86,6 +101,11 @@ const STRINGS = {
         empty: "Ein Tag behält mindestens ein Zeitfenster",
         duplicate: "Zwei Zeitfenster können nicht gleichzeitig beginnen",
         full: "Ein Tag fasst höchstens %s Zeitfenster",
+        addPeriod: "Komfortzeitraum hinzufügen", removePeriod: "Diesen Zeitraum entfernen",
+        order: "Ein Zeitraum endet nach seinem Beginn",
+        overlap: "Zwei Zeiträume dürfen sich nicht überschneiden",
+        periodsFull: "Ein Tag fasst höchstens drei Zeiträume",
+        noRoom: "Der Tag ist bereits durchgehend im Komfort",
         heating: "Heizprogramm", cooling: "Kühlprogramm",
         hot_water: "Warmwasserprogramm" },
   it: { save: "Salva", reload: "Ricarica", loading: "Caricamento…",
@@ -97,6 +117,11 @@ const STRINGS = {
         empty: "Una giornata tiene almeno una fascia",
         duplicate: "Due fasce non possono iniziare alla stessa ora",
         full: "Un giorno tiene al massimo %s fasce",
+        addPeriod: "Aggiungi un periodo comfort", removePeriod: "Rimuovi questo periodo",
+        order: "Un periodo finisce dopo il suo inizio",
+        overlap: "Due periodi non possono sovrapporsi",
+        periodsFull: "Un giorno tiene al massimo tre periodi",
+        noRoom: "La giornata è già in comfort dall'inizio alla fine",
         heating: "Programma di riscaldamento", cooling: "Programma di raffrescamento",
         hot_water: "Programma acqua calda" },
 };
@@ -293,6 +318,76 @@ export const inPeriod = (periods, minute) =>
     (period) => toMinutes(period.start) <= minute && minute < endMinutes(period.end)
   );
 
+/* The rules `program.day_of` enforces on a zone's comfort periods, enforced
+ * here too so a day is refused while it is still on screen. */
+export const MAX_PERIODS = 3;
+
+const checkedPeriods = (periods) => {
+  if (periods.length > MAX_PERIODS) {
+    throw refuse("periodsFull", "A day holds three periods at most");
+  }
+  const sorted = [...periods].sort(
+    (a, b) => toMinutes(a.start) - toMinutes(b.start)
+  );
+  let ended = 0;
+  for (const period of sorted) {
+    // 00:00 to 00:00 is how the device writes a period it does not use.
+    if (
+      period.start === period.end ||
+      endMinutes(period.end) <= toMinutes(period.start)
+    ) {
+      throw refuse("order", "A period ends after it starts");
+    }
+    if (toMinutes(period.start) < ended) {
+      throw refuse("overlap", "Two periods cannot overlap");
+    }
+    ended = endMinutes(period.end);
+  }
+  return sorted;
+};
+
+/* Change one period, or drop it when `change` is null ; a day may be left
+ * with none, which is eco all day. */
+export const writePeriod = (periods, index, change) => {
+  const next = periods.map((period) => ({ ...period }));
+  if (change === null) {
+    next.splice(index, 1);
+  } else {
+    next[index] = { ...next[index], ...change };
+  }
+  return checkedPeriods(next);
+};
+
+/* A new period takes the middle half of the longest stretch the day leaves
+ * in eco, on the half hour. */
+export const addPeriod = (periods) => {
+  if (periods.length >= MAX_PERIODS) {
+    throw refuse("periodsFull", "A day holds three periods at most");
+  }
+
+  const sorted = checkedPeriods(periods);
+  const bounds = [0, ...sorted.flatMap((p) => [toMinutes(p.start), endMinutes(p.end)]), 24 * 60];
+  let widest = 0;
+  let from = 0;
+  for (let index = 0; index < bounds.length; index += 2) {
+    const gap = bounds[index + 1] - bounds[index];
+    if (gap > widest) {
+      widest = gap;
+      from = bounds[index];
+    }
+  }
+  if (widest === 0) {
+    throw refuse("noRoom", "The day is in comfort from end to end already");
+  }
+  const half = (minutes) => Math.round(minutes / 30) * 30;
+  const start = Math.min(half(from + widest / 4), from + widest - 1);
+  const end = Math.max(half(from + (widest * 3) / 4), start + 1);
+  return checkedPeriods([
+    ...sorted,
+    { start: toClock(start), end: toClock(end % (24 * 60)) },
+  ]);
+};
+
 // The card's base in a browser, and something importable outside one : the
 // pure helpers above are held to their rules by tests/test_schedule_card.mjs,
 // which runs in node and has no DOM.
@@ -348,6 +443,8 @@ class CozytouchScheduleCard extends CardBase {
       const answer = result.response[this._config.entity];
       // A heat pump keeping comfort periods answers `periods`, not `days`.
       this._periods = "periods" in answer;
+      // Only a zone the integration can write says so : see docs/decisions.md.
+      this._readOnly = this._periods && answer.writable !== true;
       this._days = (this._periods ? answer.periods : answer.days) || {};
     } catch (err) {
       this._status = `error|${this._say(err)}`;
@@ -418,7 +515,7 @@ class CozytouchScheduleCard extends CardBase {
           entity_id: this._config.entity,
           program: this._config.program,
           days: [day],
-          slots: this._days[day],
+          [this._periods ? "periods" : "slots"]: this._days[day],
         });
       }
       this._dirty.clear();
@@ -492,7 +589,7 @@ class CozytouchScheduleCard extends CardBase {
     const pending = this._dirty.size;
     // The cloud refuses every write to a week of comfort periods : see
     // docs/decisions.md, *issue #236*.
-    if (this._periods) {
+    if (this._readOnly) {
       return `
         ${days.map((day) => this._row(day)).join("")}
         <div class="foot">
@@ -512,20 +609,38 @@ class CozytouchScheduleCard extends CardBase {
   }
 
   _periodRow(day) {
-    const chips = this._days[day]
-      .map(
-        (period) => `<div class="slot period fixed">
+    const periods = this._days[day];
+    const chips = periods
+      .map((period, index) =>
+        this._readOnly
+          ? `<div class="slot period fixed">
           <span>${period.start}</span>
           <span class="unit">→</span>
           <span>${period.end}</span>
         </div>`
+          : `<div class="slot period">
+          <input type="time" value="${period.start}"
+                 data-day="${day}" data-index="${index}" data-field="start">
+          <span class="unit">→</span>
+          <input type="time" value="${period.end}"
+                 data-day="${day}" data-index="${index}" data-field="end">
+          <button data-drop="${day}" data-index="${index}"
+                  title="${this._t.removePeriod}">×</button>
+        </div>`
       )
       .join("");
 
+    const full = periods.length >= MAX_PERIODS;
+    const add = this._readOnly
+      ? ""
+      : `<button class="add" data-add="${day}" ${full ? "disabled" : ""}
+                title="${full ? this._t.periodsFull : this._t.addPeriod}"
+                >+</button>`;
     return `<div class="day">
       <div class="name">${this._labels[day]}</div>
       <div class="slots">
         ${chips || `<div class="none">${this._t.noComfort}</div>`}
+        ${add}
       </div>
     </div>`;
   }
@@ -579,22 +694,29 @@ class CozytouchScheduleCard extends CardBase {
         // An emptied time field parses as "", which would leave the day
         // without the slot the user is still editing.
         if (field !== "temperature" && !value) return this._render();
-        this._apply(day, (slots) => writeSlot(slots, Number(index), { [field]: value }));
+        const write = this._periods ? writePeriod : writeSlot;
+        this._apply(day, (held) => write(held, Number(index), { [field]: value }));
       })
     );
 
     root.querySelectorAll("[data-drop]").forEach((el) =>
       el.addEventListener("click", () =>
-        this._apply(el.dataset.drop, (slots) =>
-          writeSlot(slots, Number(el.dataset.index), null)
+        this._apply(el.dataset.drop, (held) =>
+          (this._periods ? writePeriod : writeSlot)(
+            held,
+            Number(el.dataset.index),
+            null
+          )
         )
       )
     );
 
     root.querySelectorAll("[data-add]").forEach((el) =>
       el.addEventListener("click", () =>
-        this._apply(el.dataset.add, (slots) =>
-          addSlot(slots, this._carriedInto(el.dataset.add))
+        this._apply(el.dataset.add, (held) =>
+          this._periods
+            ? addPeriod(held)
+            : addSlot(held, this._carriedInto(el.dataset.add))
         )
       )
     );

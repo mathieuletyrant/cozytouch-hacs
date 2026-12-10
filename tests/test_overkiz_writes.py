@@ -47,6 +47,7 @@ from custom_components.cozytouch_cloud.overkiz.number import build_numbers
 from custom_components.cozytouch_cloud.overkiz.select import build_selects
 from custom_components.cozytouch_cloud.overkiz.sensor import build_sensors, replaced
 from custom_components.cozytouch_cloud.overkiz.switch import build_switches
+from custom_components.cozytouch_cloud.overkiz.water_heater import build_water_heaters
 from homeassistant.components.climate import ClimateEntityFeature, HVACMode
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -958,6 +959,114 @@ def test_only_this_halfs_entities_are_taken_for_an_overkiz_absence():
     assert absence.is_ours(f"overkiz_{ZONE}_climate")
     assert not absence.is_ours("01ABC_152")
     assert not absence.is_ours(None)
+
+
+# --- the tank as a water heater --------------------------------------------
+
+
+def water_heater(made):
+    (tank,) = build_water_heaters(made)
+    return tank
+
+
+def test_a_heat_pumps_tank_is_off_on_or_boosted():
+    made = Recorder(with_tank(devices()))
+    tank = water_heater(made)
+
+    assert tank.unique_id == f"overkiz_{TANK}_water_heater"
+    assert tank.operation_list == ["off", "on", "boost"]
+    assert tank.current_operation == "on"
+    assert tank.target_temperature == 48
+    assert (tank.min_temp, tank.max_temp) == (30, 65)
+
+
+def test_a_boilers_tank_offers_the_modes_its_select_does():
+    made = Recorder(with_tank(devices(), "boiler"))
+    tank = water_heater(made)
+
+    assert tank.operation_list == [
+        "off",
+        "comfort",
+        "eco",
+        "internal_scheduling",
+        "boost",
+    ]
+    assert tank.current_operation == "internal_scheduling"
+
+
+def test_off_and_the_boost_are_read_before_the_mode():
+    made = Recorder(with_tank(devices(), "boiler"))
+    tank = water_heater(made)
+
+    set_state(made.data[TANK], "core:BoostOnOffState", "on")
+    assert tank.current_operation == "boost"
+
+    set_state(made.data[TANK], "core:DHWOnOffState", "off")
+    assert tank.current_operation == "off"
+
+
+def test_choosing_a_mode_on_a_tank_that_is_off_and_boosted_undoes_both_first():
+    made = Recorder(with_tank(devices(), "boiler"))
+    set_state(made.data[TANK], "core:DHWOnOffState", "off")
+    set_state(made.data[TANK], "core:BoostOnOffState", "on")
+
+    asyncio.run(water_heater(made).async_set_operation_mode("eco"))
+
+    ((commands, _),) = made.sent
+    assert commands == {
+        TANK: [
+            ("setDHWOnOffState", ["on"]),
+            ("setBoostOnOffState", ["off"]),
+            ("setPassAPCDHWMode", ["eco"]),
+        ]
+    }
+
+
+def test_the_boost_and_off_are_one_command_each_on_a_running_tank():
+    made = Recorder(with_tank(devices()))
+    tank = water_heater(made)
+
+    asyncio.run(tank.async_set_operation_mode("boost"))
+    asyncio.run(tank.async_set_operation_mode("off"))
+
+    assert [commands for commands, _ in made.sent] == [
+        {TANK: [("setBoostOnOffState", ["on"])]},
+        {TANK: [("setDHWOnOffState", ["off"])]},
+    ]
+
+
+def test_plain_on_sends_nothing_to_a_tank_already_on():
+    made = Recorder(with_tank(devices()))
+
+    asyncio.run(water_heater(made).async_set_operation_mode("on"))
+
+    assert made.sent == []
+
+
+@pytest.mark.parametrize(
+    ("mode", "profile", "command"),
+    [
+        ("comfort", "eco", "setComfortTargetDHWTemperature"),
+        ("eco", "comfort", "setEcoTargetDHWTemperature"),
+        ("internalScheduling", "eco", "setEcoTargetDHWTemperature"),
+        ("internalScheduling", "comfort", "setComfortTargetDHWTemperature"),
+    ],
+)
+def test_a_temperature_goes_to_the_setpoint_the_tank_is_heating_to(
+    mode, profile, command
+):
+    made = Recorder(with_tank(devices()))
+    set_state(made.data[TANK], "io:PassAPCDHWModeState", mode)
+    set_state(made.data[TANK], "io:PassAPCDHWProfileState", profile)
+
+    asyncio.run(water_heater(made).async_set_temperature(temperature=52.0))
+
+    ((commands, _),) = made.sent
+    assert commands == {TANK: [(command, [52])]}
+
+
+def test_an_account_without_a_tank_gets_no_water_heater():
+    assert build_water_heaters(Recorder(devices())) == []
 
 
 # --- the execution ---------------------------------------------------------

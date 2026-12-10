@@ -10,9 +10,11 @@ import { test } from "node:test";
 
 import {
   nowInWeek,
+  addPeriod,
   addSlot,
   inChargeAt,
   inPeriod,
+  writePeriod,
   writeSlot,
 } from "../custom_components/cozytouch_cloud/www/cozytouch-schedule-card.js";
 
@@ -169,4 +171,72 @@ test("inside a period is comfort, outside is eco", () => {
 
 test("a period ending at 00:00 runs to midnight", () => {
   assert.equal(inPeriod([{ start: "20:00", end: "00:00" }], 23 * 60 + 59), true);
+});
+
+// --- editing a zone's comfort periods (Overkiz) ----------------------------
+
+const ZONE_DAY = [
+  { start: "06:00", end: "08:30" },
+  { start: "17:00", end: "22:00" },
+];
+
+test("moving a period's end leaves the others alone", () => {
+  assert.deepEqual(writePeriod(ZONE_DAY, 0, { end: "09:00" }), [
+    { start: "06:00", end: "09:00" },
+    { start: "17:00", end: "22:00" },
+  ]);
+});
+
+test("periods are kept in order of their start", () => {
+  const moved = writePeriod(ZONE_DAY, 1, { start: "01:00", end: "02:00" });
+  assert.deepEqual(moved.map((period) => period.start), ["01:00", "06:00"]);
+});
+
+test("a period cannot end before it starts", () => {
+  assert.throws(() => writePeriod(ZONE_DAY, 0, { end: "05:00" }), {
+    code: "order",
+  });
+});
+
+test("a period may run to midnight, written 00:00", () => {
+  assert.equal(writePeriod(ZONE_DAY, 1, { end: "00:00" })[1].end, "00:00");
+});
+
+test("a period from 00:00 to 00:00 is refused, the device reads it as unused", () => {
+  assert.throws(() => writePeriod(ZONE_DAY, 0, { start: "00:00", end: "00:00" }), {
+    code: "order",
+  });
+});
+
+test("two periods cannot overlap", () => {
+  assert.throws(() => writePeriod(ZONE_DAY, 1, { start: "08:00" }), {
+    code: "overlap",
+  });
+});
+
+test("the last period can go, which is eco all day", () => {
+  assert.deepEqual(writePeriod([ZONE_DAY[0]], 0, null), []);
+});
+
+test("a new period lands inside the longest stretch of eco", () => {
+  const added = addPeriod(ZONE_DAY);
+  assert.equal(added.length, 3);
+  assert.deepEqual(added[1], { start: "10:30", end: "15:00" });
+});
+
+test("a day with no period gets one in the middle of the day", () => {
+  assert.deepEqual(addPeriod([]), [{ start: "06:00", end: "18:00" }]);
+});
+
+test("a day refuses a fourth period", () => {
+  const full = addPeriod(ZONE_DAY);
+  assert.throws(() => addPeriod(full), { code: "periodsFull" });
+});
+
+test("a day in comfort from end to end has no room for another period", () => {
+  const whole = [
+    { start: "00:00", end: "12:00" },
+    { start: "12:00", end: "00:00" },
+  ];
+  assert.throws(() => addPeriod(whole), { code: "noRoom" });
 });

@@ -217,6 +217,7 @@ def test_a_day_can_be_given_no_period():
     [
         ([(time(h, 0), time(h + 1, 0)) for h in (1, 3, 5, 7)], "3 periods at most"),
         ([(time(8, 0), time(8, 0))], "end after it starts"),
+        ([(time(0, 0), time(0, 0))], "end after it starts"),
         ([(time(8, 0), time(7, 0))], "end after it starts"),
         ([(time(8, 0), time(12, 0)), (time(11, 0), time(13, 0))], "overlaps"),
         ([(time(8, 0), time(0, 0)), (time(23, 0), time(23, 30))], "overlaps"),
