@@ -5412,6 +5412,15 @@ their names.
 The schedule card calls `cozytouch_cloud.*` : through the old names it
 would raise the moved-service repair at every use.
 
+### Its beta is 2027.1.1b240
+
+Named after the pull request rather than an issue : none was opened, and
+pull requests share the numbering. It is for gduteil/cozytouch's users,
+and for anyone here with beta versions turned on, whom 2026.12's
+`MOVE_VERSION` (2027.1.0b0) already shows the move notice. The January
+release has to be 2027.1.1 or later, or HACS shows it as older to whoever
+ran the beta (*A beta is a prerelease named after its issue*).
+
 ### Beside gduteil/cozytouch
 
 The upstream stopped at 2026.10.0, and its users are the ones a beta of
