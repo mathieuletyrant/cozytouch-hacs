@@ -122,7 +122,7 @@ So far what I identified:
 
 mathieuletyrant :
 
-@astrmn Tu peux essayer la beta `2000.1.1b263` ?
+@astrmn Tu peux essayer la version 2026.12.4 ?
 
 L'intégration gère maintenant les appareils Overkiz : ton appareil sera supprimé et recréé côté Overkiz, avec de nouvelles entités. Fais une sauvegarde avant.
 
