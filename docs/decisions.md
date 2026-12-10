@@ -1307,14 +1307,13 @@ whatever the class declares. The branch goes when the floor reaches 2026.11.
 `tests/test_climate_temperatures.py` pins both sides on whichever release the
 job installed.
 
-## `custom_components/cozytouch/magellan/select.py`
-
 The Overkiz zone, written after, declared the old names and logged the
 three warnings on 2026.12.1 (issue #270, release 2026.12.4) -- on an
 account with no Overkiz device, since the warning is logged when the class
 is defined, not when a zone is built. It picks its names the same way, and
 `tests/test_climate_temperatures.py` holds both classes.
 
+## `custom_components/cozytouch/magellan/select.py`
 
 ### A select the device sends empty reads unknown (issue #229)
 
