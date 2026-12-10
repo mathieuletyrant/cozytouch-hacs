@@ -28,8 +28,8 @@ What the app does (Android 3.35.0, read, not captured) : it sends the whole week
 ## Reading gaps
 
 - [ ] A state saying the heat pump is running (asked by the first tester) : the Alfea's dump holds none. Two dumps, one running and one idle, would tell what `core:HeatingPowerConsumptionState` and its `Extra` siblings are.
-- [ ] An entity showing a programmed or running absence : `core:AbsenceStartDateTimeState` / `core:AbsenceEndDateTimeState` have only been seen empty.
-- [ ] `io:DerogationRemainingTimeState` : unit unknown, so the override's remaining time is not shown.
+- [x] An absence's start and end as two timestamp sensors on the heat pump, read as the app reads them (b40ed70). No real value seen yet : a dump taken during an absence would confirm.
+- [x] `io:DerogationRemainingTimeState` : minutes, by the app ; shown as a duration sensor on the zone (b40ed70).
 - [x] Failed executions : read from `history/executions` (ee7567c), and the dump keeps the last thirty changes with how they ended (ee2c4ab).
 - [x] Polling : the devices are listed once a session and daily, then followed by the event listener every 30 s (aa54ad7). Whether the per-minute read is what left the tester unavailable after ten minutes is unproven ; a dump from this build says it (`poll.failures`).
 
