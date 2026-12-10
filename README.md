@@ -61,7 +61,8 @@ Open **Cozytouch**, **Install**, then restart Home Assistant. The Marketplace
 repositories.
 
 The Marketplace warns that this replaces the built-in `cozytouch`
-integration: that is the Overkiz pointer described above, and it is why the
+integration: Home Assistant ships a `cozytouch` entry that only points to its
+Overkiz integration, and it is why the
 integration is moving to its own domain.
 
 ### Manually
