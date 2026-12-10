@@ -75,6 +75,11 @@
             }
         }
     },
+    "device": {
+        "overkiz_boiler": { "name": "Caldaia" },
+        "overkiz_heat_pump": { "name": "Pompa di calore" },
+        "overkiz_hybrid": { "name": "Pompa di calore ibrida" }
+    },
     "entity": {
         "binary_sensor": {
             "device_availability": { "name": "Disponibile" }

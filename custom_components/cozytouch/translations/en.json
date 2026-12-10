@@ -75,6 +75,11 @@
             }
         }
     },
+    "device": {
+        "overkiz_boiler": { "name": "Boiler" },
+        "overkiz_heat_pump": { "name": "Heat pump" },
+        "overkiz_hybrid": { "name": "Hybrid heat pump" }
+    },
     "entity": {
         "binary_sensor": {
             "device_availability": { "name": "Available" }

@@ -225,7 +225,7 @@ every room to 7 = 0, 181 = 0, 166 = 1. The consumption endpoint serves the
 dump's `consumptions`, moved so the latest day is today. Its Overkiz side
 answers a login, one made-up setup (a heat pump, its sensors and a zone,
 whatever the dump) and a logout, which a dump of a PassAPC account reads ;
-the same devices show as entities (`climate.zone_1`, `sensor.heat_pump_*`)
+the same devices show as entities (`climate.zone_1`, `sensor.pompe_a_chaleur_*`)
 on a PassAPC account or one listing no device. `R journal` lists the
 requests. Anything else -- a
 programmed absence starting on its own, a 403 on a mirror write, a 429, a

@@ -655,3 +655,56 @@ def test_the_picker_does_not_offer_a_device_overkiz_shows():
     offered = CozytouchAccount.device_summaries(account)
 
     assert [device["deviceId"] for device in offered] == [7]
+
+
+# --- the heat pump's name -------------------------------------------------
+
+
+def main_info(label, product):
+    devices = setup_devices()
+    devices[1]["label"] = label
+    devices[1]["states"].append(
+        {"name": "io:PassAPCProductTypeState", "value": product}
+    )
+    sensors = by_key(build_sensors(coordinator(devices)))
+    return sensors[f"{BASE}#1_core:ErrorCodeState"].device_info
+
+
+@pytest.mark.parametrize(
+    ("product", "key"),
+    [
+        ("heatPump", "overkiz_heat_pump"),
+        ("boiler", "overkiz_boiler"),
+        ("hybrid", "overkiz_hybrid"),
+    ],
+)
+def test_the_servers_placeholder_gives_way_to_the_product_type(product, key):
+    """The tester's heat pump came out as `HP_Actuator`, the label the server
+    gives a main component nobody named ; his app says heat pump.
+    """
+    info = main_info("HP_Actuator", product)
+
+    assert info["translation_key"] == key
+    assert "name" not in info
+
+
+def test_a_name_somebody_chose_is_kept():
+    info = main_info("Downstairs", "heatPump")
+
+    assert info["name"] == "Downstairs"
+    assert "translation_key" not in info
+
+
+def test_the_placeholder_stays_where_the_type_has_no_name():
+    assert main_info("HP_Actuator", "zoneController")["name"] == "HP_Actuator"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [PACKAGE / "strings.json", *sorted((PACKAGE / "translations").glob("*.json"))],
+    ids=lambda path: path.stem,
+)
+def test_every_product_name_is_translated(path):
+    names = json.loads(path.read_text())["device"]
+
+    assert sorted(names) == ["overkiz_boiler", "overkiz_heat_pump", "overkiz_hybrid"]

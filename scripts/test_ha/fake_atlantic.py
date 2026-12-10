@@ -180,7 +180,7 @@ OVERKIZ_SETUP = {
         },
         {
             "deviceURL": f"{OVERKIZ_BASE}#1",
-            "label": "Heat pump",
+            "label": "HP_Actuator",
             "controllableName": "io:AtlanticPassAPCHeatPumpMainComponent",
             "widget": "AtlanticPassAPCHeatPump",
             "uiClass": "HeatingSystem",
@@ -201,6 +201,7 @@ OVERKIZ_SETUP = {
             "states": _states(
                 {
                     "io:PassAPCOperatingModeState": "heating",
+                    "io:PassAPCProductTypeState": "heatPump",
                     "core:ProductModelNameState": "R000000000",
                     "core:ErrorCodeState": 0,
                 }

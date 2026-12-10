@@ -75,6 +75,11 @@
             }
         }
     },
+    "device": {
+        "overkiz_boiler": { "name": "Chaudière" },
+        "overkiz_heat_pump": { "name": "Pompe à chaleur" },
+        "overkiz_hybrid": { "name": "Pompe à chaleur hybride" }
+    },
     "entity": {
         "binary_sensor": {
             "device_availability": { "name": "Disponible" }

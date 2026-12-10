@@ -3430,6 +3430,14 @@ sensor that follows a zone (`…ZoneTemperatureSensor`, the part after it)
 is the zone's, which is the rule the official integration applies ; the
 rest are the heat pump's. The gateway's own components make nothing.
 
+**`HP_Actuator` is the server's placeholder.** The tester's heat pump came
+out under that name (2026-12-10, build `2000.1.3b260`) where his app says
+heat pump ; his zone carried its own. A main component labelled exactly
+that takes a translated name from `io:PassAPCProductTypeState` -- heat
+pump, boiler, hybrid -- and any other label is kept, so a name somebody
+chose is not overwritten. Only the heat pump's placeholder has been seen :
+a boiler's or a hybrid's may differ, and then shows as the server gives it.
+
 **Entities by state name, not by device model.** A state that reads makes
 its sensor wherever it is : the operating mode, the zone's heating and
 cooling mode and profile, its setpoints, the temperatures, the error code.

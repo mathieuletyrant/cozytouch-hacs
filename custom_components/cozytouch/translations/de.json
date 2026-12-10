@@ -75,6 +75,11 @@
             }
         }
     },
+    "device": {
+        "overkiz_boiler": { "name": "Heizkessel" },
+        "overkiz_heat_pump": { "name": "Wärmepumpe" },
+        "overkiz_hybrid": { "name": "Hybrid-Wärmepumpe" }
+    },
     "entity": {
         "binary_sensor": {
             "device_availability": { "name": "Verfügbar" }
