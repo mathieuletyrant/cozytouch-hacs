@@ -14,19 +14,9 @@ Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 
 </div>
 
-Atlantic runs two protocols behind the Cozytouch brand, and the Cozytouch
-mobile app speaks both. So does this integration: one login, and each device
-is read and driven over the protocol the app uses for it.
-
-- **Most devices** (water heaters, towel rails, radiators, air conditioners,
-  many boilers) go through the Cozytouch API.
-- **Heat pumps and boilers the app drives over Overkiz** (Alfea, Naema and
-  their zones) go through Atlantic's Overkiz server. This part is new: it
-  reads everything, and its controls follow what the app sends, but most of
-  them are confirmed on one installation only. A report from yours is welcome.
-
-Home Assistant's built-in **Overkiz** integration covers that second protocol
-too, with a different set of entities. You do not need both.
+Atlantic runs two protocols behind the Cozytouch brand, Magellan and Overkiz,
+and the Cozytouch mobile app speaks both. So does this integration: one
+login, and each device goes through the protocol the app uses for it.
 
 > [!IMPORTANT]
 > **2027.1 becomes Cozytouch Cloud**, with its own name and logo.
