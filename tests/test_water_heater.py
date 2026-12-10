@@ -17,9 +17,11 @@ from custom_components.cozytouch_cloud.capability import get_capability_infos
 from custom_components.cozytouch_cloud.infos import CapabilityType
 from custom_components.cozytouch_cloud.model import get_model_infos
 from custom_components.cozytouch_cloud.water_heater import (
+    NATIVE_TEMPERATURES,
     CozytouchWaterHeater,
     water_heater_for,
 )
+from homeassistant.const import UnitOfTemperature
 
 LINEO = 1959
 
@@ -118,11 +120,20 @@ def test_a_tank_without_a_setpoint_gets_none():
     assert build(hub) == []
 
 
+def reading(entity, name):
+    """A temperature under the name the running Home Assistant reads.
+
+    `native_` from 2026.11 on, which deprecates the plain names ; the floor
+    knows only those.
+    """
+    return getattr(entity, f"native_{name}" if NATIVE_TEMPERATURES else name)
+
+
 def test_it_reads_the_tank_as_the_app_shows_it():
     entity = updated(coordinator())
 
-    assert entity.target_temperature == 55.0
-    assert entity.current_temperature == 56.35
+    assert reading(entity, "target_temperature") == 55.0
+    assert reading(entity, "current_temperature") == 56.35
     assert entity.current_operation == "manual"
     assert entity.operation_list == ["manual", "eco_plus"]
     assert (entity.min_temp, entity.max_temp) == (50.0, 70.0)
@@ -186,3 +197,15 @@ def test_the_v40_setpoints_are_read_only_percentages_and_start_off():
 
         assert capability.type is CapabilityType.PERCENTAGE
         assert capability.enabled_by_default is False
+
+
+def test_the_tank_reports_celsius_under_the_name_home_assistant_reads():
+    """A deprecated name still works until 2027.11, and warns in the log
+    until then, which is what #248 reported. See docs/decisions.md.
+    """
+    entity = updated(coordinator())
+
+    assert reading(entity, "temperature_unit") == UnitOfTemperature.CELSIUS
+    deprecated = {"_attr_temperature_unit", "current_temperature", "target_temperature"}
+    if NATIVE_TEMPERATURES:
+        assert deprecated.isdisjoint(vars(CozytouchWaterHeater))

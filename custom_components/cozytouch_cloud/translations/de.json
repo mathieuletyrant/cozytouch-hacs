@@ -762,6 +762,10 @@
             "title": "{old} heißt jetzt {new}",
             "description": "Ein Skript oder eine Automation hat **{old}** aufgerufen. Cozytouch heißt jetzt Cozytouch Cloud, und seine Dienste heißen **{new}**. Der alte Name funktioniert vorerst noch, wird aber in einer späteren Version nicht mehr antworten: Ersetzen Sie ihn überall, wo Sie ihn verwenden.\n\nDieser Hinweis verschwindet nach dem nächsten Neustart, wenn nichts mehr den alten Namen aufruft."
         },
+        "overkiz_device": {
+            "title": "{device_name} wird möglicherweise nicht unterstützt",
+            "description": "Atlantic nutzt zwei Protokolle für seine Geräte. {device_name} scheint das der offiziellen **Overkiz**-Integration zu nutzen und funktioniert mit dieser Integration möglicherweise nicht. Verwenden Sie in diesem Fall die offizielle Integration."
+        },
         "unnamed_capabilities": {
             "title": "Einige Fähigkeiten sind noch nicht benannt",
             "description": "{devices} Gerät(e) dieses Kontos melden {count} Fähigkeits-Kennungen, die die Integration nicht benennt; sie erreichen Home Assistant daher überhaupt nicht: {ids}.\n\nDas ist eine Lücke in der Zuordnung, kein Fehler der Hardware, und nichts ist kaputt. Wenn Sie möchten, dass sie gelesen werden, öffnen Sie ein Issue und hängen Sie Ihre Diagnosedatei an (Geräteseite, drei Punkte, Diagnose herunterladen). Die Datei enthält, was jedes Ihrer Geräte meldet, und was Atlantics eigener Fähigkeitskatalog über die ihm bekannten Kennungen sagt — also den größten Teil der Arbeit.\n\nDieser Hinweis verschwindet von selbst, sobald die Zuordnung aufgeholt hat."

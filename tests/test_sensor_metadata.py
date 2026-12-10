@@ -23,7 +23,7 @@ properties are called unbound, the way `tests/test_topology.py` does.
 
 from types import SimpleNamespace
 
-from _harness import entry_over, set_up
+from _harness import declared, entry_over, set_up
 import pytest
 
 from custom_components.cozytouch_cloud import sensor as sensor_platform
@@ -214,7 +214,7 @@ def test_the_version_reaches_the_device_registry():
         coordinator=coordinator("2.14.0"), _device_uniq_id="entry123"
     )
 
-    info = CozytouchSensor.device_info.fget(entity)
+    info = declared(CozytouchSensor.device_info.fget(entity))
 
     assert info["sw_version"] == "2.14.0"
     # The rest of the identity is unchanged by carrying a version.
@@ -232,10 +232,11 @@ def test_the_connectivity_sensor_reports_the_same_version():
         _title="Salon",
     )
 
-    assert CloudConnectivity.device_info.fget(entity)["sw_version"] == "2.14.0"
+    info = declared(CloudConnectivity.device_info.fget(entity))
+    assert info["sw_version"] == "2.14.0"
 
 
 def test_no_version_leaves_the_registry_field_empty():
     entity = SimpleNamespace(coordinator=coordinator(None), _device_uniq_id="entry123")
 
-    assert CozytouchSensor.device_info.fget(entity)["sw_version"] is None
+    assert declared(CozytouchSensor.device_info.fget(entity))["sw_version"] is None

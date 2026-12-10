@@ -23,6 +23,8 @@ jobs:
     runs-on: "ubuntu-latest"
     steps:
       - uses: "actions/checkout@v4"
+        with:
+          fetch-depth: 0  # the commit messages are checked too
       - uses: "actions/setup-python@v5"
         with:
           python-version: "3.14"
@@ -30,6 +32,20 @@ jobs:
         run: pip install -r requirements_lint.txt
       - name: Run ruff
         run: ruff check --output-format=github .
+      - name: Check commit messages, the title and the body
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          gitlint --ignore-stdin --commits ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+          printf '%s\n' "$TITLE" | gitlint --ignore body-is-missing
+          # agents write long bodies (17 of 18 eval runs) ; people do not
+          if [[ "$HEAD_REF" == claude/* ]] && [ "$(wc -w <<<"$BODY")" -gt 200 ]; then
+            echo "::error::PR body is over 200 words: say why, what changed, one way to check"
+            exit 1
+          fi
 
   pyright:
     name: pyright

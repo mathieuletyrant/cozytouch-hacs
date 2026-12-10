@@ -762,6 +762,10 @@
             "title": "{old} ahora se llama {new}",
             "description": "Un script o una automatización llamó a **{old}**. Cozytouch ahora es Cozytouch Cloud y sus servicios se llaman **{new}**. El nombre antiguo todavía funciona, pero dejará de responder en una versión posterior: sustitúyalo allí donde lo use.\n\nEste aviso desaparece tras el próximo reinicio si nada vuelve a llamar al nombre antiguo."
         },
+        "overkiz_device": {
+            "title": "{device_name} puede no ser compatible",
+            "description": "Atlantic usa dos protocolos para sus aparatos. {device_name} parece estar en el de la integración oficial **Overkiz**, y puede no funcionar con esta integración. En ese caso, use la integración oficial."
+        },
         "unnamed_capabilities": {
             "title": "Algunas capacidades aún no tienen nombre",
             "description": "{devices} dispositivo(s) de esta cuenta informan de {count} identificadores de capacidad que la integración no nombra, por lo que no llegan a Home Assistant: {ids}.\n\nEs una laguna del mapeo, no un fallo del aparato, y no hay nada roto. Si desea que se lean, abra una incidencia adjuntando su archivo de diagnóstico (página del dispositivo, tres puntos, Descargar diagnósticos). El archivo contiene lo que informa cada uno de sus aparatos y lo que el catálogo de capacidades de Atlantic dice de los identificadores que conoce, que es la mayor parte del trabajo.\n\nEste aviso desaparece solo en cuanto el mapeo se pone al día."

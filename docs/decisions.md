@@ -367,6 +367,8 @@ eco mode at all, where every neighbouring feature has an Available/Supported
 pair -- `IVentilationFeature` declares `isSavingEnergyModeEnabled()` alone,
 and neither `VentilationOption` nor `VentilationControls` names an energy
 member. So this is not derivable from a capability, and the flag stays.
+(Overturned by #246 : 217 carries it. See *A room's eco mode is the energy
+saving bit of 217*.)
 
 An eco switch disappears from an install that has 1734-1737. It wrote to a
 capability the vendor's own app does not offer, which is the reason to take
@@ -1123,6 +1125,26 @@ Nothing here was checked on hardware : the maintainer has no heat pump.
 
 ## `custom_components/cozytouch_cloud/climate.py`
 
+### A capability with no value reads as unknown (issue #252)
+
+A Naema 2 Duo 35 (model 64) reports 7, 86, 184 and 107106 with `value:
+null`, while the temperatures beside them keep updating. The climate cast
+7 with `int()` on every poll, so each update raised a TypeError and the
+entity stayed at what it was built with -- off, basic -- while the app
+showed the boiler heating on its programme. The switches read the same
+nulls as off, which the app contradicts.
+
+So the climate reads every capability it wired up through `_read`, which
+gives None for a null : the mode and the programme preset go unknown, the
+setpoint and the room temperature too, and the next poll that carries a
+value sets them again. A null activity, eco or boost flag leaves the preset
+as it was rather than claiming "none". The switches report unknown instead
+of off.
+
+Only the reading changes. Why that unit sends nulls is another question :
+it is one of the devices the app drives over Overkiz (*The dump marks a
+device driven over Overkiz by its `deviceUrl`*).
+
 ### The mode list is the model's table, narrowed by what the unit reports
 
 A model's `HVACModes` is the product *line*'s table, and two units off one
@@ -1195,6 +1217,75 @@ So the preset writes are `_write_preset`, which leaves the read-back to its
 caller, and the setpoint asks for one refresh once both writes are done.
 Choosing a preset on its own still refreshes as before.
 `tests/test_setpoint_writes.py` pins the order.
+
+### A setpoint under the programme is written in the app's order
+
+The thermostat used to start the override as 158 rewritten to itself, then
+157, with the setpoint after. That held on the Navizone. On a Sauter room
+behind a CozyBox (model 1734, issue #237, 2026-12-03) the thermostat set
+157 to 1, and the room put it back to 0 six seconds later : 159 never left
+0, and the app showed the programme with the new setpoint, no override.
+The same reporter's dump of the app doing it (model 561, 2026-12-02) shows
+157 at 1, then 40, then 158 with a duration, about fifteen seconds in all,
+and that override held with 159 counting down. A 158 written before 157,
+or written with the value it already holds, starts no countdown there.
+Whether the app's own 360 matters, against our rewrite of the current
+value, is not known.
+
+So `Hub.set_setpoint` writes it in the app's order, and both the thermostat
+and the room's setpoint number go through it. The number used to write 40
+alone, which the programme took back at its next slot ; rows 40 and 177 now
+carry the programme's ids (`_ROOM_PROGRAMME`), and the thermostat's come
+from `_wire_program` -- the hub holds none of its own. The `override`
+preset writes 157 then 158 for the same reason. Whether the Navizone takes
+the new order is unchecked at the time of writing.
+
+Each of the three is tried twice, and a second failure stops the
+sequence. The reporter's next test (2026.12.2b237, 2026-12-04) lost the
+override to one network timeout on the 157 POST : the room put 157 back
+to 0, and the next try saw it still at 1 and wrote 40 alone. The Android
+app 3.35.0 does the same three writes through `IDerogationFeature`, each
+`.retry(1)` and chained with `concatWith`, so an error past the retry
+ends the chain. Its order there is 158, 157, then the setpoint -- not the
+order its own traffic showed in the dump. No Java caller reaches that
+method, and the room screens are Flutter, whose compiled code was not
+read, so the order stays the one measured. Carrying on past a failure,
+as a preset change does, was the other option : it would write a setpoint
+into a programme that never left, which the app does not do.
+
+### "none" and "basic" are one preset, and "none" leaves the programme
+
+Both mean manual : `none` came with activity, eco and boost, `basic` with
+the programme. A heater reporting activity and a programme -- Sauter Malao
+Auto and Ipala behind a CozyBox, issue #237 -- was offered both, and neither
+worked. `none` cleared activity, eco and boost but never wrote the programme
+to 0, so the heater stayed on it ; `basic` did write it, but a programme at 0
+reads back as `none` whenever `none` is listed, so it was never shown.
+
+So `none` now writes the programme and its override to 0 as well -- and so
+does `activity`, which the beta showed doing nothing from `prog` : a
+programme at 1 reads back as `prog` whatever activity says. And
+`basic` is offered only where `none` is not -- a device with a programme and
+nothing else, which keeps its name and its `schedule_stopped` trigger. On the
+others that trigger is no longer offered ; it could not fire there anyway.
+
+### Leaving an override writes 157 alone
+
+Every preset but `override` used to write 159 (the override's remaining
+minutes) to 0 before 157. The catalogue gives 159 `accessType` 3, read and
+refresh, no write, and the Sauter rooms of issue #237 (model 560, CozyBox
+2447) answered 403 to it twelve times out of twelve on 2026-12-02, while the
+writes around it went through. The error toast came from that one refusal.
+157 at 0 is what ends the override ; 159 is the device's to count down.
+
+### A preset change writes every capability, even past a refusal
+
+A preset can take five writes, each its own execution, and the first one
+refused used to raise out of `_write_preset` with the rest unsent : a heater
+asked to leave its programme could end with activity off and the programme
+still running. So each write is attempted, the first refusal is raised once
+they all have been -- as the absence does across devices -- and the preset
+reads back from the cloud whatever happened.
 
 ### The temperatures go under the names the running release reads
 
@@ -1878,6 +1969,8 @@ Assistant removes `via_device` in 2027.8 and the branch expires on its own.
 In 2026.11 `DeviceInfo` became a dataclass. It still reads and writes as a
 mapping and keeps `via_device_id` in its annotations, so the check holds
 there ; only a test that merged one into a dict with `|` had to change.
+2026.12 deprecates the mapping side, and the link now travels as keywords :
+see *Home Assistant 2026.12's deprecations (issue #248)*.
 
 `tests/test_topology.py` pins both spellings on whichever release the job
 installed, rather than asserting whatever the installed `DeviceInfo` happens to
@@ -2212,10 +2305,15 @@ the one way to hand the reporter a build was a release every HACS user would
 be offered.
 
 So the job also takes `YEAR.MONTH.PATCHbN`, where N is the issue the beta is
-for, and publishes it as a GitHub prerelease. HACS lists a prerelease only to
+for and PATCH counts that issue's betas from 1 -- `2026.12.1b246` is the
+first beta for #246, `2026.12.2b246` the second -- never the next free
+number across every issue. It publishes it as a GitHub prerelease. HACS lists a prerelease only to
 somebody who turned on beta versions for this repository, and orders it
 below the release of the same number, so `2026.12.0` supersedes
-`2026.12.0b237`. The form is PEP 440's, as Home Assistant's own betas are,
+`2026.12.0b237`. A second beta for the same issue moves the patch on
+(`2026.12.1b237`) rather than take another issue's number, and the release
+that follows has to be at least that patch, or HACS shows it as older to
+whoever ran the beta. The form is PEP 440's, as Home Assistant's own betas are,
 which is what the manifest's version is checked against.
 
 The changelog of a release starts from the last tag that is not a beta,
@@ -2981,8 +3079,8 @@ renamed in the app should not keep its old `longName`.
 ### A write waits for its execution
 
 A write is not fire-and-forget : the POST answers with an execution id, and the
-state of that execution is polled — once immediately, then up to five more times
-a second apart — until it reports 3. Returning False means the local value must
+state of that execution is polled — once immediately, then up to fifty-nine more
+times two seconds apart (`EXECUTION_POLLS`, `EXECUTION_POLL_INTERVAL`) — until it reports 3. Returning False means the local value must
 stay as it was, and the next poll will say what actually happened.
 
 A write is attempted even while the account is backing off from a 429, unlike
@@ -2990,8 +3088,30 @@ the polls : somebody just pressed a button, and refusing to send it because a
 *reader* was throttled would be a worse answer than letting the server refuse
 it. A 429 here still arms the backoff, so the readers learn from a write's
 rejection. The execution loop is the burstiest thing the integration does — up
-to six requests in five seconds for one button press — so it is the likeliest
-place to meet the limit, and the last place to keep hammering after meeting it.
+to sixty requests in two minutes for one button press — so it is the
+likeliest place to meet the limit, and the last place to keep hammering after
+meeting it.
+
+It used to give up after six polls, five seconds. Issue #237 (Sauter Malao
+Auto, Ipala and Asama/Alutu behind a CozyBox, 2026-12-01) had 19 of 27 writes
+reported as not carried out, about half of which were applied a few seconds
+later : the cloud there routinely confirms after the window closed. Fifteen
+polls a second apart was the maintainer's first choice, not a measurement. The reporter's dump
+after a round of tests on the beta then listed twelve refusals and not one
+was a timeout : all twelve were 159 answering 403 (see *Leaving an override
+writes 157 alone*). That refusal is what made the writes before it look
+failed, so the six seconds were probably never the cause.
+
+It is now sixty polls two seconds apart, two minutes : what the Android app
+3.35.0 waits (`WriteCapabilityUseCase.awaitDoneExecution`), by the
+maintainer's call to do as the app does, for every device (2026-12-04). The
+cost is the wait before an error shows : two minutes for a write that
+really failed, four with the retry of an override step.
+
+A write's requests, its POST and its execution polls, get `WRITE_TIMEOUT`,
+60 seconds, where every other request keeps 30 : one timed out at 30 on
+issue #237 (2026-12-04, the 157 of an override). 60 is the app's OkHttp
+connect and read timeout (3.35.0).
 
 `fetch_capabilities` raises rather than returning a sentinel : the caller is a
 coordinator, and an empty list is a legitimate answer that must not read as a
@@ -3146,6 +3266,48 @@ gateway's id sits in `masterDeviceId` on both, and `modelFamily` is null on
 both. Any rule would be a guess, and the two ways of being wrong do not cost the
 same — a zone reported is an issue closed in seconds, a real device silenced is
 someone never finding out why their hardware is half-supported.
+
+### The dump marks a device driven over Overkiz by its `deviceUrl` (issue #252)
+
+Nothing in the setup view says a device is driven over Overkiz. The Alfea of
+#229, #231 and #236 and the Naema 2 Duo 35 of #252 look like any other
+device there ; what gives them away is their controls (86 and 107106 null on
+all four, 7 and 184 too on the Naema) and their writes, refused or never
+completing. The app drives them over Overkiz and Magellan holds a mirror :
+*The Alfea's program is a week of comfort periods*.
+
+The consumption endpoint does carry the mark. On those four reports a
+series names the device, by `deviceId`, and carries a `deviceUrl` -- what the
+app addresses an Overkiz command to. On the accounts driven over Magellan
+alone that answered (#237, and `mmnlfrrr/cozytouch`'s Duralis capture,
+`tests/fixtures/consumptions_daily.json`) both are null : one series for the whole setup. #252's answer also names a
+second device, 27400878, that the setup view does not list at all ; its app
+shows a "Salle de Bain" the dump has no trace of.
+
+Two limits, which is why the mark only informs and changes no control :
+
+- the dump used to redact the whole URL, so nobody has seen its scheme.
+  `io://` would be Overkiz's radio protocol, and settle it ;
+- no Magellan device has been seen with a series of its own, so a null URL
+  there may be the series' shape rather than the protocol.
+
+So `account.device_urls` reads the mark, and the dump carries it under
+`overkiz` : by device id, the URL down to its scheme (the rest names the
+gateway's serial) and whether the setup view lists the device. The answer
+itself keeps `deviceUrl` redacted.
+
+**A repair points at the official integration.** The maintainer's call
+(2026-12-07) : a device someone added here that carries the mark gets a
+warning, `overkiz_<subentry>`, in as few words as it takes : Atlantic runs
+two protocols, the device seems to be on the one the official `overkiz`
+integration uses and may not work here, so use that one -- with a link to
+it. The planes and the mirror are for this file, not for the notice. That is what #229 and
+#236 were told by hand, and what their owners did. Not fixable : nothing
+here settles it. It is raised and cleared on the same sweep as the
+faults, so it goes by itself if the mark does. A device the setup view
+does not list gets none : nobody added it here. The controls stay as they
+are ; making them read-only waits for a report showing the scheme.
+
 
 ## `custom_components/cozytouch_cloud/device_trigger.py`
 
@@ -4019,6 +4181,48 @@ split behind any gateway. Limits : one account, two rooms, one capture, in
 the heating season ; nothing checked on hardware, since the maintainer's
 Navizone rooms read 100024 at 1 and are unchanged by the second rule. The
 first one does change them : their heating action no longer falls to idle.
+
+### A room's eco mode is the energy saving bit of 217 (issue #246)
+
+Three Takao M2 behind a CozyBox (rooms 557, 558 and 559). The app's Options
+tab shows two switches, powerful and eco ; two dumps taken either side of
+the eco switch differ on 559 by 100507 alone, 0 and 1, which the catalogue
+names `ROOM_bEnergySavingModeEnable`. Home Assistant offered no eco : every
+room of an air conditioner carried `ecoModeAvailable` False, decided on the
+Navizone rooms and extended to #61's, on the belief that the app had no
+availability data for the feature at all.
+
+It has. The Android app (3.35.0) builds its options list from the control
+modes, not from the ventilation masks where the earlier reading looked :
+the eco option is supported when `AC_ENERGY_SAVING_MODE` (256) is in 100023
+(217 where 100023 is absent), available when it is in 217, and written as
+100507 at 0 or 1 through the ordinary capability write. The bit was already
+named in `_CONTROL_MODE_BITS`.
+
+| capture | 100023 | 217 | the app's Options tab |
+| ------- | -- | -- | -- |
+| Takao M2 behind a CozyBox (#246) | 3391 | 3331, 1283 on the room that was off | powerful and eco |
+| Murao behind a CozyBox (#224) | 3391 | 3075 | powerful alone |
+| Navizone rooms (`navizone.json`) | 3083 | 3083 | no eco |
+
+#224 is what picks between the two masks : its rooms declare the bit in
+100023 and the app shows no eco switch, so the supported set promises more
+than the screen gives, and 217 is the one that matches all three. A room is
+therefore given the eco switch when 217 carries 256, read in
+`apply_capabilities` beside the other things a room says about itself, and
+no model id is involved. A room reporting no 217 keeps False, and so does a
+room heated by electric heaters alone (103026) : nothing has shown the app
+offering it there.
+
+Limits. 217 is the *available* set and is read when the device is set up ;
+if a room gains or loses the bit with the season or the running mode, the
+switch follows only at the next reload, and no capture shows it moving --
+the #246 room that was off still carried it. #61's 217 was not at hand, so
+whether its Fujitsu rooms keep or regain the switch is not known ; the
+reporter said the app showed none. Writing 100507 from Home Assistant on a
+Takao is untested : the app's call is the same as ours, and the reporter
+has offered to try. Nothing checked on hardware beyond the Navizone rooms,
+which are unchanged.
 
 ### The third one, not taken
 
@@ -5215,3 +5419,86 @@ re-pick those triggers.
 
 Dropping the old service names is for a later release, once the repairs
 have had time to be read.
+
+## What the agent instructions earn : an ablation (2026-12-04)
+
+Every rule CLAUDE.md could state as a check now is one :
+`tests/test_repo_rules.py`, `.gitlint`, ruff's D100 and PGH004, a
+`ruff format` that formats nothing, `.python-version`. Then the remaining
+text was measured. Two real tasks with their answers scrubbed -- #197's
+catalogue rows and #213's radiator powerful mode -- each run three times by
+a fresh Opus session per condition : A, the text as it was (34 KB loaded
+plus five skills) ; B, a domain-only cut (15 KB, no skills) ; C, four
+lines. Scored blind out of 10 by probe tests and a Sonnet judge.
+
+Medians A 9.0, B 8.5, C 6.75. The rule registered beforehand kept A, so no
+text was deleted. What separated them :
+
+- C typed both unconfirmed rows `BINARY`, 3 runs of 3 ; A and B never did.
+  That rule is now `test_a_capability_is_typed_only_once_a_dump_reports_it`,
+  and C with that test alone wrote `STRING` 3 times of 3. Its frozen set is
+  the rows typed from the corpus, which is not committed ; it only shrinks.
+- 17 PR bodies of 18 ran past 200 words, the `pr-description` skill was
+  never opened, so CI caps a `claude/*` branch's body at 200 words.
+- A commit body that states the limits of its evidence came only from text
+  (A and B 2 of 2, C 1 to 1.5) : that stays prose.
+
+Never opened in 21 runs : `pr-description`, `release-notes`, `steward`,
+`verify-cozytouch`, `CODING_STANDARDS.md`, `docs/research/`,
+`docs/scheduling.md`. No task here triggers the last three skills, so this
+says nothing about them.
+
+## Home Assistant 2026.12's deprecations (issue #248)
+
+A reporter on 2026.12.0 sent two warnings from the log, read off the code
+rather than tested. Starting the test Home Assistant on 2026.12.0 with
+`main`'s integration (2026-12-05, `navizone.json` and `water_heater.json`
+with a setpoint added) logged four, all from code here :
+
+- `CozytouchWaterHeater provides the deprecated _attr_temperature_unit`,
+  breaking in 2027.11 -- already logged on the pin, 2026.11.1, where the
+  water heater gained its `native_` names ;
+- `DeviceInfo.update()`, `DeviceInfo.keys()` (the `**` of setup's
+  registration) and `DeviceInfo['name']` (the cloud sensor), breaking in
+  2027.12 : a device info has been a dataclass since 2026.11, and 2026.12
+  deprecates reading or writing it as a mapping.
+
+The unit tests saw more, because they read entities the way the old API
+spelled them : `current_temperature` and `target_temperature` are deprecated
+on a water heater since 2026.11, for `native_current_temperature` and
+`native_target_temperature`.
+
+### A device is described as keywords
+
+`device_fields` returns the description as a plain dict, and it is the only
+form anything here manipulates : setup unpacks it into
+`async_get_or_create`, `device_info_for` builds the `DeviceInfo` from it in
+one call, the cloud sensor overrides `name` on the dict before building its
+own. `via_device_info` returns the link the same way. A `DeviceInfo` is
+built and handed to Home Assistant, never read back or edited.
+
+That is the one form both ends of the supported range read the same : below
+2026.11 `DeviceInfo` is a TypedDict, so `DeviceInfo(**fields)` is the dict
+itself ; from 2026.11 it is a dataclass, and keyword construction is what it
+is for. No version check is needed. The tests read what a device info
+declares through `_harness.declared`, which takes `as_dict()` when there is
+one and the mapping otherwise.
+
+### The water heater picks its names from the base class
+
+`native_temperature_unit` and its siblings arrived in 2026.11 (the pin has
+them ; 2025.12 has not), and the floor is 2025.12, so `NATIVE_TEMPERATURES` reads whether
+`WaterHeaterEntity` has `native_temperature_unit` -- the attribute itself,
+not a version, as `_VIA_DEVICE_ID_SUPPORTED` does -- and the class declares
+the unit and the two temperatures under the one set of names the running
+release reads. Declaring both is not an option : from 2026.11 the old names
+are descriptors that warn when a subclass provides them.
+
+The climate's `_attr_temperature_unit` is not deprecated in 2026.12 and was
+left alone. The branch goes when the floor reaches 2026.11, and Home
+Assistant removes the old names in 2027.11 either way.
+
+Checked on 2026.12.0 (tests and a running instance, no deprecation logged),
+2026.11.1 (the pin, tests : the water heater's warning gone too) and 2025.12.0 (the floor, tests and a running instance).
+Nothing of this is device-specific ; the water heater path ran on the
+Duralis fixture, not on hardware.
