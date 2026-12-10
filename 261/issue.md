@@ -44,7 +44,7 @@ Nothing in #260's writes has reached a real device.
 
 ## Housekeeping
 
-- [ ] The tank's device name is the server's label ; translate it if it turns out to be a placeholder like `HP_Actuator`.
+- [x] The tank's device name : a tank under the server's generated label (`<word> (<address>#<part>)`, #229's dump) or under none is called hot water, translated (a500c5f). To confirm on a real account.
 - [ ] `away_window` reads a naive date through the process's time zone, not Home Assistant's : seen in the test instance (08:30 sent, 09:30 written). Check on a real install.
 
 
