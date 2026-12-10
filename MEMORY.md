@@ -158,6 +158,12 @@ overturn one, edit the line here in the same pull request.
   between (`move.py`) hands the entry over first. `docs/decisions.md`, *A
   domain of its own*.
 
+- **The energy price is the setup's, at `/magellan/tariffs`** (list by
+  `setupId`, `default`, create, enable), read from Android 3.35.0 and sent
+  to no server. The dump reads both GETs under `tariffs` ; entities and
+  writes wait for a real answer (#262). `docs/decisions.md`, *The dump
+  reads the setup's tariffs*.
+
 ## Rejected — do not re-propose
 
 - Turning the capability branches into a `SIMPLE_CAPABILITIES` dict (#86).

@@ -97,6 +97,16 @@ def consumptions_from_dump(dump: dict) -> tuple[int, list]:
     return carried.get("status") or 200, carried.get("answer") or []
 
 
+def tariffs_from_dump(dump: dict) -> dict[str, tuple[int, object]]:
+    """The status and answer the dump says each tariff route gave."""
+    carried = dump["data"].get("tariffs") or {}
+    return {
+        route: ((carried.get(route) or {}).get("status") or 200,
+                (carried.get(route) or {}).get("answer") or [])
+        for route in ("setup", "defaults")
+    }
+
+
 def as_of_today(answer: list, now: float) -> list:
     """The same days, shifted so the latest one starts today at 00:00 UTC."""
     dates = [
@@ -417,9 +427,15 @@ def _hold_setpoint(states: dict) -> None:
 class FakeAtlantic:
     """The account's state, and the handlers that read and write it."""
 
-    def __init__(self, setup: dict, consumptions: tuple[int, list] = (200, [])) -> None:
+    def __init__(
+        self,
+        setup: dict,
+        consumptions: tuple[int, list] = (200, []),
+        tariffs: dict | None = None,
+    ) -> None:
         self.setup = setup
         self.consumptions = consumptions
+        self.tariff_answers = tariffs or {"setup": (200, []), "defaults": (200, [])}
         self.executions = itertools.count(1)
         self.overkiz_history: list[dict] = []
         self.overkiz_events: list[dict] = []
@@ -504,6 +520,16 @@ class FakeAtlantic:
         if status != 200:
             return web.json_response({"error": "fake"}, status=status)
         return web.json_response(as_of_today(answer, time.time()))
+
+    async def tariffs(self, request: web.Request) -> web.Response:
+        status, answer = self.tariff_answers["setup"]
+        self.log.append(f"tariffs setup {request.query.get('setupId')} ({status})")
+        return web.json_response(answer, status=status)
+
+    async def default_tariffs(self, request: web.Request) -> web.Response:
+        status, answer = self.tariff_answers["defaults"]
+        self.log.append(f"tariffs default ({status})")
+        return web.json_response(answer, status=status)
 
     async def fault_table(self, request: web.Request) -> web.Response:
         return web.json_response([])
@@ -628,8 +654,10 @@ class FakeAtlantic:
         return web.json_response(self.log)
 
 
-def application(setup: dict, consumptions=(200, [])) -> web.Application:
-    fake = FakeAtlantic(setup, consumptions)
+def application(
+    setup: dict, consumptions=(200, []), tariffs: dict | None = None
+) -> web.Application:
+    fake = FakeAtlantic(setup, consumptions, tariffs)
     app = web.Application()
     app.add_routes(
         [
@@ -640,6 +668,8 @@ def application(setup: dict, consumptions=(200, [])) -> web.Application:
             web.get("/magellan/executions/{id}", fake.execution),
             web.put("/magellan/v2/setups/{id}", fake.put_setup),
             web.get("/magellan/setups/{id}/consumptions", fake.consumption),
+            web.get("/magellan/tariffs/default", fake.default_tariffs),
+            web.get("/magellan/tariffs/", fake.tariffs),
             web.get(
                 "/magellan/productmodels/models/{id}/detailederrors", fake.fault_table
             ),
@@ -668,7 +698,11 @@ def main() -> None:
 
     dump = json.loads(args.dump.read_text())
     web.run_app(
-        application(setup_from_dump(dump), consumptions_from_dump(dump)),
+        application(
+            setup_from_dump(dump),
+            consumptions_from_dump(dump),
+            tariffs_from_dump(dump),
+        ),
         host="127.0.0.1",
         port=args.port,
     )

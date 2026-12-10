@@ -163,6 +163,9 @@ async def async_get_config_entry_diagnostics(
     # error: the dump is still the dump. See docs/decisions.md.
     catalogue = await runtime.account.fetch_capability_catalogue()
 
+    # Read for the dump alone, as the catalogue is. See docs/decisions.md.
+    tariffs = await runtime.account.fetch_tariffs()
+
     # Any hub describes the whole account : what the dump flags as set up
     # here comes from the entry's subentries, not from the hub's own device.
     hub = next(iter(runtime.hubs.values()), None)
@@ -204,6 +207,7 @@ async def async_get_config_entry_diagnostics(
                 "status": runtime.account.consumptions_status,
                 "answer": runtime.account.consumptions,
             },
+            "tariffs": tariffs,
             "overkiz": series_urls(runtime.account, addresses),
             "overkizSetup": overkiz,
             # What was sent there and how it ended. See docs/decisions.md.

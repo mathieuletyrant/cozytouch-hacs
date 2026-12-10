@@ -532,6 +532,49 @@ class CozytouchAccount:
 
         return body if isinstance(body, list) else None
 
+    async def _ask(self, path: str, what: str) -> dict:
+        """GET a route as a dump shows it : the status, and the body if JSON."""
+        if self.backoff_remaining:
+            return {"status": None, "answer": None}
+
+        try:
+            async with self._session.get(
+                COZYTOUCH_ATLANTIC_API + path,
+                headers=self._headers(),
+                timeout=REQUEST_TIMEOUT,
+            ) as response:
+                if response.status == 429:
+                    self._note_rate_limited(response, what)
+                    return {"status": 429, "answer": None}
+
+                try:
+                    body = await response.json()
+                except (ContentTypeError, ValueError):
+                    body = None
+
+                return {"status": response.status, "answer": body}
+        except (TimeoutError, ClientError) as err:
+            _LOGGER.debug("Reading %s failed: %s", what, why(err))
+            return {"status": None, "answer": None}
+
+    async def fetch_tariffs(self) -> dict:
+        """The energy prices the setup holds, and Atlantic's defaults.
+
+        Asked for only when a dump is taken. See docs/decisions.md.
+        """
+        setupId = self.setup.get("id")
+        if setupId is None:
+            return {"setup": None, "defaults": None}
+
+        return {
+            "setup": await self._ask(
+                f"/magellan/tariffs/?setupId={setupId}", "the tariffs"
+            ),
+            "defaults": await self._ask(
+                "/magellan/tariffs/default", "the default tariffs"
+            ),
+        }
+
     def may_be_on_overkiz(self) -> bool:
         """Whether Atlantic's Overkiz server is worth asking about this account.
 

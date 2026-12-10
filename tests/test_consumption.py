@@ -252,6 +252,7 @@ def test_the_dump_carries_the_answer_without_the_serial_numbers():
         consumptions_status=200,
         consumption_declared=lambda: True,
         fetch_capability_catalogue=lambda: asyncio.sleep(0, {}),
+        fetch_tariffs=lambda: asyncio.sleep(0, {"setup": None, "defaults": None}),
         # A tank, so the dump has no reason to ask the Overkiz server.
         devices=[{"deviceId": 1, "productId": 47}],
     )
@@ -270,3 +271,4 @@ def test_the_dump_carries_the_answer_without_the_serial_numbers():
     series = dump["consumptions"]["answer"][0]
     assert series["serialNumber"] == "**REDACTED**"
     assert series["consumptionPeriods"] == answer()[0]["consumptionPeriods"]
+    assert dump["tariffs"] == {"setup": None, "defaults": None}

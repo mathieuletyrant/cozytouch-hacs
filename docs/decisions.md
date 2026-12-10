@@ -5798,6 +5798,40 @@ cloud in
 is today ; `scripts/test_ha/water_heater.json` is a synthetic dump built from
 the fork's documented capability values and its fixture, and says so.
 
+### The dump reads the setup's tariffs (issue #262)
+
+The Cozytouch app holds an energy price per setup, which is what turns a
+consumption period into its `cost` ; a setup with no price reads 0 there.
+The integration neither reads nor writes it. What is known is read from the
+Android app (3.35.0, 2026-12-10), sent to no server : `TariffService`, four
+calls on the same base as the consumption service, so under `/magellan` :
+
+| Call | Method and path |
+| ---- | --------------- |
+| list | `GET /magellan/tariffs/?setupId=<setupId>` |
+| defaults | `GET /magellan/tariffs/default` |
+| create | `POST /magellan/tariffs`, answering a list of ids |
+| enable | `PUT /magellan/tariffs/<id>/enable?tariffids=<ids joined by ;>` |
+
+A tariff is read as `{id, active, consumptionType, mode,
+energyTariffLines}` ; a line is `{energyPrice, energyTariffSchedules}`, a
+schedule `{day, energyTariffTimeSlots}`, a slot at least `startTime`. The
+app's own modes are base 0, peak 1, off-peak 2, and the same three
+"estimated" at 3 to 5, which need not be what the server sends. The app
+also sends an `X-Operation-ID` header on these calls, as it does on the
+consumption route, which answers without it.
+
+The first step is the dump and nothing else : both reads, once, when a dump
+is taken, under `tariffs`, each with its `status` and its `answer` as
+received -- a refusal's body included, since whether an ordinary account
+token is accepted is one of the things not known. Never on the poll, no
+entity, nothing written. Not known until a real dump says : the wire values
+of `mode` and `consumptionType`, which id `enable` takes, whether a slot
+has an end, the unit of `energyPrice`, whether a create replaces, and how
+any of it relates to capabilities 107451, 107452, 107453 and 207451.
+Entities and writes wait for that dump. The fake cloud serves a dump's
+`tariffs` back, and an empty list where the dump has none.
+
 ### Left alone
 
 - `periodicity=monthly|yearly` exist and answer the same shape. A daily

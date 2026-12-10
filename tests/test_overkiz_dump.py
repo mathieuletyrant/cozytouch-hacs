@@ -295,6 +295,7 @@ def make_entry(devices, jwt="a-jwt"):
         consumptions_status=200,
         consumption_declared=lambda: None,
         fetch_capability_catalogue=lambda: asyncio.sleep(0, {}),
+        fetch_tariffs=lambda: asyncio.sleep(0, {"setup": None, "defaults": None}),
         fetch_overkiz_jwt=fetch_overkiz_jwt,
         devices=devices,
     )

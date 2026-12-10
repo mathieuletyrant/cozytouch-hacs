@@ -1065,3 +1065,78 @@ def test_the_targeted_refresh_asks_for_the_account_read(monkeypatch):
     asyncio.run(hub._async_update_data())
 
     assert asked == [True]
+
+
+# --- the tariffs, for a dump ----------------------------------------------
+
+TARIFF = {
+    "id": 7,
+    "active": True,
+    "consumptionType": 1,
+    "mode": 0,
+    "energyTariffLines": [],
+}
+
+
+def tariff_reads(session):
+    return [url for url in session.requests if "/tariffs/" in url]
+
+
+def test_a_dump_reads_the_setups_tariffs_and_the_defaults(monkeypatch):
+    """Both routes as the Android app builds them. See docs/decisions.md."""
+    account, session = make_account(
+        monkeypatch,
+        {
+            "/tariffs/default": FakeResponse([]),
+            "/tariffs/?setupId": FakeResponse([TARIFF]),
+        },
+    )
+    account.setup = {"id": 1}
+
+    answer = asyncio.run(account.fetch_tariffs())
+
+    assert tariff_reads(session) == [
+        "https://apis.groupe-atlantic.com/magellan/tariffs/?setupId=1",
+        "https://apis.groupe-atlantic.com/magellan/tariffs/default",
+    ]
+    assert answer == {
+        "setup": {"status": 200, "answer": [TARIFF]},
+        "defaults": {"status": 200, "answer": []},
+    }
+
+
+def test_a_refused_tariff_route_shows_its_status_and_its_body(monkeypatch):
+    """Whether an ordinary token is accepted is one of the open questions."""
+    account, _ = make_account(
+        monkeypatch,
+        {
+            "/tariffs/default": FakeTimeout(),
+            "/tariffs/?setupId": FakeResponse({"message": "no"}, status=403),
+        },
+    )
+    account.setup = {"id": 1}
+
+    assert asyncio.run(account.fetch_tariffs()) == {
+        "setup": {"status": 403, "answer": {"message": "no"}},
+        "defaults": {"status": None, "answer": None},
+    }
+
+
+def test_the_poll_never_reads_the_tariffs(monkeypatch):
+    account, session = before_consumptions(monkeypatch, FakeResponse(METERED))
+
+    asyncio.run(account.refresh_consumptions())
+
+    assert tariff_reads(session) == []
+
+
+def test_no_tariff_is_asked_for_during_a_rate_limit(monkeypatch):
+    account, session = make_account(monkeypatch, {})
+    account.setup = {"id": 1}
+    account._backoff_until = 10**12
+
+    assert asyncio.run(account.fetch_tariffs()) == {
+        "setup": {"status": None, "answer": None},
+        "defaults": {"status": None, "answer": None},
+    }
+    assert session.requests == []
