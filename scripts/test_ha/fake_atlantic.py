@@ -115,6 +115,56 @@ def as_of_today(answer: list, now: float) -> list:
     return moved
 
 
+# What the Overkiz server answers for the account, whatever the dump : a
+# gateway component and a heat pump with one zone, made up in the shape
+# #229's reporter attached.
+OVERKIZ_COOKIE = "JSESSIONID"
+OVERKIZ_SETUP = {
+    "gateways": [{"gatewayId": "0000-0000-0001", "type": 105, "alive": True}],
+    "devices": [
+        {
+            "deviceURL": "internal://0000-0000-0001/pod/0",
+            "controllableName": "internal:PodV3Component",
+            "widget": "Pod",
+            "uiClass": "Pod",
+            "definition": {"commands": [], "states": []},
+            "states": [{"name": "core:NameState", "type": 3, "value": "Box"}],
+        },
+        {
+            "deviceURL": "io://0000-0000-0001/1#1",
+            "controllableName": "io:AtlanticPassAPCHeatPumpMainComponent",
+            "widget": "AtlanticPassAPCHeatPump",
+            "uiClass": "HeatingSystem",
+            "available": True,
+            "definition": {
+                "commands": [{"commandName": "setPassAPCOperatingMode", "nparams": 1}],
+                "states": [
+                    {
+                        "type": "DiscreteState",
+                        "qualifiedName": "io:PassAPCOperatingModeState",
+                        "values": ["heating", "stop"],
+                    }
+                ],
+            },
+            "states": [
+                {"name": "io:PassAPCOperatingModeState", "type": 3, "value": "heating"}
+            ],
+        },
+        {
+            "deviceURL": "io://0000-0000-0001/1#8",
+            "controllableName": "io:AtlanticPassAPCHeatingAndCoolingZoneComponent",
+            "widget": "AtlanticPassAPCHeatingAndCoolingZone",
+            "uiClass": "HeatingSystem",
+            "available": True,
+            "definition": {"commands": [], "states": []},
+            "states": [
+                {"name": "core:TargetTemperatureState", "type": 2, "value": 20.5}
+            ],
+        },
+    ],
+}
+
+
 class FakeAtlantic:
     """The account's state, and the handlers that read and write it."""
 
@@ -212,6 +262,30 @@ class FakeAtlantic:
         rows = [json.loads(line) for line in path.read_text().splitlines() if line]
         return web.json_response(rows)
 
+    async def overkiz_jwt(self, request: web.Request) -> web.Response:
+        self.log.append("overkiz jwt")
+        return web.json_response("fake.overkiz.jwt")
+
+    async def overkiz_login(self, request: web.Request) -> web.Response:
+        form = await request.post()
+        self.log.append(f"overkiz login {form.get('jwt')}")
+        response = web.json_response({"success": True})
+        response.set_cookie(OVERKIZ_COOKIE, "fake")
+        return response
+
+    async def overkiz_setup(self, request: web.Request) -> web.Response:
+        if request.cookies.get(OVERKIZ_COOKIE) != "fake":
+            self.log.append("overkiz setup refused, no session")
+            return web.json_response(
+                {"errorCode": "RESOURCE_ACCESS_DENIED"}, status=401
+            )
+        self.log.append("overkiz setup")
+        return web.json_response(OVERKIZ_SETUP)
+
+    async def overkiz_logout(self, request: web.Request) -> web.Response:
+        self.log.append("overkiz logout")
+        return web.json_response({})
+
     async def journal(self, request: web.Request) -> web.Response:
         """What the integration has done, for whoever drives the test."""
         return web.json_response(self.log)
@@ -233,6 +307,10 @@ def application(setup: dict, consumptions=(200, [])) -> web.Application:
                 "/magellan/productmodels/models/{id}/detailederrors", fake.fault_table
             ),
             web.get("/magellan/productmodels/capabilities", fake.catalogue),
+            web.get("/magellan/accounts/jwt", fake.overkiz_jwt),
+            web.post("/overkiz/login", fake.overkiz_login),
+            web.get("/overkiz/setup", fake.overkiz_setup),
+            web.post("/overkiz/logout", fake.overkiz_logout),
             web.get("/fake/journal", fake.journal),
         ]
     )

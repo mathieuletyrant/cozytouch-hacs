@@ -507,6 +507,11 @@ added as of the last tick rather than the last reconnect. That is the half a
 dump is read for. It is read off the entry's subentries, so the dump does not
 depend on which hub produced it.
 
+An account listing a device the app drives over Overkiz also gets
+`overkizSetup` : what Atlantic's Overkiz server names for it, read once per
+dump by `overkiz/`, the half of the package that knows that protocol and
+imports nothing of the Magellan one.
+
 The dump carries the raw material a capability-only reading needs — every
 capability id with its value, and the API's own identity fields
 (`customName`, `longName`, `modelFamily`, `masterDeviceId`) — rather than a

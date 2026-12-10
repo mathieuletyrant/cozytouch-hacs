@@ -532,6 +532,32 @@ class CozytouchAccount:
 
         return body if isinstance(body, list) else None
 
+    async def fetch_overkiz_jwt(self) -> str | None:
+        """The token Atlantic mints for its Overkiz server, or None.
+
+        Asked for only when a diagnostics dump is taken. See
+        docs/decisions.md.
+        """
+        if self.backoff_remaining:
+            return None
+
+        try:
+            async with self._session.get(
+                COZYTOUCH_ATLANTIC_API + "/magellan/accounts/jwt",
+                headers=self._headers(),
+                timeout=REQUEST_TIMEOUT,
+            ) as response:
+                if response.status != 200:
+                    _LOGGER.debug("No Overkiz token (%d)", response.status)
+                    return None
+
+                jwt = (await response.text()).strip().strip('"')
+        except (TimeoutError, ClientError) as err:
+            _LOGGER.debug("The Overkiz token request failed: %s", why(err))
+            return None
+
+        return jwt or None
+
     async def fetch_fault_table(self, modelId: int) -> list:
         """The vendor's fault table for one model, cached for the session.
 

@@ -65,6 +65,11 @@ CLIENT_ID = HA_URL + "/"
 
 REAL_API = "https://apis.groupe-atlantic.com"
 
+# By name and not by address : a cookie from an IP address is not kept, and
+# the Overkiz session is one.
+REAL_OVERKIZ = "https://ha110-1.overkiz.com/enduser-mobile-web/enduserAPI"
+FAKE_OVERKIZ = f"http://localhost:{FAKE_PORT}/overkiz"
+
 OWNER = {"name": "Test", "username": "test", "password": "test-password"}
 
 CONFIGURATION = """\
@@ -198,6 +203,12 @@ def copy_integration():
     if REAL_API not in text:
         raise SystemExit("const.py no longer names the API address this replaces")
     const.write_text(text.replace(REAL_API, FAKE_URL))
+
+    client = target / "overkiz" / "client.py"
+    text = client.read_text()
+    if REAL_OVERKIZ not in text:
+        raise SystemExit("overkiz/client.py no longer names the address this replaces")
+    client.write_text(text.replace(REAL_OVERKIZ, FAKE_OVERKIZ))
 
 
 def start_ha(onboarded=False):

@@ -99,6 +99,15 @@ overturn one, edit the line here in the same pull request.
   says : the Alfea, #229 and #236. Ask whether the official `overkiz`
   integration sees it as soon as a dump shows writes refused, and make that
   control read-only rather than probe further.
+- **`productId` 1, 2 and 3 are driven over Overkiz alone** (PassAPC boiler,
+  heat pump, hybrid) : the app builds no Magellan device for them and does
+  not poll their copy. Android 3.35.0, 2026-12-10 ; #252's Naema is 1,
+  #229's Alfea 2. `docs/decisions.md`, *The app drives the PassAPC products
+  over Overkiz alone*.
+- **Overkiz is reopened, reading first** (maintainer, 2026-12-10, undoing
+  the 2026-12-03 refusal) : a dump of a PassAPC account carries the Overkiz
+  setup, nothing is written yet. `overkiz/` and the Magellan modules do not
+  import each other. `docs/decisions.md`, *The Overkiz setup in the dump*.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across
   a domain change and an uninstall while an entry exists, so a release in
@@ -107,9 +116,6 @@ overturn one, edit the line here in the same pull request.
 
 ## Rejected — do not re-propose
 
-- Writing over Overkiz (JWT + `enduserAPI`) for devices whose Magellan
-  writes are refused : declined by the maintainer (2026-12-03), Overkiz is
-  legacy and the official integration covers it.
 - Turning the capability branches into a `SIMPLE_CAPABILITIES` dict (#86).
 - An `OVERRIDES` entry typing LORIA 416-425 as a heat pump : deduced from the
   catalogue, not measured. Wait for a dump ; if it carries `modelFamily`, there
@@ -130,10 +136,11 @@ overturn one, edit the line here in the same pull request.
   first. Needs a dump taken after the start of one programmed from the app.
 - A consumption series with a `deviceId` and a `deviceUrl` marks a device
   driven over Overkiz : the four seen (Alfea #229/#231/#236, Naema #252) do,
-  Magellan accounts' series are setup-wide with both null. The dump keeps
-  the URL's scheme under `overkiz`, and a repair points such a device at the
-  official integration (maintainer's call, 2026-12-07) ; controls stay
-  writable. Needs a dump showing `io://` before anything goes read-only.
+  Magellan accounts' series are setup-wide with both null. A repair points
+  such a device at the official integration (maintainer's call,
+  2026-12-07) ; controls stay writable. Whether that URL is the Overkiz
+  device's own needs one dump of a PassAPC account taken since `overkizSetup`
+  exists : both sides carry the same numbered address there.
   `docs/decisions.md`, *The dump marks a device driven over Overkiz*.
 - A room slot (557-561) is a room index behind a gateway, not a product ; read
   the gateway's model via `masterDeviceId` before touching `model.py`.

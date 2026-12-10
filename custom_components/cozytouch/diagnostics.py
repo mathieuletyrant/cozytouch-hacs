@@ -8,11 +8,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.diagnostics import REDACTED, async_redact_data
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
-from .account import device_urls
+from .account import CozytouchAccount, device_urls
 from .hub import CozytouchConfigEntry
+from .model import driven_over_overkiz
+from .overkiz.dump import Addresses, async_setup_dump
 
 # The catalogue's own encoding of what a value is. Numbers in the payload,
 # words in the dump, because a dump is read by a person.
@@ -76,23 +78,38 @@ def describe(row: dict) -> dict:
     return described
 
 
-def scheme_only(url: str) -> str:
-    """A device URL with only its scheme left : the rest names the gateway."""
-    scheme, separator, _ = url.partition("://")
-    return f"{scheme}://{REDACTED}" if separator else REDACTED
+def series_urls(account, addresses: Addresses) -> dict[int, dict]:
+    """The devices a consumption series gives a `deviceUrl`.
 
-
-def driven_over_overkiz(account) -> dict[int, dict]:
-    """The devices a consumption series gives a `deviceUrl`, the Overkiz mark.
-
-    `listed` is false for one the setup view does not carry at all, which is
-    hardware only the app's Overkiz side knows. See docs/decisions.md.
+    The URL is the Overkiz one, with the stand-in the Overkiz setup of the
+    same dump gives it. `listed` is false for a device the setup view does
+    not carry at all. See docs/decisions.md.
     """
     listed = {device.get("deviceId") for device in account.devices}
     return {
-        deviceId: {"url": scheme_only(url), "listed": deviceId in listed}
+        deviceId: {"url": addresses.stand_in(url), "listed": deviceId in listed}
         for deviceId, url in device_urls(account.consumptions).items()
     }
+
+
+async def overkiz_setup(
+    hass: HomeAssistant, account: CozytouchAccount, addresses: Addresses
+) -> dict[str, Any] | None:
+    """What Atlantic's Overkiz server says of this account, or None unasked.
+
+    Asked only where the setup view lists a device the app drives over
+    Overkiz. See docs/decisions.md.
+    """
+    if not any(
+        driven_over_overkiz(device.get("productId")) for device in account.devices
+    ):
+        return None
+
+    jwt = await account.fetch_overkiz_jwt()
+    if jwt is None:
+        return {"error": "no token"}
+
+    return await async_setup_dump(hass, jwt, addresses)
 
 
 def _with_what_atlantic_says(dump: dict, catalogue: dict[int, dict]) -> dict:
@@ -148,6 +165,11 @@ async def async_get_config_entry_diagnostics(
     # here comes from the entry's subentries, not from the hub's own device.
     hub = next(iter(runtime.hubs.values()), None)
 
+    # The setup first : its devices are numbered in its own order, and the
+    # series below then point at them by the same numbers.
+    addresses = Addresses()
+    overkiz = await overkiz_setup(hass, runtime.account, addresses)
+
     return async_redact_data(
         {
             "entry": {
@@ -178,7 +200,8 @@ async def async_get_config_entry_diagnostics(
                 "status": runtime.account.consumptions_status,
                 "answer": runtime.account.consumptions,
             },
-            "overkiz": driven_over_overkiz(runtime.account),
+            "overkiz": series_urls(runtime.account, addresses),
+            "overkizSetup": overkiz,
             **_with_what_atlantic_says(
                 hub.get_diagnostics() if hub is not None else {}, catalogue
             ),

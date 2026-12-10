@@ -2911,6 +2911,8 @@ from the app, `set_schedule` refuses the device and points at the app, and
 `set_periods`, which #230 had added, is gone. The 184 preset writes that
 also never land are left as they are, for lack of a decision.
 
+Reopened on 2026-12-10, reading first : *The Overkiz setup in the dump*.
+
 **A period ending at midnight** reads as running to the end of the day : the
 device's empty period is 00:00 to 00:00, so 20:00 to 00:00 can only mean
 that.
@@ -3292,9 +3294,9 @@ Two limits, which is why the mark only informs and changes no control :
   there may be the series' shape rather than the protocol.
 
 So `account.device_urls` reads the mark, and the dump carries it under
-`overkiz` : by device id, the URL down to its scheme (the rest names the
-gateway's serial) and whether the setup view lists the device. The answer
-itself keeps `deviceUrl` redacted.
+`overkiz` : by device id, the URL with its gateway redacted and its address
+replaced by a number (*The Overkiz setup in the dump*), and whether the
+setup view lists the device. The answer itself keeps `deviceUrl` redacted.
 
 **A repair points at the official integration.** The maintainer's call
 (2026-12-07) : a device someone added here that carries the mark gets a
@@ -3307,6 +3309,76 @@ here settles it. It is raised and cleared on the same sweep as the
 faults, so it goes by itself if the mark does. A device the setup view
 does not list gets none : nobody added it here. The controls stay as they
 are ; making them read-only waits for a report showing the scheme.
+
+### The app drives the PassAPC products over Overkiz alone
+
+Read off the Android app, 3.35.0 build 759 (2026-12-10), where the previous
+entry had only the consumption series to go by :
+
+- its `ProductType` gives `productId` 1, 2 and 3 -- `PASS_APC_BOILER`,
+  `PASS_APC_HEAT_PUMP`, `PASS_APC_HYBRID` -- no widget name, and the factory
+  that builds a Magellan device from a setup-view device builds the unknown
+  device, a class with no feature at all, for a type without one ;
+- its Magellan poll skips the unknown device by class ;
+- the Magellan copy is still counted : the settings screen compares the
+  Magellan devices of those three types with the Overkiz heat pumps and
+  says equipment is missing when there are fewer.
+
+The dumps agree : #252's Naema reports `productId` 1, #229's Alfea 2. So
+`model.driven_over_overkiz` answers from the `productId`, which every setup
+view carries, where the series' `deviceUrl` needs a meter.
+
+Limits : one version of the app, and the three PassAPC types only. Whether
+a water heater or a radiator driven over Overkiz shows in the setup view at
+all is not known. The repair above still goes by the series, and the
+Magellan entities of these devices stay : #252's reporter writes his
+comfort and absence setpoints through them, and they go only once the
+Overkiz side covers what they do.
+
+### The Overkiz setup in the dump
+
+The maintainer reopened Overkiz on 2026-12-10 : reporters on that side
+(#229, #236, #252) find the official integration short of what the app
+does. It has no entity for `AtlanticPassAPCBoiler`, no program, no dated
+absence, and its tracker held 33 open issues that day, some 14 of them
+Atlantic's. The first step reads and writes nothing.
+
+**What is read.** When a dump is taken on an account listing a PassAPC
+device, and only then : `GET /magellan/accounts/jwt` with the token the
+account holds, `POST login` on `ha110-1.overkiz.com` with that JWT, `GET
+setup`, `POST logout`. No password is sent, so a refusal cannot count
+toward a lock ; nothing is retried, and nothing runs on the poll. Each
+step's status is in the dump under `overkizSetup`, with the server's error
+code and not its sentence. An account without such a device reads `null`
+there and is never asked : the maintainer's Navizone gets a 401 from that server
+(`docs/api-surface.md`).
+
+**A session of its own.** The login answers with a cookie and the read
+needs it. Home Assistant's shared session keeps one jar for every
+integration, so the read runs in a session made for it and detached after.
+
+**A whitelist.** A setup carries the address, the gateway's serial, the
+names people gave their devices, the network's name. The description keeps
+named fields only, so what the server adds tomorrow stays out : per gateway
+its type and state, per device what it is (`controllableName`, `widget`,
+`uiClass`), its commands with their parameter counts, the states it
+declares, and its states and attributes by name. A state whose name says it
+identifies something reads redacted, and so does every value of the
+gateway's own `internal://` components.
+
+**An address becomes a number.** `io://<gateway>/<address>#<part>` : the
+gateway is a serial and the address names the hardware, but the part is
+what says the zone from the tank, and the address what says they are one
+appliance. So the gateway is redacted and each address is numbered in the
+order the setup lists it. The series under `overkiz` take the same numbers,
+which is what will say whether a Magellan device and an Overkiz one can be
+matched by that URL -- the rule nobody has measured.
+
+**Two halves that do not import each other.** `overkiz/` names its devices
+itself and reads none of the Magellan tables ; the Magellan half reaches in
+from `diagnostics.py` alone. `tests/test_repo_rules.py` holds both
+directions. No dependency on `pyoverkiz` : Home Assistant pins the version
+its own integration needs, and three requests do not need a library.
 
 
 ## `custom_components/cozytouch/device_trigger.py`
