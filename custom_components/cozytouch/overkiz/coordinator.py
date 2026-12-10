@@ -6,6 +6,7 @@ See docs/decisions.md.
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
 import logging
@@ -15,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .client import Connection, Failed, Refused, Unreachable
 from .devices import is_appliance
@@ -31,6 +33,9 @@ EXECUTION_POLLS = 60
 REFRESH_DELAY = 1
 
 LABEL = "Home Assistant"
+
+# How many changes the dump carries. See docs/decisions.md.
+WRITES_KEPT = 30
 
 Commands = dict[str, list[tuple[str, list]]]
 
@@ -61,6 +66,8 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         self._writing = asyncio.Lock()
         # Hours an override started here lasts, by zone : see number.py.
         self.override_hours: dict[str, int] = {}
+        # The last changes sent, newest last, for the dump.
+        self.writes: deque[dict] = deque(maxlen=WRITES_KEPT)
 
     async def _async_update_data(self) -> dict[str, dict]:
         try:
@@ -78,8 +85,11 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
             if isinstance(device, dict) and device.get("deviceURL")
         }
 
-    async def _apply(self, commands: Commands, told: bool = True) -> None:
-        """Send one execution and wait for it ; `told` raises its failure."""
+    async def _apply(self, commands: Commands, told: bool = True) -> bool:
+        """Send one execution and wait for it ; `told` raises its failure.
+
+        False when it was still running at the end of the wait.
+        """
         actions = [
             {
                 "deviceURL": url,
@@ -92,7 +102,7 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
             if sequence
         ]
         if not actions:
-            return
+            return True
 
         exec_id = await self._connection.execute(LABEL, actions)
         for _ in range(EXECUTION_POLLS):
@@ -100,10 +110,11 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
                 break
             await asyncio.sleep(EXECUTION_POLL)
         else:
-            return
+            return False
 
         if told and (failure := await self._connection.failure(exec_id)):
             raise Failed(failure)
+        return True
 
     async def async_execute(
         self, commands: Commands, refreshes: Commands | None = None
@@ -114,17 +125,30 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         change it follows.
         """
         async with self._writing:
+            written = {
+                "at": dt_util.utcnow().isoformat(timespec="seconds"),
+                "commands": {
+                    url: [[name, parameters] for name, parameters in sequence]
+                    for url, sequence in commands.items()
+                },
+                "result": "sent",
+            }
+            self.writes.append(written)
             try:
-                await self._apply(commands)
+                ended = await self._apply(commands)
+                written["result"] = "done" if ended else "still running"
                 if refreshes:
                     await asyncio.sleep(REFRESH_DELAY)
                     await self._apply(refreshes, told=False)
             except Failed as err:
+                written["result"] = f"failed: {err}"
                 await self.async_refresh()
                 raise HomeAssistantError(
                     f"Overkiz did not carry out the command: {err}"
                 ) from err
             except (Refused, Unreachable) as err:
+                if written["result"] == "sent":
+                    written["result"] = f"{type(err).__name__.lower()}: {err}"
                 raise HomeAssistantError(f"Overkiz did not answer: {err}") from err
 
         await self.async_refresh()

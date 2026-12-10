@@ -3596,6 +3596,13 @@ sentence is that one or none we know. An error names the code and the
 known sentence ; any other sentence is dropped, since nobody has read what
 it may hold.
 
+**The dump carries the last thirty changes**, `overkizWrites` : when, the
+commands with their parameters under the device's stand-in address, and how
+it ended -- `done`, `failed: <failureType>`, the refusal, or `still running`
+past the wait. The first dump of the write build (2000.1.4b260, an Alfea
+Extensa R32, one zone, no tank) listed every command the sequences use and
+could not say whether one had been tried. Refreshes are not kept.
+
 **A refused session is left alone for an hour, not for good.** It used to
 stop the beat until the entry was reloaded. The official integration's
 users show what that costs on this very server : it answers "invalid

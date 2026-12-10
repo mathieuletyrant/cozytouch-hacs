@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 
 from .account import CozytouchAccount, device_urls
 from .hub import CozytouchConfigEntry
-from .overkiz.dump import Addresses, async_setup_dump
+from .overkiz.dump import Addresses, async_setup_dump, describe_writes
 
 # The catalogue's own encoding of what a value is. Numbers in the payload,
 # words in the dump, because a dump is read by a person.
@@ -198,6 +198,10 @@ async def async_get_config_entry_diagnostics(
             },
             "overkiz": series_urls(runtime.account, addresses),
             "overkizSetup": overkiz,
+            # What was sent there and how it ended. See docs/decisions.md.
+            "overkizWrites": describe_writes(
+                runtime.overkiz.writes if runtime.overkiz else [], addresses
+            ),
             **_with_what_atlantic_says(
                 hub.get_diagnostics() if hub is not None else {}, catalogue
             ),

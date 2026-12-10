@@ -6,6 +6,7 @@ docs/decisions.md.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import asdict
 import re
 from typing import Any
@@ -116,6 +117,20 @@ def describe_setup(setup: dict, addresses: Addresses) -> dict[str, Any]:
             for device in setup.get("devices") or []
         ],
     }
+
+
+def describe_writes(writes: Iterable[dict], addresses: Addresses) -> list[dict]:
+    """The changes sent to Overkiz, each device under its stand-in."""
+    return [
+        written
+        | {
+            "commands": {
+                addresses.stand_in(url): sequence
+                for url, sequence in written["commands"].items()
+            }
+        }
+        for written in writes
+    ]
 
 
 async def async_setup_dump(

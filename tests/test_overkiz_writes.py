@@ -22,6 +22,7 @@ are read again.
 """
 
 import asyncio
+from collections import deque
 from datetime import datetime
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
@@ -40,11 +41,13 @@ from test_overkiz_entities import (
 from custom_components.cozytouch.overkiz import absence, coordinator as oc, writes
 from custom_components.cozytouch.overkiz.client import Failed
 from custom_components.cozytouch.overkiz.climate import build_climates
+from custom_components.cozytouch.overkiz.dump import Addresses, describe_writes
 from custom_components.cozytouch.overkiz.number import build_numbers
 from custom_components.cozytouch.overkiz.select import build_selects
 from custom_components.cozytouch.overkiz.sensor import build_sensors
 from custom_components.cozytouch.overkiz.switch import build_switches
 from homeassistant.components.climate import ClimateEntityFeature, HVACMode
+from homeassistant.components.diagnostics import REDACTED
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 MAIN = f"{BASE}#1"
@@ -920,6 +923,7 @@ def writer(session, monkeypatch):
     made = oc.OverkizCoordinator.__new__(oc.OverkizCoordinator)
     made._connection = link
     made._writing = asyncio.Lock()
+    made.writes = deque(maxlen=oc.WRITES_KEPT)
     slept = []
     refreshed = []
 
@@ -1097,3 +1101,77 @@ def test_a_failed_refresh_is_not_held_against_the_change(monkeypatch):
 
     assert session.requests.count("GET history/executions") == 1
     assert len(refreshed) == 1
+
+
+# --- what the dump keeps of a change ---------------------------------------
+
+
+def test_a_change_is_kept_for_the_dump_with_how_it_ended(monkeypatch):
+    session = FakeSession(
+        **{
+            "login": [OK],
+            "exec/apply": [started()],
+            "exec/current/exec-1": [DONE],
+            "history/executions": [CARRIED_OUT],
+        }
+    )
+    made, _, _ = writer(session, monkeypatch)
+
+    asyncio.run(made.async_execute({ZONE: [("setHeatingOnOffState", ["off"])]}))
+
+    (kept,) = made.writes
+    assert kept["commands"] == {ZONE: [["setHeatingOnOffState", ["off"]]]}
+    assert kept["result"] == "done"
+
+
+def test_a_failed_and_a_refused_change_are_kept_under_their_reason(monkeypatch):
+    refused = FakeResponse(400, {"errorCode": "INVALID_API_CALL"})
+    session = FakeSession(
+        **{
+            "login": [OK],
+            "exec/apply": [started(), refused],
+            "exec/current/exec-1": [DONE],
+            "history/executions": [history(**{"exec-1": ("FAILED", "CMDDEPRECATED")})],
+        }
+    )
+    made, _, _ = writer(session, monkeypatch)
+
+    for _ in range(2):
+        with pytest.raises(HomeAssistantError):
+            asyncio.run(made.async_execute({ZONE: [("x", [])]}))
+
+    assert [kept["result"] for kept in made.writes] == [
+        "failed: CMDDEPRECATED",
+        "failed: INVALID_API_CALL",
+    ]
+
+
+def test_a_change_that_never_ended_is_not_kept_as_done(monkeypatch):
+    session = FakeSession(
+        **{
+            "login": [OK],
+            "exec/apply": [started()],
+            "exec/current/exec-1": [RUNNING] * oc.EXECUTION_POLLS,
+        }
+    )
+    made, _, _ = writer(session, monkeypatch)
+
+    asyncio.run(made.async_execute({ZONE: [("x", [])]}))
+
+    assert made.writes[0]["result"] == "still running"
+
+
+def test_the_dump_carries_the_changes_under_stand_in_addresses():
+    kept = [
+        {
+            "at": "2026-12-10T12:00:00+00:00",
+            "commands": {ZONE: [["setHeatingOnOffState", ["off"]]]},
+            "result": "done",
+        }
+    ]
+
+    (told,) = describe_writes(kept, Addresses())
+
+    (url,) = told["commands"]
+    assert url == f"io://{REDACTED}/1#{ZONE.partition('#')[2]}"
+    assert told["result"] == "done"
