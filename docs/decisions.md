@@ -3342,10 +3342,11 @@ view carries, where the series' `deviceUrl` needs a meter.
 Limits : one version of the app, and the three PassAPC types only. A device
 driven over Overkiz need not show in the setup view at all : the first
 tester's account, an Alfea Extensa behind a Cozytouch V2 (2026-12-10),
-lists no device there. The repair above still goes by the series, and the
-Magellan entities of these devices stay : #252's reporter writes his
-comfort and absence setpoints through them, and they go only once the
-Overkiz side covers what they do.
+lists no device there. The repair above still goes by the series. The
+Magellan entities of these devices were first kept, for the setpoints
+#252's reporter writes through them ; they now go as soon as the Overkiz
+side shows the account (*The Overkiz devices show as entities,
+read-only*).
 
 ### The Overkiz setup in the dump
 
@@ -3459,10 +3460,24 @@ URL, as in the official integration ; it holds the gateway's serial, so it
 stays out of the dump, where addresses are numbered.
 
 Limits : built from one account's dump and seen only against the fake
-cloud, which answers a made-up setup in that shape. A PassAPC account
-that lists Magellan devices too (#252, #229) gets both sets side by side.
-Nothing is written : mode, setpoint, override, absence and program come
-next.
+cloud, which answers a made-up setup in that shape. Nothing is written :
+mode, setpoint, override, absence and program come next.
+
+**One device, one protocol.** A PassAPC account can list the device in the
+setup view too, and somebody may have added it : #252's Naema, #229's
+Alfea, one Magellan device each with `productId` 1 or 2 and nothing
+hanging off it. Shown from both sides it would be two sets of entities for
+one appliance. The maintainer's call (2026-12-10) : no transition and no
+option. Once the Overkiz read holds a tile, every subentry whose device
+`model.driven_over_overkiz` names is removed at setup, with a line in the
+log ; a device of another kind stays, so a mixed account keeps each on its
+own side. The rule is the device's own `productId`, the app's.
+
+What that costs, knowingly : #252's reporter wrote his comfort and absence
+setpoints through the Magellan entities, and loses them until the Overkiz
+side writes. The entities' ids and history do not carry over. When the
+Overkiz server does not answer at a setup the Magellan device is offered
+again, and removed at the next setup that reads it.
 
 **Two halves that do not import each other.** `overkiz/` names its devices
 itself and reads none of the Magellan tables ; the Magellan half reaches in

@@ -469,6 +469,7 @@
             "overkiz_eco_cooling": { "name": "Eco setpoint (cooling)" },
             "overkiz_eco_heating": { "name": "Eco setpoint (heating)" },
             "overkiz_energy_cooling": { "name": "Cooling energy" },
+            "overkiz_energy_dhw": { "name": "Hot water energy" },
             "overkiz_energy_heating": { "name": "Heating energy" },
             "overkiz_energy_total": { "name": "Total energy" },
             "overkiz_error_code": { "name": "Error code" },

@@ -1,6 +1,7 @@
 """The Atlantic Cozytouch integration."""
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from aiohttp import web
@@ -22,9 +23,12 @@ from .hub import (
     Hub,
     device_fields,
 )
+from .model import driven_over_overkiz
 from .move import async_watch_move
 from .overkiz.coordinator import OverkizCoordinator
 from .services import async_register_services
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -230,12 +234,31 @@ async def _async_overkiz(
     return overkiz
 
 
+def _retire_overkiz_devices(
+    hass: HomeAssistant, entry: CozytouchConfigEntry, account: CozytouchAccount
+) -> None:
+    """Remove the devices added here that the Overkiz side now shows.
+
+    One device, one protocol, decided by its `productId` as the app does.
+    See docs/decisions.md.
+    """
+    products = {
+        device.get("deviceId"): device.get("productId") for device in account.devices
+    }
+    for subentry_id, subentry in list(entry.subentries.items()):
+        if driven_over_overkiz(products.get(subentry.data["deviceId"])):
+            _LOGGER.info(
+                "%s is driven over Overkiz and is now shown from there",
+                subentry.title,
+            )
+            hass.config_entries.async_remove_subentry(entry, subentry_id)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) -> bool:
     """Set up Atlantic Cozytouch from a config entry."""
     account = CozytouchAccount(hass, entry.data["username"], entry.data["password"])
     account.set_dump_json(_setting(entry, "dump_json"))
 
-    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
     async_register_services(hass)
     await _async_serve_card(hass)
 
@@ -243,6 +266,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     # comes out as ConfigEntryAuthFailed instead. See docs/decisions.md.
     if not await account.connect_or_auth_failed():
         raise ConfigEntryNotReady("Cannot connect to Atlantic Cozytouch API")
+
+    overkiz = await _async_overkiz(hass, entry, account)
+    if overkiz is not None and overkiz.shows_devices():
+        _retire_overkiz_devices(hass, entry, account)
+
+    # After the retirement above : removing a subentry fires this listener,
+    # and a reload in the middle of a setup is not wanted.
+    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
 
     create_unknown = _setting(entry, "create_unknown")
     hubs: dict[str, Hub] = {}
@@ -258,14 +289,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
         hubs[subentry_id] = hub
 
     coordinator = AccountCoordinator(hass, account, entry, hubs)
-    entry.runtime_data = CozytouchRuntimeData(account, hubs, coordinator)
+    entry.runtime_data = CozytouchRuntimeData(account, hubs, coordinator, overkiz)
 
     # async_refresh, not async_config_entry_first_refresh : connect() has
     # already read the capabilities, so a failing poll must not fail a setup
     # that has what it needs. See docs/decisions.md.
     await coordinator.async_refresh()
-
-    entry.runtime_data.overkiz = await _async_overkiz(hass, entry, account)
 
     # Before the platforms, not as a side effect of their first entity. See
     # docs/decisions.md.

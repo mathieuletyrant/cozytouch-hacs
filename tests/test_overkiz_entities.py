@@ -11,6 +11,11 @@ The devices below are made up in the shape that account answered ; the
 values are not its own. Nothing is written yet, so the zone's climate
 entity offers the mode it is in and no other.
 
+A device the app drives over Overkiz can show in the setup view too, and
+somebody may have added it here : #252's Naema, #229's Alfea. Once the
+Overkiz side shows the account's devices that one is removed, so nothing
+is shown twice ; a device of any other kind stays.
+
 Also pinned : the session is opened once and again only when the server
 drops it, and a refused login is not asked a second time.
 """
@@ -23,6 +28,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from custom_components.cozytouch import _retire_overkiz_devices
 from custom_components.cozytouch.overkiz import devices as od
 from custom_components.cozytouch.overkiz.client import (
     ENDPOINT,
@@ -574,3 +580,64 @@ def test_a_server_that_does_not_answer_is_asked_again():
         asyncio.run(made._async_update_data())
 
     assert made.update_interval == BEAT
+
+
+# --- one device, one protocol ---------------------------------------------
+
+
+def account_entry(subentries):
+    removed = []
+    entry = SimpleNamespace(
+        subentries={
+            name: SimpleNamespace(title=name, data={"deviceId": deviceId})
+            for name, deviceId in subentries.items()
+        }
+    )
+    hass = SimpleNamespace(
+        config_entries=SimpleNamespace(
+            async_remove_subentry=lambda entry, subentry_id: removed.append(subentry_id)
+        )
+    )
+    return hass, entry, removed
+
+
+@pytest.mark.parametrize("productId", [1, 2, 3])
+def test_a_device_the_app_drives_over_overkiz_is_removed(productId):
+    hass, entry, removed = account_entry({"boiler": 503755})
+    account = SimpleNamespace(devices=[{"deviceId": 503755, "productId": productId}])
+
+    _retire_overkiz_devices(hass, entry, account)
+
+    assert removed == ["boiler"]
+
+
+def test_a_device_of_another_kind_stays():
+    hass, entry, removed = account_entry({"boiler": 503755, "tank": 7})
+    account = SimpleNamespace(
+        devices=[
+            {"deviceId": 503755, "productId": 1},
+            {"deviceId": 7, "productId": 47},
+        ]
+    )
+
+    _retire_overkiz_devices(hass, entry, account)
+
+    assert removed == ["boiler"]
+
+
+def test_a_device_the_setup_view_no_longer_lists_stays():
+    hass, entry, removed = account_entry({"gone": 9})
+
+    _retire_overkiz_devices(hass, entry, SimpleNamespace(devices=[]))
+
+    assert removed == []
+
+
+def test_only_a_read_holding_a_tile_counts_as_showing_devices():
+    made = OverkizCoordinator.__new__(OverkizCoordinator)
+
+    made.data = coordinator().data
+    assert made.shows_devices()
+
+    made.data = {"internal://x/pod/0": {"uiClass": "Pod"}}
+    assert not made.shows_devices()

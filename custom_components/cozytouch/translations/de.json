@@ -469,6 +469,7 @@
             "overkiz_eco_cooling": { "name": "Eco-Sollwert (Kühlen)" },
             "overkiz_eco_heating": { "name": "Eco-Sollwert (Heizen)" },
             "overkiz_energy_cooling": { "name": "Energie Kühlen" },
+            "overkiz_energy_dhw": { "name": "Energie Warmwasser" },
             "overkiz_energy_heating": { "name": "Energie Heizen" },
             "overkiz_energy_total": { "name": "Energie gesamt" },
             "overkiz_error_code": { "name": "Fehlercode" },

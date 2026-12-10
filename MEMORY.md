@@ -110,7 +110,10 @@ overturn one, edit the line here in the same pull request.
   `HeatingSystem` (heat pump, zone), sensors by state name, one read of
   `setup/devices` a minute. Nothing is written yet. An account can list no
   Magellan device at all (Alfea Extensa behind a Cozytouch V2) : it is
-  added without one. `overkiz/` imports nothing of the Magellan half.
+  added without one. A PassAPC device added on the Magellan side is removed
+  once Overkiz shows the account's devices : one device, one protocol, no
+  transition (maintainer, 2026-12-10). `overkiz/` imports nothing of the
+  Magellan half.
   `docs/decisions.md`, *The Overkiz devices show as entities, read-only*.
 - **A series' `deviceUrl` is the Overkiz device's own** : on the first
   PassAPC account read (Alfea Extensa R32, Cozytouch V2, 2026-12-10) it is

@@ -15,6 +15,7 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import Connection, Refused, Unreachable
+from .devices import is_appliance
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -60,6 +61,10 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
             for device in devices
             if isinstance(device, dict) and device.get("deviceURL")
         }
+
+    def shows_devices(self) -> bool:
+        """Whether the last read holds something a tile is drawn for."""
+        return any(is_appliance(device) for device in (self.data or {}).values())
 
     async def async_close(self) -> None:
         """Log out and let the session go."""

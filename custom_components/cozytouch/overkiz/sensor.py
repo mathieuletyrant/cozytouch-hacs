@@ -27,6 +27,7 @@ ENERGY_KEYS = {
     "Total": "overkiz_energy_total",
     "HeatingRelated": "overkiz_energy_heating",
     "CoolingRelated": "overkiz_energy_cooling",
+    "DHWRelated": "overkiz_energy_dhw",
 }
 
 

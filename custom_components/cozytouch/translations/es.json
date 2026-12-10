@@ -469,6 +469,7 @@
             "overkiz_eco_cooling": { "name": "Consigna eco (frío)" },
             "overkiz_eco_heating": { "name": "Consigna eco (calor)" },
             "overkiz_energy_cooling": { "name": "Energía de refrigeración" },
+            "overkiz_energy_dhw": { "name": "Energía de agua caliente" },
             "overkiz_energy_heating": { "name": "Energía de calefacción" },
             "overkiz_energy_total": { "name": "Energía total" },
             "overkiz_error_code": { "name": "Código de error" },

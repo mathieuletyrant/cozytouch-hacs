@@ -469,6 +469,7 @@
             "overkiz_eco_cooling": { "name": "Setpoint eco (raffrescamento)" },
             "overkiz_eco_heating": { "name": "Setpoint eco (riscaldamento)" },
             "overkiz_energy_cooling": { "name": "Energia raffrescamento" },
+            "overkiz_energy_dhw": { "name": "Energia acqua calda" },
             "overkiz_energy_heating": { "name": "Energia riscaldamento" },
             "overkiz_energy_total": { "name": "Energia totale" },
             "overkiz_error_code": { "name": "Codice di errore" },
