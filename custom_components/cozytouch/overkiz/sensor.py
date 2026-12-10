@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -17,8 +16,8 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
-from homeassistant.util import dt as dt_util
 
+from .absence import STATES as ABSENCE_STATES, absence_date, is_dated_here
 from .coordinator import OverkizCoordinator
 from .devices import (
     attribute,
@@ -132,31 +131,11 @@ ABSENCE_DATES = (
 )
 
 
-def absence_date(value: object) -> datetime | None:
-    """The moment an absence date names, None for one that names no day."""
-    if not isinstance(value, dict):
-        return None
-    try:
-        day, month = int(value.get("day") or 0), int(value.get("month") or 0)
-        if not day or not month:
-            return None
-        return datetime(
-            int(value.get("year") or 0) or dt_util.now().year,
-            month,
-            day,
-            int(value.get("hour") or 0),
-            int(value.get("minute") or 0),
-            int(value.get("second") or 0),
-            tzinfo=dt_util.get_default_time_zone(),
-        )
-    except (TypeError, ValueError):
-        return None
-
-
 def _is_a_control(device: dict, main: dict | None, key: str) -> bool:
     """Whether another platform shows this state as something to change."""
     return bool(
         number_for(device, key)
+        or (key in ABSENCE_STATES.values() and is_dated_here(device))
         or switch_for(device, key)
         or select_for(device, main, key)
     )
@@ -176,6 +155,7 @@ def _descriptions(
         description
         for description in ABSENCE_DATES
         if declared(device, description.key)
+        and not _is_a_control(device, main, description.key)
     )
 
     if state(device, "core:TemperatureState") is not None:

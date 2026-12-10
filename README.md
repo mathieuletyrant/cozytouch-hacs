@@ -121,6 +121,9 @@ data:
 
 `cozytouch.clear_away_mode` ends it.
 
+An Overkiz heat pump has its own *Absence* switch and its two dates, on the
+heat pump's page; both actions reach it through any of its entities.
+
 ## ❓ Something missing or wrong
 
 Open a [device report](https://github.com/mathieuletyrant/cozytouch-hacs/issues/new?template=device_report.yml)

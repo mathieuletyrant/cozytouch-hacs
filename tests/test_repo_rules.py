@@ -160,6 +160,7 @@ OVERKIZ_CALLERS = {
     "__init__.py",
     "calendar.py",
     "climate.py",
+    "datetime.py",
     "diagnostics.py",
     "number.py",
     "select.py",

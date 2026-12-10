@@ -23,7 +23,7 @@ are read again.
 
 import asyncio
 from collections import deque
-from datetime import datetime
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
@@ -41,6 +41,7 @@ from test_overkiz_entities import (
 from custom_components.cozytouch.overkiz import absence, coordinator as oc, writes
 from custom_components.cozytouch.overkiz.client import Failed
 from custom_components.cozytouch.overkiz.climate import build_climates
+from custom_components.cozytouch.overkiz.datetime import build_datetimes
 from custom_components.cozytouch.overkiz.dump import Addresses, describe_writes
 from custom_components.cozytouch.overkiz.number import build_numbers
 from custom_components.cozytouch.overkiz.select import build_selects
@@ -49,6 +50,7 @@ from custom_components.cozytouch.overkiz.switch import build_switches
 from homeassistant.components.climate import ClimateEntityFeature, HVACMode
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.util import dt as dt_util
 
 MAIN = f"{BASE}#1"
 ZONE = f"{BASE}#8"
@@ -126,6 +128,7 @@ class Recorder(SimpleNamespace):
             sent=[],
             delays=[],
             override_hours={},
+            absence_dates={},
         )
 
     async def async_execute(self, commands, refreshes=None, delay=1):
@@ -837,6 +840,107 @@ def test_an_appliance_that_dates_no_absence_refuses_one(state, value):
         )
 
     assert made.sent == []
+
+
+def dated(end=None):
+    """An appliance that dates its absences, one ending where asked."""
+    listed = with_tank(devices())
+    main = listed[1]
+    main["definition"]["states"] += [
+        {"type": "DataState", "qualifiedName": name}
+        for name in absence.STATES.values()
+    ]
+    if end is not None:
+        set_state(
+            main,
+            absence.STATES["end"],
+            {"year": end.year, "month": end.month, "day": end.day, "hour": end.hour},
+        )
+    return Recorder(listed)
+
+
+def sent_to_main(made):
+    ((commands, _),) = made.sent
+    return commands[MAIN]
+
+
+def absence_switch(made):
+    return next(s for s in build_switches(made) if s.unique_id.endswith("_absence"))
+
+
+def test_an_appliance_dating_its_absences_gets_a_switch_and_two_dates_and_no_sensor():
+    made = dated()
+
+    assert absence_switch(made).is_on is False
+    assert [d.translation_key for d in build_datetimes(made)] == [
+        "overkiz_absence_start",
+        "overkiz_absence_end",
+    ]
+    assert not [s for s in build_sensors(made) if "DateTime" in s.unique_id]
+
+
+def test_the_absence_is_on_while_its_end_is_ahead():
+    assert absence_switch(dated(dt_util.now() + timedelta(days=2))).is_on is True
+    assert absence_switch(dated(dt_util.now() - timedelta(days=2))).is_on is False
+
+
+def test_turning_the_absence_on_without_an_end_is_refused():
+    made = dated()
+
+    with pytest.raises(ServiceValidationError, match="end of the absence"):
+        asyncio.run(absence_switch(made).async_turn_on())
+    assert made.sent == []
+
+
+def test_turning_the_absence_on_sends_the_dates_picked_starting_now_without_a_start():
+    made = dated()
+    end = (dt_util.now() + timedelta(days=3)).replace(second=0, microsecond=0)
+    _, end_entity = build_datetimes(made)
+    end_entity.async_write_ha_state = lambda: None
+
+    asyncio.run(end_entity.async_set_value(end))
+    assert made.sent == []
+    assert end_entity.native_value == end
+
+    asyncio.run(absence_switch(made).async_turn_on())
+
+    (start_step, end_step) = sent_to_main(made)
+    local = dt_util.as_local(end)
+    assert start_step[0] == "setAbsenceStartDateTime"
+    assert end_step == (
+        "setAbsenceEndDateTime",
+        [
+            {
+                "year": local.year,
+                "month": local.month,
+                "day": local.day,
+                "hour": local.hour,
+                "minute": local.minute,
+            }
+        ],
+    )
+    assert made.absence_dates == {}
+
+
+def test_a_date_changed_during_an_absence_is_sent_at_once():
+    made = dated(dt_util.now() + timedelta(days=2))
+    _, end_entity = build_datetimes(made)
+    end_entity.async_write_ha_state = lambda: None
+
+    asyncio.run(end_entity.async_set_value(dt_util.now() + timedelta(days=5)))
+
+    assert [name for name, _ in sent_to_main(made)] == [
+        "setAbsenceStartDateTime",
+        "setAbsenceEndDateTime",
+    ]
+
+
+def test_turning_the_absence_off_is_the_cancelling():
+    made = dated(dt_util.now() + timedelta(days=2))
+
+    asyncio.run(absence_switch(made).async_turn_off())
+
+    assert sent_to_main(made) == [("cancelAbsence", [])]
 
 
 def test_only_this_halfs_entities_are_taken_for_an_overkiz_absence():

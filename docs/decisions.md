@@ -3737,6 +3737,17 @@ the tester's dump declares both and holds no value for either. No real
 value of any of the three has been read : the fake holds the dates the
 commands write, and a dump taken during an absence would settle it.
 
+**An absence switch and its two dates, as on the Magellan side**
+(maintainer, 2026-12-10, after the tester asked how to set one). Where the
+heat pump dates its absences and takes the three commands, the two
+timestamps are date entities instead of sensors, and a switch sits beside
+them. The switch is on while the end is ahead, the app's own test, so a
+programmed absence reads on too. A date picked is kept in Home Assistant
+until the switch sends it ; turning on without an end ahead is refused,
+without a start it starts now ; a date changed while an absence is set is
+sent at once ; turning off is `cancelAbsence`. What the dates read after a
+cancelling on a real appliance is unseen : the fake empties them.
+
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
 main component's controllable name or widget, the app's own test. Read in

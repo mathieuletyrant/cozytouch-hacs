@@ -75,6 +75,8 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         self._writing = asyncio.Lock()
         # Hours an override started here lasts, by zone : see number.py.
         self.override_hours: dict[str, int] = {}
+        # Absence dates picked here and not sent yet, by appliance.
+        self.absence_dates: dict[str, dict[str, datetime]] = {}
         # The last changes sent, newest last, for the dump.
         self.writes: deque[dict] = deque(maxlen=WRITES_KEPT)
         # The last reads that failed, newest last, for the dump.

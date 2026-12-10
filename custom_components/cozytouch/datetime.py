@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 from .const import CozytouchCapabilityVariableType
 from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
+from .overkiz.datetime import build_datetimes
 from .sensor import CozytouchSensor
 
 _LOGGER = logging.getLogger(__name__)
@@ -29,6 +30,8 @@ async def async_setup_entry(
         async_add_entities,
         {CapabilityType.AWAY_MODE_TIMESTAMPS: _away_mode_datetimes},
     )
+    if overkiz := config_entry.runtime_data.overkiz:
+        async_add_entities(build_datetimes(overkiz))
 
 
 def _away_mode_datetimes(

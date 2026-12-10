@@ -241,7 +241,9 @@
         },
         "datetime": {
             "away_mode_start":  { "name": "Beginn Abwesenheitsmodus" },
-            "away_mode_stop":   { "name": "Ende Abwesenheitsmodus" }
+            "away_mode_stop":   { "name": "Ende Abwesenheitsmodus" },
+            "overkiz_absence_end": { "name": "Ende der Abwesenheit" },
+            "overkiz_absence_start": { "name": "Beginn der Abwesenheit" }
         },
         "fan": {
             "air_circulation":  { "name": "Luftumwälzung" }
@@ -885,6 +887,7 @@
             "domestic_hot_water_boost": { "name": "Warmwasser-Boost" },
             "eco_mode":           { "name": "Eco-Modus" },
             "identify_request":   { "name": "Identifikationsanforderung" },
+            "overkiz_absence": { "name": "Abwesenheit" },
             "overkiz_boost": { "name": "Warmwasser-Boost" },
             "overkiz_derogation": { "name": "Übersteuerung" },
             "overkiz_dhw": { "name": "Warmwasser" },
