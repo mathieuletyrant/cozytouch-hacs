@@ -16,8 +16,8 @@ nothing of Home Assistant beyond async_write_ha_state.
 import asyncio
 from types import SimpleNamespace
 
-from custom_components.cozytouch.climate import CozytouchClimate
-from custom_components.cozytouch.infos import CapabilityInfos, ModelInfos
+from custom_components.cozytouch.magellan.climate import CozytouchClimate
+from custom_components.cozytouch.magellan.infos import CapabilityInfos, ModelInfos
 from homeassistant.components.climate import HVACAction, HVACMode
 
 # The radiator behind a CozyBox, as the dump reports it: mode 4 requested and

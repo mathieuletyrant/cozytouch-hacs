@@ -180,7 +180,7 @@ a `str | None` device name into the zone's `name` field, which the
 `(deviceName or "")` guard hid from the checker. The run that stays green is
 the run that found one.
 
-## `custom_components/cozytouch/binary_sensor.py`
+## `custom_components/cozytouch/magellan/binary_sensor.py`
 
 ### Two connectivity sensors, not one
 
@@ -208,7 +208,7 @@ and it is the answer to "is my device reachable", which the freshness sensor
 (`last_device_update`) cannot give — a healthy but idle device has an old date
 without being down.
 
-## `custom_components/cozytouch/capability.py`
+## `custom_components/cozytouch/magellan/capability.py`
 
 ### Capability 218 is a connectivity code, and was never a wifi flag
 
@@ -321,7 +321,7 @@ The heat-pump branch used to carry `# capability.highestValueCapabilityId =
 171` commented out, which would have read the absence setpoint as a maximum
 bound. It was never live and is now gone.
 
-## `custom_components/cozytouch/model.py`
+## `custom_components/cozytouch/magellan/model.py`
 
 ### 1734-1737 are the room air conditioners a gateway numbers past its fifth (issue #61)
 
@@ -1123,7 +1123,7 @@ the app offers too, which is nothing.
 Limits. That 19 reads 0 for want of demand is inferred, not measured.
 Nothing here was checked on hardware : the maintainer has no heat pump.
 
-## `custom_components/cozytouch/climate.py`
+## `custom_components/cozytouch/magellan/climate.py`
 
 ### A capability with no value reads as unknown (issue #252)
 
@@ -1307,7 +1307,7 @@ whatever the class declares. The branch goes when the floor reaches 2026.11.
 `tests/test_climate_temperatures.py` pins both sides on whichever release the
 job installed.
 
-## `custom_components/cozytouch/select.py`
+## `custom_components/cozytouch/magellan/select.py`
 
 ### A select the device sends empty reads unknown (issue #229)
 
@@ -1761,7 +1761,7 @@ the family cannot tell the head from the units. The user-facing name is
 capability 154 (the room name typed in the vendor app), then `customName` ;
 the commercial name is the one thing the derivation cannot produce.
 
-## `custom_components/cozytouch/sensor.py`
+## `custom_components/cozytouch/magellan/sensor.py`
 
 ### A reading of zero is a reading
 
@@ -2200,7 +2200,7 @@ real tank setpoints, all above the threshold. Applying the rule there would
 turn a 65 °C tank into 0 °C, which is why `parse_slots` takes the
 capability id and does nothing without one.
 
-## `custom_components/cozytouch/number.py`
+## `custom_components/cozytouch/magellan/number.py`
 
 ### Four classes that were one
 
@@ -2330,7 +2330,7 @@ it is offered to nobody is the intent, not something measured on HACS or
 the Marketplace yet. The manifest goes back to the released version before
 the pull request merges.
 
-## `custom_components/cozytouch/hub.py`
+## `custom_components/cozytouch/magellan/hub.py`
 
 ### The poll is the account's, every 60 seconds, and a write does not wait
 
@@ -2714,7 +2714,7 @@ somebody is acting, cheap the rest of the time.
 still unused here (`docs/api-surface.md`) : it asks the cloud to re-read one
 capability from the hardware rather than waiting for the hardware to report.
 
-## `custom_components/cozytouch/calendar.py`
+## `custom_components/cozytouch/magellan/calendar.py`
 
 ### The program is a calendar
 
@@ -2932,7 +2932,7 @@ reads which key came back ; reading `days` blind, it threw on an Alfea
 before this. The four raw sensors are named and go diagnostic, off by
 default, as the per-day sensors did once a calendar covered them.
 
-## `custom_components/cozytouch/account.py`
+## `custom_components/cozytouch/magellan/account.py`
 
 ### The account owns the session, the token and the setup view
 
@@ -3774,18 +3774,32 @@ follows separates what the dump also shows from what it does not.
   `core:ElectricalPowerInkW` : rated powers in kW (the heat pump and its
   backup stages, most likely), not a sign that it runs.
 
-**The lint seals the Overkiz half.** `overkiz/` imports nothing of the
-Magellan half, and a test held that alone (`tests/test_repo_rules.py`,
-both directions). Two ruff rules now say it at the line, before a test
-runs. `TID252` with `ban-relative-imports = "parents"` refuses `from ..`
-anywhere, and only `overkiz/` has a parent to reach. `TID251` bans the
-package's absolute name inside `custom_components/`, the other way around
-a relative import ; tests and scripts are excused, that name being how
-they reach the package. Ruff resolves no relative import, so it cannot see
-`from .overkiz import` in a Magellan module : which files may reach in
-stays the test's to say (`OVERKIZ_CALLERS`). `TID252`'s own message advises
-an absolute import, which the other rule refuses ; the answer in `overkiz/`
-is neither.
+**Two folders, and the lint seals both.** The package is three layers
+(issue #263, 2026-12-10). `magellan/` is the Cozytouch API : the account,
+the hub, the tables, the model, and each platform's entities. `overkiz/`
+is the other protocol. The root is what Home Assistant loads from there
+(`__init__`, the config flow, the services, diagnostics, repairs, the
+triggers, the voice tools) and one small file per platform that adds the
+Magellan entities, then the Overkiz ones. A half imports its own folder and
+nothing else of the package ; only the root names both.
+
+Two ruff rules say it at the line. `TID252` with `ban-relative-imports =
+"parents"` refuses `from ..`, which from either folder is the only relative
+way to the root or to the other half. `TID251` bans the package's absolute
+name inside `custom_components/`, the way around a relative import ; tests
+and scripts are excused, that name being how they reach the package.
+`tests/test_repo_rules.py` holds the same rule from the syntax tree.
+`TID252`'s own message advises an absolute import, which the other rule
+refuses ; the answer in a half is neither.
+
+What moving cost : `services.py` held the program helpers the calendar
+reads, now `magellan/program.py` ; `repairs.py` held the device issues the
+hub raises, now `magellan/issues.py`. No logic changed and the snapshots
+did not move. A logger set on `custom_components.cozytouch.hub` is now
+`…cozytouch.magellan.hub` ; the package's own name still covers it. What
+is left at the root with Magellan in it : `services.py` (the schedule and
+absence actions resolve a hub), `llm.py`, `device_trigger.py`,
+`config_flow.py` and `diagnostics.py`. They can come down one at a time.
 
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
@@ -3893,7 +3907,7 @@ carries no underscore. The two away-mode timestamps are the exception,
 `{subentry_id}_0` and `{subentry_id}_1`, and 0 and 1 fall outside every program
 block, so they rule themselves out.
 
-## `custom_components/cozytouch/datetime.py`
+## `custom_components/cozytouch/magellan/datetime.py`
 
 ### A room reads the absence window, it does not set it
 

@@ -27,13 +27,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch import (
-    account as account_module,
-    config_flow as cf,
-    diagnostics,
-)
-from custom_components.cozytouch.account import CozytouchAccount
-from custom_components.cozytouch.model import driven_over_overkiz
+from custom_components.cozytouch import config_flow as cf, diagnostics
+from custom_components.cozytouch.magellan import account as account_module
+from custom_components.cozytouch.magellan.account import CozytouchAccount
+from custom_components.cozytouch.magellan.model import driven_over_overkiz
 from custom_components.cozytouch.overkiz import client, dump
 from custom_components.cozytouch.overkiz.client import ENDPOINT, read_setup
 from custom_components.cozytouch.overkiz.dump import Addresses, describe_setup

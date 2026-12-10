@@ -120,7 +120,7 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 "scripts/*" = ["T20", "S310", "D1"]
 # A scraped table, kept in the vendor's own spelling. Five of the Alfea names
 # run past 88 columns; wrapping them would be editing the data.
-"custom_components/cozytouch/model_catalogue.py" = ["E501"]
+"custom_components/cozytouch/magellan/model_catalogue.py" = ["E501"]
 # The vendor's product line is PassAPC, and S105 reads "pass" in a member's
 # name as a password : these are command names, none of them a secret.
 "custom_components/cozytouch/overkiz/commands.py" = ["S105"]
@@ -128,13 +128,13 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 # see the tidy-imports block below.
 "!custom_components/**" = ["TID251"]
 
-# Two rules keep `overkiz/` from reaching the Magellan half : see
-# docs/decisions.md, *The lint seals the Overkiz half*.
+# Two rules keep `magellan/` and `overkiz/` to their own folder : see
+# docs/decisions.md, *Two folders, and the lint seals both*.
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "parents"
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"custom_components.cozytouch".msg = "Import the package's own modules relatively : an absolute name is how `overkiz/` could reach the Magellan half unseen."
+"custom_components.cozytouch".msg = "Import the package's own modules relatively : an absolute name is how one protocol's folder could reach the other unseen."
 
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"
@@ -143,10 +143,10 @@ convention = "pep257"
 # The typed core, not the tree -- the scope and its reasons are in
 # docs/decisions.md.
 include = [
-    "custom_components/cozytouch/capability.py",
-    "custom_components/cozytouch/capability_table.py",
-    "custom_components/cozytouch/infos.py",
-    "custom_components/cozytouch/model.py",
+    "custom_components/cozytouch/magellan/capability.py",
+    "custom_components/cozytouch/magellan/capability_table.py",
+    "custom_components/cozytouch/magellan/infos.py",
+    "custom_components/cozytouch/magellan/model.py",
 ]
 typeCheckingMode = "basic"
 # The floor's Python, not the pinned one: syntax the floor cannot parse has to

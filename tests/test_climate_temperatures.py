@@ -7,7 +7,7 @@ set or the other, never both, depending on what the installed release reads.
 These pin that on whichever release the job installed. See docs/decisions.md.
 """
 
-from custom_components.cozytouch.climate import CozytouchClimate
+from custom_components.cozytouch.magellan.climate import CozytouchClimate
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.const import UnitOfTemperature
 

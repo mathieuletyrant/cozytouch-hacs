@@ -17,12 +17,15 @@ added later joins these tests on its own.
 
 import pytest
 
-from custom_components.cozytouch.capability import (
+from custom_components.cozytouch.magellan.capability import (
     describe_capability_value,
     get_capability_infos,
 )
-from custom_components.cozytouch.infos import CapabilityType
-from custom_components.cozytouch.model import CozytouchDeviceType, get_model_infos
+from custom_components.cozytouch.magellan.infos import CapabilityType
+from custom_components.cozytouch.magellan.model import (
+    CozytouchDeviceType,
+    get_model_infos,
+)
 
 AIR_CONDITIONERS = {557, 558, 559, 560, 561}
 # The rooms a gateway numbers past its fifth, same branch and now the same

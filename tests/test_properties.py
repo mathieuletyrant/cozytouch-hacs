@@ -17,39 +17,38 @@ from types import SimpleNamespace
 
 from hypothesis import assume, given, strategies as st
 
-from custom_components.cozytouch import faults
-from custom_components.cozytouch.account import CozytouchAccount
-from custom_components.cozytouch.calendar import CozytouchProgramCalendar
-from custom_components.cozytouch.capability import (
+from custom_components.cozytouch.magellan import faults
+from custom_components.cozytouch.magellan.account import CozytouchAccount
+from custom_components.cozytouch.magellan.calendar import CozytouchProgramCalendar
+from custom_components.cozytouch.magellan.capability import (
     THERMOSTAT_PROG_IDS,
     describe_capability_value,
     read_setpoint,
 )
-from custom_components.cozytouch.capability_table import CAPABILITIES
-from custom_components.cozytouch.const import PROGRAM_DAYS
-from custom_components.cozytouch.hub import (
+from custom_components.cozytouch.magellan.capability_table import CAPABILITIES
+from custom_components.cozytouch.magellan.const import PROGRAM_DAYS
+from custom_components.cozytouch.magellan.hub import (
     MAX_POLL_INTERVAL,
     MIN_POLL_INTERVAL,
     as_epoch,
     poll_interval,
 )
-from custom_components.cozytouch.model import (
+from custom_components.cozytouch.magellan.model import (
     SPEED_SETS,
     declared_speeds,
     get_model_infos,
     read_mask,
 )
-from custom_components.cozytouch.sensor import decode_error_code
-from custom_components.cozytouch.services import (
-    DAY_GROUPS,
+from custom_components.cozytouch.magellan.program import (
     MAX_SLOTS,
     apply_period,
     build_matrix,
-    expand_days,
     in_charge_at,
     parse_periods,
     parse_slots,
 )
+from custom_components.cozytouch.magellan.sensor import decode_error_code
+from custom_components.cozytouch.services import DAY_GROUPS, expand_days
 
 # What a capability value can be on the wire : a string, and sometimes one
 # Python's float() reads as infinity.

@@ -21,8 +21,8 @@ from test_services import make_hass
 import voluptuous as vol
 
 from custom_components.cozytouch import services
-from custom_components.cozytouch.hub import Hub, away_window_is_valid
-from custom_components.cozytouch.switch import CozytouchAwayModeSwitch
+from custom_components.cozytouch.magellan.hub import Hub, away_window_is_valid
+from custom_components.cozytouch.magellan.switch import CozytouchAwayModeSwitch
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 NOW = datetime(2026, 9, 24, 12, 0, tzinfo=UTC)

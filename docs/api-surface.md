@@ -112,7 +112,7 @@ question about. Nothing here is worth turning into a crawl of somebody else's
 production API.
 
 The sweep is now complete: ids 1-2450, 1759 rows, and it ships as
-`custom_components/cozytouch/model_catalogue.py` -- the name an unmapped model
+`custom_components/cozytouch/magellan/model_catalogue.py` -- the name an unmapped model
 arrives under, and nothing else (`docs/decisions.md`). Measured against the
 branches: of the 110 mapped ids the catalogue also names, 65 carry the vendor's
 name character for character, seven disagreed on a point of fact and were

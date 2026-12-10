@@ -19,8 +19,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.const import DOMAIN
-from custom_components.cozytouch.hub import Hub
+from custom_components.cozytouch.magellan.const import DOMAIN
+from custom_components.cozytouch.magellan.hub import Hub
 from homeassistant.exceptions import HomeAssistantError
 
 DEVICE_ID = 27431459

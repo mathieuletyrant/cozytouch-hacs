@@ -25,10 +25,16 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-from custom_components.cozytouch.capability import get_capability_infos
-from custom_components.cozytouch.capability_table import CAPABILITIES
-from custom_components.cozytouch.infos import CapabilityCategory, CapabilityType
-from custom_components.cozytouch.model import CozytouchDeviceType, get_model_infos
+from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.capability_table import CAPABILITIES
+from custom_components.cozytouch.magellan.infos import (
+    CapabilityCategory,
+    CapabilityType,
+)
+from custom_components.cozytouch.magellan.model import (
+    CozytouchDeviceType,
+    get_model_infos,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -90,9 +96,9 @@ def platforms_consuming():
     """
     consumed: dict[str, set[str]] = {}
     for platform in PLATFORM_FILES:
-        source = (ROOT / "custom_components" / "cozytouch" / platform).read_text(
-            encoding="utf-8"
-        )
+        source = (
+            ROOT / "custom_components" / "cozytouch" / "magellan" / platform
+        ).read_text(encoding="utf-8")
         for member in TYPE_TEST.findall(source):
             consumed.setdefault(CapabilityType[member].value, set()).add(platform)
     return consumed

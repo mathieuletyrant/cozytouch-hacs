@@ -23,8 +23,8 @@ The values below are the #172 capture's own, cut to the ids this reads. The
 
 import pytest
 
-from custom_components.cozytouch.capability import get_capability_infos
-from custom_components.cozytouch.model import (
+from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.model import (
     CozytouchDeviceType,
     get_device_model_infos,
 )

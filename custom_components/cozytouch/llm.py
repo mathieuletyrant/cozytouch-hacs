@@ -42,7 +42,8 @@ from homeassistant.helpers.llm import LLM_API_ASSIST, LLMContext, Tool, ToolInpu
 from homeassistant.util import dt as dt_util
 from homeassistant.util.json import JsonObjectType
 
-from .const import DOMAIN, PROGRAM_DAYS, WRITABLE_PROGRAM_BLOCKS
+from .magellan.const import DOMAIN, PROGRAM_DAYS, WRITABLE_PROGRAM_BLOCKS
+from .magellan.program import apply_period
 from .services import (
     DAY_GROUPS,
     SERVICE_CLEAR_AWAY_MODE,
@@ -50,7 +51,6 @@ from .services import (
     SERVICE_SET_AWAY_MODE,
     SERVICE_SET_SCHEDULE,
     _resolve_hub,
-    apply_period,
     expand_days,
 )
 

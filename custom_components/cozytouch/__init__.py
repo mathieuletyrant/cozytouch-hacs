@@ -14,16 +14,16 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 import homeassistant.helpers.config_validation as cv
 
-from .account import CozytouchAccount
-from .const import DOMAIN, PROGRAM_BLOCKS, program_block
-from .hub import (
+from .magellan.account import CozytouchAccount
+from .magellan.const import DOMAIN, PROGRAM_BLOCKS, program_block
+from .magellan.hub import (
     AccountCoordinator,
     CozytouchConfigEntry,
     CozytouchRuntimeData,
     Hub,
     device_fields,
 )
-from .model import driven_over_overkiz
+from .magellan.model import driven_over_overkiz
 from .move import async_watch_move
 from .overkiz.coordinator import OverkizCoordinator
 from .services import async_register_services

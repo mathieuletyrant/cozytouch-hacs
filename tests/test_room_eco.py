@@ -18,8 +18,8 @@ room heated by radiators alone, where nothing has shown the app offering it.
 
 import pytest
 
-from custom_components.cozytouch.capability import get_capability_infos
-from custom_components.cozytouch.model import get_device_model_infos
+from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.model import get_device_model_infos
 
 # Room 559 of #246, cut to the ids this reads.
 TAKAO_ROOM = {
