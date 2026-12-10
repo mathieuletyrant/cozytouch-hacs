@@ -258,8 +258,8 @@ as the `manifest.json` bump -- the job refuses to run until the manifest
 carries the version being released, so it is one pull request either way.
 
 `/release-notes <version>` writes that file : it reads the commits since the
-last tag and turns them into the four or so themes somebody actually cares
-about. The notes are for somebody deciding whether to update : what their
+last tag and turns them into a short list of what is new, what is fixed and
+what to know before updating, in English then in French. The notes are for somebody deciding whether to update : what their
 devices now do, what stopped being broken. The commit subjects already say what
 changed one at a time, and that is what the folded list is for. Without the
 file the release is that list alone, which is what every release before

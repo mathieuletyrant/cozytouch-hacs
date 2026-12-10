@@ -20,8 +20,8 @@ git log --no-merges --format='%h %s' $PREVIOUS..HEAD
 ```
 
 Commit subjects are written for this repo, so they already say what changed
-in the present tense. They are your index, not your text. Read the bodies of
-anything you cannot translate into a user-visible effect:
+in the present tense. They are your index, not your text. Read the bodies : a
+squashed pull request hides several changes under one subject.
 
 ```bash
 git log --no-merges $PREVIOUS..HEAD -- <path>
@@ -36,34 +36,52 @@ not get a line. It is already in the folded commit list.
 One file, `release_notes/<version>.md`. No title and no version number: the
 release page puts both above it.
 
-Open with one sentence saying what this release is about. Then a section per
-theme, in the order somebody cares about them:
+Written twice in that one file, English then French, each under its own
+heading and with a rule between them :
 
-1. what now works that was broken
-2. what devices now do that they could not
-3. what reads better than it did
-4. what only matters if you are reporting a device
+```markdown
+## 🇬🇧 English
 
-Each section is a `### 🔧 Heading` and a short paragraph. Prose, not bullets
-— a bullet list of eleven capability names is the commit list again, and
-that is already on the page, folded.
+**In short:** one sentence saying what this release is about.
+
+### ✨ New
+
+- **The thing** and what the reader now sees, in one line or two.
+
+### 🔧 Fixed
+
+- What was broken and no longer is.
+
+### ⚠️ Before you update
+
+- What changes under the reader's feet.
+
+---
+
+## 🇫🇷 Français
+
+**En bref :** …
+
+### ✨ Nouveautés
+### 🔧 Corrections
+### ⚠️ Avant de mettre à jour
+```
+
+Bullets, one change each, the subject in bold where it helps the eye find
+it. The page is scanned in a HACS dialog, not read : a paragraph hides the
+one line somebody is looking for. A section with nothing in it is left out,
+and a release with one real change is `In short` and nothing else.
+
+The French is the same list, bullet for bullet, written as French and not
+translated word for word ; entity and menu names are the ones Home
+Assistant shows in French.
 
 ## The emoji
 
-One per section heading, and it has to mean something:
-
-| | |
-| - | - |
-| 🔧 | a fix — something was broken, it is not any more |
-| 🌡️ | devices doing more : new sensors, new controls |
-| 🏷️ | naming — models, capabilities, values that read as words now |
-| 📋 | schedules and programs |
-| 🔍 | diagnostics, device reports, what a maintainer needs |
-| ⚠️ | something that will change under the reader's feet |
-
-No emoji inside a paragraph, none in the opening sentence. A page where
-every line has a sticker reads as marketing, and this is a page people check
-before letting something touch their heating.
+Three section headings, the two flags and that 📣, nothing else : ✨ what is new, 🔧
+what is fixed, ⚠️ what will change under the reader's feet. None inside a
+bullet. A page where every line has a sticker reads as marketing, and this
+is a page people check before letting something touch their heating.
 
 ## Voice
 
@@ -80,17 +98,18 @@ checked on belongs in the pull request and `docs/decisions.md`, not here.
 Concrete beats vague ("no longer offers a cool mode" beats "improved
 support"), but concrete means what the reader sees, not where it came from.
 
-If a thing is still broken and somebody will hit it, say so -- that is what
-⚠️ is for. Otherwise leave the limits out.
+If a thing is still broken and somebody will hit it, say so under ⚠️.
+Otherwise leave the limits out.
 
 Never thank anybody for their patience, never call a release exciting, and
-never end on a line about what is coming next.
+never end on a line about what is coming next. The one exception is a
+release the reader has to prepare for : that is a 📣 line at the top of each
+language, above `In short`.
 
 ## Length
 
-One or two sentences per change, around 80 words in all. Four sections is
-plenty ; six is too many, and means two of them are the same theme. A
-release with one real change gets one paragraph and no headings at all.
+A line or two per bullet, eight bullets at most per language. More means
+two of them are the same change, or one of them is internal.
 
 ## Finish
 
