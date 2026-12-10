@@ -157,3 +157,21 @@ Seconde chose: J'ai passé la consigne température confort à 20°C (12°C aupa
 <img width="583" height="606" alt="Capture d’écran 2026-12-10 à 20 11 18" src="https://github.com/user-attachments/assets/1a808efa-8dc7-49c9-aaef-88a608b705fe" />
 <img width="404" height="385" alt="Capture d’écran 2026-12-10 à 20 11 25" src="https://github.com/user-attachments/assets/8900691b-1ac9-4d79-a9d5-c56008462cd2" />
 <img width="603" height="1311" alt="IMG_7054" src="https://github.com/user-attachments/assets/130fa290-b073-45fd-b2e7-817c815ce267" />
+
+---
+
+mathieuletyrant :
+
+@astrmn Merci pour le test, content que l'eau chaude et le boost passent !
+
+Ton diagnostic a été pris avant tes essais sur le chauffage, donc je ne vois ni l'arrêt ni le changement de consigne dedans. J'ai besoin de deux diagnostics de plus pour décider quoi corriger.
+
+**1. Chauffage éteint qui ne se rallume plus**
+
+Pour le rallumer aujourd'hui : dans l'appareil de la chaudière (pas « Maison »), il y a un sélecteur de mode, remets-le sur chauffage.
+
+Ensuite, peux-tu refaire l'essai :
+
+1. Chauffage allumé, éteins-le depuis la carte climate.
+2. Attends 2 minutes, puis télécharge le diagnostic **sans rien toucher d'autre**.
+3. Regarde dans l'application Cozytouch ce qu'elle affiche à ce moment-là : la zone seule est éteinte, ou toute la chaudière est à l'arrêt ? Une capture de l
