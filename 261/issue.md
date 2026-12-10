@@ -12,7 +12,7 @@ What the app does (Android 3.35.0, read, not captured) : it sends the whole week
 
 - [x] Read : a calendar per zone and per side (heating, cooling), an event per comfort period (3caf797).
 - [x] Write : `set_schedule` takes `periods` (start/end, three a day at most) for an Overkiz zone (3caf797). An editable calendar is not done.
-- [ ] Confirm on a real device : the write has only reached the fake cloud, and the `refreshTimeProgramById` that follows is a guess at its parameter.
+- [x] Confirmed on a real device (Alfea Extensa, 2000.1.5b260 dump, 2026-12-10) : `setTimeProgramById("1", <week>)` completed and `core:TimeProgram1State` reads the new Thursday. The `refreshTimeProgramById` that follows is still a guess at its parameter.
 - [x] `get_schedule` answering for an Overkiz zone (3caf797).
 - [x] The app sends the number as a string and the week as an array (its library quotes only STRING parameters ; read 2026-12-10). What the server accepts is still unseen.
 - [x] `io:ThermalSchedulingModeState` : under common scheduling the heating program serves both sides.
@@ -27,7 +27,7 @@ What the app does (Android 3.35.0, read, not captured) : it sends the whole week
 
 ## Reading gaps
 
-- [ ] A state saying the heat pump is running (asked by the first tester) : the Alfea's dump holds none. Two dumps, one running and one idle, would tell what `core:HeatingPowerConsumptionState` and its `Extra` siblings are.
+- [ ] A state saying the heat pump is running (asked by the first tester) : the Alfea's dump holds none. `core:HeatingPowerConsumptionState` and its `Extra` siblings are rated powers in kW (the main component's attribute says so), not a running signal.
 - [x] An absence's start and end as two timestamp sensors on the heat pump, read as the app reads them (b40ed70). No real value seen yet : a dump taken during an absence would confirm.
 - [x] `io:DerogationRemainingTimeState` : minutes, by the app ; shown as a duration sensor on the zone (b40ed70).
 - [x] Failed executions : read from `history/executions` (ee7567c), and the dump keeps the last thirty changes with how they ended (ee2c4ab).
@@ -35,12 +35,14 @@ What the app does (Android 3.35.0, read, not captured) : it sends the whole week
 
 ## To confirm on real hardware
 
-One setpoint change is confirmed by the tester on build 2000.1.4b260 (Alfea Extensa R32, one zone, 2026-12-10), by their word. Nothing else has reached a real device.
+A dump of build 2000.1.5b260 (Alfea Extensa R32, one zone, 2026-12-10) holds nineteen writes, all completed ; `docs/decisions.md`, *What the first tester's hardware took*.
 
-- [ ] Zone on/off, prog / comfort, setpoints, override with and without a duration.
-- [ ] Heat pump mode ; whether stopping it should also switch the hot water off, as the app does.
+- [x] Zone prog / comfort, comfort and eco setpoints, override on and off : completed and read back (4861acc).
+- [ ] Zone off : completed, but the zone reads on again in the same dump by a route it does not show. Override with a duration : not tried.
+- [x] Heat pump mode, heating to cooling and back : completed and read back.
+- [ ] Whether stopping the heat pump should also switch the hot water off, as the app does.
 - [ ] Hot water on/off, boost, comfort and eco setpoints (the app does not write those two ; the official integration does).
-- [ ] An absence : whether the date goes as an object `{year, month, day, hour, minute}` or as its text (the app sends the object).
+- [ ] An absence : the object form completes three times, each cancelled, and shows nowhere : the date states are not listed after a cancelling, and the tester saw no effect in the app. A dump taken during one is needed.
 - [ ] A boiler (PassAPC `productId` 1) : its tank's mode select and its zone have never been seen from Overkiz.
 - [ ] The numbers' bounds (7-35 °C zone, 5-35 absence, 30-65 hot water) are ours ; replace them with the device's or the app's.
 
