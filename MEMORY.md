@@ -169,7 +169,9 @@ overturn one, edit the line here in the same pull request.
   it before every push.
 - **A beta is `YEAR.MONTH.<n>b<issue>`**, n counting that issue's betas
   from 1 : the first for #246 is `2026.12.1b246`, whatever other issues'
-  betas reached. `docs/decisions.md`, *A beta is a prerelease named after
+  betas reached. A build meant for one tester, not for everybody on betas,
+  is dated 2000 instead (`2000.1.1b260`), and the manifest goes back before
+  the merge. `docs/decisions.md`, *A beta is a prerelease named after
   its issue*.
 - Releases are the maintainer's call : never run the release workflow, tag or
   `gh release create`.

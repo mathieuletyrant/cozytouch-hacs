@@ -2321,6 +2321,15 @@ otherwise a release cut after a beta would list only what came since it.
 The job can be dispatched from the pull request's branch, so a beta needs no
 merge ; the manifest on that branch has to carry its version all the same.
 
+**A build for one tester is dated 2000.** A beta in the current month is an
+update for everybody who turned beta versions on. The Overkiz read (#260)
+is for one person with the hardware, so its build is `2000.1.1b260` : the
+job's pattern takes it, it sorts below every release there is, and it is
+meant to be picked by hand from the version list rather than offered. That
+it is offered to nobody is the intent, not something measured on HACS or
+the Marketplace yet. The manifest goes back to the released version before
+the pull request merges.
+
 ## `custom_components/cozytouch/hub.py`
 
 ### The poll is the account's, every 60 seconds, and a write does not wait
