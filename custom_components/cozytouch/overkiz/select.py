@@ -1,75 +1,167 @@
-"""The heat pump's mode, as the app's choice of stopped, heating or cooling."""
+"""The choices : the heat pump's mode, and a boiler's hot water mode."""
 
 from __future__ import annotations
 
-from homeassistant.components.select import SelectEntity
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from homeassistant.components.select import SelectEntity, SelectEntityDescription
 
 from . import writes
 from .coordinator import OverkizCoordinator
-from .devices import address, commands, declared_values, is_zone, state
+from .devices import (
+    address,
+    commands,
+    declared_values,
+    is_hot_water,
+    is_zone,
+    main_of,
+    option,
+    state,
+)
 from .entity import OverkizEntity
 
-COMMAND = "setPassAPCOperatingMode"
+DHW_MODE = "io:PassAPCDHWModeState"
+PRODUCT_TYPE = "io:PassAPCProductTypeState"
 
 
-def has_operating_mode(device: dict) -> bool:
-    """Whether a device's operating mode is one to choose rather than read."""
-    return COMMAND in commands(device) and state(
-        device, writes.OPERATING_MODE
-    ) is not None
+def _on_a_heat_pump(device: dict, main: dict | None) -> bool:
+    return not is_zone(device) and not is_hot_water(device)
 
 
-class OverkizOperatingMode(OverkizEntity, SelectEntity):
-    """What the whole system does ; every zone follows."""
+def _on_a_boilers_tank(device: dict, main: dict | None) -> bool:
+    return is_hot_water(device) and bool(main) and state(main, PRODUCT_TYPE) == "boiler"
 
-    _attr_translation_key = "overkiz_operating_mode"
 
-    def __init__(self, coordinator: OverkizCoordinator, url: str) -> None:
-        """The heat pump's own, under its tile."""
-        super().__init__(coordinator, url, url, writes.OPERATING_MODE)
+@dataclass(frozen=True, kw_only=True)
+class OverkizSelectDescription(SelectEntityDescription):
+    """A state with values to choose from, and the command that writes it."""
 
-    @property
-    def current_option(self) -> str | None:
-        """The mode as the device reports it."""
-        device = self.device
-        return state(device, writes.OPERATING_MODE) if device else None
+    command: str
+    # What the app offers ; a value outside it shows only while current.
+    offered: tuple[str, ...]
+    applies: Callable[[dict, dict | None], bool]
 
-    @property
-    def options(self) -> list[str]:
-        """What the app offers of what the device declares, and the current."""
+
+SELECTS = (
+    OverkizSelectDescription(
+        key=writes.OPERATING_MODE,
+        command="setPassAPCOperatingMode",
+        translation_key="overkiz_operating_mode",
+        offered=writes.OFFERED_OPERATING_MODES,
+        applies=_on_a_heat_pump,
+    ),
+    OverkizSelectDescription(
+        key=DHW_MODE,
+        command="setPassAPCDHWMode",
+        translation_key="overkiz_dhw_mode",
+        offered=("comfort", "eco", "internalScheduling"),
+        applies=_on_a_boilers_tank,
+    ),
+)
+
+
+def select_for(
+    device: dict, main: dict | None, key: str
+) -> OverkizSelectDescription | None:
+    """The select a state makes on a device that takes its command."""
+    for description in SELECTS:
+        if (
+            description.key == key
+            and description.command in commands(device)
+            and state(device, key) is not None
+            and description.applies(device, main)
+        ):
+            return description
+    return None
+
+
+class OverkizSelect(OverkizEntity, SelectEntity):
+    """One choice of one device."""
+
+    entity_description: OverkizSelectDescription
+
+    def __init__(
+        self,
+        coordinator: OverkizCoordinator,
+        url: str,
+        description: OverkizSelectDescription,
+    ) -> None:
+        """Under the tile of the device that holds the state."""
+        super().__init__(coordinator, url, url, description.key)
+        self.entity_description = description
+
+    def _zones(self) -> dict[str, dict]:
+        return {
+            url: zone
+            for url, zone in self.coordinator.data.items()
+            if is_zone(zone) and address(url) == address(self._url)
+        }
+
+    def _values(self) -> list[str]:
         device = self.device
         if device is None:
             return []
 
-        declared = declared_values(device, writes.OPERATING_MODE)
-        options = [
-            mode
-            for mode in writes.OFFERED_OPERATING_MODES
-            if not declared or mode in declared
+        description = self.entity_description
+        declared = declared_values(device, description.key)
+        values = [
+            value
+            for value in description.offered
+            if not declared or value in declared
         ]
-        current = self.current_option
-        if current and current not in options:
-            options.append(current)
-        return options
+        if description.key == writes.OPERATING_MODE and not (
+            writes.cooling_is_possible(list(self._zones().values()))
+        ):
+            values = [value for value in values if value != "cooling"]
 
-    async def async_select_option(self, option: str) -> None:
-        """Change the mode, then ask every zone what it now does."""
+        current = state(device, description.key)
+        if current and current not in values:
+            values.append(current)
+        return values
+
+    @property
+    def current_option(self) -> str | None:
+        """The value as the device reports it."""
         device = self.device
-        after = {**device, "states": [{"name": writes.OPERATING_MODE, "value": option}]}
-        refreshes = {
-            url: writes.zone_refreshes(zone, after)
-            for url, zone in self.coordinator.data.items()
-            if is_zone(zone) and address(url) == address(self._url)
-        }
+        value = state(device, self.entity_description.key) if device else None
+        return option(value) if isinstance(value, str) else None
+
+    @property
+    def options(self) -> list[str]:
+        """What the app offers of what the device declares, and the current."""
+        return [option(value) for value in self._values()]
+
+    async def async_select_option(self, option_chosen: str) -> None:
+        """Write the value, then ask what follows it to read itself again."""
+        value = next(
+            (value for value in self._values() if option(value) == option_chosen),
+            option_chosen,
+        )
+        description = self.entity_description
+        device = self.device
+
+        if description.key == writes.OPERATING_MODE:
+            after = {"states": [{"name": writes.OPERATING_MODE, "value": value}]}
+            refreshes = {
+                url: writes.zone_refreshes(zone, after)
+                for url, zone in self._zones().items()
+            }
+        else:
+            main = main_of(self._url, self.coordinator.data)
+            refreshes = {self._url: writes.refreshes(device, main) if device else []}
+
         await self.coordinator.async_execute(
-            {self._url: [(COMMAND, [option])]}, refreshes
+            {self._url: [(description.command, [value])]}, refreshes
         )
 
 
-def build_selects(coordinator: OverkizCoordinator) -> list[OverkizOperatingMode]:
-    """One select per heat pump that takes the command."""
+def build_selects(coordinator: OverkizCoordinator) -> list[OverkizSelect]:
+    """One select per choice a device takes the command for."""
+    devices = coordinator.data
     return [
-        OverkizOperatingMode(coordinator, url)
-        for url, device in coordinator.data.items()
-        if has_operating_mode(device)
+        OverkizSelect(coordinator, url, description)
+        for url, device in devices.items()
+        for description in SELECTS
+        if select_for(device, main_of(url, devices), description.key) is description
     ]

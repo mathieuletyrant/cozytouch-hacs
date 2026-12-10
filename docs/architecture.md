@@ -515,9 +515,11 @@ imports nothing of the Magellan one.
 The same half shows that account's Overkiz devices as entities :
 `overkiz/coordinator.py` reads `setup/devices` once a minute in a session
 of its own, `runtime_data.overkiz` holds it (None where that server has
-nothing for the account), and the `sensor`, `climate`, `select` and
-`switch` platforms add what the module of the same name under `overkiz/`
-builds from it. Those entities sit under no subentry : their identity is
+nothing for the account), and the `sensor`, `climate`, `number`, `select`
+and `switch` platforms add what the module of the same name under
+`overkiz/` builds from it. A state another platform shows as a control
+makes no sensor. The two absence services hand an entity of this half to
+`overkiz/absence.py`. Those entities sit under no subentry : their identity is
 the Overkiz device URL.
 
 A change goes the other way through the same coordinator.

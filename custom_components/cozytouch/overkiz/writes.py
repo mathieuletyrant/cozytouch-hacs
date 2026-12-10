@@ -7,6 +7,7 @@ docs/decisions.md.
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from .devices import commands, state
@@ -88,9 +89,13 @@ def zone_set_mode(zone: dict, main: dict | None, mode: str) -> list[Command]:
 
 
 def zone_set_temperature(
-    zone: dict, main: dict | None, temperature: float
+    zone: dict, main: dict | None, temperature: float, hours: int | None = None
 ) -> list[Command]:
-    """The setpoint the zone's mode reads, or an override on a program."""
+    """The setpoint the zone's mode reads, or an override on a program.
+
+    `hours` is how long an override started here lasts ; without it the
+    device keeps the duration it holds.
+    """
     current = _side(main)
     if state(zone, DEROGATION) == "on":
         return [("setDerogatedTargetTemperature", [temperature])]
@@ -101,11 +106,18 @@ def zone_set_temperature(
     if mode == "eco":
         return [(f"setEco{current}TargetTemperature", [temperature])]
     if mode == PROG:
+        duration: list[Command] = [("setDerogationTime", [hours])] if hours else []
         return [
             ("setDerogatedTargetTemperature", [temperature]),
+            *duration,
             ("setDerogationOnOffState", ["on"]),
         ]
     raise NotPossible(f"no setpoint to write in mode {mode}")
+
+
+def _declared(device: dict, names: list[str]) -> list[Command]:
+    known = commands(device)
+    return [(name, []) for name in names if name in known]
 
 
 def zone_refreshes(zone: dict, main: dict | None) -> list[Command]:
@@ -118,5 +130,64 @@ def zone_refreshes(zone: dict, main: dict | None) -> list[Command]:
             f"refreshPassAPC{current}Profile",
             *names,
         ]
-    known = commands(zone)
-    return [(name, []) for name in names if name in known]
+    return _declared(zone, names)
+
+
+def hot_water_refreshes(tank: dict) -> list[Command]:
+    """What a tank is asked to read again after a change."""
+    return _declared(
+        tank,
+        [
+            "refreshDHWOnOffState",
+            "refreshPassAPCDHWMode",
+            "refreshPassAPCDHWProfile",
+            "refreshComfortTargetDHWTemperature",
+            "refreshEcoTargetDHWTemperature",
+            "refreshTargetDHWTemperature",
+        ],
+    )
+
+
+def refreshes(device: dict, main: dict | None) -> list[Command]:
+    """The refreshes that follow a change to a device, by what it is."""
+    if device.get("uiClass") == "WaterHeatingSystem":
+        return hot_water_refreshes(device)
+    if "Zone" in (device.get("widget") or ""):
+        return zone_refreshes(device, main)
+    return []
+
+
+def cooling_is_possible(zones: list[dict]) -> bool:
+    """Whether any zone is plumbed for cooling ; yes when none says."""
+    configurations = [state(zone, "core:ThermalConfigurationState") for zone in zones]
+    known = [value for value in configurations if value]
+    return not known or any(value != "heating" for value in known)
+
+
+def _date(moment: datetime) -> dict[str, int]:
+    return {
+        "year": moment.year,
+        "month": moment.month,
+        "day": moment.day,
+        "hour": moment.hour,
+        "minute": moment.minute,
+    }
+
+
+def absence(main: dict, start: datetime, end: datetime) -> list[Command]:
+    """An absence between two local times, on an appliance that dates one."""
+    if state(main, "io:AbsenceSchedulingAvailabilityState") != "available":
+        raise NotPossible("this appliance schedules no absence")
+    if state(main, "io:AbsenceSchedulingModeState") != "dateScheduling":
+        raise NotPossible("this appliance does not date its absences")
+    return [
+        ("setAbsenceStartDateTime", [_date(start)]),
+        ("setAbsenceEndDateTime", [_date(end)]),
+    ]
+
+
+def cancel_absence(main: dict) -> list[Command]:
+    """End the absence, running or still to come."""
+    if state(main, "io:AbsenceSchedulingAvailabilityState") != "available":
+        raise NotPossible("this appliance schedules no absence")
+    return [("cancelAbsence", [])]

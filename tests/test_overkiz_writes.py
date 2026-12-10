@@ -8,6 +8,13 @@ setpoint goes to the override while one runs, to comfort or eco by the
 mode, and starts an override on a program. The heat pump's mode is one
 command, and every zone is asked to read itself again afterwards.
 
+The rest of what the app sends is here too : each setpoint as a number,
+the absence setpoints written as the pair the app sends, an absence dated
+in local time and cancelled by one command, the hot water's switch and
+boost, and a boiler's hot water mode. The hot water setpoints are the one
+thing the app does not write for these products ; the official
+integration does.
+
 None of it has been sent to a real device yet. What is pinned is the
 order and the names, so a change to either is deliberate, and that a
 command goes out as one execution that is waited for before the devices
@@ -15,7 +22,9 @@ are read again.
 """
 
 import asyncio
+from datetime import datetime
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pytest
 from test_overkiz_entities import (
@@ -28,19 +37,39 @@ from test_overkiz_entities import (
     setup_devices,
 )
 
-from custom_components.cozytouch.overkiz import coordinator as oc, writes
+from custom_components.cozytouch.overkiz import absence, coordinator as oc, writes
 from custom_components.cozytouch.overkiz.client import Failed
 from custom_components.cozytouch.overkiz.climate import build_climates
+from custom_components.cozytouch.overkiz.number import build_numbers
 from custom_components.cozytouch.overkiz.select import build_selects
 from custom_components.cozytouch.overkiz.sensor import build_sensors
 from custom_components.cozytouch.overkiz.switch import build_switches
 from homeassistant.components.climate import ClimateEntityFeature, HVACMode
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 MAIN = f"{BASE}#1"
 ZONE = f"{BASE}#8"
 
-MAIN_COMMANDS = ["setPassAPCOperatingMode", "refreshOperatingMode"]
+TANK = f"{BASE}#2"
+
+MAIN_COMMANDS = [
+    "setPassAPCOperatingMode",
+    "refreshOperatingMode",
+    "setAbsenceHeatingTargetTemperature",
+    "setAbsenceCoolingTargetTemperature",
+    "setAbsenceStartDateTime",
+    "setAbsenceEndDateTime",
+    "cancelAbsence",
+]
+TANK_COMMANDS = [
+    "setDHWOnOffState",
+    "setBoostOnOffState",
+    "setPassAPCDHWMode",
+    "setComfortTargetDHWTemperature",
+    "setEcoTargetDHWTemperature",
+    "refreshDHWOnOffState",
+    "refreshTargetDHWTemperature",
+]
 ZONE_COMMANDS = [
     "setHeatingOnOffState",
     "setCoolingOnOffState",
@@ -92,6 +121,7 @@ class Recorder(SimpleNamespace):
             domain="cozytouch",
             last_update_success=True,
             sent=[],
+            override_hours={},
         )
 
     async def async_execute(self, commands, refreshes=None):
@@ -474,6 +504,329 @@ def test_the_override_switch_is_one_command(turn, value):
     asyncio.run(getattr(switch, turn)())
 
     assert sent(made) == [("setDerogationOnOffState", [value])]
+
+
+# --- the setpoints ---------------------------------------------------------
+
+
+def with_tank(listed, product="heatPump"):
+    """The fixture account with a hot water tank, in #229's shape."""
+    main = listed[1]
+    set_state(main, "io:PassAPCProductTypeState", product)
+    set_state(main, "io:AbsenceSchedulingAvailabilityState", "available")
+    set_state(main, "io:AbsenceSchedulingModeState", "dateScheduling")
+    set_state(main, "core:AbsenceHeatingTargetTemperatureState", 8.0)
+    set_state(main, "core:AbsenceCoolingTargetTemperatureState", 35.0)
+    listed.append(
+        {
+            "deviceURL": TANK,
+            "label": "DHW",
+            "controllableName": "io:AtlanticPassAPCDHWComponent",
+            "widget": "AtlanticPassAPCDHW",
+            "uiClass": "WaterHeatingSystem",
+            "available": True,
+            "definition": {
+                "commands": [{"commandName": c} for c in TANK_COMMANDS],
+                "states": [
+                    {
+                        "qualifiedName": "io:PassAPCDHWModeState",
+                        "values": ["comfort", "eco", "internalScheduling", "stop"],
+                    }
+                ],
+            },
+            "states": [
+                {"name": "io:PassAPCDHWModeState", "value": "internalScheduling"},
+                {"name": "core:ComfortTargetDHWTemperatureState", "value": 55},
+                {"name": "core:EcoTargetDHWTemperatureState", "value": 48},
+                {"name": "core:TargetDHWTemperatureState", "value": 48},
+                {"name": "core:BoostOnOffState", "value": "off"},
+                {"name": "core:DHWOnOffState", "value": "on"},
+            ],
+        }
+    )
+    return listed
+
+
+def numbers(made):
+    return {
+        number.unique_id.removeprefix("overkiz_"): number
+        for number in build_numbers(made)
+    }
+
+
+def test_a_setpoint_a_device_takes_is_a_number_and_no_longer_a_sensor():
+    made = Recorder(with_tank(devices(core__DerogatedTargetTemperatureState=21.0)))
+
+    sensors = [
+        sensor.unique_id.removeprefix("overkiz_") for sensor in build_sensors(made)
+    ]
+
+    assert sorted(numbers(made)) == sorted(
+        [
+            f"{MAIN}_core:AbsenceHeatingTargetTemperatureState",
+            f"{MAIN}_core:AbsenceCoolingTargetTemperatureState",
+            f"{TANK}_core:ComfortTargetDHWTemperatureState",
+            f"{TANK}_core:EcoTargetDHWTemperatureState",
+            f"{ZONE}_core:ComfortHeatingTargetTemperatureState",
+            f"{ZONE}_core:EcoHeatingTargetTemperatureState",
+            f"{ZONE}_core:DerogatedTargetTemperatureState",
+            f"{ZONE}_derogation_hours",
+        ]
+    )
+    assert not set(numbers(made)) & set(sensors)
+    assert f"{TANK}_core:TargetDHWTemperatureState" in sensors
+    assert f"{ZONE}_core:TargetTemperatureState" in sensors
+
+
+def test_a_setpoint_a_device_does_not_take_stays_a_sensor():
+    made = Recorder(setup_devices())
+
+    assert build_numbers(made) == []
+    assert f"overkiz_{ZONE}_core:ComfortHeatingTargetTemperatureState" in [
+        sensor.unique_id for sensor in build_sensors(made)
+    ]
+
+
+def test_a_zone_setpoint_is_its_own_command_and_the_zone_is_read_again():
+    made = Recorder(devices())
+    number = numbers(made)[f"{ZONE}_core:EcoHeatingTargetTemperatureState"]
+
+    asyncio.run(number.async_set_native_value(18.5))
+
+    ((commands, refreshes),) = made.sent
+    assert commands == {ZONE: [("setEcoHeatingTargetTemperature", [18.5])]}
+    assert refreshes[ZONE] == writes.zone_refreshes(made.data[ZONE], made.data[MAIN])
+
+
+@pytest.mark.parametrize(
+    ("state", "sequence"),
+    [
+        (
+            "core:AbsenceHeatingTargetTemperatureState",
+            [
+                ("setAbsenceHeatingTargetTemperature", [10.0]),
+                ("setAbsenceCoolingTargetTemperature", [35.0]),
+            ],
+        ),
+        (
+            "core:AbsenceCoolingTargetTemperatureState",
+            [
+                ("setAbsenceHeatingTargetTemperature", [8.0]),
+                ("setAbsenceCoolingTargetTemperature", [10.0]),
+            ],
+        ),
+    ],
+)
+def test_the_absence_setpoints_go_out_as_the_pair_heating_first(state, sequence):
+    made = Recorder(with_tank(devices()))
+
+    asyncio.run(numbers(made)[f"{MAIN}_{state}"].async_set_native_value(10.0))
+
+    ((commands, _),) = made.sent
+    assert commands == {MAIN: sequence}
+
+
+def test_a_hot_water_setpoint_is_written_whole():
+    made = Recorder(with_tank(devices()))
+    number = numbers(made)[f"{TANK}_core:ComfortTargetDHWTemperatureState"]
+
+    asyncio.run(number.async_set_native_value(52.0))
+
+    ((commands, refreshes),) = made.sent
+    assert commands == {TANK: [("setComfortTargetDHWTemperature", [52])]}
+    assert isinstance(commands[TANK][0][1][0], int)
+    assert refreshes == {
+        TANK: [("refreshDHWOnOffState", []), ("refreshTargetDHWTemperature", [])]
+    }
+
+
+def test_the_override_duration_is_kept_here_and_sent_with_the_next_override():
+    climate, made = zone(devices())
+    hours = numbers(made)[f"{ZONE}_derogation_hours"]
+    hours.async_write_ha_state = lambda: None
+
+    assert hours.native_value is None
+    asyncio.run(hours.async_set_native_value(3))
+    asyncio.run(climate.async_set_temperature(temperature=21.5))
+
+    assert hours.native_value == 3
+    assert sent(made) == [
+        ("setDerogatedTargetTemperature", [21.5]),
+        ("setDerogationTime", [3]),
+        ("setDerogationOnOffState", ["on"]),
+    ]
+
+
+# --- the hot water ---------------------------------------------------------
+
+
+def test_the_tank_is_a_tile_of_its_own_reached_through_the_heat_pump():
+    made = Recorder(with_tank(devices()))
+
+    switches = {switch.unique_id: switch for switch in build_switches(made)}
+    tank = switches[f"overkiz_{TANK}_core:DHWOnOffState"]
+
+    assert tank.device_info["identifiers"] == {("cozytouch", TANK)}
+    assert tank.device_info["via_device"] == ("cozytouch", MAIN)
+    assert tank.device_info["name"] == "DHW"
+
+
+@pytest.mark.parametrize(
+    ("state", "command"),
+    [
+        ("core:DHWOnOffState", "setDHWOnOffState"),
+        ("core:BoostOnOffState", "setBoostOnOffState"),
+    ],
+)
+def test_the_hot_water_and_its_boost_are_one_command_each(state, command):
+    made = Recorder(with_tank(devices()))
+    switches = {switch.unique_id: switch for switch in build_switches(made)}
+
+    asyncio.run(switches[f"overkiz_{TANK}_{state}"].async_turn_off())
+    asyncio.run(switches[f"overkiz_{TANK}_{state}"].async_turn_on())
+
+    assert [commands for commands, _ in made.sent] == [
+        {TANK: [(command, ["off"])]},
+        {TANK: [(command, ["on"])]},
+    ]
+
+
+def test_a_heat_pumps_hot_water_mode_is_read_and_a_boilers_is_chosen():
+    heat_pump = Recorder(with_tank(devices()))
+    boiler = Recorder(with_tank(devices(), "boiler"))
+
+    def keys(entities):
+        return [entity.unique_id for entity in entities]
+
+    mode = f"overkiz_{TANK}_io:PassAPCDHWModeState"
+    assert mode in keys(build_sensors(heat_pump))
+    assert mode not in keys(build_selects(heat_pump))
+    assert mode in keys(build_selects(boiler))
+    assert mode not in keys(build_sensors(boiler))
+
+
+def test_a_boilers_hot_water_mode_is_written_as_the_device_names_it():
+    made = Recorder(with_tank(devices(), "boiler"))
+    select = next(s for s in build_selects(made) if TANK in s.unique_id)
+
+    assert select.options == ["comfort", "eco", "internal_scheduling"]
+    assert select.current_option == "internal_scheduling"
+
+    asyncio.run(select.async_select_option("internal_scheduling"))
+    asyncio.run(select.async_select_option("eco"))
+
+    assert [commands for commands, _ in made.sent] == [
+        {TANK: [("setPassAPCDHWMode", ["internalScheduling"])]},
+        {TANK: [("setPassAPCDHWMode", ["eco"])]},
+    ]
+
+
+# --- cooling, where the house has it ---------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("configuration", "offered"),
+    [
+        ("heating", ["stop", "heating"]),
+        ("heatingAndCooling", ["stop", "heating", "cooling"]),
+        ("cooling", ["stop", "heating", "cooling"]),
+        (None, ["stop", "heating", "cooling"]),
+    ],
+)
+def test_cooling_is_not_offered_where_no_zone_is_plumbed_for_it(
+    configuration, offered
+):
+    listed = devices()
+    if configuration:
+        set_state(listed[6], "core:ThermalConfigurationState", configuration)
+
+    (select,) = build_selects(Recorder(listed))
+
+    assert select.options == offered
+
+
+# --- the absence -----------------------------------------------------------
+
+
+PARIS = ZoneInfo("Europe/Paris")
+START = datetime(2027, 2, 6, 8, 30, tzinfo=PARIS)
+END = datetime(2027, 2, 13, 18, 0, tzinfo=PARIS)
+
+
+def test_an_absence_is_two_dates_in_local_time_start_first():
+    made = Recorder(with_tank(devices()))
+
+    asyncio.run(
+        absence.async_set_absence(made, [f"overkiz_{ZONE}_climate"], START, END)
+    )
+
+    ((commands, refreshes),) = made.sent
+    assert refreshes is None
+    assert commands == {
+        MAIN: [
+            (
+                "setAbsenceStartDateTime",
+                [{"year": 2027, "month": 2, "day": 6, "hour": 8, "minute": 30}],
+            ),
+            (
+                "setAbsenceEndDateTime",
+                [{"year": 2027, "month": 2, "day": 13, "hour": 18, "minute": 0}],
+            ),
+        ]
+    }
+
+
+def test_two_entities_of_one_appliance_are_one_absence():
+    made = Recorder(with_tank(devices()))
+
+    asyncio.run(
+        absence.async_set_absence(
+            made,
+            [f"overkiz_{ZONE}_climate", f"overkiz_{TANK}_core:DHWOnOffState"],
+            START,
+            END,
+        )
+    )
+
+    ((commands, _),) = made.sent
+    assert list(commands) == [MAIN]
+
+
+def test_ending_an_absence_is_one_command():
+    made = Recorder(with_tank(devices()))
+
+    asyncio.run(
+        absence.async_set_absence(made, [f"overkiz_{ZONE}_climate"], None, None)
+    )
+
+    ((commands, _),) = made.sent
+    assert commands == {MAIN: [("cancelAbsence", [])]}
+
+
+@pytest.mark.parametrize(
+    ("state", "value"),
+    [
+        ("io:AbsenceSchedulingAvailabilityState", "unavailable"),
+        ("io:AbsenceSchedulingModeState", "numberOfDaysScheduling"),
+    ],
+)
+def test_an_appliance_that_dates_no_absence_refuses_one(state, value):
+    listed = with_tank(devices())
+    set_state(listed[1], state, value)
+    made = Recorder(listed)
+
+    with pytest.raises(ServiceValidationError):
+        asyncio.run(
+            absence.async_set_absence(made, [f"overkiz_{ZONE}_climate"], START, END)
+        )
+
+    assert made.sent == []
+
+
+def test_only_this_halfs_entities_are_taken_for_an_overkiz_absence():
+    assert absence.is_ours(f"overkiz_{ZONE}_climate")
+    assert not absence.is_ours("01ABC_152")
+    assert not absence.is_ours(None)
 
 
 # --- the execution ---------------------------------------------------------

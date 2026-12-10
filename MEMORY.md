@@ -121,9 +121,12 @@ overturn one, edit the line here in the same pull request.
   its mode written after (`internalScheduling`, `comfort`), a setpoint goes
   to the override, comfort or eco by the mode and starts an override on a
   program ; the heat pump is `setPassAPCOperatingMode`. Android 3.35.0,
-  read 2026-12-10, sent to no real device yet. Absence and program are not
-  written. `docs/decisions.md`, *A zone and the heat pump are written as
-  the app writes them*.
+  read 2026-12-10, sent to no real device yet. Setpoints are numbers ; the
+  tank is a third device (on/off, boost ; mode on a boiler) ; an absence
+  goes through `set_away_mode`, dates as `{year, month, day, hour, minute}`
+  local ; the override's hours are kept in HA. The program is not written.
+  `docs/decisions.md`, *A zone and the heat pump are written as the app
+  writes them*.
 - **A series' `deviceUrl` is the Overkiz device's own** : on the first
   PassAPC account read (Alfea Extensa R32, Cozytouch V2, 2026-12-10) it is
   `io://…#1`, the heat pump's main component, for a device the setup view

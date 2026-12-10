@@ -148,6 +148,26 @@ ZONE_COMMANDS = [
     "refreshDerogationRemainingTime",
 ]
 
+DHW_MODES = ["comfort", "eco", "internalScheduling", "manu", "stop"]
+DHW_PROFILES = ["absence", "comfort", "derogation", "eco", "stop"]
+DHW_COMMANDS = [
+    "setDHWOnOffState",
+    "setBoostOnOffState",
+    "setPassAPCDHWMode",
+    "setComfortTargetDHWTemperature",
+    "setEcoTargetDHWTemperature",
+    "refreshDHWOnOffState",
+    "refreshTargetDHWTemperature",
+]
+MAIN_COMMANDS = [
+    "setPassAPCOperatingMode",
+    "setAbsenceHeatingTargetTemperature",
+    "setAbsenceCoolingTargetTemperature",
+    "setAbsenceStartDateTime",
+    "setAbsenceEndDateTime",
+    "cancelAbsence",
+]
+
 # The state a command with one parameter writes, as far as the fake goes.
 OVERKIZ_WRITES = {
     "setPassAPCOperatingMode": "io:PassAPCOperatingModeState",
@@ -161,6 +181,13 @@ OVERKIZ_WRITES = {
     "setEcoCoolingTargetTemperature": "core:EcoCoolingTargetTemperatureState",
     "setDerogatedTargetTemperature": "core:DerogatedTargetTemperatureState",
     "setDerogationOnOffState": "core:DerogationOnOffState",
+    "setAbsenceHeatingTargetTemperature": "core:AbsenceHeatingTargetTemperatureState",
+    "setAbsenceCoolingTargetTemperature": "core:AbsenceCoolingTargetTemperatureState",
+    "setDHWOnOffState": "core:DHWOnOffState",
+    "setBoostOnOffState": "core:BoostOnOffState",
+    "setPassAPCDHWMode": "io:PassAPCDHWModeState",
+    "setComfortTargetDHWTemperature": "core:ComfortTargetDHWTemperatureState",
+    "setEcoTargetDHWTemperature": "core:EcoTargetDHWTemperatureState",
 }
 
 
@@ -222,7 +249,9 @@ OVERKIZ_SETUP = {
             "uiClass": "HeatingSystem",
             "available": True,
             "definition": {
-                "commands": [{"commandName": "setPassAPCOperatingMode", "nparams": 1}],
+                "commands": [
+                    {"commandName": name, "nparams": 1} for name in MAIN_COMMANDS
+                ],
                 "states": _declared(
                     {
                         "io:PassAPCOperatingModeState": [
@@ -240,6 +269,10 @@ OVERKIZ_SETUP = {
                     "io:PassAPCProductTypeState": "heatPump",
                     "core:ProductModelNameState": "R000000000",
                     "core:ErrorCodeState": 0,
+                    "io:AbsenceSchedulingAvailabilityState": "available",
+                    "io:AbsenceSchedulingModeState": "dateScheduling",
+                    "core:AbsenceHeatingTargetTemperatureState": 8.0,
+                    "core:AbsenceCoolingTargetTemperatureState": 35.0,
                 }
             ),
             "attributes": _states(
@@ -289,6 +322,33 @@ OVERKIZ_SETUP = {
             "attributes": [],
         },
         _thermometer(9, "Zone", 20.1),
+        {
+            "deviceURL": f"{OVERKIZ_BASE}#2",
+            "label": "DHW",
+            "controllableName": "io:AtlanticPassAPCDHWComponent",
+            "widget": "AtlanticPassAPCDHW",
+            "uiClass": "WaterHeatingSystem",
+            "available": True,
+            "definition": _declared(
+                {
+                    "io:PassAPCDHWModeState": DHW_MODES,
+                    "io:PassAPCDHWProfileState": DHW_PROFILES,
+                },
+                DHW_COMMANDS,
+            ),
+            "states": _states(
+                {
+                    "io:PassAPCDHWModeState": "internalScheduling",
+                    "io:PassAPCDHWProfileState": "eco",
+                    "core:ComfortTargetDHWTemperatureState": 55,
+                    "core:EcoTargetDHWTemperatureState": 48,
+                    "core:TargetDHWTemperatureState": 48,
+                    "core:BoostOnOffState": "off",
+                    "core:DHWOnOffState": "on",
+                }
+            ),
+            "attributes": [],
+        },
     ],
 }
 

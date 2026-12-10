@@ -57,6 +57,8 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         self._session = async_create_clientsession(hass)
         self._connection = Connection(self._session, fetch_jwt)
         self._writing = asyncio.Lock()
+        # Hours an override started here lasts, by zone : see number.py.
+        self.override_hours: dict[str, int] = {}
 
     async def _async_update_data(self) -> dict[str, dict]:
         try:

@@ -1,57 +1,100 @@
-"""A zone's override, to see one running and to end it."""
+"""What is on or off : a zone's override, the hot water and its boost."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
-from homeassistant.components.switch import SwitchEntity
+from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 
 from . import writes
 from .coordinator import OverkizCoordinator
-from .devices import MAIN_PART, address, commands, is_zone, state
+from .devices import commands, main_of, state
 from .entity import OverkizEntity
 
-COMMAND = "setDerogationOnOffState"
+
+@dataclass(frozen=True, kw_only=True)
+class OverkizSwitchDescription(SwitchEntityDescription):
+    """An on/off state, and the command that writes it."""
+
+    command: str
 
 
-class OverkizDerogation(OverkizEntity, SwitchEntity):
-    """The temporary setpoint a zone holds in place of its program's."""
+SWITCHES = (
+    OverkizSwitchDescription(
+        key=writes.DEROGATION,
+        command="setDerogationOnOffState",
+        translation_key="overkiz_derogation",
+    ),
+    OverkizSwitchDescription(
+        key="core:DHWOnOffState",
+        command="setDHWOnOffState",
+        translation_key="overkiz_dhw",
+    ),
+    OverkizSwitchDescription(
+        key="core:BoostOnOffState",
+        command="setBoostOnOffState",
+        translation_key="overkiz_boost",
+    ),
+)
 
-    _attr_translation_key = "overkiz_derogation"
 
-    def __init__(self, coordinator: OverkizCoordinator, url: str) -> None:
-        """The zone's own, under its tile."""
-        super().__init__(coordinator, url, url, writes.DEROGATION)
+def switch_for(device: dict, key: str) -> OverkizSwitchDescription | None:
+    """The switch a state makes on a device that takes its command."""
+    for description in SWITCHES:
+        if (
+            description.key == key
+            and description.command in commands(device)
+            and state(device, key) is not None
+        ):
+            return description
+    return None
+
+
+class OverkizSwitch(OverkizEntity, SwitchEntity):
+    """One on/off state of one device."""
+
+    entity_description: OverkizSwitchDescription
+
+    def __init__(
+        self,
+        coordinator: OverkizCoordinator,
+        url: str,
+        description: OverkizSwitchDescription,
+    ) -> None:
+        """Under the tile of the device that holds the state."""
+        super().__init__(coordinator, url, url, description.key)
+        self.entity_description = description
 
     @property
     def is_on(self) -> bool | None:
-        """Whether an override is running."""
+        """Whether the device says on."""
         device = self.device
-        return state(device, writes.DEROGATION) == "on" if device else None
+        return state(device, self.entity_description.key) == "on" if device else None
 
     async def _write(self, value: str) -> None:
         device = self.device
-        main = self.coordinator.data.get(f"{address(self._url)}#{MAIN_PART}")
-        refreshes = writes.zone_refreshes(device, main) if device else []
+        main = main_of(self._url, self.coordinator.data)
+        refreshes = writes.refreshes(device, main) if device else []
         await self.coordinator.async_execute(
-            {self._url: [(COMMAND, [value])]}, {self._url: refreshes}
+            {self._url: [(self.entity_description.command, [value])]},
+            {self._url: refreshes},
         )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        """Start one at the override setpoint the zone already holds."""
+        """Write on."""
         await self._write("on")
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        """End it ; the zone goes back to its mode's setpoint."""
+        """Write off."""
         await self._write("off")
 
 
-def build_switches(coordinator: OverkizCoordinator) -> list[OverkizDerogation]:
-    """One switch per zone that takes the command."""
+def build_switches(coordinator: OverkizCoordinator) -> list[OverkizSwitch]:
+    """One switch per on/off state a device takes the command for."""
     return [
-        OverkizDerogation(coordinator, url)
+        OverkizSwitch(coordinator, url, description)
         for url, device in coordinator.data.items()
-        if is_zone(device)
-        and COMMAND in commands(device)
-        and state(device, writes.DEROGATION) is not None
+        for description in SWITCHES
+        if switch_for(device, description.key) is description
     ]

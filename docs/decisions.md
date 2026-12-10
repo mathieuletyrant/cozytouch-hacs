@@ -3542,8 +3542,8 @@ Where this leaves the app :
   and no switch ; ours sends the switch too when the zone is off.
 - **Stopping the heat pump leaves the hot water alone.** The app's stop
   also turns the tank off, and its other modes turn it on, where there is
-  one. A mode select that switches the hot water is not what its name says,
-  and the tank has no entity here yet ; decided with it.
+  one. A mode select that switches the hot water is not what its name
+  says ; the tank has its own switch.
 - `drying` is declared and never offered by the app : it is listed only
   while it is the current mode. `manu` and `eco` are modes the app writes
   on other products ; they read as comfort and eco, and are not offered.
@@ -3575,9 +3575,61 @@ out : registering one shortens the session's lifetime, and nothing here
 fetches events. A command the server refuses outright is an error on the
 card, with the server's code.
 
-Absence and the weekly program are not written yet. `setTimeProgramById`
-and the absence commands are on the main component ; the absence dates are
-a JSON object whose fields past the hour were not read.
+**Every setpoint is a number, and no longer a sensor**, on a device that
+declares its command : a zone's comfort and eco setpoints for each side,
+its override setpoint, the absence setpoints, the hot water's. One entity
+per state, as for the mode. The app writes the two absence setpoints
+together, heating first, whichever was moved ; so does the number, sending
+the other at the value it reads. The bounds are ours -- 7 to 35 °C for a
+zone, 5 to 35 for an absence, 30 to 65 for hot water -- since the devices
+declare none and the app's were not read ; the device has the last word.
+
+**The override's duration is kept in Home Assistant.** The app sends
+`setDerogationTime` (whole hours, 1 to 24) with each override and nothing
+reads one back : `io:DerogationRemainingTimeState` is what is left, in a
+unit nobody has seen move. So the duration is a number that sends nothing
+when it is set and is restored across restarts ; a setpoint on a program
+then goes out as the app's three commands, the duration between the two.
+Left unset, none is sent, as before.
+
+**The hot water is a third tile**, #229's `io:AtlanticPassAPCDHWComponent`
+(`uiClass` `WaterHeatingSystem`), reached through the heat pump like a
+zone. The app's screen for a heat pump's tank is an on/off and a boost :
+`setDHWOnOffState` and `setBoostOnOffState`, a switch each. On a boiler it
+also chooses the mode -- `comfort`, `eco`, `internalScheduling` through
+`setPassAPCDHWMode` -- so the mode is a select where the main component's
+`io:PassAPCProductTypeState` is `boiler` and a sensor elsewhere. No
+boiler's tank has been seen : #252's Naema would be the first.
+
+The hot water's comfort and eco setpoints are the one thing here the app
+does not write for these products. The device declares the commands and
+the official integration uses them, with whole degrees ; they are numbers
+on that evidence.
+
+**Cooling is offered where a zone is plumbed for it.** The app drops it
+from the heat pump's modes when the installation is heating-only, which it
+reads off the zones' `core:ThermalConfigurationState`. Ours : not offered
+when every zone that says anything says `heating` ; offered when none says.
+
+**An absence goes through the two services that already set one.**
+`set_away_mode` and `clear_away_mode` take an entity ; one of this half's
+names its appliance, whose main component gets `setAbsenceStartDateTime`
+then `setAbsenceEndDateTime`, or `cancelAbsence`. A date is the object
+`{year, month, day, hour, minute}`, month from 1, in local time : the app
+builds it from the phone's calendar, ours from Home Assistant's time zone.
+The app sends the dates only where `io:AbsenceSchedulingAvailabilityState`
+is `available` and `io:AbsenceSchedulingModeState` is `dateScheduling`,
+and the service refuses elsewhere. Two things unseen : whether the server
+takes the object as such or as its text -- the app hands its library a
+string marked as JSON -- and what `core:AbsenceStartDateTimeState` reads
+once set, #229's being empty. So no entity shows the absence yet ; a zone
+in one reads `absence` as its profile.
+
+The weekly program is not written yet. The app sends the whole week to
+the main component, `setTimeProgramById` with the program's number and the
+week in the shape `core:TimeProgram<n>State` reads, for the program the
+zone's `core:Active{Heating,Cooling}TimeProgramState` names ; it never
+changes which program a zone follows.
 
 
 ## `custom_components/cozytouch/device_trigger.py`

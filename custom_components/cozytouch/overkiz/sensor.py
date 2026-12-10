@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import re
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -14,10 +13,11 @@ from homeassistant.components.sensor import (
 from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfTemperature
 
 from .coordinator import OverkizCoordinator
-from .devices import attribute, declared_values, is_zone, owner, state
+from .devices import attribute, declared_values, is_zone, main_of, option, owner, state
 from .entity import OverkizEntity
-from .select import has_operating_mode
-from .writes import OPERATING_MODE
+from .number import number_for
+from .select import select_for
+from .switch import switch_for
 
 ENERGY_UNITS = {
     "core:ElectricalEnergyInWh": UnitOfEnergy.WATT_HOUR,
@@ -64,6 +64,18 @@ SETPOINTS = (
     ),
     _temperature("core:EcoCoolingTargetTemperatureState", "overkiz_eco_cooling"),
     _temperature("core:TargetTemperatureState", "overkiz_target_temperature"),
+    _temperature(
+        "core:DerogatedTargetTemperatureState", "overkiz_derogated_temperature"
+    ),
+    _temperature(
+        "core:AbsenceHeatingTargetTemperatureState", "overkiz_absence_heating"
+    ),
+    _temperature(
+        "core:AbsenceCoolingTargetTemperatureState", "overkiz_absence_cooling"
+    ),
+    _temperature("core:TargetDHWTemperatureState", "overkiz_dhw_target"),
+    _temperature("core:ComfortTargetDHWTemperatureState", "overkiz_dhw_comfort"),
+    _temperature("core:EcoTargetDHWTemperatureState", "overkiz_dhw_eco"),
 )
 
 ENUMS = (
@@ -72,6 +84,8 @@ ENUMS = (
     _enum("io:PassAPCCoolingModeState", "overkiz_cooling_mode"),
     _enum("io:PassAPCHeatingProfileState", "overkiz_heating_profile"),
     _enum("io:PassAPCCoolingProfileState", "overkiz_cooling_profile"),
+    _enum("io:PassAPCDHWModeState", "overkiz_dhw_mode"),
+    _enum("io:PassAPCDHWProfileState", "overkiz_dhw_profile"),
 )
 
 ERROR_CODE = OverkizSensorDescription(
@@ -81,18 +95,24 @@ ERROR_CODE = OverkizSensorDescription(
 )
 
 
-def option(value: str) -> str:
-    """A state's value as a translation key : `externalScheduling` in snake case."""
-    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", value).lower()
+def _is_a_control(device: dict, main: dict | None, key: str) -> bool:
+    """Whether another platform shows this state as something to change."""
+    return bool(
+        number_for(device, key)
+        or switch_for(device, key)
+        or select_for(device, main, key)
+    )
 
 
-def _descriptions(device: dict, zone_owned: bool) -> list[OverkizSensorDescription]:
+def _descriptions(
+    device: dict, main: dict | None, zone_owned: bool
+) -> list[OverkizSensorDescription]:
     """Every sensor a device's states make."""
     found = [
         description
         for description in (*SETPOINTS, *ENUMS, ERROR_CODE)
         if state(device, description.key) is not None
-        and not (description.key == OPERATING_MODE and has_operating_mode(device))
+        and not _is_a_control(device, main, description.key)
     ]
 
     if state(device, "core:TemperatureState") is not None:
@@ -165,6 +185,8 @@ def build_sensors(coordinator: OverkizCoordinator) -> list[OverkizSensor]:
             continue
         sensors.extend(
             OverkizSensor(coordinator, url, owner_url, description)
-            for description in _descriptions(device, is_zone(devices[owner_url]))
+            for description in _descriptions(
+                device, main_of(url, devices), is_zone(devices[owner_url])
+            )
         )
     return sensors

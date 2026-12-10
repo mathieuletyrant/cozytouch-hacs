@@ -253,7 +253,17 @@
             "target_temperature_comfort_z2": { "name": "Consigna de confort Z2" },
             "target_temperature_dhw":        { "name": "Temperatura de consigna ACS" },
             "target_temperature_eco_z1":     { "name": "Temperatura de consigna Eco Z1" },
-            "target_temperature_eco_z2":     { "name": "Temperatura de consigna Eco Z2" }
+            "target_temperature_eco_z2":     { "name": "Temperatura de consigna Eco Z2" },
+            "overkiz_absence_cooling": { "name": "Consigna de ausencia (refrigeración)" },
+            "overkiz_absence_heating": { "name": "Consigna de ausencia (calefacción)" },
+            "overkiz_comfort_cooling": { "name": "Consigna confort (frío)" },
+            "overkiz_comfort_heating": { "name": "Consigna confort (calor)" },
+            "overkiz_derogated_temperature": { "name": "Consigna de anulación" },
+            "overkiz_derogation_hours": { "name": "Duración de la anulación" },
+            "overkiz_dhw_comfort": { "name": "Consigna confort de agua caliente" },
+            "overkiz_dhw_eco": { "name": "Consigna eco de agua caliente" },
+            "overkiz_eco_cooling": { "name": "Consigna eco (frío)" },
+            "overkiz_eco_heating": { "name": "Consigna eco (calor)" }
         },
         "select": {
             "air_circulation_speed":
@@ -294,6 +304,19 @@
                     "auto": "Auto",
                     "dry": "Deshumidificación",
                     "fan": "Ventilación"
+                }
+            },
+            "overkiz_dhw_mode": {
+                "name": "Modo de agua caliente",
+                "state": {
+                    "comfort": "Confort",
+                    "eco": "Eco",
+                    "external_scheduling": "Programación externa",
+                    "internal_scheduling": "Programación",
+                    "manu": "Manual",
+                    "peak_and_off_peak_scheduling": "Programación horas punta y valle",
+                    "peak_and_off_peak_times": "Horas punta y valle",
+                    "stop": "Apagado"
                 }
             },
             "overkiz_operating_mode": {
@@ -466,6 +489,8 @@
             "outside_compensation_slope_z1":  { "name": "Pendiente de la curva de calefacción Z1" },
             "outside_compensation_slope_z2":  { "name": "Pendiente de la curva de calefacción Z2" },
             "outside_temperature_available":  { "name": "Temperatura exterior disponible" },
+            "overkiz_absence_cooling": { "name": "Consigna de ausencia (refrigeración)" },
+            "overkiz_absence_heating": { "name": "Consigna de ausencia (calefacción)" },
             "overkiz_comfort_cooling": { "name": "Consigna confort (frío)" },
             "overkiz_comfort_heating": { "name": "Consigna confort (calor)" },
             "overkiz_cooling_mode": {
@@ -494,6 +519,37 @@
                     "stop": "Apagado"
                 }
             },
+            "overkiz_derogated_temperature": { "name": "Consigna de anulación" },
+            "overkiz_dhw_comfort": { "name": "Consigna confort de agua caliente" },
+            "overkiz_dhw_eco": { "name": "Consigna eco de agua caliente" },
+            "overkiz_dhw_mode": {
+                "name": "Modo de agua caliente",
+                "state": {
+                    "comfort": "Confort",
+                    "eco": "Eco",
+                    "external_scheduling": "Programación externa",
+                    "internal_scheduling": "Programación",
+                    "manu": "Manual",
+                    "peak_and_off_peak_scheduling": "Programación horas punta y valle",
+                    "peak_and_off_peak_times": "Horas punta y valle",
+                    "stop": "Apagado"
+                }
+            },
+            "overkiz_dhw_profile": {
+                "name": "Perfil de agua caliente",
+                "state": {
+                    "absence": "Ausencia",
+                    "comfort": "Confort",
+                    "derogation": "Anulación",
+                    "eco": "Eco",
+                    "external_setpoint": "Consigna externa",
+                    "frostprotection": "Antihielo",
+                    "manu": "Manual",
+                    "other": "Otro",
+                    "stop": "Apagado"
+                }
+            },
+            "overkiz_dhw_target": { "name": "Consigna de agua caliente" },
             "overkiz_eco_cooling": { "name": "Consigna eco (frío)" },
             "overkiz_eco_heating": { "name": "Consigna eco (calor)" },
             "overkiz_energy_cooling": { "name": "Energía de refrigeración" },
@@ -819,7 +875,9 @@
             "domestic_hot_water_boost": { "name": "Boost de agua caliente sanitaria" },
             "eco_mode":           { "name": "Modo Eco" },
             "identify_request":   { "name": "Solicitud de identificación" },
+            "overkiz_boost": { "name": "Boost de agua caliente" },
             "overkiz_derogation": { "name": "Anulación" },
+            "overkiz_dhw": { "name": "Agua caliente" },
             "powerful_mode":      { "name": "Modo Powerful" },
             "presence_mode":      { "name": "Modo presencia" },
             "prog_mode":          { "name": "Modo programa" },

@@ -253,7 +253,17 @@
             "target_temperature_comfort_z2": { "name": "Target Temperature Comfort Z2" },
             "target_temperature_dhw":        { "name": "Target Temperature DHW" },
             "target_temperature_eco_z1":     { "name": "Target Temperature Eco Z1" },
-            "target_temperature_eco_z2":     { "name": "Target Temperature Eco Z2" }
+            "target_temperature_eco_z2":     { "name": "Target Temperature Eco Z2" },
+            "overkiz_absence_cooling": { "name": "Absence setpoint (cooling)" },
+            "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
+            "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
+            "overkiz_comfort_heating": { "name": "Comfort setpoint (heating)" },
+            "overkiz_derogated_temperature": { "name": "Override setpoint" },
+            "overkiz_derogation_hours": { "name": "Override duration" },
+            "overkiz_dhw_comfort": { "name": "Hot water comfort setpoint" },
+            "overkiz_dhw_eco": { "name": "Hot water eco setpoint" },
+            "overkiz_eco_cooling": { "name": "Eco setpoint (cooling)" },
+            "overkiz_eco_heating": { "name": "Eco setpoint (heating)" }
         },
         "select": {
             "air_circulation_speed":
@@ -294,6 +304,19 @@
                     "auto": "Auto",
                     "dry": "Dehumidify",
                     "fan": "Fan"
+                }
+            },
+            "overkiz_dhw_mode": {
+                "name": "Hot water mode",
+                "state": {
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "External schedule",
+                    "internal_scheduling": "Schedule",
+                    "manu": "Manual",
+                    "peak_and_off_peak_scheduling": "Peak and off-peak schedule",
+                    "peak_and_off_peak_times": "Peak and off-peak hours",
+                    "stop": "Off"
                 }
             },
             "overkiz_operating_mode": {
@@ -466,6 +489,8 @@
             "outside_compensation_slope_z1":  { "name": "Heating Curve Slope Z1" },
             "outside_compensation_slope_z2":  { "name": "Heating Curve Slope Z2" },
             "outside_temperature_available":  { "name": "Outside Temperature Available" },
+            "overkiz_absence_cooling": { "name": "Absence setpoint (cooling)" },
+            "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
             "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
             "overkiz_comfort_heating": { "name": "Comfort setpoint (heating)" },
             "overkiz_cooling_mode": {
@@ -494,6 +519,37 @@
                     "stop": "Off"
                 }
             },
+            "overkiz_derogated_temperature": { "name": "Override setpoint" },
+            "overkiz_dhw_comfort": { "name": "Hot water comfort setpoint" },
+            "overkiz_dhw_eco": { "name": "Hot water eco setpoint" },
+            "overkiz_dhw_mode": {
+                "name": "Hot water mode",
+                "state": {
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "External schedule",
+                    "internal_scheduling": "Schedule",
+                    "manu": "Manual",
+                    "peak_and_off_peak_scheduling": "Peak and off-peak schedule",
+                    "peak_and_off_peak_times": "Peak and off-peak hours",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_dhw_profile": {
+                "name": "Hot water profile",
+                "state": {
+                    "absence": "Absence",
+                    "comfort": "Comfort",
+                    "derogation": "Override",
+                    "eco": "Eco",
+                    "external_setpoint": "External setpoint",
+                    "frostprotection": "Frost protection",
+                    "manu": "Manual",
+                    "other": "Other",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_dhw_target": { "name": "Hot water setpoint" },
             "overkiz_eco_cooling": { "name": "Eco setpoint (cooling)" },
             "overkiz_eco_heating": { "name": "Eco setpoint (heating)" },
             "overkiz_energy_cooling": { "name": "Cooling energy" },
@@ -819,7 +875,9 @@
             "domestic_hot_water_boost": { "name": "Domestic Hot Water Boost" },
             "eco_mode":           { "name": "Eco Mode" },
             "identify_request":   { "name": "Identify request" },
+            "overkiz_boost": { "name": "Hot water boost" },
             "overkiz_derogation": { "name": "Override" },
+            "overkiz_dhw": { "name": "Hot water" },
             "powerful_mode":      { "name": "Powerful Mode" },
             "presence_mode":      { "name": "Presence Mode" },
             "prog_mode":          { "name": "Prog Mode" },

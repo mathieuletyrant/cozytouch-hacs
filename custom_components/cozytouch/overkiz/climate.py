@@ -195,7 +195,10 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
             return
         try:
             sequence = writes.zone_set_temperature(
-                device, self._main, float(temperature)
+                device,
+                self._main,
+                float(temperature),
+                getattr(self.coordinator, "override_hours", {}).get(self._url),
             )
         except writes.NotPossible as err:
             raise HomeAssistantError(f"Not possible: {err}") from err

@@ -7,6 +7,7 @@ See docs/decisions.md.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 MAIN_PART = 1
@@ -55,14 +56,31 @@ def commands(device: dict) -> set[str]:
     }
 
 
+def option(value: str) -> str:
+    """A declared value as the key a translation file can hold."""
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", value).lower()
+
+
 def is_appliance(device: dict) -> bool:
-    """Whether the app draws a tile for it : the heat pump and each zone."""
-    return device.get("uiClass") == "HeatingSystem"
+    """Whether the app draws a tile for it : heat pump, zone, hot water."""
+    return device.get("uiClass") in ("HeatingSystem", "WaterHeatingSystem")
 
 
 def is_zone(device: dict) -> bool:
     """Whether a device is a zone of its appliance rather than its body."""
-    return is_appliance(device) and "Zone" in (device.get("widget") or "")
+    return device.get("uiClass") == "HeatingSystem" and "Zone" in (
+        device.get("widget") or ""
+    )
+
+
+def is_hot_water(device: dict) -> bool:
+    """Whether a device is the appliance's hot water tank."""
+    return device.get("uiClass") == "WaterHeatingSystem"
+
+
+def main_of(url: str, devices: dict[str, dict]) -> dict | None:
+    """The main component of the appliance a device belongs to."""
+    return devices.get(f"{address(url)}#{MAIN_PART}")
 
 
 def owner(url: str, devices: dict[str, dict]) -> str | None:

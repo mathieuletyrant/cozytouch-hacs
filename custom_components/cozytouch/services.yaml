@@ -88,8 +88,10 @@ get_schedule:
 set_away_mode:
   target:
     entity:
-      integration: cozytouch
-      domain: switch
+      - integration: cozytouch
+        domain: switch
+      - integration: cozytouch
+        domain: climate
   fields:
     start:
       example: "2026-10-01 08:00:00"
@@ -108,5 +110,7 @@ set_away_mode:
 clear_away_mode:
   target:
     entity:
-      integration: cozytouch
-      domain: switch
+      - integration: cozytouch
+        domain: switch
+      - integration: cozytouch
+        domain: climate

@@ -6,7 +6,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import OverkizCoordinator
-from .devices import MAIN_PART, address, attribute, is_zone, state
+from .devices import MAIN_PART, address, attribute, state
 
 # The label the server gives a main component nobody named, and the product
 # types a name is translated for. See docs/decisions.md.
@@ -35,7 +35,7 @@ def device_info(coordinator: OverkizCoordinator, url: str) -> DeviceInfo:
         info["translation_key"] = product
     else:
         info["name"] = device.get("label")
-    if is_zone(device) and main_url in coordinator.data:
+    if url != main_url and main_url in coordinator.data:
         info["via_device"] = (coordinator.domain, main_url)
     return info
 

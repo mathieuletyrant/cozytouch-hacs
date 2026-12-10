@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN
 from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
+from .overkiz.number import build_numbers
 from .sensor import CozytouchSensor
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,6 +33,9 @@ async def async_setup_entry(
             CapabilityType.MINUTES_ADJUSTMENT_NUMBER: MinutesAdjustmentNumber,
         },
     )
+
+    if overkiz := config_entry.runtime_data.overkiz:
+        async_add_entities(build_numbers(overkiz))
 
 
 
