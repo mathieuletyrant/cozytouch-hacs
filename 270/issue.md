@@ -14,3 +14,10 @@ target_temperature | native_target_temperature | HA 2027.11
 custom_components.cozytouch.overkiz.climate::OverkizZoneClimate provides the deprecated current_temperature, this will stop working in Home Assistant 2027.11, use native_current_temperature instead, please report it to the custom integration author
 
 custom_components.cozytouch.overkiz.climate::OverkizZoneClimate provides the deprecated target_temperature, this will stop working in Home Assistant 2027.11, use native_target_temperature instead, please report it to the custom integration author</span></code></pre><h2><span>Additional observations</span></h2><ul><li><p><span>Before updating to 2026.12.4, the Home Assistant system log contained no errors or warnings after a clean restart.</span></p></li><li><p><span>All three warnings appeared immediately after restarting with 2026.12.4.</span></p></li><li><p><span>The Cozytouch integration is loaded successfully.</span></p></li><li><p><span>No functional regression has been identified so far.</span></p></li><li><p><span>My installation uses the CozyBox with Naviclim modules, so these warnings can occur even on an installation without the newly supported Overkiz heat pumps or boilers.</span></p></li></ul><h2><span>Expected behaviour</span></h2><p><span>Avoid these deprecation warnings while maintaining compatibility with older supported Home Assistant versions.</span></p><p><span>As with #248, there is no urgency given the removal date. This is simply a heads-up for future compatibility, particularly with the upcoming Cozytouch Cloud migration.</span></p><p><span>Happy to test a future fix on my installation.</span></p><p><span>Thanks again for your work! :)</span></p>
+
+---
+
+mathieuletyrant :
+
+Rahhhh
+On it 
