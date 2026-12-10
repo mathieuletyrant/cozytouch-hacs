@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.climate import (
+from custom_components.cozytouch.magellan.climate import (
     PRESET_ACTIVITY,
     PRESET_BASIC,
     PRESET_OVERRIDE,

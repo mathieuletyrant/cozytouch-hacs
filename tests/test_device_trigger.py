@@ -378,7 +378,7 @@ def test_the_preset_triggers_name_presets_the_climate_entity_can_report():
     """These three are strings, and nothing but this test ties them to the
     ones climate.py assigns.
     """
-    from custom_components.cozytouch.climate import (
+    from custom_components.cozytouch.magellan.climate import (
         PRESET_BASIC,
         PRESET_OVERRIDE,
         PRESET_PROG,

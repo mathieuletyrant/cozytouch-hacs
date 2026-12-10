@@ -26,12 +26,12 @@ from types import SimpleNamespace
 from _harness import declared, entry_over, set_up
 import pytest
 
-from custom_components.cozytouch import sensor as sensor_platform
-from custom_components.cozytouch.binary_sensor import CloudConnectivity
+from custom_components.cozytouch.magellan import sensor as sensor_platform
+from custom_components.cozytouch.magellan.binary_sensor import CloudConnectivity
 from custom_components.cozytouch.magellan.const import DOMAIN
 from custom_components.cozytouch.magellan.hub import SOFTWARE_VERSION_CAPABILITY_ID, Hub
 from custom_components.cozytouch.magellan.infos import CapabilityInfos, ModelInfos
-from custom_components.cozytouch.sensor import CozytouchSensor
+from custom_components.cozytouch.magellan.sensor import CozytouchSensor
 from homeassistant.components.sensor.const import (
     DEVICE_CLASS_STATE_CLASSES,
     SensorDeviceClass,

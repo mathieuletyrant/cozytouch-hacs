@@ -33,7 +33,7 @@ from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.trigger import TriggerActionType, TriggerInfo
 from homeassistant.helpers.typing import ConfigType
 
-from .climate import PRESET_BASIC, PRESET_OVERRIDE, PRESET_PROG
+from .magellan.climate import PRESET_BASIC, PRESET_OVERRIDE, PRESET_PROG
 from .magellan.const import DOMAIN, WRITABLE_PROGRAM_BLOCKS, program_days
 
 # One per program the schedule services know, so the two stay in step.

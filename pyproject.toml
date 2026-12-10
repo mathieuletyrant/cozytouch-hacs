@@ -128,13 +128,13 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 # see the tidy-imports block below.
 "!custom_components/**" = ["TID251"]
 
-# Two rules keep `overkiz/` from reaching the Magellan half : see
-# docs/decisions.md, *The lint seals the Overkiz half*.
+# Two rules keep `magellan/` and `overkiz/` to their own folder : see
+# docs/decisions.md, *Two folders, and the lint seals both*.
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "parents"
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"custom_components.cozytouch".msg = "Import the package's own modules relatively : an absolute name is how `overkiz/` could reach the Magellan half unseen."
+"custom_components.cozytouch".msg = "Import the package's own modules relatively : an absolute name is how one protocol's folder could reach the other unseen."
 
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"

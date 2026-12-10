@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 from _harness import entry_over, set_up
 
-from custom_components.cozytouch import datetime as datetime_platform
+from custom_components.cozytouch.magellan import datetime as datetime_platform
 from custom_components.cozytouch.magellan.capability_table import CAPABILITIES
 from custom_components.cozytouch.magellan.hub import Hub
 from custom_components.cozytouch.magellan.infos import CapabilityInfos, CapabilityType

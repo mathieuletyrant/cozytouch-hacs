@@ -96,9 +96,9 @@ def platforms_consuming():
     """
     consumed: dict[str, set[str]] = {}
     for platform in PLATFORM_FILES:
-        source = (ROOT / "custom_components" / "cozytouch" / platform).read_text(
-            encoding="utf-8"
-        )
+        source = (
+            ROOT / "custom_components" / "cozytouch" / "magellan" / platform
+        ).read_text(encoding="utf-8")
         for member in TYPE_TEST.findall(source):
             consumed.setdefault(CapabilityType[member].value, set()).add(platform)
     return consumed

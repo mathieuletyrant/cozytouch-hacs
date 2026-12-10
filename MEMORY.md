@@ -114,8 +114,8 @@ overturn one, edit the line here in the same pull request.
   added without one. A PassAPC device added on the Magellan side is removed
   once Overkiz shows the account's devices, and the picker no longer
   offers one : one device, one protocol, no transition (maintainer,
-  2026-12-10). `overkiz/` imports nothing of the
-  Magellan half.
+  2026-12-10). `magellan/` and `overkiz/` each import their own folder
+  only ; the root, which Home Assistant loads, names both (#263).
   `docs/decisions.md`, *The Overkiz devices show as entities*.
 - **Overkiz writes follow the app ; setpoints, zone mode, heat pump mode
   and the weekly program are read back on hardware** (Alfea Extensa, dump

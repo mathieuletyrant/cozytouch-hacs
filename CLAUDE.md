@@ -71,9 +71,9 @@ camelCase locals mirror the field names the Atlantic API itself uses, and
 `PLR2004` is not enabled because the numeric capability ids *are* the domain.
 Do not "fix" code to satisfy a rule the config deliberately drops.
 
-Two tidy-import rules keep `overkiz/` from importing the Magellan half
-(no `from ..`, no absolute `custom_components.cozytouch`) ; which Magellan
-files may import `overkiz/` is `OVERKIZ_CALLERS` in `tests/test_repo_rules.py`.
+Two tidy-import rules keep `magellan/` and `overkiz/` to their own folder
+(no `from ..`, no absolute `custom_components.cozytouch`) ; only the root,
+which Home Assistant loads, imports both.
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
 `model.py`, `capability.py`, `capability_table.py` — as `pyproject.toml` scopes it ; CI runs it in
@@ -128,7 +128,10 @@ subentry id is the identity a device is registered under and the prefix of
 every unique id built from it, so a device added twice or a subentry recreated
 is a new set of entities. `account.py` owns everything the account declares —
 the session, the token, the setup view, the device list — and `hub.py` is one
-coordinator per device on top of it.
+coordinator per device on top of it. Both are under `magellan/`, with the
+tables, the model and each platform's entities ; `overkiz/` is the other
+protocol ; the root holds what Home Assistant loads and one small file per
+platform that adds both halves' entities.
 
 ## Answering a device report
 

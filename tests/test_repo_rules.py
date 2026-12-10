@@ -158,38 +158,23 @@ def _imports(path):
                 yield ".".join([*base, *module, *([alias.name] if alias else [])])
 
 
-# The one Magellan module that reaches into the Overkiz half.
-OVERKIZ_CALLERS = {
-    "__init__.py",
-    "calendar.py",
-    "climate.py",
-    "datetime.py",
-    "diagnostics.py",
-    "number.py",
-    "select.py",
-    "sensor.py",
-    "services.py",
-    "switch.py",
-}
+HALVES = ("magellan", "overkiz")
 
 
 @pytest.mark.parametrize(
     "path", sorted(PACKAGE.rglob("*.py")), ids=lambda p: str(p.relative_to(PACKAGE))
 )
-def test_the_two_protocols_keep_to_their_own_modules(path):
-    """Overkiz names its devices itself, so nothing under `overkiz/` reads
-    the Magellan tables or its client ; and the Magellan half reaches in
-    only where a file is listed, so a change to one cannot break the other.
+def test_the_two_protocols_keep_to_their_own_folders(path):
+    """A module under `magellan/` or `overkiz/` imports its own folder and
+    nothing else of the package ; only the root, which Home Assistant loads,
+    names both. So a change to one protocol cannot break the other.
     """
-    inside = path.relative_to(PACKAGE).parts[0] == "overkiz"
-    crossing = [
-        module
-        for module in _imports(path)
-        if (module.split(".")[0] == "overkiz") != inside
-    ]
-    if not inside and path.name in OVERKIZ_CALLERS:
+    home = path.relative_to(PACKAGE).parts[0]
+    if home not in HALVES:
         return
-    assert not crossing
+    assert not [
+        module for module in _imports(path) if module.split(".")[0] != home
+    ]
 
 
 @pytest.mark.parametrize(

@@ -20,9 +20,9 @@ ASSIGNED = re.compile(r"self\.(_attr_\w+)\s*(?::[^=]+)?=(?!=)")
 
 
 def entity_classes():
-    for module in pkgutil.iter_modules(package.__path__):
+    for module in pkgutil.walk_packages(package.__path__, f"{package.__name__}."):
         try:
-            loaded = importlib.import_module(f"{package.__name__}.{module.name}")
+            loaded = importlib.import_module(module.name)
         except ImportError:
             # llm.py needs homeassistant.components.llm, which the floor lacks.
             continue

@@ -17,8 +17,8 @@ runs or does not rather than getting an invented three-speed scale.
 import asyncio
 from types import SimpleNamespace
 
-from custom_components.cozytouch.fan import CozytouchFan
 from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.fan import CozytouchFan
 from custom_components.cozytouch.magellan.infos import CapabilityType
 from custom_components.cozytouch.magellan.model import get_model_infos
 

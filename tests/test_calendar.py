@@ -27,8 +27,8 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, declared, entry_over, set_up
 import pytest
 
-from custom_components.cozytouch import calendar as calendar_platform
-from custom_components.cozytouch.calendar import (
+from custom_components.cozytouch.magellan import calendar as calendar_platform
+from custom_components.cozytouch.magellan.calendar import (
     PROGRAM_BLOCKS,
     CozytouchProgramCalendar,
 )

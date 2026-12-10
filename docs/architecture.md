@@ -29,6 +29,18 @@ capability is a number on the wire with no name and no unit.
 
 Everything else is plumbing around those two.
 
+## Where the code is
+
+Three layers. `magellan/` is the Cozytouch API : the account, the hub, the
+capability tables, the model, and each platform's entities. `overkiz/` is
+Atlantic's other protocol, with its own client, coordinator and entities.
+The package root is what Home Assistant loads from there -- `__init__`, the
+config flow, the services, diagnostics, repairs, the triggers, the voice
+tools -- and one small file per platform that adds the Magellan entities,
+then the Overkiz ones. A half imports its own folder and nothing else ; the
+linter and `tests/test_repo_rules.py` both hold it. A file named below
+without a folder is under `magellan/`.
+
 ## The shape of a running install
 
 One config entry is **one Atlantic account**, and one subentry of it is **one

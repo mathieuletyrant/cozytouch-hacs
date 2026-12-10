@@ -21,8 +21,8 @@ from types import SimpleNamespace
 from _harness import declared, set_up
 import pytest
 
-from custom_components.cozytouch import diagnostics, sensor as sensor_platform
-from custom_components.cozytouch.magellan import consumption
+from custom_components.cozytouch import diagnostics
+from custom_components.cozytouch.magellan import consumption, sensor as sensor_platform
 from custom_components.cozytouch.magellan.account import CozytouchAccount
 from homeassistant.components.sensor.const import (
     DEVICE_CLASS_STATE_CLASSES,
