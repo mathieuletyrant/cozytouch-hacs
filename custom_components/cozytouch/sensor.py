@@ -43,6 +43,7 @@ from .hub import (
     add_capability_entities,
 )
 from .infos import CapabilityCategory, CapabilityType
+from .overkiz.sensor import build_sensors
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -97,6 +98,9 @@ async def async_setup_entry(
     # The setup's, not a device's, so under no subentry.
     if consumed := consumption_sensors(config_entry):
         async_add_entities(consumed, False)
+
+    if overkiz := config_entry.runtime_data.overkiz:
+        async_add_entities(build_sensors(overkiz))
 
 
 class CozytouchSensor(SensorEntity, CozytouchDeviceEntity):

@@ -26,6 +26,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN, SERVICE_OFF, narrowed_modes
 from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
+from .overkiz.climate import build_climates
 from .sensor import CozytouchSensor
 
 _LOGGER = logging.getLogger(__name__)
@@ -99,6 +100,9 @@ async def async_setup_entry(
         async_add_entities,
         {CapabilityType.CLIMATE: CozytouchClimate},
     )
+
+    if overkiz := config_entry.runtime_data.overkiz:
+        async_add_entities(build_climates(overkiz))
 
 
 class CozytouchClimate(ClimateEntity, CozytouchSensor):

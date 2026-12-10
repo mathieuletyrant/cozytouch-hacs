@@ -3359,7 +3359,7 @@ Atlantic's. The first step reads and writes nothing.
 device, and only then : `GET /magellan/accounts/jwt` with the token the
 account holds, `POST login` on `ha110-1.overkiz.com` with that JWT, `GET
 setup`, `POST logout`. No password is sent, so a refusal cannot count
-toward a lock ; nothing is retried, and nothing runs on the poll. Each
+toward a lock, and nothing is retried. Each
 step's status is in the dump under `overkizSetup`, with the server's error
 code and not its sentence. An account whose devices are all of another kind
 reads `null` there and is never asked : the maintainer's Navizone gets a 401 from that server
@@ -3371,7 +3371,7 @@ setup view came back with a setup and no device, and the flow ended on
 account the read was written for. The flow now shows one step saying the
 devices may be on Overkiz, and adds the account without a device ; its dump
 asks Overkiz as a PassAPC account's does. Such an entry polls an empty
-setup view and makes no entity.
+setup view ; its entities are the Overkiz ones below.
 
 **A session of its own.** The login answers with a cookie and the read
 needs it. Home Assistant's shared session keeps one jar for every
@@ -3415,9 +3415,58 @@ and eco setpoints are on the zone.
 
 Limits : one account, one zone, no tank. Nothing was written.
 
+### The Overkiz devices show as entities, read-only
+
+The tester's account had an entry and nothing on it : the dump read his
+heat pump and Home Assistant showed none of it. The maintainer asked for
+the entities on the same pull request (2026-12-10).
+
+**Two devices, as the app draws two tiles.** His app shows the heat pump
+and "Zone 1". So a device whose `uiClass` is `HeatingSystem` is a Home
+Assistant device, the zone reached through the heat pump ; every other
+part of the address is an entity under one of them. The temperature
+sensor that follows a zone (`…ZoneTemperatureSensor`, the part after it)
+is the zone's, which is the rule the official integration applies ; the
+rest are the heat pump's. The gateway's own components make nothing.
+
+**Entities by state name, not by device model.** A state that reads makes
+its sensor wherever it is : the operating mode, the zone's heating and
+cooling mode and profile, its setpoints, the temperatures, the error code.
+An enumeration offers the values the device declares, in snake case for
+the translation files. A meter makes a sensor only where its
+`core:MeasuredValueType` says Wh or kWh ; the three seen are named by a
+word of their `controllableName`.
+
+**The zone is a climate entity that offers nothing.** It reads heat, cool
+or off from the zone's own `core:HeatingOnOffState` and
+`core:CoolingOnOffState`, lists that one mode and supports no feature, so
+no card shows a control that would write. Without the target-temperature
+feature Home Assistant drops the setpoint from a climate entity's
+attributes, hence the setpoint sensor beside it.
+
+**One read a minute, in a session kept open.** `GET setup/devices`, every
+60 s, the Magellan default. The session is opened at the first read and
+again, once, when the server answers 401 ; each login asks Atlantic for a
+fresh JWT. A refused login stops the beat until the entry is reloaded, and
+a first read that fails leaves the entry without an Overkiz side rather
+than failing it -- the maintainer's Navizone is refused there and must
+load as before. Whether a minute is what that server tolerates is
+unmeasured : the official integration fetches events every 30 s, and its
+tracker reports an undocumented quota.
+
+**Identity.** The registry's identifier and each unique id are the device
+URL, as in the official integration ; it holds the gateway's serial, so it
+stays out of the dump, where addresses are numbered.
+
+Limits : built from one account's dump and seen only against the fake
+cloud, which answers a made-up setup in that shape. A PassAPC account
+that lists Magellan devices too (#252, #229) gets both sets side by side.
+Nothing is written : mode, setpoint, override, absence and program come
+next.
+
 **Two halves that do not import each other.** `overkiz/` names its devices
 itself and reads none of the Magellan tables ; the Magellan half reaches in
-from `diagnostics.py` alone. `tests/test_repo_rules.py` holds both
+from the files the test lists. `tests/test_repo_rules.py` holds both
 directions. No dependency on `pyoverkiz` : Home Assistant pins the version
 its own integration needs, and three requests do not need a library.
 

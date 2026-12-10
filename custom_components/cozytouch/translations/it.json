@@ -26,7 +26,7 @@
             },
             "empty": {
                 "title": "Nessun dispositivo su questo account",
-                "description": "Questo account non dichiara alcun dispositivo sul protocollo usato da questa integrazione. Atlantic ne usa due, e i suoi potrebbero essere sull'altro, Overkiz. Invii per aggiungere comunque l'account, senza entità: il suo file di diagnostica indica allora ciò che il server Overkiz di Atlantic dichiara per esso, ed è ciò che serve per una segnalazione."
+                "description": "Questo account non dichiara alcun dispositivo sul protocollo usato da questa integrazione. Atlantic ne usa due, e i suoi potrebbero essere sull'altro, Overkiz. Invii per aggiungere comunque l'account: ciò che il server Overkiz di Atlantic dichiara per esso compare come entità in sola lettura, e il suo file di diagnostica lo riporta, ed è ciò che serve per una segnalazione."
             }
         },
         "abort": {
@@ -438,6 +438,77 @@
             "outside_compensation_slope_z1":  { "name": "Pendenza della curva climatica Z1" },
             "outside_compensation_slope_z2":  { "name": "Pendenza della curva climatica Z2" },
             "outside_temperature_available":  { "name": "Temperatura esterna disponibile" },
+            "overkiz_comfort_cooling": { "name": "Setpoint comfort (raffrescamento)" },
+            "overkiz_comfort_heating": { "name": "Setpoint comfort (riscaldamento)" },
+            "overkiz_cooling_mode": {
+                "name": "Modalità di raffrescamento",
+                "state": {
+                    "absence": "Assenza",
+                    "auto": "Auto",
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "Programmazione esterna",
+                    "internal_scheduling": "Programmazione",
+                    "manu": "Manuale",
+                    "stop": "Spento"
+                }
+            },
+            "overkiz_cooling_profile": {
+                "name": "Profilo di raffrescamento",
+                "state": {
+                    "absence": "Assenza",
+                    "comfort": "Comfort",
+                    "derogation": "Deroga",
+                    "eco": "Eco",
+                    "external_setpoint": "Setpoint esterno",
+                    "frostprotection": "Antigelo",
+                    "manu": "Manuale",
+                    "stop": "Spento"
+                }
+            },
+            "overkiz_eco_cooling": { "name": "Setpoint eco (raffrescamento)" },
+            "overkiz_eco_heating": { "name": "Setpoint eco (riscaldamento)" },
+            "overkiz_energy_cooling": { "name": "Energia raffrescamento" },
+            "overkiz_energy_heating": { "name": "Energia riscaldamento" },
+            "overkiz_energy_total": { "name": "Energia totale" },
+            "overkiz_error_code": { "name": "Codice di errore" },
+            "overkiz_heating_mode": {
+                "name": "Modalità di riscaldamento",
+                "state": {
+                    "absence": "Assenza",
+                    "auto": "Auto",
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "Programmazione esterna",
+                    "internal_scheduling": "Programmazione",
+                    "manu": "Manuale",
+                    "stop": "Spento"
+                }
+            },
+            "overkiz_heating_profile": {
+                "name": "Profilo di riscaldamento",
+                "state": {
+                    "absence": "Assenza",
+                    "comfort": "Comfort",
+                    "derogation": "Deroga",
+                    "eco": "Eco",
+                    "external_setpoint": "Setpoint esterno",
+                    "frostprotection": "Antigelo",
+                    "manu": "Manuale",
+                    "stop": "Spento"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Modalità di funzionamento",
+                "state": {
+                    "cooling": "Raffrescamento",
+                    "drying": "Deumidificazione",
+                    "heating": "Riscaldamento",
+                    "stop": "Spento"
+                }
+            },
+            "overkiz_outside_temperature": { "name": "Temperatura esterna" },
+            "overkiz_target_temperature": { "name": "Setpoint" },
             "override_remain_time_z2":        { "name": "Tempo rimanente della deroga Z2" },
             "override_setpoint_activation_z2": { "name": "Deroga attiva Z2" },
             "peak_electricity_price":         { "name": "Prezzo dell'elettricità nelle ore di punta" },

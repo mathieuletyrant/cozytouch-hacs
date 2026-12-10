@@ -26,6 +26,7 @@ from custom_components.cozytouch import (
     diagnostics,
     sensor as sensor_platform,
 )
+from custom_components.cozytouch.account import CozytouchAccount
 from homeassistant.components.sensor.const import (
     DEVICE_CLASS_STATE_CLASSES,
     SensorDeviceClass,
@@ -134,6 +135,7 @@ def entry_with(consumptions, setup=None):
             hubs={},
             account=account,
             coordinator=SimpleNamespace(last_update_success=True),
+            overkiz=None,
         ),
         subentries={},
         title="cozytouch@example.com",
@@ -256,8 +258,9 @@ def test_the_dump_carries_the_answer_without_the_serial_numbers():
         # A tank, so the dump has no reason to ask the Overkiz server.
         devices=[{"deviceId": 1, "productId": 47}],
     )
+    account.may_be_on_overkiz = lambda: CozytouchAccount.may_be_on_overkiz(account)
     entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(account=account, hubs={}),
+        runtime_data=SimpleNamespace(account=account, hubs={}, overkiz=None),
         options={},
         data={},
         subentries={},

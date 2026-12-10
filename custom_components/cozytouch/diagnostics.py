@@ -13,7 +13,6 @@ from homeassistant.core import HomeAssistant
 
 from .account import CozytouchAccount, device_urls
 from .hub import CozytouchConfigEntry
-from .model import driven_over_overkiz
 from .overkiz.dump import Addresses, async_setup_dump
 
 # The catalogue's own encoding of what a value is. Numbers in the payload,
@@ -97,12 +96,9 @@ async def overkiz_setup(
 ) -> dict[str, Any] | None:
     """What Atlantic's Overkiz server says of this account, or None unasked.
 
-    Asked where the setup view lists a device the app drives over Overkiz,
-    or no device at all. See docs/decisions.md.
+    See docs/decisions.md.
     """
-    if account.devices and not any(
-        driven_over_overkiz(device.get("productId")) for device in account.devices
-    ):
+    if not account.may_be_on_overkiz():
         return None
 
     jwt = await account.fetch_overkiz_jwt()

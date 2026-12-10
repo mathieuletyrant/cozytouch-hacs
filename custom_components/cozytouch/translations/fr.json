@@ -26,7 +26,7 @@
             },
             "empty": {
                 "title": "Aucun appareil sur ce compte",
-                "description": "Ce compte ne déclare aucun appareil sur le protocole que parle cette intégration. Atlantic en utilise deux, et les vôtres sont peut-être sur l'autre, Overkiz. Validez pour ajouter le compte quand même, sans entités : son fichier de diagnostics dit alors ce que le serveur Overkiz d'Atlantic déclare pour lui, ce qu'il faut pour un rapport."
+                "description": "Ce compte ne déclare aucun appareil sur le protocole que parle cette intégration. Atlantic en utilise deux, et les vôtres sont peut-être sur l'autre, Overkiz. Validez pour ajouter le compte quand même : ce que le serveur Overkiz d'Atlantic déclare pour lui apparaît en entités en lecture seule, et son fichier de diagnostics le reprend, ce qu'il faut pour un rapport."
             }
         },
         "abort": {
@@ -438,6 +438,77 @@
             "outside_compensation_slope_z1":  { "name": "Pente de la loi d'eau Z1" },
             "outside_compensation_slope_z2":  { "name": "Pente de la loi d'eau Z2" },
             "outside_temperature_available":  { "name": "Température extérieure disponible" },
+            "overkiz_comfort_cooling": { "name": "Consigne confort (froid)" },
+            "overkiz_comfort_heating": { "name": "Consigne confort (chaud)" },
+            "overkiz_cooling_mode": {
+                "name": "Mode de rafraîchissement",
+                "state": {
+                    "absence": "Absence",
+                    "auto": "Auto",
+                    "comfort": "Confort",
+                    "eco": "Éco",
+                    "external_scheduling": "Programmation externe",
+                    "internal_scheduling": "Programmation",
+                    "manu": "Manuel",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_cooling_profile": {
+                "name": "Profil de rafraîchissement",
+                "state": {
+                    "absence": "Absence",
+                    "comfort": "Confort",
+                    "derogation": "Dérogation",
+                    "eco": "Éco",
+                    "external_setpoint": "Consigne externe",
+                    "frostprotection": "Hors gel",
+                    "manu": "Manuel",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_eco_cooling": { "name": "Consigne éco (froid)" },
+            "overkiz_eco_heating": { "name": "Consigne éco (chaud)" },
+            "overkiz_energy_cooling": { "name": "Énergie rafraîchissement" },
+            "overkiz_energy_heating": { "name": "Énergie chauffage" },
+            "overkiz_energy_total": { "name": "Énergie totale" },
+            "overkiz_error_code": { "name": "Code d'erreur" },
+            "overkiz_heating_mode": {
+                "name": "Mode de chauffage",
+                "state": {
+                    "absence": "Absence",
+                    "auto": "Auto",
+                    "comfort": "Confort",
+                    "eco": "Éco",
+                    "external_scheduling": "Programmation externe",
+                    "internal_scheduling": "Programmation",
+                    "manu": "Manuel",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_heating_profile": {
+                "name": "Profil de chauffage",
+                "state": {
+                    "absence": "Absence",
+                    "comfort": "Confort",
+                    "derogation": "Dérogation",
+                    "eco": "Éco",
+                    "external_setpoint": "Consigne externe",
+                    "frostprotection": "Hors gel",
+                    "manu": "Manuel",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Mode de fonctionnement",
+                "state": {
+                    "cooling": "Rafraîchissement",
+                    "drying": "Séchage",
+                    "heating": "Chauffage",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_outside_temperature": { "name": "Température extérieure" },
+            "overkiz_target_temperature": { "name": "Consigne" },
             "override_remain_time_z2":        { "name": "Temps restant de dérogation Z2" },
             "override_setpoint_activation_z2": { "name": "Dérogation active Z2" },
             "peak_electricity_price":         { "name": "Prix de l'électricité heures pleines" },

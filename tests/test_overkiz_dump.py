@@ -301,8 +301,9 @@ def make_entry(devices, jwt="a-jwt"):
         fetch_overkiz_jwt=fetch_overkiz_jwt,
         devices=devices,
     )
+    account.may_be_on_overkiz = lambda: CozytouchAccount.may_be_on_overkiz(account)
     entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(account=account, hubs={}),
+        runtime_data=SimpleNamespace(account=account, hubs={}, overkiz=None),
         options={},
         data={},
         subentries={},

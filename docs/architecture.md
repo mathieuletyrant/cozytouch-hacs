@@ -512,6 +512,13 @@ An account listing a device the app drives over Overkiz also gets
 dump by `overkiz/`, the half of the package that knows that protocol and
 imports nothing of the Magellan one.
 
+The same half shows that account's Overkiz devices as read-only entities :
+`overkiz/coordinator.py` reads `setup/devices` once a minute in a session
+of its own, `runtime_data.overkiz` holds it (None where that server has
+nothing for the account), and the `sensor` and `climate` platforms add what
+`overkiz/sensor.py` and `overkiz/climate.py` build from it. Those entities
+sit under no subentry : their identity is the Overkiz device URL.
+
 The dump carries the raw material a capability-only reading needs — every
 capability id with its value, and the API's own identity fields
 (`customName`, `longName`, `modelFamily`, `masterDeviceId`) — rather than a

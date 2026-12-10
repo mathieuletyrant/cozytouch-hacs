@@ -106,10 +106,12 @@ overturn one, edit the line here in the same pull request.
   over Overkiz alone*.
 - **Overkiz is reopened, reading first** (maintainer, 2026-12-10, undoing
   the 2026-12-03 refusal) : a dump of a PassAPC account carries the Overkiz
-  setup, nothing is written yet. An account can list no Magellan device at
-  all (Alfea Extensa behind a Cozytouch V2) : it is added without one, for
-  its dump. `overkiz/` and the Magellan modules do not
-  import each other. `docs/decisions.md`, *The Overkiz setup in the dump*.
+  setup, and its Overkiz devices show as read-only entities : a device per
+  `HeatingSystem` (heat pump, zone), sensors by state name, one read of
+  `setup/devices` a minute. Nothing is written yet. An account can list no
+  Magellan device at all (Alfea Extensa behind a Cozytouch V2) : it is
+  added without one. `overkiz/` imports nothing of the Magellan half.
+  `docs/decisions.md`, *The Overkiz devices show as entities, read-only*.
 - **A series' `deviceUrl` is the Overkiz device's own** : on the first
   PassAPC account read (Alfea Extensa R32, Cozytouch V2, 2026-12-10) it is
   `io://…#1`, the heat pump's main component, for a device the setup view

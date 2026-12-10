@@ -1,0 +1,576 @@
+"""What the Overkiz side of an account shows in Home Assistant, read-only.
+
+The first tester's account -- an Alfea Extensa R32 behind a Cozytouch V2 --
+lists no device in the setup view : everything it has is on Atlantic's
+Overkiz server, one address carrying the heat pump, its outside sensor,
+three energy meters, one zone and the zone's sensor. The app draws two
+tiles for it, the heat pump and the zone, and this pins the same two
+devices, with what each one reads.
+
+The devices below are made up in the shape that account answered ; the
+values are not its own. Nothing is written yet, so the zone's climate
+entity offers the mode it is in and no other.
+
+Also pinned : the session is opened once and again only when the server
+drops it, and a refused login is not asked a second time.
+"""
+
+import asyncio
+from datetime import timedelta
+import json
+import pathlib
+from types import SimpleNamespace
+
+import pytest
+
+from custom_components.cozytouch.overkiz import devices as od
+from custom_components.cozytouch.overkiz.client import (
+    ENDPOINT,
+    Connection,
+    Refused,
+    Unreachable,
+)
+from custom_components.cozytouch.overkiz.climate import build_climates
+from custom_components.cozytouch.overkiz.coordinator import OverkizCoordinator
+from custom_components.cozytouch.overkiz.sensor import build_sensors, option
+from homeassistant.components.climate import HVACMode
+from homeassistant.helpers.update_coordinator import UpdateFailed
+
+BEAT = timedelta(seconds=60)
+
+BASE = "io://1234-5678-9012/4108001"
+ZONE_MODES = [
+    "absence",
+    "auto",
+    "comfort",
+    "eco",
+    "externalScheduling",
+    "internalScheduling",
+    "manu",
+    "stop",
+]
+ZONE_PROFILES = [
+    "absence",
+    "comfort",
+    "derogation",
+    "eco",
+    "externalSetpoint",
+    "frostprotection",
+    "manu",
+    "stop",
+]
+OPERATING_MODES = ["cooling", "drying", "heating", "stop"]
+
+
+def rows(values):
+    return [{"name": name, "value": value} for name, value in values.items()]
+
+
+def declared(values):
+    return {
+        "states": [
+            {"type": "DiscreteState", "qualifiedName": name, "values": options}
+            for name, options in values.items()
+        ]
+    }
+
+
+def meter(number, kind, value):
+    return {
+        "deviceURL": f"{BASE}#{number}",
+        "controllableName": f"io:{kind}ElectricalEnergyConsumptionSensor",
+        "uiClass": "ElectricitySensor",
+        "available": True,
+        "states": rows({"core:ElectricEnergyConsumptionState": value}),
+        "attributes": rows({"core:MeasuredValueType": "core:ElectricalEnergyInWh"}),
+    }
+
+
+def thermometer(number, name, value):
+    return {
+        "deviceURL": f"{BASE}#{number}",
+        "controllableName": f"io:AtlanticPassAPC{name}TemperatureSensor",
+        "uiClass": "TemperatureSensor",
+        "available": True,
+        "states": rows({"core:TemperatureState": value}),
+    }
+
+
+def setup_devices():
+    return [
+        {
+            "deviceURL": "internal://1234-5678-9012/pod/0",
+            "controllableName": "internal:PodMiniComponent",
+            "uiClass": "Pod",
+            "states": rows({"core:NameState": "Box"}),
+        },
+        {
+            "deviceURL": f"{BASE}#1",
+            "label": "Heat pump",
+            "controllableName": "io:AtlanticPassAPCHeatPumpMainComponent",
+            "widget": "AtlanticPassAPCHeatPump",
+            "uiClass": "HeatingSystem",
+            "available": True,
+            "definition": declared({"io:PassAPCOperatingModeState": OPERATING_MODES}),
+            "states": rows(
+                {
+                    "io:PassAPCOperatingModeState": "heating",
+                    "core:ProductModelNameState": "R000000000",
+                    "core:ErrorCodeState": 0,
+                }
+            ),
+            "attributes": rows(
+                {"core:Manufacturer": "Atlantic Group", "core:FirmwareRevision": "C1"}
+            ),
+        },
+        thermometer(3, "Outside", 8.5),
+        meter(4, "Total", 8000000),
+        meter(6, "HeatingRelated", 6000000),
+        meter(7, "CoolingRelated", 2000000),
+        {
+            "deviceURL": f"{BASE}#8",
+            "label": "Zone 1",
+            "controllableName": "io:AtlanticPassAPCHeatingAndCoolingZoneComponent",
+            "widget": "AtlanticPassAPCHeatingAndCoolingZone",
+            "uiClass": "HeatingSystem",
+            "available": True,
+            "definition": declared(
+                {
+                    "io:PassAPCHeatingModeState": ZONE_MODES,
+                    "io:PassAPCCoolingModeState": ZONE_MODES,
+                    "io:PassAPCHeatingProfileState": ZONE_PROFILES,
+                    "io:PassAPCCoolingProfileState": ZONE_PROFILES,
+                }
+            ),
+            "states": rows(
+                {
+                    "core:TargetTemperatureState": 20.5,
+                    "core:HeatingOnOffState": "on",
+                    "core:CoolingOnOffState": "off",
+                    "io:PassAPCHeatingModeState": "internalScheduling",
+                    "io:PassAPCCoolingModeState": "stop",
+                    "io:PassAPCHeatingProfileState": "comfort",
+                    "io:PassAPCCoolingProfileState": "stop",
+                    "core:ComfortHeatingTargetTemperatureState": 20.5,
+                    "core:EcoHeatingTargetTemperatureState": 19.0,
+                }
+            ),
+        },
+        thermometer(9, "Zone", 20.1),
+    ]
+
+
+def coordinator(devices=None):
+    data = {device["deviceURL"]: device for device in devices or setup_devices()}
+    return SimpleNamespace(data=data, domain="cozytouch", last_update_success=True)
+
+
+def by_key(sensors):
+    return {sensor.unique_id.removeprefix("overkiz_"): sensor for sensor in sensors}
+
+
+# --- which tile a device sits under --------------------------------------
+
+
+def test_the_heat_pump_and_the_zone_are_the_two_tiles():
+    devices = coordinator().data
+
+    assert {od.owner(url, devices) for url in devices} == {
+        None,
+        f"{BASE}#1",
+        f"{BASE}#8",
+    }
+
+
+def test_the_sensor_after_a_zone_is_the_zones_and_the_rest_the_heat_pumps():
+    devices = coordinator().data
+
+    assert od.owner(f"{BASE}#9", devices) == f"{BASE}#8"
+    assert od.owner(f"{BASE}#3", devices) == f"{BASE}#1"
+    assert od.owner(f"{BASE}#4", devices) == f"{BASE}#1"
+    assert od.zone_sensor(f"{BASE}#8", devices)["deviceURL"] == f"{BASE}#9"
+
+
+def test_the_gateways_own_components_are_under_no_tile():
+    devices = coordinator().data
+
+    assert od.owner("internal://1234-5678-9012/pod/0", devices) is None
+
+
+# --- sensors --------------------------------------------------------------
+
+
+def test_every_state_that_reads_makes_a_sensor_and_no_other():
+    sensors = by_key(build_sensors(coordinator()))
+
+    assert sorted(sensors) == sorted(
+        [
+            f"{BASE}#1_io:PassAPCOperatingModeState",
+            f"{BASE}#1_core:ErrorCodeState",
+            f"{BASE}#3_core:TemperatureState",
+            f"{BASE}#4_core:ElectricEnergyConsumptionState",
+            f"{BASE}#6_core:ElectricEnergyConsumptionState",
+            f"{BASE}#7_core:ElectricEnergyConsumptionState",
+            f"{BASE}#8_core:TargetTemperatureState",
+            f"{BASE}#8_core:ComfortHeatingTargetTemperatureState",
+            f"{BASE}#8_core:EcoHeatingTargetTemperatureState",
+            f"{BASE}#8_io:PassAPCHeatingModeState",
+            f"{BASE}#8_io:PassAPCCoolingModeState",
+            f"{BASE}#8_io:PassAPCHeatingProfileState",
+            f"{BASE}#8_io:PassAPCCoolingProfileState",
+            f"{BASE}#9_core:TemperatureState",
+        ]
+    )
+
+
+def test_a_sensor_lands_on_its_tiles_device():
+    sensors = by_key(build_sensors(coordinator()))
+
+    def identifiers(key):
+        return sensors[key].device_info["identifiers"]
+
+    assert identifiers(f"{BASE}#4_core:ElectricEnergyConsumptionState") == {
+        ("cozytouch", f"{BASE}#1")
+    }
+    assert identifiers(f"{BASE}#9_core:TemperatureState") == {
+        ("cozytouch", f"{BASE}#8")
+    }
+
+
+def test_the_zone_is_reached_through_the_heat_pump_and_carries_its_model():
+    sensors = by_key(build_sensors(coordinator()))
+    info = sensors[f"{BASE}#8_core:TargetTemperatureState"].device_info
+
+    assert info["name"] == "Zone 1"
+    assert info["via_device"] == ("cozytouch", f"{BASE}#1")
+    assert info["model"] == "R000000000"
+    assert info["manufacturer"] == "Atlantic Group"
+
+
+def test_the_three_meters_are_named_apart_and_read_in_watt_hours():
+    sensors = by_key(build_sensors(coordinator()))
+
+    read = {
+        number: sensors[f"{BASE}#{number}_core:ElectricEnergyConsumptionState"]
+        for number in (4, 6, 7)
+    }
+
+    assert [read[n].translation_key for n in (4, 6, 7)] == [
+        "overkiz_energy_total",
+        "overkiz_energy_heating",
+        "overkiz_energy_cooling",
+    ]
+    assert read[4].native_value == 8000000
+    assert read[4].native_unit_of_measurement == "Wh"
+    assert read[4].state_class == "total_increasing"
+
+
+def test_a_meter_that_does_not_say_its_unit_makes_no_sensor():
+    devices = setup_devices()
+    devices[3]["attributes"] = []
+
+    assert f"{BASE}#4_core:ElectricEnergyConsumptionState" not in by_key(
+        build_sensors(coordinator(devices))
+    )
+
+
+def test_the_outside_temperature_is_named_and_the_zones_is_the_temperature():
+    sensors = by_key(build_sensors(coordinator()))
+
+    outside = sensors[f"{BASE}#3_core:TemperatureState"]
+    zone = sensors[f"{BASE}#9_core:TemperatureState"]
+
+    assert outside.translation_key == "overkiz_outside_temperature"
+    assert outside.native_value == 8.5
+    assert zone.translation_key is None
+    assert zone.native_value == 20.1
+
+
+def test_an_enumeration_offers_what_the_device_declares_in_snake_case():
+    sensors = by_key(build_sensors(coordinator()))
+    mode = sensors[f"{BASE}#8_io:PassAPCHeatingModeState"]
+
+    assert mode.options == [option(value) for value in ZONE_MODES]
+    assert mode.native_value == "internal_scheduling"
+
+
+def test_a_value_the_device_did_not_declare_reads_unknown():
+    devices = setup_devices()
+    devices[1]["states"][0]["value"] = "somethingNew"
+    sensors = by_key(build_sensors(coordinator(devices)))
+
+    assert sensors[f"{BASE}#1_io:PassAPCOperatingModeState"].native_value is None
+
+
+def test_a_device_the_server_reports_unavailable_is_unavailable():
+    devices = setup_devices()
+    devices[2]["available"] = False
+    sensors = by_key(build_sensors(coordinator(devices)))
+
+    assert not sensors[f"{BASE}#3_core:TemperatureState"].available
+    assert sensors[f"{BASE}#4_core:ElectricEnergyConsumptionState"].available
+
+
+def test_a_device_the_setup_stops_listing_is_unavailable():
+    fake = coordinator()
+    sensors = by_key(build_sensors(fake))
+    del fake.data[f"{BASE}#3"]
+
+    sensor = sensors[f"{BASE}#3_core:TemperatureState"]
+    assert not sensor.available
+    assert sensor.native_value is None
+
+
+PACKAGE = pathlib.Path(__file__).parent.parent / "custom_components" / "cozytouch"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [PACKAGE / "strings.json", *sorted((PACKAGE / "translations").glob("*.json"))],
+    ids=lambda path: path.stem,
+)
+def test_every_name_and_every_option_is_translated(path):
+    names = json.loads(path.read_text())["entity"]["sensor"]
+
+    for sensor in build_sensors(coordinator()):
+        key = sensor.translation_key
+        if key is None:
+            continue
+        assert "name" in names[key]
+        for value in getattr(sensor, "_attr_options", None) or []:
+            assert value in names[key]["state"]
+
+
+# --- the zone's climate ---------------------------------------------------
+
+
+def zone_climate(devices=None):
+    (climate,) = build_climates(coordinator(devices))
+    return climate
+
+
+def test_a_zone_is_one_climate_entity_named_after_its_device():
+    climate = zone_climate()
+
+    assert climate.unique_id == f"overkiz_{BASE}#8_climate"
+    assert climate.name is None
+    assert climate.device_info["identifiers"] == {("cozytouch", f"{BASE}#8")}
+
+
+def test_the_zone_reads_its_setpoint_and_the_sensor_after_it():
+    climate = zone_climate()
+
+    assert climate.target_temperature == 20.5
+    assert climate.current_temperature == 20.1
+
+
+@pytest.mark.parametrize(
+    ("heating", "cooling", "mode"),
+    [
+        ("on", "off", HVACMode.HEAT),
+        ("off", "on", HVACMode.COOL),
+        ("off", "off", HVACMode.OFF),
+    ],
+)
+def test_the_mode_is_the_zones_own_switches(heating, cooling, mode):
+    devices = setup_devices()
+    for row in devices[6]["states"]:
+        if row["name"] == "core:HeatingOnOffState":
+            row["value"] = heating
+        if row["name"] == "core:CoolingOnOffState":
+            row["value"] = cooling
+
+    assert zone_climate(devices).hvac_mode is mode
+
+
+def test_nothing_is_offered_but_the_mode_it_is_in():
+    climate = zone_climate()
+
+    assert climate.hvac_modes == [HVACMode.HEAT]
+    assert not climate.supported_features
+
+
+# --- the session ----------------------------------------------------------
+
+
+class FakeResponse:
+    def __init__(self, status, body=None):
+        self.status = status
+        self._body = body
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def json(self, content_type=None):
+        return self._body
+
+
+class FakeSession:
+    """Answers each route from a queue, the last answer repeating."""
+
+    def __init__(self, **answers):
+        self.answers = {route: list(queue) for route, queue in answers.items()}
+        self.requests = []
+
+    def _answer(self, method, url):
+        route = url.removeprefix(ENDPOINT + "/")
+        self.requests.append(f"{method} {route}")
+        queue = self.answers[route]
+        answer = queue.pop(0) if len(queue) > 1 else queue[0]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    def post(self, url, **kwargs):
+        return self._answer("POST", url)
+
+    def get(self, url, **kwargs):
+        return self._answer("GET", url)
+
+
+OK = FakeResponse(200, {})
+DENIED = FakeResponse(401, {"errorCode": "RESOURCE_ACCESS_DENIED", "error": "words"})
+
+
+def connection(session, jwts=None):
+    asked = []
+
+    async def fetch_jwt():
+        asked.append(True)
+        return "a.jwt" if jwts is None else jwts.pop(0)
+
+    return Connection(session, fetch_jwt), asked
+
+
+def listed():
+    return FakeResponse(200, setup_devices())
+
+
+def test_the_first_read_logs_in_and_the_next_does_not():
+    session = FakeSession(**{"login": [OK], "setup/devices": [listed()]})
+    link, asked = connection(session)
+
+    asyncio.run(link.devices())
+    read = asyncio.run(link.devices())
+
+    assert len(read) == 8
+    assert session.requests == ["POST login", "GET setup/devices", "GET setup/devices"]
+    assert len(asked) == 1
+
+
+def test_a_session_the_server_dropped_is_opened_again_once():
+    session = FakeSession(
+        **{"login": [OK], "setup/devices": [listed(), DENIED, listed()]}
+    )
+    link, asked = connection(session)
+
+    asyncio.run(link.devices())
+    asyncio.run(link.devices())
+
+    assert session.requests == [
+        "POST login",
+        "GET setup/devices",
+        "GET setup/devices",
+        "POST login",
+        "GET setup/devices",
+    ]
+    assert len(asked) == 2
+
+
+def test_a_refused_login_says_the_servers_code_and_not_its_sentence():
+    session = FakeSession(login=[DENIED])
+    link, _ = connection(session)
+
+    with pytest.raises(Refused, match=r"^RESOURCE_ACCESS_DENIED$"):
+        asyncio.run(link.devices())
+
+    assert session.requests == ["POST login"]
+
+
+def test_a_session_refused_twice_running_is_refused():
+    session = FakeSession(**{"login": [OK], "setup/devices": [DENIED]})
+    link, _ = connection(session)
+
+    with pytest.raises(Refused):
+        asyncio.run(link.devices())
+
+    assert session.requests.count("POST login") == 2
+
+
+def test_no_token_is_not_a_refusal():
+    session = FakeSession()
+    link, _ = connection(session, jwts=[None])
+
+    with pytest.raises(Unreachable):
+        asyncio.run(link.devices())
+
+    assert session.requests == []
+
+
+def test_a_network_failure_is_not_a_refusal():
+    session = FakeSession(login=[TimeoutError()])
+    link, _ = connection(session)
+
+    with pytest.raises(Unreachable):
+        asyncio.run(link.devices())
+
+
+def test_closing_logs_out_only_a_session_that_was_opened():
+    session = FakeSession(
+        **{"login": [OK], "setup/devices": [listed()], "logout": [OK]}
+    )
+    link, _ = connection(session)
+
+    asyncio.run(link.close())
+    assert session.requests == []
+
+    asyncio.run(link.devices())
+    asyncio.run(link.close())
+    asyncio.run(link.close())
+    assert session.requests == ["POST login", "GET setup/devices", "POST logout"]
+
+
+# --- the beat -------------------------------------------------------------
+
+
+def beat(link):
+    """A coordinator without Home Assistant under it : only the read is run."""
+    made = OverkizCoordinator.__new__(OverkizCoordinator)
+    made._connection = link
+    made.update_interval = BEAT
+    return made
+
+
+def test_a_read_is_keyed_by_device_url():
+    session = FakeSession(**{"login": [OK], "setup/devices": [listed()]})
+    link, _ = connection(session)
+
+    data = asyncio.run(beat(link)._async_update_data())
+
+    assert f"{BASE}#8" in data
+    assert len(data) == 8
+
+
+def test_a_refused_session_stops_the_beat():
+    session = FakeSession(login=[DENIED])
+    link, _ = connection(session)
+    made = beat(link)
+
+    with pytest.raises(UpdateFailed):
+        asyncio.run(made._async_update_data())
+
+    assert made.update_interval is None
+
+
+def test_a_server_that_does_not_answer_is_asked_again():
+    session = FakeSession(login=[TimeoutError()])
+    link, _ = connection(session)
+    made = beat(link)
+
+    with pytest.raises(UpdateFailed):
+        asyncio.run(made._async_update_data())
+
+    assert made.update_interval == BEAT

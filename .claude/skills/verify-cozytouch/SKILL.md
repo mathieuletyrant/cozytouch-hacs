@@ -223,9 +223,11 @@ what a capture showed : 102020 reaches every room, a gateway's 152 and 222
 are mirrored onto its rooms as 100261 and 100260, and a general stop sets
 every room to 7 = 0, 181 = 0, 166 = 1. The consumption endpoint serves the
 dump's `consumptions`, moved so the latest day is today. Its Overkiz side
-answers a login, one made-up setup (a heat pump and a zone, whatever the
-dump) and a logout, which a dump of a PassAPC account reads ; `R journal`
-lists the four requests. Anything else -- a
+answers a login, one made-up setup (a heat pump, its sensors and a zone,
+whatever the dump) and a logout, which a dump of a PassAPC account reads ;
+the same devices show as entities (`climate.zone_1`, `sensor.heat_pump_*`)
+on a PassAPC account or one listing no device. `R journal` lists the
+requests. Anything else -- a
 programmed absence starting on its own, a 403 on a mirror write, a 429, a
 refused login -- does not happen here : a screenshot proves how the
 integration reads the API, never how Atlantic answers.

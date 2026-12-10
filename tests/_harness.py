@@ -40,6 +40,7 @@ def entry_over(hub, deviceId=1001):
             # them ; tests/test_consumption.py covers the ones that do.
             account=SimpleNamespace(consumptions=None, setup={}),
             coordinator=None,
+            overkiz=None,
         ),
         subentries={
             SUBENTRY_ID: SimpleNamespace(data={"deviceId": deviceId}, title="Salon")

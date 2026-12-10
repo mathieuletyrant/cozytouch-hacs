@@ -116,14 +116,62 @@ def as_of_today(answer: list, now: float) -> list:
 
 
 # What the Overkiz server answers for the account, whatever the dump : a
-# gateway component and a heat pump with one zone, made up in the shape
-# #229's reporter attached.
+# gateway component and a heat pump with one zone, made up in the shape the
+# first tester's account answered (docs/decisions.md).
 OVERKIZ_COOKIE = "JSESSIONID"
+OVERKIZ_BASE = "io://0000-0000-0001/1"
+ZONE_MODES = ["absence", "auto", "comfort", "eco", "internalScheduling", "stop"]
+ZONE_PROFILES = ["absence", "comfort", "derogation", "eco", "stop"]
+
+
+def _states(values: dict) -> list[dict]:
+    return [{"name": name, "value": value} for name, value in values.items()]
+
+
+def _declared(values: dict) -> dict:
+    return {
+        "commands": [],
+        "states": [
+            {"type": "DiscreteState", "qualifiedName": name, "values": options}
+            for name, options in values.items()
+        ],
+    }
+
+
+def _meter(part: int, kind: str, value: int) -> dict:
+    return {
+        "deviceURL": f"{OVERKIZ_BASE}#{part}",
+        "label": f"{kind} meter",
+        "controllableName": f"io:{kind}ElectricalEnergyConsumptionSensor",
+        "widget": "CumulativeElectricPowerConsumptionSensor",
+        "uiClass": "ElectricitySensor",
+        "available": True,
+        "definition": {"commands": [], "states": []},
+        "states": _states({"core:ElectricEnergyConsumptionState": value}),
+        "attributes": _states({"core:MeasuredValueType": "core:ElectricalEnergyInWh"}),
+    }
+
+
+def _thermometer(part: int, name: str, value: float) -> dict:
+    return {
+        "deviceURL": f"{OVERKIZ_BASE}#{part}",
+        "label": name,
+        "controllableName": f"io:AtlanticPassAPC{name}TemperatureSensor",
+        "widget": "TemperatureSensor",
+        "uiClass": "TemperatureSensor",
+        "available": True,
+        "definition": {"commands": [], "states": []},
+        "states": _states({"core:TemperatureState": value}),
+        "attributes": [],
+    }
+
+
 OVERKIZ_SETUP = {
     "gateways": [{"gatewayId": "0000-0000-0001", "type": 105, "alive": True}],
     "devices": [
         {
             "deviceURL": "internal://0000-0000-0001/pod/0",
+            "label": "Box",
             "controllableName": "internal:PodV3Component",
             "widget": "Pod",
             "uiClass": "Pod",
@@ -131,36 +179,73 @@ OVERKIZ_SETUP = {
             "states": [{"name": "core:NameState", "type": 3, "value": "Box"}],
         },
         {
-            "deviceURL": "io://0000-0000-0001/1#1",
+            "deviceURL": f"{OVERKIZ_BASE}#1",
+            "label": "Heat pump",
             "controllableName": "io:AtlanticPassAPCHeatPumpMainComponent",
             "widget": "AtlanticPassAPCHeatPump",
             "uiClass": "HeatingSystem",
             "available": True,
             "definition": {
                 "commands": [{"commandName": "setPassAPCOperatingMode", "nparams": 1}],
-                "states": [
+                "states": _declared(
                     {
-                        "type": "DiscreteState",
-                        "qualifiedName": "io:PassAPCOperatingModeState",
-                        "values": ["heating", "stop"],
+                        "io:PassAPCOperatingModeState": [
+                            "cooling",
+                            "drying",
+                            "heating",
+                            "stop",
+                        ]
                     }
-                ],
+                )["states"],
             },
-            "states": [
-                {"name": "io:PassAPCOperatingModeState", "type": 3, "value": "heating"}
-            ],
+            "states": _states(
+                {
+                    "io:PassAPCOperatingModeState": "heating",
+                    "core:ProductModelNameState": "R000000000",
+                    "core:ErrorCodeState": 0,
+                }
+            ),
+            "attributes": _states(
+                {"core:Manufacturer": "Atlantic Group", "core:FirmwareRevision": "C0"}
+            ),
         },
+        _thermometer(3, "Outside", 8.5),
+        _meter(4, "Total", 8000000),
+        _meter(6, "HeatingRelated", 6000000),
+        _meter(7, "CoolingRelated", 2000000),
         {
-            "deviceURL": "io://0000-0000-0001/1#8",
+            "deviceURL": f"{OVERKIZ_BASE}#8",
+            "label": "Zone 1",
             "controllableName": "io:AtlanticPassAPCHeatingAndCoolingZoneComponent",
             "widget": "AtlanticPassAPCHeatingAndCoolingZone",
             "uiClass": "HeatingSystem",
             "available": True,
-            "definition": {"commands": [], "states": []},
-            "states": [
-                {"name": "core:TargetTemperatureState", "type": 2, "value": 20.5}
-            ],
+            "definition": _declared(
+                {
+                    "io:PassAPCHeatingModeState": ZONE_MODES,
+                    "io:PassAPCCoolingModeState": ZONE_MODES,
+                    "io:PassAPCHeatingProfileState": ZONE_PROFILES,
+                    "io:PassAPCCoolingProfileState": ZONE_PROFILES,
+                }
+            ),
+            "states": _states(
+                {
+                    "core:TargetTemperatureState": 20.5,
+                    "core:HeatingOnOffState": "on",
+                    "core:CoolingOnOffState": "off",
+                    "io:PassAPCHeatingModeState": "internalScheduling",
+                    "io:PassAPCCoolingModeState": "stop",
+                    "io:PassAPCHeatingProfileState": "comfort",
+                    "io:PassAPCCoolingProfileState": "stop",
+                    "core:ComfortHeatingTargetTemperatureState": 20.5,
+                    "core:EcoHeatingTargetTemperatureState": 19.0,
+                    "core:ComfortCoolingTargetTemperatureState": 24.0,
+                    "core:EcoCoolingTargetTemperatureState": 26.0,
+                }
+            ),
+            "attributes": [],
         },
+        _thermometer(9, "Zone", 20.1),
     ],
 }
 
@@ -282,6 +367,15 @@ class FakeAtlantic:
         self.log.append("overkiz setup")
         return web.json_response(OVERKIZ_SETUP)
 
+    async def overkiz_devices(self, request: web.Request) -> web.Response:
+        if request.cookies.get(OVERKIZ_COOKIE) != "fake":
+            self.log.append("overkiz devices refused, no session")
+            return web.json_response(
+                {"errorCode": "RESOURCE_ACCESS_DENIED"}, status=401
+            )
+        self.log.append("overkiz devices")
+        return web.json_response(OVERKIZ_SETUP["devices"])
+
     async def overkiz_logout(self, request: web.Request) -> web.Response:
         self.log.append("overkiz logout")
         return web.json_response({})
@@ -310,6 +404,7 @@ def application(setup: dict, consumptions=(200, [])) -> web.Application:
             web.get("/magellan/accounts/jwt", fake.overkiz_jwt),
             web.post("/overkiz/login", fake.overkiz_login),
             web.get("/overkiz/setup", fake.overkiz_setup),
+            web.get("/overkiz/setup/devices", fake.overkiz_devices),
             web.post("/overkiz/logout", fake.overkiz_logout),
             web.get("/fake/journal", fake.journal),
         ]

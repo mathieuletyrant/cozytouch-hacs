@@ -24,7 +24,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .capability_table import CAPABILITIES
 from .const import COZYTOUCH_ATLANTIC_API, COZYTOUCH_CLIENT_ID
-from .model import CozytouchDeviceType, get_device_model_infos
+from .model import CozytouchDeviceType, driven_over_overkiz, get_device_model_infos
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -532,11 +532,20 @@ class CozytouchAccount:
 
         return body if isinstance(body, list) else None
 
+    def may_be_on_overkiz(self) -> bool:
+        """Whether Atlantic's Overkiz server is worth asking about this account.
+
+        Where the setup view lists a device the app drives over Overkiz, or
+        no device at all. See docs/decisions.md.
+        """
+        return not self.devices or any(
+            driven_over_overkiz(device.get("productId")) for device in self.devices
+        )
+
     async def fetch_overkiz_jwt(self) -> str | None:
         """The token Atlantic mints for its Overkiz server, or None.
 
-        Asked for only when a diagnostics dump is taken. See
-        docs/decisions.md.
+        Asked for at each Overkiz login. See docs/decisions.md.
         """
         if self.backoff_remaining:
             return None

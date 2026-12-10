@@ -23,6 +23,7 @@ from .hub import (
     device_fields,
 )
 from .move import async_watch_move
+from .overkiz.coordinator import OverkizCoordinator
 from .services import async_register_services
 
 PLATFORMS: list[Platform] = [
@@ -208,6 +209,27 @@ async def _async_entry_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
 
 
+async def _async_overkiz(
+    hass: HomeAssistant, entry: CozytouchConfigEntry, account: CozytouchAccount
+) -> OverkizCoordinator | None:
+    """The account's Overkiz side, None where that server has nothing for it.
+
+    Asked once per setup, and dropped on a first read that fails rather than
+    failing the entry. See docs/decisions.md.
+    """
+    if not account.may_be_on_overkiz():
+        return None
+
+    overkiz = OverkizCoordinator(hass, entry, DOMAIN, account.fetch_overkiz_jwt)
+    await overkiz.async_refresh()
+    if not overkiz.last_update_success:
+        await overkiz.async_close()
+        return None
+
+    entry.async_on_unload(overkiz.async_close)
+    return overkiz
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) -> bool:
     """Set up Atlantic Cozytouch from a config entry."""
     account = CozytouchAccount(hass, entry.data["username"], entry.data["password"])
@@ -242,6 +264,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     # already read the capabilities, so a failing poll must not fail a setup
     # that has what it needs. See docs/decisions.md.
     await coordinator.async_refresh()
+
+    entry.runtime_data.overkiz = await _async_overkiz(hass, entry, account)
 
     # Before the platforms, not as a side effect of their first entity. See
     # docs/decisions.md.

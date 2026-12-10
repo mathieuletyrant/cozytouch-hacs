@@ -79,6 +79,10 @@ class CozytouchRuntimeData:
     account: CozytouchAccount
     hubs: dict[str, Hub]
     coordinator: AccountCoordinator
+    # An `overkiz.coordinator.OverkizCoordinator`, None where that server has
+    # nothing for the account. Not typed : the two halves do not import each
+    # other.
+    overkiz: Any = None
 
 # The firmware version, which the device registry wants as a string on the
 # device rather than as an entity somewhere in the list.
