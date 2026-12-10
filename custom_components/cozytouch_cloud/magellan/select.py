@@ -18,6 +18,7 @@ from .hub import (
 )
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
+from .tariff_entities import tariff_plans
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -62,6 +63,10 @@ async def async_setup_entry(
             CapabilityType.SYSTEM_SERVICE: CozytouchSystemServiceSelect,
         },
     )
+
+    # The setup's, not a device's, so under no subentry.
+    if entities := tariff_plans(config_entry):
+        async_add_entities(entities, False)
 
 
 class CozytouchSelect(SelectEntity, CozytouchSensor):

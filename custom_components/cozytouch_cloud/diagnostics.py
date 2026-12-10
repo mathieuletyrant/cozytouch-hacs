@@ -12,7 +12,7 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from .magellan.account import CozytouchAccount, device_urls
-from .magellan.hub import CozytouchConfigEntry
+from .magellan.hub import CozytouchConfigEntry, describe_account
 from .overkiz.dump import Addresses, async_setup_dump, describe_writes
 
 # The catalogue's own encoding of what a value is. Numbers in the payload,
@@ -163,9 +163,8 @@ async def async_get_config_entry_diagnostics(
     # error: the dump is still the dump. See docs/decisions.md.
     catalogue = await runtime.account.fetch_capability_catalogue()
 
-    # Any hub describes the whole account : what the dump flags as set up
-    # here comes from the entry's subentries, not from the hub's own device.
-    hub = next(iter(runtime.hubs.values()), None)
+    # Read for the dump alone, as the catalogue is. See docs/decisions.md.
+    tariffs = await runtime.account.fetch_tariffs()
 
     # The setup first : its devices are numbered in its own order, and the
     # series below then point at them by the same numbers.
@@ -204,6 +203,9 @@ async def async_get_config_entry_diagnostics(
                 "status": runtime.account.consumptions_status,
                 "answer": runtime.account.consumptions,
             },
+            "tariffs": tariffs,
+            # What was sent to change them, and Atlantic's answers.
+            "tariffWrites": list(runtime.account.tariff_writes),
             "overkiz": series_urls(runtime.account, addresses),
             "overkizSetup": overkiz,
             # What was sent there and how it ended. See docs/decisions.md.
@@ -211,7 +213,7 @@ async def async_get_config_entry_diagnostics(
                 runtime.overkiz.writes if runtime.overkiz else [], addresses
             ),
             **_with_what_atlantic_says(
-                hub.get_diagnostics() if hub is not None else {}, catalogue
+                describe_account(runtime.account, entry), catalogue
             ),
         },
         TO_REDACT,

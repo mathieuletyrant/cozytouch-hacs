@@ -2612,6 +2612,12 @@ to find hardware that is ; listing them put two capability ids that resolve to
 nothing — one of them declined on purpose — in front of whoever reads it, which
 reads exactly like work to do.
 
+An entry with no hub at all -- an account driven over Overkiz alone, whose
+first dump (2000.1.1b262, 2026-12-10) came without `setup`, `zones` or
+`devices` -- is described the same way : `describe_account` asks
+`Hub.get_diagnostics` on the account's behalf, and the dump no longer looks
+for a hub to ask.
+
 ### The gateway link, and `via_device_id`
 
 The API declares the topology itself : every room unit and thermal zone carries
@@ -5797,6 +5803,78 @@ cloud in
 `scripts/test_ha` serves a dump's `consumptions` back, moved so its latest day
 is today ; `scripts/test_ha/water_heater.json` is a synthetic dump built from
 the fork's documented capability values and its fixture, and says so.
+
+### The setup's tariffs are read and written (issue #262)
+
+The Cozytouch app holds an energy price per setup, which is what turns a
+consumption period into its `cost`. The routes are read from the Android
+app (3.35.0, 2026-12-10) : `TariffService`, on the same base as the
+consumption service, so under `/magellan` :
+
+| Call | Method and path |
+| ---- | --------------- |
+| list | `GET /magellan/tariffs/?setupId=<setupId>` |
+| defaults | `GET /magellan/tariffs/default` |
+| create | `POST /magellan/tariffs`, a list of tariffs, answering a list of ids |
+| enable | `PUT /magellan/tariffs/<setupId>/enable?tariffids=<ids joined by ;>` |
+
+The first real answer is a dump of 2000.1.1b262, a heat pump's account on
+Overkiz, on peak and off-peak hours after a base price (2026-12-10). Both
+reads answer 200 to an ordinary account token. What it settles :
+
+- `mode` is 0 base, 1 peak, 2 off-peak, the numbers a consumption period
+  carries in its own `mode` ; `consumptionType` 1 is electricity. The
+  defaults also list types 2 and 3, one base price each, unidentified.
+- The list keeps every tariff the setup had, `active` marking those in
+  force : the old base tariff is there, inactive, beside the active peak
+  and off-peak pair. So a create adds, and enabling is what replaces.
+- `energyPrice` is per kWh in the setup's currency : each period's `cost`
+  is its quantity times the price of its mode (0.267 a kWh, 3 kWh, 0.801).
+- A tariff has one line, the line one schedule with `day` 7, and a slot is
+  a `startTime` alone, seconds since midnight as text. Peak and off-peak
+  hours are the two tariffs' starts interleaved : off-peak from "3840" and
+  "45240", peak from "0", "27240" and "50640". A base tariff reads one
+  slot at "0".
+
+How the app writes, read from its use cases : saving a base price posts
+one tariff `{setupId, consumptionType, mode, energyTariffLines}` in a
+list, then enables the ids answered, on the setup's id. Saving peak and
+off-peak posts both in one list, off-peak first, and enables both. A line
+is `{energyPrice, energyTariffSchedules}`.
+
+What the integration does with it, for a setup the consumption endpoint
+answers and no other, since the price feeds nothing else :
+
+- reads the list with the first poll, then hourly and after a write ;
+- on the installation's device, a number per price (base always ; peak
+  and off-peak where the setup has such tariffs) and a select for the
+  plan ;
+- a price is written as the app does : the plan posted whole, the other
+  half's price and both sets of hours copied from the current tariffs,
+  then enabled. A price of the plan not in force is refused, since a
+  create is followed by its enable and would change the plan ;
+- the plan is changed by enabling the current tariffs of the other one,
+  no create ; refused where the setup never had them. What the app's own
+  plan switch sends was not read.
+- The hours are not editable, and a setup with no peak and off-peak
+  tariff cannot get one from here : the app sets the hours.
+
+A base tariff created where none exists is posted with one slot at "0",
+the shape the server holds ; what the app posts there was not read. The
+dump carries both reads under `tariffs` and the last writes under
+`tariffWrites`, each with what was posted and the two statuses.
+
+Written on a real account, the same tester's, on 2000.1.2b262
+(2026-12-10) : six peak and off-peak prices, each create answering 201
+with two ids and each enable 204, the list then reading the new prices ;
+and the plan switched to base and back, 204 both times. The pairs a new
+one replaced are gone from the list, which holds the old base tariff and
+the last pair only, so a setup does not pile them up. A base price set
+while on peak and off-peak was refused before anything was sent, as
+meant, and read as an error of ours. So the prices of the plan not in
+force are unavailable, which closes their input (maintainer, 2026-12-10) ;
+the refusal stays behind it, worded in the user's language.
+How capabilities 107451, 107452, 107453 and 207451 relate is still open.
 
 ### Left alone
 

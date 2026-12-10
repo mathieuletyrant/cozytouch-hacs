@@ -104,6 +104,13 @@ SETUP = {
 }
 
 
+@pytest.fixture(autouse=True)
+def without_the_account_section(monkeypatch):
+    """The stand-in accounts here carry only what their own section reads."""
+    monkeypatch.setattr(diagnostics, "describe_account", lambda account, entry: {})
+
+
+
 class FakeResponse:
     """One answer : a status and a JSON body."""
 
@@ -295,6 +302,8 @@ def make_entry(devices, jwt="a-jwt"):
         consumptions_status=200,
         consumption_declared=lambda: None,
         fetch_capability_catalogue=lambda: asyncio.sleep(0, {}),
+        fetch_tariffs=lambda: asyncio.sleep(0, {"setup": None, "defaults": None}),
+        tariff_writes=[],
         fetch_overkiz_jwt=fetch_overkiz_jwt,
         devices=devices,
     )
