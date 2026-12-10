@@ -71,6 +71,10 @@ camelCase locals mirror the field names the Atlantic API itself uses, and
 `PLR2004` is not enabled because the numeric capability ids *are* the domain.
 Do not "fix" code to satisfy a rule the config deliberately drops.
 
+Two tidy-import rules keep `overkiz/` from importing the Magellan half
+(no `from ..`, no absolute `custom_components.cozytouch`) ; which Magellan
+files may import `overkiz/` is `OVERKIZ_CALLERS` in `tests/test_repo_rules.py`.
+
 Types are checked by pyright, but only on the typed core — `infos.py`,
 `model.py`, `capability.py`, `capability_table.py` — as `pyproject.toml` scopes it ; CI runs it in
 the pinned test venv (`.venv/bin/pyright`), and the scope's reasons are in

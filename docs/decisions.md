@@ -3774,6 +3774,19 @@ follows separates what the dump also shows from what it does not.
   `core:ElectricalPowerInkW` : rated powers in kW (the heat pump and its
   backup stages, most likely), not a sign that it runs.
 
+**The lint seals the Overkiz half.** `overkiz/` imports nothing of the
+Magellan half, and a test held that alone (`tests/test_repo_rules.py`,
+both directions). Two ruff rules now say it at the line, before a test
+runs. `TID252` with `ban-relative-imports = "parents"` refuses `from ..`
+anywhere, and only `overkiz/` has a parent to reach. `TID251` bans the
+package's absolute name inside `custom_components/`, the other way around
+a relative import ; tests and scripts are excused, that name being how
+they reach the package. Ruff resolves no relative import, so it cannot see
+`from .overkiz import` in a Magellan module : which files may reach in
+stays the test's to say (`OVERKIZ_CALLERS`). `TID252`'s own message advises
+an absolute import, which the other rule refuses ; the answer in `overkiz/`
+is neither.
+
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
 main component's controllable name or widget, the app's own test. Read in
