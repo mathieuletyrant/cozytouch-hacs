@@ -19,13 +19,15 @@ What the app does (Android 3.35.0, read, not captured) : it sends the whole week
 
 ## Commands not sent yet
 
-- [ ] `setActiveHeatingTimeProgram` / `setActiveCoolingTimeProgram` (zone) : the app never sends them. Expose only if somebody needs to switch programs.
-- [ ] `setHeatingCoolingAutoSwitch` (main component) : the app's AUTO mode ; not seen on the two dumps we have.
-- [ ] Zone-control products (`…ZoneControl…`) : the app uses other commands there (`setHeatingTargetTemperature`, `setCoolingTargetTemperature`, mode `manu`, a 30 s refresh delay). No dump yet.
-- [ ] `setAbsenceMode` and `numberOfDaysScheduling` absences : only dated absences are written.
+- [x] `setActiveHeatingTimeProgram` / `setActiveCoolingTimeProgram` (zone) : a select per side, off by default (a781140). The app never sends them, so the parameter is a guess.
+- [x] `setHeatingCoolingAutoSwitch` (main component) : the app's AUTO mode, on a zone control only (a781140). No dump of one yet.
+- [x] Zone-control products (`…ZoneControl…`) : the app's sequences are in (`manu`, `set{Heating,Cooling}TargetTemperature`, refreshes on the main component 30 s later ; a781140).
+- [ ] A dump of a zone control : none seen, so none of the above is checked against a real one.
+- [x] `setAbsenceMode` and `numberOfDaysScheduling` absences : the app's heat pump has neither ; it sends the two dates or nothing. Nothing to add.
 
 ## Reading gaps
 
+- [ ] A state saying the heat pump is running (asked by the first tester) : the Alfea's dump holds none. Two dumps, one running and one idle, would tell what `core:HeatingPowerConsumptionState` and its `Extra` siblings are.
 - [ ] An entity showing a programmed or running absence : `core:AbsenceStartDateTimeState` / `core:AbsenceEndDateTimeState` have only been seen empty.
 - [ ] `io:DerogationRemainingTimeState` : unit unknown, so the override's remaining time is not shown.
 - [x] Failed executions : read from `history/executions` (ee7567c), and the dump keeps the last thirty changes with how they ended (ee2c4ab).
