@@ -2612,6 +2612,12 @@ to find hardware that is ; listing them put two capability ids that resolve to
 nothing — one of them declined on purpose — in front of whoever reads it, which
 reads exactly like work to do.
 
+An entry with no hub at all -- an account driven over Overkiz alone, whose
+first dump (2000.1.1b262, 2026-12-10) came without `setup`, `zones` or
+`devices` -- is described the same way : `describe_account` asks
+`Hub.get_diagnostics` on the account's behalf, and the dump no longer looks
+for a hub to ask.
+
 ### The gateway link, and `via_device_id`
 
 The API declares the topology itself : every room unit and thermal zone carries

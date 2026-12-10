@@ -74,12 +74,13 @@ def test_a_device_the_setup_view_does_not_list_says_so():
     }
 
 
-def test_the_dump_keeps_the_stand_in_and_redacts_the_series():
+def test_the_dump_keeps_the_stand_in_and_redacts_the_series(monkeypatch):
     """`deviceUrl` stays redacted where the answer carries it ; the mark sits
     under a key of its own, so the redaction leaves its stand-in alone. No
     device here is one the app drives over Overkiz, so that server is not
     asked.
     """
+    monkeypatch.setattr(diagnostics, "describe_account", lambda account, entry: {})
     account = SimpleNamespace(
         online=True,
         write_refusals=[],

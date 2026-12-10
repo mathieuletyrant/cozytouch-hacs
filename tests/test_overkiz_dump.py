@@ -104,6 +104,13 @@ SETUP = {
 }
 
 
+@pytest.fixture(autouse=True)
+def without_the_account_section(monkeypatch):
+    """The stand-in accounts here carry only what their own section reads."""
+    monkeypatch.setattr(diagnostics, "describe_account", lambda account, entry: {})
+
+
+
 class FakeResponse:
     """One answer : a status and a JSON body."""
 
