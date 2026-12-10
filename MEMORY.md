@@ -108,8 +108,8 @@ overturn one, edit the line here in the same pull request.
   the 2026-12-03 refusal) : a dump of a PassAPC account carries the Overkiz
   setup, and its Overkiz devices show as entities : a device per
   `HeatingSystem` (heat pump, zone), sensors by state name, `setup/devices` read once
-  a session and daily, then `events/{id}/fetch` at the entry's poll
-  interval, 5 min at most (a read a
+  a session and daily, then `events/{id}/fetch` every 60 s, as the
+  Magellan poll ; the interval is no option any more (a read a
   minute left the tester unavailable after ten, twice ; cause unproven). An account can list no
   Magellan device at all (Alfea Extensa behind a Cozytouch V2) : it is
   added without one. A PassAPC device added on the Magellan side is removed

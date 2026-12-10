@@ -66,11 +66,7 @@
             "init": {
                 "data": {
                     "create_unknown": "Creare entità per le capacità sconosciute",
-                    "dump_json": "Generare un file JSON con i dati ricevuti",
-                    "poll_interval": "Secondi tra un aggiornamento e l'altro"
-                },
-                "data_description": {
-                    "poll_interval": "Una sola richiesta aggiorna tutti i dispositivi dell'account, quindi il costo non aumenta aggiungendo altri dispositivi."
+                    "dump_json": "Generare un file JSON con i dati ricevuti"
                 }
             }
         }

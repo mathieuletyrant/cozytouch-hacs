@@ -22,7 +22,6 @@ from .magellan.hub import (
     CozytouchRuntimeData,
     Hub,
     device_fields,
-    poll_interval,
 )
 from .magellan.model import driven_over_overkiz
 from .move import async_watch_move
@@ -225,9 +224,7 @@ async def _async_overkiz(
     if not account.may_be_on_overkiz():
         return None
 
-    overkiz = OverkizCoordinator(
-        hass, entry, DOMAIN, account.fetch_overkiz_jwt, poll_interval(entry, None)
-    )
+    overkiz = OverkizCoordinator(hass, entry, DOMAIN, account.fetch_overkiz_jwt)
     await overkiz.async_refresh()
     if not overkiz.last_update_success:
         await overkiz.async_close()

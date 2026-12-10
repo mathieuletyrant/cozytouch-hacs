@@ -35,9 +35,7 @@ from custom_components.cozytouch.magellan.account import (
     CozytouchRateLimited,
 )
 from custom_components.cozytouch.magellan.hub import (
-    DEFAULT_POLL_INTERVAL,
-    MAX_POLL_INTERVAL,
-    MIN_POLL_INTERVAL,
+    POLL_INTERVAL,
     AccountCoordinator,
     Hub,
     poll_interval,
@@ -770,47 +768,8 @@ def test_a_consumption_429_backs_the_whole_account_off(monkeypatch):
 # --- the interval ---------------------------------------------------------
 
 
-def entry(options=None, data=None):
-    return SimpleNamespace(options=options or {}, data=data or {})
-
-
-def test_the_default_is_the_one_the_account_gets():
-    assert poll_interval(entry(), None).total_seconds() == DEFAULT_POLL_INTERVAL
-
-
-def test_the_option_wins_over_the_default():
-    assert poll_interval(entry({"poll_interval": 45}), None).total_seconds() == 45
-
-
-def test_an_interval_below_the_floor_is_raised_to_it():
-    """Below the floor the requests stop buying anything.
-
-    Atlantic's cloud learns from the hardware on its own schedule, and no
-    amount of asking makes a radiator report sooner.
-    """
-    assert (
-        poll_interval(entry({"poll_interval": 1}), None).total_seconds()
-        == MIN_POLL_INTERVAL
-    )
-
-
-def test_an_interval_above_the_ceiling_is_lowered_to_it():
-    assert (
-        poll_interval(entry({"poll_interval": 99999}), None).total_seconds()
-        == MAX_POLL_INTERVAL
-    )
-
-
-def test_a_junk_interval_falls_back_rather_than_throwing():
-    """The number selector returns a float, an edited .storage returns anything.
-
-    Neither may take the account down at setup.
-    """
-    assert poll_interval(entry({"poll_interval": 30.0}), None).total_seconds() == 30
-    assert (
-        poll_interval(entry({"poll_interval": "soon"}), None).total_seconds()
-        == DEFAULT_POLL_INTERVAL
-    )
+def test_the_account_is_asked_once_a_minute():
+    assert poll_interval(None).total_seconds() == POLL_INTERVAL == 60
 
 
 def test_the_declared_rate_limit_is_a_ceiling():
@@ -820,16 +779,17 @@ def test_the_declared_rate_limit_is_a_ceiling():
     per-minute is already disproved, and a ceiling wants the strictest of what
     remains.
 
-    At the 30 the one captured account declares, it permits everything down to
-    the floor and never bites. At 1, it does.
+    At the 30 the one captured account declares, it never bites. Under one a
+    minute it would, which no account has shown.
     """
-    assert poll_interval(entry({"poll_interval": 15}), 30).total_seconds() == 15
-    assert poll_interval(entry({"poll_interval": 15}), 1).total_seconds() == 61
+    assert poll_interval(30).total_seconds() == 60
+    assert poll_interval(1).total_seconds() == 60
+    assert poll_interval(0.5).total_seconds() == 121
 
 
 def test_a_rate_limit_that_says_nothing_useful_is_ignored():
-    assert poll_interval(entry({"poll_interval": 20}), None).total_seconds() == 20
-    assert poll_interval(entry({"poll_interval": 20}), 0).total_seconds() == 20
+    assert poll_interval(0).total_seconds() == 60
+    assert poll_interval(-3).total_seconds() == 60
 
 
 def test_the_account_reads_its_own_declared_limit(monkeypatch):

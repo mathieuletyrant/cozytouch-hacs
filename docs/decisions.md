@@ -2228,7 +2228,7 @@ Hours and minutes called `async_request_refresh()` after a write; the two
 temperature entities did not. Nothing distinguishes them -- the same
 capability write, the same cloud, the same wait -- so a setpoint typed into a
 temperature box sat unreflected until the next account poll, up to
-`DEFAULT_POLL_INTERVAL` later, while a duration updated at once. It reads as
+`POLL_INTERVAL` later, while a duration updated at once. It reads as
 an omission rather than a decision, and the base class now refreshes for all
 four.
 
@@ -2393,17 +2393,13 @@ this measured the cloud agreeing, not the hardware confirming.
 The account's own `rateLimit` reads 30 on the one account ever captured. It is
 used as a ceiling in `poll_interval` and was never the source of a number here.
 
-The floor of 15 s is where the requests stop buying anything. Atlantic's cloud
-learns from the hardware on its own schedule, and no amount of asking makes a
-radiator report sooner.
-
 ### `rateLimit` is read as requests per minute, as a ceiling only
 
 Nobody knows what that field counts — `docs/api-surface.md` says so plainly —
 but of the readings a working 60-second-per-device poll does not already
 disprove, it is the strictest, and a ceiling wants the strictest. On the one
-account ever captured it is 30, which permits everything down to the floor and
-so never bites ; on an account that declares 1, it does.
+account ever captured it is 30, so it never bites ; it would on an account
+that declares less than one a minute.
 
 ### One coordinator on a beat, and one per device pushed to from it
 
@@ -3724,19 +3720,14 @@ That the limit is what cut the tester off is a hypothesis : no log line and
 no dump was taken while it was down. The event
 feed is checked against the fake and by tests, on no hardware.
 
-**The feed's beat is the entry's own interval** (2026-12-10, the
-maintainer's call). The README promises one poll per account at the
-interval *Configure* sets, 60 s unless changed, and the Overkiz half beat
-at a fixed 30 s whatever the option said. The root now hands the
-coordinator `poll_interval(entry, None)` -- no `rateLimit`, which is
-Magellan's -- and the option paces both halves. One thing is not the
-option's to decide : a listener nobody fetches from is forgotten by the
-server, ten minutes on by pyoverkiz's reading of other Overkiz servers,
-and `Connection.events` registers a new one without knowing what the old
-one never said. So the beat stops at five minutes (`LONGEST_BEAT`) where
-the option allows ten. Neither figure was measured on Atlantic's server ;
-the tester's half hour without a drop (2000.1.5b260) was at 30 s, and 60 s
-has run on no hardware.
+**The feed beats once a minute, as the Magellan poll does** (2026-12-10,
+the maintainer's call). The README promises one poll per account, and the
+two halves kept different beats : 60 s by an option on one side, a fixed
+30 s on the other. The option went (*The poll interval is not an option*)
+and both are 60 s. The tester's half hour without a drop (2000.1.5b260) was
+at 30 s ; 60 s has run on no hardware. A listener nobody fetches from is
+forgotten by the server, ten minutes on by pyoverkiz's reading of other
+Overkiz servers, which a minute stays well inside.
 
 **The override's time left and the absence's dates**, read in Android
 3.35.0 on 2026-12-10. `io:DerogationRemainingTimeState` is minutes : the
@@ -3982,13 +3973,24 @@ It used to be a whole dict — credentials included — serialised with `str()` 
 read back with `ast.literal_eval`, which put the account password in the form
 the browser posts.
 
-### All three options are account-wide
+### Both options are account-wide
 
 `dump_json` always was, since there is one `Cozytouch.json`. `create_unknown`
 follows it rather than earning a reconfigure flow per device for a setting used
-to work out what a value means. `poll_interval` has to be : there is one poll
-for the account, so a per-device interval would describe something that does not
-exist.
+to work out what a value means.
+
+### The poll interval is not an option
+
+It was one, 15 s to 10 minutes, 60 by default, until 2026-12-10. It bought
+little : one request refreshes the whole account, a minute is far inside
+the `rateLimit` of the one account captured, a control is read again right
+after a write, and no amount of asking makes a radiator report sooner. It
+cost a setting to explain, bounds to hold it between, and a second set of
+bounds once the Overkiz feed had to follow it, since ten minutes is where
+that server forgets a listener. So the maintainer dropped it : both halves
+ask once a minute. A `poll_interval` left in an entry's options is ignored,
+and whoever had set another value is back at a minute ; nobody is known to
+have. The `rateLimit` ceiling stays, and still never bites.
 
 ## `custom_components/cozytouch/translations/`
 

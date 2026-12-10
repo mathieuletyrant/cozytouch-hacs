@@ -28,10 +28,8 @@ from .writes import REFRESH_DELAY
 
 _LOGGER = logging.getLogger(__name__)
 
-# The beat on the event feed where the entry names none, and the longest one
-# a listener is trusted to outlive : see docs/decisions.md.
-POLL_INTERVAL = timedelta(seconds=30)
-LONGEST_BEAT = timedelta(minutes=5)
+# The beat on the event feed, the Magellan poll's own : see docs/decisions.md.
+POLL_INTERVAL = timedelta(seconds=60)
 # How often everything is read again whatever the events said.
 FULL_READ_EVERY = timedelta(hours=24)
 # When the events are asked for again after a change, in seconds.
@@ -51,11 +49,6 @@ WRITES_KEPT = 30
 Commands = dict[str, list[tuple[str, list]]]
 
 
-def beat_of(interval: timedelta) -> timedelta:
-    """An entry's refresh interval, as the event feed can follow it."""
-    return min(interval, LONGEST_BEAT)
-
-
 class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
     """Every Overkiz device of the account, by its URL."""
 
@@ -65,19 +58,14 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         config_entry: ConfigEntry,
         domain: str,
         fetch_jwt: Callable[[], Awaitable[str | None]],
-        beat: timedelta = POLL_INTERVAL,
     ) -> None:
-        """Open nothing yet : the first refresh is what logs in.
-
-        `beat` is the entry's own refresh interval.
-        """
-        self._beat = beat_of(beat)
+        """Open nothing yet : the first refresh is what logs in."""
         super().__init__(
             hass,
             _LOGGER,
             config_entry=config_entry,
             name="Cozytouch_overkiz_" + config_entry.entry_id,
-            update_interval=self._beat,
+            update_interval=POLL_INTERVAL,
         )
         self.domain = domain
         # A session of its own : the login's cookie must not sit in the jar
@@ -105,7 +93,7 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
             self._note(f"unreachable: {err}")
             raise UpdateFailed(f"Overkiz did not answer: {err}") from err
 
-        self.update_interval = getattr(self, "_beat", POLL_INTERVAL)
+        self.update_interval = POLL_INTERVAL
         return data
 
     def _note(self, failure: str) -> None:
