@@ -12,7 +12,7 @@ have to, since nothing imports the module there either.
 """
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from functools import partial
 import json
 from types import SimpleNamespace
@@ -21,13 +21,18 @@ import pytest
 
 pytest.importorskip("homeassistant.components.llm")
 
-from test_services import FakeHub, make_hass
+from test_overkiz_program import devices as programmed_zone
+from test_overkiz_writes import MAIN, ZONE, Recorder, dated, set_state
+from test_services import FakeHub, FakeServices, make_hass
 import voluptuous as vol
 
 from custom_components.cozytouch import llm, services
 from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch.overkiz import absence
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.llm import LLM_API_ASSIST, ToolInput
+from homeassistant.util import dt as dt_util
 
 # Cooling, whose seven days start here.
 FIRST = 203
@@ -74,7 +79,11 @@ class WritingHub(FakeHub):
 
 
 def registries(
-    monkeypatch, entity_id="climate.salon", platform="cozytouch", extra=()
+    monkeypatch,
+    entity_id="climate.salon",
+    platform="cozytouch",
+    extra=(),
+    unique_ids=None,
 ):
     """The registries the tools walk to list what Assist may reach."""
     entries = {
@@ -87,6 +96,7 @@ def registries(
             area_id="salon",
             device_id=None,
             translation_key=key,
+            unique_id=(unique_ids or {}).get(eid, f"01ABC_{eid}"),
         )
         for eid, key in ((entity_id, None), *extra)
     }
@@ -350,3 +360,162 @@ def test_a_switch_kept_from_assist_is_not_offered(monkeypatch, away):
     )
     tools = llm.async_get_tools(away[0], CONTEXT, LLM_API_ASSIST)
     assert "cozytouch__set_away_mode" not in [tool.name for tool in tools.tools]
+
+
+# --- the Overkiz half --------------------------------------------------------
+
+ZONE_CLIMATE = "climate.zone_1"
+ABSENCE_SWITCH = "switch.heat_pump_absence"
+OVERKIZ_IDS = {
+    ZONE_CLIMATE: f"overkiz_{ZONE}_climate",
+    ABSENCE_SWITCH: f"overkiz_{MAIN}_absence",
+}
+
+
+def overkiz_hass(monkeypatch, coordinator, extra=()):
+    """A home whose only device is a heat pump the Overkiz half shows."""
+    registries(
+        monkeypatch, entity_id=ZONE_CLIMATE, extra=extra, unique_ids=OVERKIZ_IDS
+    )
+    monkeypatch.setattr(
+        services,
+        "er",
+        SimpleNamespace(
+            async_get=lambda hass: SimpleNamespace(
+                async_get=lambda entity_id: SimpleNamespace(
+                    config_entry_id="entry",
+                    config_subentry_id=None,
+                    platform="cozytouch",
+                    unique_id=OVERKIZ_IDS[entity_id],
+                )
+            )
+        ),
+    )
+    entry = SimpleNamespace(
+        domain="cozytouch",
+        state=ConfigEntryState.LOADED,
+        runtime_data=SimpleNamespace(hubs={}, overkiz=coordinator),
+    )
+    return bus(
+        SimpleNamespace(
+            services=FakeServices(),
+            config_entries=SimpleNamespace(async_get_entry=lambda entry_id: entry),
+        )
+    )
+
+
+@pytest.fixture
+def zone(monkeypatch):
+    coordinator = Recorder(programmed_zone())
+    return overkiz_hass(monkeypatch, coordinator), coordinator
+
+
+def test_a_zone_is_offered_the_reading_and_the_comfort_periods(zone):
+    tools = llm.async_get_tools(zone[0], CONTEXT, LLM_API_ASSIST)
+
+    assert [tool.name for tool in tools.tools] == [
+        "cozytouch__get_schedule",
+        "cozytouch__set_schedule_comfort_periods",
+    ]
+    assert f"- {ZONE_CLIMATE}: Climatisation, Salon" in tools.prompt
+    assert "comfort periods" in tools.prompt
+
+
+def test_reading_a_zone_answers_with_its_comfort_periods(zone):
+    answer = call(
+        llm.ReadSchedule(), zone[0], entity_id=ZONE_CLIMATE, program="heating"
+    )
+
+    assert answer["periods"]["monday"] == [{"start": "06:00", "end": "22:00"}]
+
+
+def test_a_days_comfort_periods_go_out_as_the_whole_week(zone):
+    hass, coordinator = zone
+
+    call(
+        llm.SetPeriods(),
+        hass,
+        entity_id=ZONE_CLIMATE,
+        program="heating",
+        days=["weekend"],
+        periods=[{"start": "08:00", "end": "23:00"}],
+    )
+
+    ((commands, _),) = coordinator.sent
+    ((name, (number, week)),) = commands[MAIN]
+    assert (name, number) == ("setTimeProgramById", "1")
+    by_day = {day: periods for entry in week for day, periods in entry.items()}
+    assert by_day["saturday"][0] == {"start": "08:00", "end": "23:00"}
+    assert by_day["monday"][0] == {"start": "06:00", "end": "22:00"}
+
+
+def test_a_fourth_comfort_period_is_refused_before_anything_is_sent(zone):
+    hass, coordinator = zone
+    periods = [{"start": f"0{n}:00", "end": f"0{n}:30"} for n in range(4)]
+
+    with pytest.raises(vol.Invalid):
+        call(llm.SetPeriods(), hass, entity_id=ZONE_CLIMATE, program="heating",
+             days=["monday"], periods=periods)
+
+    assert coordinator.sent == []
+
+
+def test_a_temperature_period_on_a_zone_names_the_tool_that_takes_it(zone):
+    with pytest.raises(ServiceValidationError, match="comfort_periods"):
+        call(llm.SetPeriod(), zone[0], entity_id=ZONE_CLIMATE, program="heating",
+             days=["monday"], start="08:00", end="10:00", temperature=20)
+
+
+def test_comfort_periods_on_a_device_holding_slots_name_the_other_tool(hass):
+    with pytest.raises(ServiceValidationError, match="set_schedule_period"):
+        call(llm.SetPeriods(), hass[0], entity_id="climate.salon",
+             program="cooling", days=["monday"], periods=[])
+
+
+@pytest.fixture
+def heat_pump_away(monkeypatch):
+    coordinator = dated(dt_util.now() + timedelta(days=9))
+    start = dt_util.now() + timedelta(days=2)
+    set_state(
+        coordinator.data[MAIN],
+        absence.STATES["start"],
+        {"year": start.year, "month": start.month, "day": start.day, "hour": 8},
+    )
+    hass = overkiz_hass(
+        monkeypatch, coordinator, extra=((ABSENCE_SWITCH, "overkiz_absence"),)
+    )
+    return hass, coordinator
+
+
+def test_a_heat_pumps_absence_switch_brings_the_absence_tools(heat_pump_away):
+    tools = llm.async_get_tools(heat_pump_away[0], CONTEXT, LLM_API_ASSIST)
+
+    assert "cozytouch__set_away_mode" in [tool.name for tool in tools.tools]
+
+
+def test_a_heat_pumps_absence_reads_as_programmed_with_its_dates(heat_pump_away):
+    answer = call(llm.ReadAway(), heat_pump_away[0])[ABSENCE_SWITCH]
+
+    assert answer["absence"] == "programmed"
+    assert answer["start"] < answer["end"]
+
+
+def test_an_absence_reaches_the_heat_pump_as_its_two_dates(heat_pump_away):
+    hass, coordinator = heat_pump_away
+
+    call(llm.SetAway(), hass, start="2030-02-06 08:30", end="2030-02-13 18:00")
+
+    ((commands, _),) = coordinator.sent
+    assert [name for name, _ in commands[MAIN]] == [
+        "setAbsenceStartDateTime",
+        "setAbsenceEndDateTime",
+    ]
+
+
+def test_ending_an_absence_cancels_it_on_the_heat_pump(heat_pump_away):
+    hass, coordinator = heat_pump_away
+
+    call(llm.ClearAway(), hass)
+
+    ((commands, _),) = coordinator.sent
+    assert commands[MAIN] == [("cancelAbsence", [])]

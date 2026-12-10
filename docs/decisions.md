@@ -2228,7 +2228,7 @@ Hours and minutes called `async_request_refresh()` after a write; the two
 temperature entities did not. Nothing distinguishes them -- the same
 capability write, the same cloud, the same wait -- so a setpoint typed into a
 temperature box sat unreflected until the next account poll, up to
-`DEFAULT_POLL_INTERVAL` later, while a duration updated at once. It reads as
+`POLL_INTERVAL` later, while a duration updated at once. It reads as
 an omission rather than a decision, and the base class now refreshes for all
 four.
 
@@ -2393,17 +2393,13 @@ this measured the cloud agreeing, not the hardware confirming.
 The account's own `rateLimit` reads 30 on the one account ever captured. It is
 used as a ceiling in `poll_interval` and was never the source of a number here.
 
-The floor of 15 s is where the requests stop buying anything. Atlantic's cloud
-learns from the hardware on its own schedule, and no amount of asking makes a
-radiator report sooner.
-
 ### `rateLimit` is read as requests per minute, as a ceiling only
 
 Nobody knows what that field counts — `docs/api-surface.md` says so plainly —
 but of the readings a working 60-second-per-device poll does not already
 disprove, it is the strictest, and a ceiling wants the strictest. On the one
-account ever captured it is 30, which permits everything down to the floor and
-so never bites ; on an account that declares 1, it does.
+account ever captured it is 30, so it never bites ; it would on an account
+that declares less than one a minute.
 
 ### One coordinator on a beat, and one per device pushed to from it
 
@@ -3724,6 +3720,15 @@ That the limit is what cut the tester off is a hypothesis : no log line and
 no dump was taken while it was down. The event
 feed is checked against the fake and by tests, on no hardware.
 
+**The feed beats once a minute, as the Magellan poll does** (2026-12-10,
+the maintainer's call). The README promises one poll per account, and the
+two halves kept different beats : 60 s by an option on one side, a fixed
+30 s on the other. The option went (*The poll interval is not an option*)
+and both are 60 s. The tester's half hour without a drop (2000.1.5b260) was
+at 30 s ; 60 s has run on no hardware. A listener nobody fetches from is
+forgotten by the server, ten minutes on by pyoverkiz's reading of other
+Overkiz servers, which a minute stays well inside.
+
 **The override's time left and the absence's dates**, read in Android
 3.35.0 on 2026-12-10. `io:DerogationRemainingTimeState` is minutes : the
 zone's screen formats it as hours (the value over 60) and minutes (the
@@ -3968,13 +3973,24 @@ It used to be a whole dict — credentials included — serialised with `str()` 
 read back with `ast.literal_eval`, which put the account password in the form
 the browser posts.
 
-### All three options are account-wide
+### Both options are account-wide
 
 `dump_json` always was, since there is one `Cozytouch.json`. `create_unknown`
 follows it rather than earning a reconfigure flow per device for a setting used
-to work out what a value means. `poll_interval` has to be : there is one poll
-for the account, so a per-device interval would describe something that does not
-exist.
+to work out what a value means.
+
+### The poll interval is not an option
+
+It was one, 15 s to 10 minutes, 60 by default, until 2026-12-10. It bought
+little : one request refreshes the whole account, a minute is far inside
+the `rateLimit` of the one account captured, a control is read again right
+after a write, and no amount of asking makes a radiator report sooner. It
+cost a setting to explain, bounds to hold it between, and a second set of
+bounds once the Overkiz feed had to follow it, since ten minutes is where
+that server forgets a listener. So the maintainer dropped it : both halves
+ask once a minute. A `poll_interval` left in an entry's options is ignored,
+and whoever had set another value is back at a minute ; nobody is known to
+have. The `rateLimit` ceiling stays, and still never bites.
 
 ## `custom_components/cozytouch/translations/`
 
@@ -4165,6 +4181,36 @@ only what a tool hands back to the agent is wrapped.
 `tests/test_llm_tools.py` checks the name and the integration the way
 `homeassistant.components.llm` does, and unwraps every answer, asserting it
 is a `ToolResult` wherever the release has one.
+
+### The voice tools reach the Overkiz half
+
+They were written before it existed, and found it by accident : a zone's
+climate is a climate of this integration, so it was listed as holding a
+program, and the period tool then asked `get_schedule` for `days` where a
+zone answers `periods`. The absence tools looked for the `away_mode`
+switch alone, so an account with only a heat pump had no absence by voice.
+
+A zone holds comfort periods, three a day at most and no temperature, so
+"hold 21 °C from 8 to 10" has nothing to write to. It gets a tool of its
+own, `set_schedule_comfort_periods`, that takes the day's periods and hands
+them to `set_schedule` : three pairs of times is small enough for a model
+to copy, which nine slots were not. It replaces the days named rather than
+merge into them ; the prompt says to give every period the day keeps. Each
+of the two writing tools refuses the other kind of device by naming the
+tool that takes it, and the prompt lists the two kinds apart. A Magellan
+device whose week is a read-only mirror (the Alfea's, 101-104) is told so
+instead of raising a `KeyError`.
+
+The absence tools take the heat pump's `overkiz_absence` switch beside the
+Magellan one ; the services already sent an Overkiz entity's absence to
+its appliance. Reading one answers from the two date states : off unless
+the end is ahead, programmed while the start is too.
+
+Tested against the tests' zone and heat pump, on no hardware and through
+no real assistant. The one account read so far was dumped after its
+absences were cancelled, with the date states gone (*A zone and the heat
+pump are written as the app writes them*) ; whether they show during one,
+which is what this reading rests on, is unseen.
 
 ## `custom_components/cozytouch/www/cozytouch-schedule-card.js`
 

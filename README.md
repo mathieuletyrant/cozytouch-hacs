@@ -46,7 +46,7 @@ login, and each device goes through the protocol the app uses for it.
 - 🔎 Devices typed from what the API says about them: no supported-devices list to wait for
 - 🗣️ Assist tools to read programs and set an absence by voice
 - 🌍 English, French, Spanish, German and Italian
-- 🔁 One login and one poll per account (60 s by default), plus a re-read after every change
+- 🔁 One login and one poll a minute per account, plus a re-read after every change
 
 ## 📦 Installation
 
@@ -77,8 +77,8 @@ Cozytouch app credentials. Tick the devices you want: you get one entry for
 the account, with a device each.
 
 - **Add device** on the integration page adds one later.
-- **Configure** sets the poll interval (15 s minimum) and *Create entities
-  for unknown capabilities*, for working out what an unnamed value means.
+- **Configure** has *Create entities for unknown capabilities*, for working
+  out what an unnamed value means.
 
 ## 🗓️ Programs
 

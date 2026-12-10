@@ -28,12 +28,6 @@ from homeassistant.helpers import selector
 # could shadow the other depending on import order.
 from .magellan.account import CannotConnect, CozytouchAccount, InvalidAuth
 from .magellan.const import DOMAIN
-from .magellan.hub import (
-    DEFAULT_POLL_INTERVAL,
-    MAX_POLL_INTERVAL,
-    MIN_POLL_INTERVAL,
-    POLL_INTERVAL_OPTION,
-)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -360,23 +354,6 @@ class OptionsFlowHandler(OptionsFlow):
                     vol.Required(
                         "dump_json", default=self._current("dump_json")
                     ): bool,
-                    # Bounded by the selector rather than only by the code that
-                    # reads it, so the floor is visible while somebody is
-                    # typing instead of silently applied afterwards.
-                    vol.Required(
-                        POLL_INTERVAL_OPTION,
-                        default=self._current(
-                            POLL_INTERVAL_OPTION, DEFAULT_POLL_INTERVAL
-                        ),
-                    ): selector.NumberSelector(
-                        selector.NumberSelectorConfig(
-                            min=MIN_POLL_INTERVAL,
-                            max=MAX_POLL_INTERVAL,
-                            step=5,
-                            unit_of_measurement="s",
-                            mode=selector.NumberSelectorMode.BOX,
-                        )
-                    ),
                 }
             ),
         )
