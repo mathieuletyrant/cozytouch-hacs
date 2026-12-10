@@ -4180,6 +4180,36 @@ only what a tool hands back to the agent is wrapped.
 `homeassistant.components.llm` does, and unwraps every answer, asserting it
 is a `ToolResult` wherever the release has one.
 
+### The voice tools reach the Overkiz half
+
+They were written before it existed, and found it by accident : a zone's
+climate is a climate of this integration, so it was listed as holding a
+program, and the period tool then asked `get_schedule` for `days` where a
+zone answers `periods`. The absence tools looked for the `away_mode`
+switch alone, so an account with only a heat pump had no absence by voice.
+
+A zone holds comfort periods, three a day at most and no temperature, so
+"hold 21 °C from 8 to 10" has nothing to write to. It gets a tool of its
+own, `set_schedule_comfort_periods`, that takes the day's periods and hands
+them to `set_schedule` : three pairs of times is small enough for a model
+to copy, which nine slots were not. It replaces the days named rather than
+merge into them ; the prompt says to give every period the day keeps. Each
+of the two writing tools refuses the other kind of device by naming the
+tool that takes it, and the prompt lists the two kinds apart. A Magellan
+device whose week is a read-only mirror (the Alfea's, 101-104) is told so
+instead of raising a `KeyError`.
+
+The absence tools take the heat pump's `overkiz_absence` switch beside the
+Magellan one ; the services already sent an Overkiz entity's absence to
+its appliance. Reading one answers from the two date states : off unless
+the end is ahead, programmed while the start is too.
+
+Tested against the tests' zone and heat pump, on no hardware and through
+no real assistant. The one account read so far was dumped after its
+absences were cancelled, with the date states gone (*A zone and the heat
+pump are written as the app writes them*) ; whether they show during one,
+which is what this reading rests on, is unseen.
+
 ## `custom_components/cozytouch/www/cozytouch-schedule-card.js`
 
 The calendar came first and is the wrong shape for this. Home Assistant's

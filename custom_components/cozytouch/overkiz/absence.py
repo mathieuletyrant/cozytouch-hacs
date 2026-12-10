@@ -68,6 +68,20 @@ def is_away(main: dict) -> bool:
     return end is not None and dt_util.now() < end
 
 
+def reported(
+    coordinator: OverkizCoordinator, unique_id: str
+) -> tuple[str, datetime | None, datetime | None]:
+    """An entity's appliance's absence in a word, with the dates it holds."""
+    main = coordinator.data.get(main_url(url_of(unique_id)))
+    if main is None or not is_away(main):
+        return "off", None, None
+
+    start = absence_date(state(main, STATES["start"]))
+    end = absence_date(state(main, STATES["end"]))
+    ahead = start is not None and dt_util.now() < start
+    return ("programmed" if ahead else "on"), start, end
+
+
 def chosen(coordinator: OverkizCoordinator, url: str, bound: str) -> datetime | None:
     """A date picked here and not sent yet, else the appliance's own."""
     held = coordinator.absence_dates.get(url, {}).get(bound)
