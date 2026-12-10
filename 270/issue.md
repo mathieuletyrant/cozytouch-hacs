@@ -21,3 +21,9 @@ mathieuletyrant :
 
 Rahhhh
 On it 
+
+---
+
+mathieuletyrant :
+
+Fix in the next release, I did the same fix as #248.
