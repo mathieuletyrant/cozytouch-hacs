@@ -28,7 +28,7 @@ from .hub import (
     Hub,
     device_fields,
 )
-from .migration import async_take_over
+from .migration import async_legacy_runs, async_take_over
 from .services import async_register_services
 
 PLATFORMS: list[Platform] = [
@@ -46,7 +46,8 @@ PLATFORMS: list[Platform] = [
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-CARD_URL = f"/{LEGACY_DOMAIN}/cozytouch-schedule-card.js"
+CARD_URL = f"/{DOMAIN}/cozytouch-schedule-card.js"
+LEGACY_CARD_URL = f"/{LEGACY_DOMAIN}/cozytouch-schedule-card.js"
 CARD_SERVED = f"{DOMAIN}_card_served"
 
 
@@ -69,17 +70,27 @@ class CozytouchCardView(HomeAssistantView):
         return web.FileResponse(CARD_PATH, headers={"Cache-Control": "no-cache"})
 
 
-async def _async_serve_card(hass: HomeAssistant) -> None:
+class LegacyCardView(CozytouchCardView):
+    """The same card at the URL dashboards held before the move."""
+
+    url = LEGACY_CARD_URL
+    name = f"{DOMAIN}:schedule-card-legacy"
+
+
+async def _async_serve_card(hass: HomeAssistant, *, old_url: bool) -> None:
     """Serve the schedule card, once for all config entries.
 
     Served but not loaded : somebody who wants it adds CARD_URL as a
-    dashboard resource. See docs/decisions.md.
+    dashboard resource. `old_url` is False while other code serves
+    LEGACY_CARD_URL. See docs/decisions.md.
     """
     if hass.data.get(CARD_SERVED):
         return
 
     hass.data[CARD_SERVED] = True
     hass.http.register_view(CozytouchCardView)
+    if old_url:
+        hass.http.register_view(LegacyCardView)
 
 
 def _setting(entry: ConfigEntry, key: str) -> bool:
@@ -221,8 +232,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     account.set_dump_json(_setting(entry, "dump_json"))
 
     entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
-    async_register_services(hass)
-    await _async_serve_card(hass)
+    legacy_runs = await async_legacy_runs(hass)
+    async_register_services(hass, old_names=not legacy_runs)
+    await _async_serve_card(hass, old_url=not legacy_runs)
 
     # Retried with backoff until the network is back ; a refused password
     # comes out as ConfigEntryAuthFailed instead. See docs/decisions.md.

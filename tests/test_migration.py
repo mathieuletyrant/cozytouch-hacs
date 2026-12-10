@@ -27,10 +27,12 @@ OLD = "OLDENTRY"
 NEW = "NEWENTRY"
 
 
-def old_entry(state=ConfigEntryState.NOT_LOADED):
+def old_entry(state=ConfigEntryState.NOT_LOADED, version=2, disabled_by=None):
     return SimpleNamespace(
         entry_id=OLD,
         domain=LEGACY_DOMAIN,
+        version=version,
+        disabled_by=disabled_by,
         title="me@example.com",
         unique_id="cozytouch_me@example.com",
         state=state,
@@ -265,15 +267,81 @@ def flow_over(monkeypatch, old):
     return flow, disabled
 
 
-def test_adding_the_integration_offers_the_old_account_first(monkeypatch):
+def test_adding_the_integration_asks_whether_to_take_over_or_run_alongside(
+    monkeypatch,
+):
     flow, _ = flow_over(monkeypatch, old_entry())
 
     result = asyncio.run(flow.async_step_user())
+
+    assert result["type"] == "menu"
+    assert result["step_id"] == "choose"
+    assert result["menu_options"] == ["take_over", "alongside"]
+
+
+def test_taking_over_names_the_old_account(monkeypatch):
+    flow, _ = flow_over(monkeypatch, old_entry())
+
+    result = asyncio.run(flow.async_step_take_over())
 
     assert result["type"] == "form"
     assert result["step_id"] == "take_over"
     assert result["description_placeholders"] == {"title": "me@example.com"}
     assert flow.context["unique_id"] == "cozytouch_me@example.com"
+
+
+def test_alongside_asks_for_an_account_and_leaves_the_old_one_running(monkeypatch):
+    """gduteil/cozytouch's users try this one beside theirs."""
+    flow, disabled = flow_over(monkeypatch, old_entry(ConfigEntryState.LOADED))
+
+    result = asyncio.run(flow.async_step_alongside())
+
+    assert result["type"] == "form"
+    assert result["step_id"] == "user"
+    assert disabled == []
+
+
+def test_an_entry_of_another_shape_is_not_offered(monkeypatch):
+    """One entry per device (version 1) has no subentries to carry over."""
+    flow, _ = flow_over(monkeypatch, old_entry(version=1))
+
+    result = asyncio.run(flow.async_step_user())
+
+    assert result["step_id"] == "user"
+
+
+# --- running beside the old domain's code ---------------------------------
+
+
+def legacy_hass(monkeypatch, installed, entries):
+    async def custom_components(_hass):
+        return {LEGACY_DOMAIN: object()} if installed else {}
+
+    monkeypatch.setattr(migration, "async_get_custom_components", custom_components)
+    return SimpleNamespace(
+        config_entries=SimpleNamespace(
+            async_entries=lambda domain: entries if domain == LEGACY_DOMAIN else []
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    ("installed", "entries", "runs"),
+    [
+        (True, [old_entry()], True),
+        (True, [old_entry(version=1)], True),
+        (True, [old_entry(disabled_by=ConfigEntryDisabler.USER)], False),
+        (True, [], False),
+        (False, [old_entry()], False),
+    ],
+    ids=["enabled", "any-shape", "disabled", "no-entry", "not-installed"],
+)
+def test_the_old_code_runs_while_installed_with_an_enabled_entry(
+    monkeypatch, installed, entries, runs
+):
+    hass = legacy_hass(monkeypatch, installed, entries)
+
+    assert asyncio.run(migration.async_legacy_runs(hass)) is runs
 
 
 @pytest.mark.parametrize(

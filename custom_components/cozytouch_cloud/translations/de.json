@@ -8,6 +8,14 @@
                     "password": "Passwort"
                 }
             },
+            "choose": {
+                "title": "Cozytouch ist bereits eingerichtet",
+                "description": "Ein Konto ist unter der Integration namens cozytouch eingerichtet: dem früheren Namen dieser Integration oder gduteil/cozytouch. Übernehmen Sie es, oder fügen Sie Cozytouch Cloud daneben hinzu, um beide gleichzeitig zu testen.",
+                "menu_options": {
+                    "take_over": "Übernehmen: Entitäten und Verlauf behalten",
+                    "alongside": "Ein Konto daneben hinzufügen: es weiterlaufen lassen"
+                }
+            },
             "take_over": {
                 "title": "Ihr Cozytouch-Konto übernehmen",
                 "description": "Das Konto {title} ist noch unter dem alten Namen der Integration (cozytouch) eingerichtet. Cozytouch Cloud übernimmt es: Geräte, Entitäten, Entitäts-IDs, Namen, Bereiche, Labels, Aliase, Sprachfreigabe und Verlauf bleiben erhalten. Läuft die alte Integration noch, wird sie zuerst deaktiviert."

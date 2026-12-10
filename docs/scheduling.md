@@ -148,8 +148,11 @@ Declare it once, in **Settings → Dashboards → ⋮ → Resources → Add**, a
 **JavaScript module**:
 
 ```
-/cozytouch/cozytouch-schedule-card.js
+/cozytouch_cloud/cozytouch-schedule-card.js
 ```
+
+A dashboard set up before the move may hold `/cozytouch/cozytouch-schedule-card.js` ;
+it still answers, unless gduteil/cozytouch runs beside this integration.
 
 Restart Home Assistant first if the integration was just installed -- the URL
 only exists once it has started. The card is served with `Cache-Control:
