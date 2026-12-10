@@ -1179,7 +1179,7 @@ def test_the_dump_carries_the_changes_under_stand_in_addresses():
 
 def test_a_dump_reads_the_setup_in_the_session_already_open():
     setup = {"gateways": [], "devices": setup_devices()[:2]}
-    session = FakeSession(**{"login": [OK], "setup": [FakeResponse(200, setup)]})
+    session = FakeSession(login=[OK], setup=[FakeResponse(200, setup)])
     link, _ = connection(session)
     made = oc.OverkizCoordinator.__new__(oc.OverkizCoordinator)
     made._connection = link
@@ -1201,7 +1201,7 @@ def test_a_dump_reads_the_setup_in_the_session_already_open():
 
 
 def test_a_dump_the_server_refuses_says_so_and_carries_no_setup():
-    session = FakeSession(**{"login": [OK], "setup": [DENIED, DENIED]})
+    session = FakeSession(login=[OK], setup=[DENIED, DENIED])
     link, _ = connection(session)
 
     answer = asyncio.run(link.setup())
