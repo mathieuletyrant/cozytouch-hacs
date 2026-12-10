@@ -903,6 +903,17 @@
                     "manual":   "Manuale",
                     "prog":     "Prog"
                 }
+            },
+            "overkiz_hot_water": {
+                "name": "Acqua calda",
+                "state": {
+                    "boost": "Boost",
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "internal_scheduling": "Programmazione",
+                    "off": "Spento",
+                    "on": "Acceso"
+                }
             }
         }
     },
