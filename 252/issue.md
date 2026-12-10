@@ -117,3 +117,13 @@ So far what I identified:
 58773 = Temperature target prog
 107106 = 
 
+
+---
+
+mathieuletyrant :
+
+@astrmn Tu peux essayer la beta `2000.1.1b263` ?
+
+L'intégration gère maintenant les appareils Overkiz : ton appareil sera supprimé et recréé côté Overkiz, avec de nouvelles entités. Fais une sauvegarde avant.
+
+Si tu vois bien les appareils, essaie une commande (le boost eau chaude par exemple) et envoie-moi le diagnostic.
