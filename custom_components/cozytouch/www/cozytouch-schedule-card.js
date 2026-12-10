@@ -326,7 +326,11 @@ const checkedPeriods = (periods) => {
   );
   let ended = 0;
   for (const period of sorted) {
-    if (endMinutes(period.end) <= toMinutes(period.start)) {
+    // 00:00 to 00:00 is how the device writes a period it does not use.
+    if (
+      period.start === period.end ||
+      endMinutes(period.end) <= toMinutes(period.start)
+    ) {
       throw refuse("order", "A period ends after it starts");
     }
     if (toMinutes(period.start) < ended) {

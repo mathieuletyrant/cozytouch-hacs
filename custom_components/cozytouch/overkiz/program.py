@@ -121,7 +121,8 @@ def day_of(periods: list[dict]) -> list[dict[str, str]]:
     )
     ended = 0
     for start, end in spans:
-        if _minutes(end, ends=True) <= _minutes(start):
+        # start == end is how the device holds a period it does not use
+        if start == end or _minutes(end, ends=True) <= _minutes(start):
             raise NotPossible(
                 f"a period has to end after it starts, and {end:%H:%M} is not "
                 f"after {start:%H:%M}"

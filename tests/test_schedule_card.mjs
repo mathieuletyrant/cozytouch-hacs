@@ -202,6 +202,12 @@ test("a period may run to midnight, written 00:00", () => {
   assert.equal(writePeriod(ZONE_DAY, 1, { end: "00:00" })[1].end, "00:00");
 });
 
+test("a period from 00:00 to 00:00 is refused, the device reads it as unused", () => {
+  assert.throws(() => writePeriod(ZONE_DAY, 0, { start: "00:00", end: "00:00" }), {
+    code: "order",
+  });
+});
+
 test("two periods cannot overlap", () => {
   assert.throws(() => writePeriod(ZONE_DAY, 1, { start: "08:00" }), {
     code: "overlap",

@@ -29,15 +29,17 @@ COMFORT = "core:ComfortTargetDHWTemperatureState"
 ECO = "core:EcoTargetDHWTemperatureState"
 
 BOOSTED = "boost"
-# The bounds of the two setpoints' numbers.
+# The bounds are ours : see docs/decisions.md.
 LOWEST, HIGHEST = 30, 65
+
+# see docs/decisions.md
+NATIVE_TEMPERATURES = hasattr(WaterHeaterEntity, "native_temperature_unit")
 
 
 class OverkizWaterHeater(OverkizEntity, WaterHeaterEntity):
     """One tank, under its own tile."""
 
     _attr_translation_key = "overkiz_hot_water"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = LOWEST
     _attr_max_temp = HIGHEST
     _attr_target_temperature_step = 1
@@ -95,13 +97,28 @@ class OverkizWaterHeater(OverkizEntity, WaterHeaterEntity):
         return STATE_ON
 
     @property
-    def target_temperature(self) -> float | None:
-        """What the tank heats to now, as it reports it."""
+    def _target(self) -> float | None:
         device = self.device
         if device is None:
             return None
         target = state(device, TARGET)
         return target if target is not None else state(device, COMFORT)
+
+    if NATIVE_TEMPERATURES:
+        _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+
+        @property
+        def native_target_temperature(self) -> float | None:
+            """What the tank heats to now, as it reports it."""
+            return self._target
+
+    else:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
+
+        @property
+        def target_temperature(self) -> float | None:
+            """What the tank heats to now, as it reports it."""
+            return self._target
 
     def _setpoint(self) -> tuple[str, str]:
         """The setpoint in use, and the command that writes it."""
