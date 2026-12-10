@@ -851,6 +851,20 @@ RUNNING = FakeResponse(200, {"id": "exec-1", "state": "IN_PROGRESS"})
 DONE = FakeResponse(200, None)
 
 
+def history(**states):
+    """The server's record of past executions, by id."""
+    return FakeResponse(
+        200,
+        [
+            {"id": exec_id, "state": state, "failureType": kind}
+            for exec_id, (state, kind) in states.items()
+        ],
+    )
+
+
+CARRIED_OUT = history(**{"exec-1": ("COMPLETED", "NO_FAILURE")})
+
+
 def test_a_command_goes_out_as_one_group_with_its_parameters():
     session = FakeSession(**{"login": [OK], "exec/apply": [started()]})
     link, _ = connection(session)
@@ -927,6 +941,7 @@ def test_a_change_is_waited_for_then_refreshed_then_read(monkeypatch):
             "exec/apply": [started("exec-1"), started("exec-2")],
             "exec/current/exec-1": [RUNNING, DONE],
             "exec/current/exec-2": [DONE],
+            "history/executions": [CARRIED_OUT],
         }
     )
     made, slept, refreshed = writer(session, monkeypatch)
@@ -943,6 +958,7 @@ def test_a_change_is_waited_for_then_refreshed_then_read(monkeypatch):
         "POST exec/apply",
         "GET exec/current/exec-1",
         "GET exec/current/exec-1",
+        "GET history/executions",
         "POST exec/apply",
         "GET exec/current/exec-2",
     ]
@@ -954,7 +970,7 @@ def test_a_change_is_waited_for_then_refreshed_then_read(monkeypatch):
             "commands": [{"name": "setHeatingOnOffState", "parameters": ["off"]}],
         }
     ]
-    assert session.bodies[3]["actions"][0]["commands"] == [
+    assert session.bodies[4]["actions"][0]["commands"] == [
         {"name": "refreshTargetTemperature", "parameters": []}
     ]
 
@@ -965,6 +981,7 @@ def test_a_zone_with_nothing_to_read_again_gets_no_second_execution(monkeypatch)
             "login": [OK],
             "exec/apply": [started()],
             "exec/current/exec-1": [DONE],
+            "history/executions": [CARRIED_OUT],
         }
     )
     made, _, _ = writer(session, monkeypatch)
@@ -1000,4 +1017,83 @@ def test_a_refused_command_is_an_error_somebody_sees(monkeypatch):
     with pytest.raises(HomeAssistantError, match="INVALID_API_CALL"):
         asyncio.run(made.async_execute({ZONE: [("x", [])]}))
 
-    assert refreshed == []
+    assert len(refreshed) == 1
+
+
+def test_too_many_is_said_in_the_servers_words_and_no_others(monkeypatch):
+    told = FakeResponse(
+        400,
+        {"errorCode": "QUOTA_EXCEEDED", "error": "Too many requests, try again later"},
+    )
+    session = FakeSession(**{"login": [OK], "exec/apply": [told]})
+    made, _, _ = writer(session, monkeypatch)
+
+    with pytest.raises(HomeAssistantError) as caught:
+        asyncio.run(made.async_execute({ZONE: [("x", [])]}))
+
+    assert "QUOTA_EXCEEDED: Too many requests" in str(caught.value)
+    assert "try again later" not in str(caught.value)
+
+
+def test_an_execution_the_device_failed_is_an_error_and_the_refresh_is_not_sent(
+    monkeypatch,
+):
+    session = FakeSession(
+        **{
+            "login": [OK],
+            "exec/apply": [started()],
+            "exec/current/exec-1": [DONE],
+            "history/executions": [history(**{"exec-1": ("FAILED", "CMDDEPRECATED")})],
+        }
+    )
+    made, _, refreshed = writer(session, monkeypatch)
+
+    with pytest.raises(HomeAssistantError, match="CMDDEPRECATED"):
+        asyncio.run(
+            made.async_execute({ZONE: [("x", [])]}, {ZONE: [("refreshX", [])]})
+        )
+
+    assert session.requests.count("POST exec/apply") == 1
+    assert len(refreshed) == 1
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        FakeResponse(200, []),
+        FakeResponse(500, {"errorCode": "UNSPECIFIED_ERROR"}),
+        history(another=("FAILED", "X")),
+    ],
+)
+def test_a_history_that_does_not_say_is_not_a_failure(monkeypatch, record):
+    session = FakeSession(
+        **{
+            "login": [OK],
+            "exec/apply": [started()],
+            "exec/current/exec-1": [DONE],
+            "history/executions": [record],
+        }
+    )
+    made, _, refreshed = writer(session, monkeypatch)
+
+    asyncio.run(made.async_execute({ZONE: [("x", [])]}))
+
+    assert len(refreshed) == 1
+
+
+def test_a_failed_refresh_is_not_held_against_the_change(monkeypatch):
+    session = FakeSession(
+        **{
+            "login": [OK],
+            "exec/apply": [started("exec-1"), started("exec-2")],
+            "exec/current/exec-1": [DONE],
+            "exec/current/exec-2": [DONE],
+            "history/executions": [CARRIED_OUT],
+        }
+    )
+    made, _, refreshed = writer(session, monkeypatch)
+
+    asyncio.run(made.async_execute({ZONE: [("x", [])]}, {ZONE: [("refreshX", [])]}))
+
+    assert session.requests.count("GET history/executions") == 1
+    assert len(refreshed) == 1

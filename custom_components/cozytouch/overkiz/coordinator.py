@@ -22,6 +22,8 @@ from .devices import is_appliance
 _LOGGER = logging.getLogger(__name__)
 
 POLL_INTERVAL = timedelta(seconds=60)
+# How long a refused session is left alone : see docs/decisions.md.
+REFUSED_INTERVAL = timedelta(hours=1)
 
 # The app's own : see docs/decisions.md.
 EXECUTION_POLL = 2
@@ -64,19 +66,20 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         try:
             devices = await self._connection.devices()
         except Refused as err:
-            # Asked once and not again : see docs/decisions.md.
-            self.update_interval = None
+            self.update_interval = REFUSED_INTERVAL
             raise UpdateFailed(f"Overkiz refused the session: {err}") from err
         except Unreachable as err:
             raise UpdateFailed(f"Overkiz did not answer: {err}") from err
 
+        self.update_interval = POLL_INTERVAL
         return {
             device["deviceURL"]: device
             for device in devices
             if isinstance(device, dict) and device.get("deviceURL")
         }
 
-    async def _apply(self, commands: Commands) -> None:
+    async def _apply(self, commands: Commands, told: bool = True) -> None:
+        """Send one execution and wait for it ; `told` raises its failure."""
         actions = [
             {
                 "deviceURL": url,
@@ -94,8 +97,13 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         exec_id = await self._connection.execute(LABEL, actions)
         for _ in range(EXECUTION_POLLS):
             if not await self._connection.running(exec_id):
-                return
+                break
             await asyncio.sleep(EXECUTION_POLL)
+        else:
+            return
+
+        if told and (failure := await self._connection.failure(exec_id)):
+            raise Failed(failure)
 
     async def async_execute(
         self, commands: Commands, refreshes: Commands | None = None
@@ -110,10 +118,11 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
                 await self._apply(commands)
                 if refreshes:
                     await asyncio.sleep(REFRESH_DELAY)
-                    await self._apply(refreshes)
+                    await self._apply(refreshes, told=False)
             except Failed as err:
+                await self.async_refresh()
                 raise HomeAssistantError(
-                    f"Overkiz would not take the command: {err}"
+                    f"Overkiz did not carry out the command: {err}"
                 ) from err
             except (Refused, Unreachable) as err:
                 raise HomeAssistantError(f"Overkiz did not answer: {err}") from err

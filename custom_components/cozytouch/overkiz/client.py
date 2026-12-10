@@ -28,13 +28,46 @@ class SetupAnswer:
     setup: dict | None = None
 
 
-async def _error_code(response: ClientResponse) -> str | None:
-    """The server's own word for a refusal, without its sentence."""
+# The sentences the server tells refusals apart by, under one `errorCode`.
+# Only these are ever repeated : see docs/decisions.md.
+KNOWN_REASONS = (
+    "Not authenticated",
+    "Too many executions",
+    "Too many concurrent requests",
+    "Too many requests",
+    "Too many attempts with an invalid token",
+    "No such user account",
+    "No such command",
+    "Access denied to gateway",
+    "cannot be accessed through this application",
+)
+SESSION_DROPPED = "Not authenticated"
+
+
+def _reason(sentence: object) -> str | None:
+    if not isinstance(sentence, str):
+        return None
+    lowered = sentence.lower()
+    return next((known for known in KNOWN_REASONS if known.lower() in lowered), None)
+
+
+async def _refusal(response: ClientResponse) -> tuple[str | None, str | None]:
+    """The server's code for a refusal, and its reason where it is a known one."""
     try:
         body = await response.json(content_type=None)
     except ValueError:
-        return None
-    return body.get("errorCode") if isinstance(body, dict) else None
+        return None, None
+    if not isinstance(body, dict):
+        return None, None
+    return body.get("errorCode"), _reason(body.get("error"))
+
+
+async def _error_code(response: ClientResponse) -> str | None:
+    """The server's own word for a refusal, without its sentence."""
+    code, reason = await _refusal(response)
+    if code and reason:
+        return f"{code}: {reason}"
+    return code or reason
 
 
 async def _logout(session: ClientSession) -> None:
@@ -79,6 +112,13 @@ async def read_setup(session: ClientSession, jwt: str) -> SetupAnswer:
         answer.error = type(err).__name__
 
     return answer
+
+
+def _dropped(answer: object) -> bool:
+    """Whether a 401's answer is the one a session that ended gets."""
+    return not isinstance(answer, str) or ": " not in answer or (
+        answer.endswith(SESSION_DROPPED)
+    )
 
 
 class Refused(Exception):
@@ -137,14 +177,16 @@ class Connection:
         """One request in a session, opened again once if the server dropped it.
 
         A 401 is the server saying it did nothing, so asking again is safe
-        for a command too.
+        for a command too. Only a dropped session is worth a new login : the
+        server also answers 401 to say too many, and to an account it does
+        not know.
         """
         try:
             if not self._open:
                 await self._login()
 
             status, answer = await self._request(method, path, body)
-            if status == 401:
+            if status == 401 and _dropped(answer):
                 self._open = False
                 await self._login()
                 status, answer = await self._request(method, path, body)
@@ -152,7 +194,8 @@ class Connection:
             raise Unreachable(type(err).__name__) from err
 
         if status == 401:
-            self._open = False
+            if _dropped(answer):
+                self._open = False
             raise Refused(answer or "401")
 
         return status, answer
@@ -179,6 +222,23 @@ class Connection:
         """Whether an execution is still among the server's current ones."""
         status, body = await self._ask("GET", f"exec/current/{exec_id}")
         return status == 200 and isinstance(body, dict) and bool(body)
+
+    async def failure(self, exec_id: str) -> str | None:
+        """Why an execution that is over failed, None if it did not.
+
+        None too when the history does not answer or does not hold it : not
+        knowing is not a failure.
+        """
+        status, body = await self._ask("GET", "history/executions")
+        if status != 200 or not isinstance(body, list):
+            return None
+        for entry in body:
+            if isinstance(entry, dict) and entry.get("id") == exec_id:
+                if entry.get("state") != "FAILED":
+                    return None
+                kind = entry.get("failureType")
+                return kind if isinstance(kind, str) and kind else "FAILED"
+        return None
 
     async def close(self) -> None:
         """Give the session back to the server, if one is open."""

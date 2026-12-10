@@ -18,7 +18,8 @@ Overkiz side shows the account's devices that one is removed, so nothing
 is shown twice ; a device of any other kind stays.
 
 Also pinned : the session is opened once and again only when the server
-drops it, and a refused login is not asked a second time.
+drops it -- a 401 that says "too many" or names an unknown account is not
+answered with a login -- and a refused session is left alone for an hour.
 """
 
 import asyncio
@@ -594,15 +595,48 @@ def test_a_read_is_keyed_by_device_url():
     assert len(data) == 8
 
 
-def test_a_refused_session_stops_the_beat():
-    session = FakeSession(login=[DENIED])
+def test_a_refused_session_is_left_alone_for_an_hour_then_asked_again():
+    session = FakeSession(
+        **{"login": [DENIED, OK], "setup/devices": [listed()]}
+    )
     link, _ = connection(session)
     made = beat(link)
 
     with pytest.raises(UpdateFailed):
         asyncio.run(made._async_update_data())
+    assert made.update_interval == timedelta(hours=1)
 
-    assert made.update_interval is None
+    asyncio.run(made._async_update_data())
+    assert made.update_interval == BEAT
+
+
+@pytest.mark.parametrize(
+    "sentence", ["Too many requests, try again later", "No such user account"]
+)
+def test_a_401_that_is_not_a_dropped_session_is_not_answered_with_a_login(sentence):
+    told = FakeResponse(401, {"errorCode": "RESOURCE_ACCESS_DENIED", "error": sentence})
+    session = FakeSession(**{"login": [OK], "setup/devices": [listed(), told]})
+    link, asked = connection(session)
+
+    asyncio.run(link.devices())
+    with pytest.raises(Refused) as caught:
+        asyncio.run(link.devices())
+
+    assert len(asked) == 1
+    assert session.requests.count("POST login") == 1
+    assert "RESOURCE_ACCESS_DENIED: " in str(caught.value)
+    assert "try again later" not in str(caught.value)
+
+
+def test_a_session_the_server_says_ended_is_opened_again():
+    ended = FakeResponse(
+        401, {"errorCode": "RESOURCE_ACCESS_DENIED", "error": "Not authenticated"}
+    )
+    session = FakeSession(**{"login": [OK], "setup/devices": [ended, listed()]})
+    link, asked = connection(session)
+
+    assert len(asyncio.run(link.devices())) == 8
+    assert len(asked) == 2
 
 
 def test_a_server_that_does_not_answer_is_asked_again():

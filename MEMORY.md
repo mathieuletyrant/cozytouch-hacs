@@ -125,6 +125,8 @@ overturn one, edit the line here in the same pull request.
   tank is a third device (on/off, boost ; mode on a boiler) ; an absence
   goes through `set_away_mode`, dates as `{year, month, day, hour, minute}`
   local ; the override's hours are kept in HA. The program is not written.
+  A failure is read from `history/executions` ; a refused session is
+  retried hourly ; a 401 gets a login only for "Not authenticated".
   `docs/decisions.md`, *A zone and the heat pump are written as the app
   writes them*.
 - **A series' `deviceUrl` is the Overkiz device's own** : on the first

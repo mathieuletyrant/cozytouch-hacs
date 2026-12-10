@@ -3456,8 +3456,8 @@ a history that goes.
 **One read a minute, in a session kept open.** `GET setup/devices`, every
 60 s, the Magellan default. The session is opened at the first read and
 again, once, when the server answers 401 ; each login asks Atlantic for a
-fresh JWT. A refused login stops the beat until the entry is reloaded, and
-a first read that fails leaves the entry without an Overkiz side rather
+fresh JWT. A refused login stopped the beat until the entry was reloaded ;
+it is now left alone for an hour (next entry). A first read that fails leaves the entry without an Overkiz side rather
 than failing it -- the maintainer's Navizone is refused there and must
 load as before. Whether a minute is what that server tolerates is
 unmeasured : the official integration fetches events every 30 s, and its
@@ -3568,12 +3568,42 @@ commands -- mode and profile of the side, target temperature, remaining
 override time, those it declares -- and the devices are read. The shapes
 are `pyoverkiz`'s, read in its source and not installed.
 
-What that does not tell : whether the execution failed. An execution that
-is over is gone from `exec/current` either way, and the read that follows
-shows what the device holds. The event listener would say, and is left
-out : registering one shortens the session's lifetime, and nothing here
-fetches events. A command the server refuses outright is an error on the
-card, with the server's code.
+**A failed execution is an error on the card.** An execution that is over
+is gone from `exec/current` whether it worked or not, so once it is gone
+`GET history/executions` is read for its id : `state` `FAILED` raises,
+with the server's `failureType`. The official integration's tracker shows
+why it matters -- a Somfy valve whose command ends `FAILED`,
+`CMDDEPRECATED`, while the service call returns clean (core#197097) -- and
+that the history does carry `COMPLETED` / `NO_FAILURE` (core#192903). A
+history that does not answer, or does not hold the id, is not a failure.
+The refresh that follows is not checked : it changes nothing. The event
+listener would say the same sooner and is left out : registering one
+shortens the session's lifetime, and nothing here fetches events.
+
+**Two executions a change, not eight.** The official integration sends
+each command and each refresh as its own execution, and a zone-control
+setpoint change there is eight of them, enough for "Too many requests, try
+again later" (core#190765, 2026-11). Ours is the change in one group and
+its refreshes in another. No number for the limit is known.
+
+**A refusal is told in the server's words, the known ones.** One
+`errorCode` covers several refusals, told apart by the sentence beside it
+(`pyoverkiz`'s table) : under `RESOURCE_ACCESS_DENIED`, "Not
+authenticated" is a session that ended, and "Too many executions", "too
+many concurrent requests" or "No such user account" are not. Only the
+first is worth a login, so a 401 is answered with one only when its
+sentence is that one or none we know. An error names the code and the
+known sentence ; any other sentence is dropped, since nobody has read what
+it may hold.
+
+**A refused session is left alone for an hour, not for good.** It used to
+stop the beat until the entry was reloaded. The official integration's
+users show what that costs on this very server : it answers "invalid
+authentication" to valid credentials and then stays unavailable for days,
+the workaround being an automation that reloads the entry (core#189638,
+core#192455). A login here is Atlantic's JWT handed over, not a password,
+and one an hour is not what locks an account. The first read failing
+still leaves the entry without an Overkiz side.
 
 **Every setpoint is a number, and no longer a sensor**, on a device that
 declares its command : a zone's comfort and eco setpoints for each side,

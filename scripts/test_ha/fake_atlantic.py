@@ -371,6 +371,7 @@ class FakeAtlantic:
         self.setup = setup
         self.consumptions = consumptions
         self.executions = itertools.count(1)
+        self.overkiz_history: list[dict] = []
         self.log: list[str] = []
 
     def device(self, deviceId: int) -> dict | None:
@@ -509,7 +510,15 @@ class FakeAtlantic:
                     states[OVERKIZ_WRITES[name]]["value"] = parameters[0]
             if "core:TargetTemperatureState" in states:
                 _hold_setpoint(states)
-        return web.json_response({"execId": f"exec-{next(self.executions)}"})
+        exec_id = f"exec-{next(self.executions)}"
+        self.overkiz_history.append(
+            {"id": exec_id, "state": "COMPLETED", "failureType": "NO_FAILURE"}
+        )
+        return web.json_response({"execId": exec_id})
+
+    async def overkiz_executions(self, request: web.Request) -> web.Response:
+        """Every execution so far : the fake completes them all."""
+        return web.json_response(self.overkiz_history)
 
     async def overkiz_execution(self, request: web.Request) -> web.Response:
         """Nothing is ever still running : the fake carries commands out at once."""
@@ -546,6 +555,7 @@ def application(setup: dict, consumptions=(200, [])) -> web.Application:
             web.get("/overkiz/setup/devices", fake.overkiz_devices),
             web.post("/overkiz/exec/apply", fake.overkiz_apply),
             web.get("/overkiz/exec/current/{id}", fake.overkiz_execution),
+            web.get("/overkiz/history/executions", fake.overkiz_executions),
             web.post("/overkiz/logout", fake.overkiz_logout),
             web.get("/fake/journal", fake.journal),
         ]
