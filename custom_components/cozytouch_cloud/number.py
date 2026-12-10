@@ -109,8 +109,10 @@ class CozytouchAdjustmentNumber(NumberEntity, CozytouchSensor):
             value, self._attr_native_min_value, self._attr_native_max_value
         )
 
-        await self.coordinator.set_capability_value(
-            self._capability.capabilityId, self._to_api(new_value)
+        # A room setpoint under the programme overrides it, as the thermostat
+        # does. See docs/decisions.md.
+        await self.coordinator.set_setpoint(
+            self._capability, self._capability.capabilityId, self._to_api(new_value)
         )
 
         await self.coordinator.async_request_refresh()

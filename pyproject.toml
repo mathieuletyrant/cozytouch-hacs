@@ -36,6 +36,7 @@ select = [
     "ISC",    # implicit str concatenation
     "LOG",    # logging misuse
     "PERF",   # obvious performance rewrites
+    "PGH004", # a noqa names the rule it silences
     "PIE",    # misc lints
     "PT",     # pytest style
     "PYI",    # stub-file idioms that also apply to annotations
@@ -84,6 +85,11 @@ ignore = [
 #   PLR2004    magic value comparison. The numeric capability and model ids
 #              *are* the domain; `if capabilityId == 172` is the mapping.
 
+[tool.ruff.format]
+# The tree is not formatter-clean and reformatting it is its own change, so
+# `ruff format` is a no-op here rather than a rule to remember.
+exclude = ["*"]
+
 [tool.ruff.lint.mccabe]
 # Home Assistant core's threshold. Two functions exceed it and say so with a
 # noqa: get_model_infos and CozytouchClimate._handle_coordinator_update. Both
@@ -107,7 +113,8 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 # S105/S106/S107 flag string literals that look like passwords: a test that
 # covers what happens to a wrong password has to contain one, and the whole
 # point is that it is not real.
-"tests/*" = ["S101", "S105", "S106", "S107", "D1"]
+# D100 stays on: every test file opens by saying what it pins and why.
+"tests/*" = ["S101", "S105", "S106", "S107", "D101", "D102", "D103", "D104", "D105", "D106", "D107"]
 # These are operator tools run by hand, not shipped code: printing is their
 # output, and probe_api.py opens URLs because probing the API is its job.
 "scripts/*" = ["T20", "S310", "D1"]

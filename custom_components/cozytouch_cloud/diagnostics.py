@@ -8,9 +8,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.core import HomeAssistant
 
+from .account import device_urls
 from .hub import CozytouchConfigEntry
 
 # The catalogue's own encoding of what a value is. Numbers in the payload,
@@ -73,6 +74,25 @@ def describe(row: dict) -> dict:
         }
 
     return described
+
+
+def scheme_only(url: str) -> str:
+    """A device URL with only its scheme left : the rest names the gateway."""
+    scheme, separator, _ = url.partition("://")
+    return f"{scheme}://{REDACTED}" if separator else REDACTED
+
+
+def driven_over_overkiz(account) -> dict[int, dict]:
+    """The devices a consumption series gives a `deviceUrl`, the Overkiz mark.
+
+    `listed` is false for one the setup view does not carry at all, which is
+    hardware only the app's Overkiz side knows. See docs/decisions.md.
+    """
+    listed = {device.get("deviceId") for device in account.devices}
+    return {
+        deviceId: {"url": scheme_only(url), "listed": deviceId in listed}
+        for deviceId, url in device_urls(account.consumptions).items()
+    }
 
 
 def _with_what_atlantic_says(dump: dict, catalogue: dict[int, dict]) -> dict:
@@ -158,6 +178,7 @@ async def async_get_config_entry_diagnostics(
                 "status": runtime.account.consumptions_status,
                 "answer": runtime.account.consumptions,
             },
+            "overkiz": driven_over_overkiz(runtime.account),
             **_with_what_atlantic_says(
                 hub.get_diagnostics() if hub is not None else {}, catalogue
             ),

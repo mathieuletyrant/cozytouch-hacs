@@ -176,11 +176,14 @@ class FakeRegistry:
         self.deleted.append(issue_id)
 
 
-def entry_reporting(described, unnamed=()):
+def entry_reporting(described, unnamed=(), consumptions=None):
     """An account entry whose one device reports the given faults."""
     return SimpleNamespace(
-        subentries={"sub-1": SimpleNamespace(title="Chaudière")},
+        subentries={
+            "sub-1": SimpleNamespace(title="Chaudière", data={"deviceId": 503755})
+        },
         runtime_data=SimpleNamespace(
+            account=SimpleNamespace(consumptions=consumptions),
             hubs={
                 "sub-1": SimpleNamespace(
                     get_faults=lambda: described,
@@ -191,10 +194,14 @@ def entry_reporting(described, unnamed=()):
     )
 
 
-def check_faults(monkeypatch, described, open_issues=(), unnamed=()):
+def check_faults(
+    monkeypatch, described, open_issues=(), unnamed=(), consumptions=None
+):
     registry = FakeRegistry(open_issues)
     monkeypatch.setattr(repairs, "ir", registry)
-    repairs.async_check_faults(None, entry_reporting(described, unnamed))
+    repairs.async_check_faults(
+        None, entry_reporting(described, unnamed, consumptions)
+    )
     return registry
 
 
@@ -267,7 +274,42 @@ def test_the_sweep_clears_the_repair_that_no_longer_exists(monkeypatch):
 
 
 def test_an_unrelated_issue_is_left_alone(monkeypatch):
-    """The sweep knows the two prefixes it owns and touches nothing else."""
+    """The sweep knows the prefixes it owns and touches nothing else."""
     registry = check_faults(monkeypatch, {}, open_issues=("something_else",))
 
     assert registry.deleted == []
+
+
+# #252's Naema : its series name it, by deviceId, with a deviceUrl ; a second
+# one names a device the setup view does not list, which nobody added here.
+OVERKIZ_SERIES = [
+    {"deviceId": 503755, "deviceUrl": "io://1234-5678-9012/1#1"},
+    {"deviceId": 27400878, "deviceUrl": "io://1234-5678-9012/2#1"},
+]
+
+
+def test_a_device_driven_over_overkiz_points_at_the_official_integration(
+    monkeypatch,
+):
+    registry = check_faults(monkeypatch, {}, consumptions=OVERKIZ_SERIES)
+
+    assert [issue_id for issue_id, _ in registry.created] == ["overkiz_sub-1"]
+    _, kwargs = registry.created[0]
+    assert kwargs["is_fixable"] is False
+    assert kwargs["translation_key"] == "overkiz_device"
+    assert kwargs["learn_more_url"] == repairs.OVERKIZ_INTEGRATION
+    assert kwargs["translation_placeholders"] == {"device_name": "Chaudière"}
+
+
+def test_a_setup_wide_series_raises_no_overkiz_notice(monkeypatch):
+    registry = check_faults(
+        monkeypatch, {}, consumptions=[{"deviceId": None, "deviceUrl": None}]
+    )
+
+    assert registry.created == []
+
+
+def test_the_overkiz_notice_goes_when_the_mark_does(monkeypatch):
+    registry = check_faults(monkeypatch, {}, open_issues=("overkiz_sub-1",))
+
+    assert registry.deleted == ["overkiz_sub-1"]

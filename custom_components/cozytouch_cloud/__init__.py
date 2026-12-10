@@ -26,7 +26,7 @@ from .hub import (
     CozytouchConfigEntry,
     CozytouchRuntimeData,
     Hub,
-    device_info_for,
+    device_fields,
 )
 from .migration import async_take_over
 from .services import async_register_services
@@ -103,7 +103,7 @@ def _register_devices(
         device_registry.async_get_or_create(
             config_entry_id=entry.entry_id,
             config_subentry_id=subentry_id,
-            **device_info_for(hub, subentry_id),
+            **device_fields(hub, subentry_id),
         )
 
 

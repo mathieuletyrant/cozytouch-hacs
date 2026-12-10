@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -686,6 +687,39 @@ class Hub(DataUpdateCoordinator):
         dev = device_of(self, deviceId)
         return dev.get("isAvailable") if dev else None
 
+    async def set_setpoint(self, capability, setpointId: int, value: str) -> bool:
+        """Write a setpoint ; under the programme, as an override.
+
+        The programme's ids are the entity's own. In the vendor app's order :
+        the override, the setpoint, then the duration, each tried twice. True
+        when an override was started. See docs/decisions.md.
+        """
+        progId = capability.get("progCapabilityId")
+        overrideId = capability.get("progOverrideCapabilityId")
+        if (
+            progId is None
+            or overrideId is None
+            or self.get_capability_value(progId, None) != "1"
+            or self.get_capability_value(overrideId, None) != "0"
+        ):
+            await self.set_capability_value(setpointId, value)
+            return False
+
+        await self._write_twice(overrideId, "1")
+        await self._write_twice(setpointId, value)
+        if (durationId := capability.get("progOverrideTotalTimeCapabilityId")) and (
+            duration := self.get_capability_value(durationId, None)
+        ) is not None:
+            await self._write_twice(durationId, duration)
+        return True
+
+    async def _write_twice(self, capabilityId: int, value: str):
+        """Write once more before giving up, as the app does. See docs/decisions.md."""
+        try:
+            await self.set_capability_value(capabilityId, value)
+        except HomeAssistantError:
+            await self.set_capability_value(capabilityId, value)
+
     async def set_capability_value(self, capabilityId: int, value: str):
         """Set value for a device capability, or say why it did not land.
 
@@ -909,48 +943,51 @@ _VIA_DEVICE_ID_SUPPORTED = "via_device_id" in DeviceInfo.__annotations__
 
 def via_device_info(
     hass: HomeAssistant, via_device: tuple[str, str], entry_id: str
-) -> DeviceInfo:
+) -> dict[str, Any]:
     """The gateway link, keyed the way the running Home Assistant wants it.
 
     Empty when the registry does not hold the gateway. See docs/decisions.md.
     """
     if not _VIA_DEVICE_ID_SUPPORTED:
-        return DeviceInfo(via_device=via_device)
+        return {"via_device": via_device}
 
     gateway = dr.async_get(hass).async_get_device_by_identifier(via_device, entry_id)
     if gateway is None:
-        return DeviceInfo()
+        return {}
 
-    return DeviceInfo(via_device_id=gateway.id)
+    return {"via_device_id": gateway.id}
 
 
-def device_info_for(coordinator: Hub, device_uniq_id: str) -> DeviceInfo:
-    """The device every entity of one subentry belongs to.
+def device_fields(coordinator: Hub, device_uniq_id: str) -> dict[str, Any]:
+    """The device every entity of one subentry belongs to, as keywords.
 
     Setup registers every device from this before any platform runs, so what
     the registry holds and what the entities declare are the same description.
-    See docs/decisions.md.
+    Keywords, not a DeviceInfo : see docs/decisions.md.
     """
     model_name = coordinator.get_model_infos().name
-    info = DeviceInfo(
-        identifiers={(DOMAIN, device_uniq_id)},
-        manufacturer="Atlantic",
-        name=model_name,
-        model=model_name,
-        serial_number=coordinator.get_serial_number(),
+    fields: dict[str, Any] = {
+        "identifiers": {(DOMAIN, device_uniq_id)},
+        "manufacturer": "Atlantic",
+        "name": model_name,
+        "model": model_name,
+        "serial_number": coordinator.get_serial_number(),
         # On the device and not only as a diagnostic entity : "which version
         # is this box on" is the first line of a bug report.
-        sw_version=coordinator.get_software_version(),
-    )
+        "sw_version": coordinator.get_software_version(),
+    }
     via_device = coordinator.get_via_device()
     if via_device is not None:
-        info.update(
-            via_device_info(
-                coordinator.hass, via_device, coordinator.config_entry.entry_id
-            )
+        fields |= via_device_info(
+            coordinator.hass, via_device, coordinator.config_entry.entry_id
         )
 
-    return info
+    return fields
+
+
+def device_info_for(coordinator: Hub, device_uniq_id: str) -> DeviceInfo:
+    """The device every entity of one subentry belongs to."""
+    return DeviceInfo(**device_fields(coordinator, device_uniq_id))
 
 
 class CozytouchDeviceEntity(CoordinatorEntity):

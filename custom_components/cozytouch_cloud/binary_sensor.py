@@ -13,7 +13,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import UNIQUE_ID_PREFIX
-from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub, device_info_for
+from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub, device_fields
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -57,9 +57,8 @@ class CloudConnectivity(CozytouchDeviceEntity, BinarySensorEntity):
     @property
     def device_info(self) -> DeviceInfo:
         """Return the device info, under the entry title rather than the model."""
-        info = device_info_for(self.coordinator, self._device_uniq_id)
-        info["name"] = self._title
-        return info
+        fields = device_fields(self.coordinator, self._device_uniq_id)
+        return DeviceInfo(**(fields | {"name": self._title}))
 
     @callback
     def _handle_coordinator_update(self) -> None:

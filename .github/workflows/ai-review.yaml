@@ -16,6 +16,14 @@ jobs:
         pipx install uv==0.12.6
         uv venv --python 3.14.2 .venv
         uv pip install --python .venv/bin/python -r requirements_test.txt -r requirements_lint.txt
+        # The issues the pull request names, with their dumps and screenshots: CODING_STANDARDS.md, "The issue".
+        mkdir .ai-review-context
+        echo .ai-review-context/ >> .git/info/exclude
+        git fetch -q --depth 1 origin issue-attachments
+        jq -r '(.pull_request // .issue) | .title, .body // ""' "$GITHUB_EVENT_PATH" | grep -oE '#[0-9]+' | tr -d '#' |
+          sort -u | while read -r n; do
+            git archive FETCH_HEAD "$n" 2> /dev/null | tar -x -C .ai-review-context 2> /dev/null || true
+          done || true
     secrets:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     permissions:

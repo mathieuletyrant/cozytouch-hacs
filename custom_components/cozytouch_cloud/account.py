@@ -32,9 +32,19 @@ _LOGGER = logging.getLogger(__name__)
 # will stall a poll forever, blocking every subsequent one.
 REQUEST_TIMEOUT = ClientTimeout(total=30)
 
+# A write's requests, its POST and its execution polls, wait longer. See
+# docs/decisions.md.
+WRITE_TIMEOUT = ClientTimeout(total=60)
+
 # How long a confirmed write outranks the setup view, in seconds. The lag
 # between the two is not documented anywhere; see docs/decisions.md.
 PENDING_WRITE_GRACE = 60.0
+
+# How many times an execution is polled, and how many seconds apart, before a
+# write is counted as not carried out : the vendor app's two minutes. See
+# docs/decisions.md.
+EXECUTION_POLLS = 60
+EXECUTION_POLL_INTERVAL = 2
 
 # How long to stop asking after a 429 that does not say. A guess, deliberately
 # long -- see docs/decisions.md.
@@ -127,6 +137,21 @@ async def _answer_text(response) -> str | None:
         return None
 
     return text[:ANSWER_TEXT_KEPT]
+
+
+def device_urls(consumptions) -> dict[int, str]:
+    """The `deviceUrl` the consumption series name, by the device they are for.
+
+    A series names one only for a device the app drives over Overkiz, as far as
+    the reports go. See docs/decisions.md.
+    """
+    return {
+        series["deviceId"]: series["deviceUrl"]
+        for series in consumptions or ()
+        if isinstance(series, dict)
+        and series.get("deviceId") is not None
+        and series.get("deviceUrl")
+    }
 
 
 def why(err: BaseException) -> str:
@@ -750,7 +775,7 @@ class CozytouchAccount:
                     "value": value,
                 },
                 headers=self._headers(),
-                timeout=REQUEST_TIMEOUT,
+                timeout=WRITE_TIMEOUT,
             ) as response:
                 if response.status == 429:
                     self._note_rate_limited(response, "a capability write")
@@ -836,7 +861,7 @@ class CozytouchAccount:
                 async with self._session.get(
                     COZYTOUCH_ATLANTIC_API + "/magellan/executions/" + str(executionId),
                     headers=self._headers(),
-                    timeout=REQUEST_TIMEOUT,
+                    timeout=WRITE_TIMEOUT,
                 ) as response:
                     # The burstiest loop here, so the last place to keep
                     # hammering after a 429. See docs/decisions.md.
@@ -869,13 +894,13 @@ class CozytouchAccount:
                 )
 
             nbRetry += 1
-            if nbRetry > 5:
+            if nbRetry >= EXECUTION_POLLS:
                 return (
                     f"execution not completed after {nbRetry} polls",
                     answers,
                 )
 
-            await asyncio.sleep(1)
+            await asyncio.sleep(EXECUTION_POLL_INTERVAL)
 
     async def set_absence(self, timestampStart, timestampEnd) -> bool:
         """PUT the absence window on the setup, which is the account's."""
