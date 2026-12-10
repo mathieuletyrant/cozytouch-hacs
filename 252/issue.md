@@ -127,3 +127,32 @@ mathieuletyrant :
 L'intégration gère maintenant les appareils Overkiz : ton appareil sera supprimé et recréé côté Overkiz, avec de nouvelles entités. Fais une sauvegarde avant.
 
 Si tu vois bien les appareils, essaie une commande (le boost eau chaude par exemple) et envoie-moi le diagnostic.
+
+---
+
+astrmn :
+
+Salut!
+
+Merci pour ta V12.4!
+
+Ça fonctionne. J'ai pu activer l'eau chaude ainsi que le boost via l'intégration.
+
+J'ai maintenant 4 appareils différents dans l'intégration:
+
+- BL_actuator
+- Maison
+- Eau Chaude
+- Salle de Bain (Sèche serviette)
+
+[config_entry-cozytouch-01M993XGR0RBD4183WGM7TEB66-10.json](https://github.com/user-attachments/files/36180810/config_entry-cozytouch-01M993XGR0RBD4183WGM7TEB66-10.json)
+
+Ce que j'ai constaté par contre: Si j'éteint le chauffage via la carte climate, je ne peux plus l'allumer.
+
+<img width="611" height="735" alt="Capture d’écran 2026-12-10 à 20 12 56" src="https://github.com/user-attachments/assets/e5daf6a4-b609-4918-b08e-0e87b696b5c3" />
+<img width="602" height="633" alt="Capture d’écran 2026-12-10 à 20 13 04" src="https://github.com/user-attachments/assets/094107ae-83b8-4ce5-b125-a7e128928943" />
+
+Seconde chose: J'ai passé la consigne température confort à 20°C (12°C auparavant) et après passé le preset en mode programmation. Dans l'application, la consigne est bien prise en compte dans les paramètres, le thermostat est bien en mode programmation, mais la consigne actuelle ne s'actualise pas (c'est peut-être un délais)
+
+<img width="583" height="606" alt="Capture d’écran 2026-12-10 à 20 11 18" src="https://github.com/user-attachments/assets/1a808efa-8dc7-49c9-aaef-88a608b705fe" />
+<img width="404" height="385" alt="Capture d’écran 2026-12-10 à 20 11 25" src="https://github.com/user-attachments/assets/8900691b-1ac9-4d79-a9d5-c56008462cd2" />
