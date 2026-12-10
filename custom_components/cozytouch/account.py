@@ -977,12 +977,15 @@ class CozytouchAccount:
     def device_summaries(self) -> list[dict]:
         """The devices worth offering to somebody adding this integration.
 
-        Zones are left out. See docs/decisions.md.
+        Zones are left out, and so is a device the app drives over Overkiz :
+        that side shows it. See docs/decisions.md.
         """
         summaries = []
         for dev in self.devices:
             modelInfos = get_device_model_infos(self.devices, dev)
             if modelInfos.type is CozytouchDeviceType.ZONE:
+                continue
+            if driven_over_overkiz(dev.get("productId")):
                 continue
 
             summaries.append(

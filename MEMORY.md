@@ -111,8 +111,9 @@ overturn one, edit the line here in the same pull request.
   `setup/devices` a minute. Nothing is written yet. An account can list no
   Magellan device at all (Alfea Extensa behind a Cozytouch V2) : it is
   added without one. A PassAPC device added on the Magellan side is removed
-  once Overkiz shows the account's devices : one device, one protocol, no
-  transition (maintainer, 2026-12-10). `overkiz/` imports nothing of the
+  once Overkiz shows the account's devices, and the picker no longer
+  offers one : one device, one protocol, no transition (maintainer,
+  2026-12-10). `overkiz/` imports nothing of the
   Magellan half.
   `docs/decisions.md`, *The Overkiz devices show as entities, read-only*.
 - **A series' `deviceUrl` is the Overkiz device's own** : on the first

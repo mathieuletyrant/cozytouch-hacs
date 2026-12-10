@@ -3475,9 +3475,15 @@ own side. The rule is the device's own `productId`, the app's.
 
 What that costs, knowingly : #252's reporter wrote his comfort and absence
 setpoints through the Magellan entities, and loses them until the Overkiz
-side writes. The entities' ids and history do not carry over. When the
-Overkiz server does not answer at a setup the Magellan device is offered
-again, and removed at the next setup that reads it.
+side writes. The entities' ids and history do not carry over.
+
+**Not offered either.** The picker no longer lists a PassAPC device, when
+an account is added or a device later : it could not know whether Overkiz
+answers, so it offered a device the next setup removed. An account whose
+only device is one lands on the step for an account listing none. The
+cost : where the Overkiz server answers nothing for such an account, the
+device shows nowhere, instead of half-working from the Magellan side. One
+already added stays until an Overkiz read shows the account.
 
 **Two halves that do not import each other.** `overkiz/` names its devices
 itself and reads none of the Magellan tables ; the Magellan half reaches in

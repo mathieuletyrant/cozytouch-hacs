@@ -29,6 +29,7 @@ from types import SimpleNamespace
 import pytest
 
 from custom_components.cozytouch import _retire_overkiz_devices
+from custom_components.cozytouch.account import CozytouchAccount
 from custom_components.cozytouch.overkiz import devices as od
 from custom_components.cozytouch.overkiz.client import (
     ENDPOINT,
@@ -641,3 +642,16 @@ def test_only_a_read_holding_a_tile_counts_as_showing_devices():
 
     made.data = {"internal://x/pod/0": {"uiClass": "Pod"}}
     assert not made.shows_devices()
+
+
+def test_the_picker_does_not_offer_a_device_overkiz_shows():
+    account = SimpleNamespace(
+        devices=[
+            {"deviceId": 503755, "productId": 1, "modelId": 64, "name": "Boiler"},
+            {"deviceId": 7, "productId": 47, "modelId": 1376, "name": "Tank"},
+        ]
+    )
+
+    offered = CozytouchAccount.device_summaries(account)
+
+    assert [device["deviceId"] for device in offered] == [7]
