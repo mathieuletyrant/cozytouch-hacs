@@ -27,10 +27,13 @@ import re
 from _harness import TRANSLATIONS
 import pytest
 
-from custom_components.cozytouch import capability, capability_table
-from custom_components.cozytouch.capability import get_capability_infos
-from custom_components.cozytouch.capability_table import CAPABILITIES
-from custom_components.cozytouch.model import CozytouchDeviceType, get_model_infos
+from custom_components.cozytouch.magellan import capability, capability_table
+from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.capability_table import CAPABILITIES
+from custom_components.cozytouch.magellan.model import (
+    CozytouchDeviceType,
+    get_model_infos,
+)
 from scripts.dump_capability_map import (
     EVERY_ID,
     platforms_consuming as types_the_platforms_consume,

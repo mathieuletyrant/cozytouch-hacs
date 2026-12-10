@@ -9,9 +9,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import CozytouchCapabilityVariableType
-from .hub import CozytouchConfigEntry, Hub, add_capability_entities
-from .infos import CapabilityType
+from .magellan.const import CozytouchCapabilityVariableType
+from .magellan.hub import CozytouchConfigEntry, Hub, add_capability_entities
+from .magellan.infos import CapabilityType
 from .overkiz.datetime import build_datetimes
 from .sensor import CozytouchSensor
 

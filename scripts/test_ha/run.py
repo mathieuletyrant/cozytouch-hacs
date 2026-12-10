@@ -198,10 +198,10 @@ def copy_integration():
         target,
         ignore=shutil.ignore_patterns("__pycache__"),
     )
-    const = target / "const.py"
+    const = target / "magellan" / "const.py"
     text = const.read_text()
     if REAL_API not in text:
-        raise SystemExit("const.py no longer names the API address this replaces")
+        raise SystemExit("magellan/const.py no longer names the API address")
     const.write_text(text.replace(REAL_API, FAKE_URL))
 
     client = target / "overkiz" / "client.py"

@@ -33,9 +33,9 @@ from _harness import SUBENTRY_ID, declared, entry_over, set_up
 import pytest
 
 from custom_components.cozytouch import sensor as sensor_platform
-from custom_components.cozytouch.const import DOMAIN
-from custom_components.cozytouch.hub import Hub, as_epoch
-from custom_components.cozytouch.infos import ModelInfos
+from custom_components.cozytouch.magellan.const import DOMAIN
+from custom_components.cozytouch.magellan.hub import Hub, as_epoch
+from custom_components.cozytouch.magellan.infos import ModelInfos
 from custom_components.cozytouch.sensor import (
     CozytouchLastPollSensor,
     CozytouchLastUpdateSensor,

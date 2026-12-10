@@ -31,7 +31,7 @@ from types import SimpleNamespace
 import pytest
 
 from custom_components.cozytouch import _retire_overkiz_devices
-from custom_components.cozytouch.account import CozytouchAccount
+from custom_components.cozytouch.magellan.account import CozytouchAccount
 from custom_components.cozytouch.overkiz import devices as od
 from custom_components.cozytouch.overkiz.client import (
     ENDPOINT,

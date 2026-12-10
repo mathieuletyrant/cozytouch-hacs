@@ -24,8 +24,8 @@ from custom_components.cozytouch.climate import (
     PRESET_PROG,
     CozytouchClimate,
 )
-from custom_components.cozytouch.hub import Hub
-from custom_components.cozytouch.infos import CapabilityInfos
+from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch.magellan.infos import CapabilityInfos
 from homeassistant.components.climate import PRESET_NONE, ClimateEntityFeature, HVACMode
 from homeassistant.exceptions import HomeAssistantError
 

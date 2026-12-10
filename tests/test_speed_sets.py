@@ -20,9 +20,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.capability import get_capability_infos
 from custom_components.cozytouch.fan import CozytouchFan
-from custom_components.cozytouch.model import get_device_model_infos
+from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.model import get_device_model_infos
 from custom_components.cozytouch.select import CozytouchSelect
 from homeassistant.components.fan import FanEntityFeature
 

@@ -17,14 +17,14 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import (
+from .magellan.const import (
     DOMAIN,
     PROGRAM_BLOCKS,
     PROGRAM_DAYS,
     WRITABLE_PROGRAM_BLOCKS,
     period_programs,
 )
-from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub
+from .magellan.hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub
 from .overkiz.calendar import build_calendars
 from .services import (
     build_matrix,

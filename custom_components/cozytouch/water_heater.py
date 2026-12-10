@@ -10,9 +10,9 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, declared_dhw_modes
-from .hub import CozytouchConfigEntry, Hub, add_capability_entities
-from .infos import CapabilityType
+from .magellan.const import DOMAIN, declared_dhw_modes
+from .magellan.hub import CozytouchConfigEntry, Hub, add_capability_entities
+from .magellan.infos import CapabilityType
 from .sensor import CozytouchSensor
 
 DEFAULT_MIN_TEMPERATURE = 50.0

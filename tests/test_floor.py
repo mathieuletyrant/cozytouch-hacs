@@ -20,16 +20,16 @@ import json
 import pytest
 
 MODULES = (
-    "account",
     "binary_sensor",
-    "capability",
     "climate",
     "config_flow",
-    "const",
     "datetime",
     "diagnostics",
-    "hub",
-    "model",
+    "magellan.account",
+    "magellan.capability",
+    "magellan.const",
+    "magellan.hub",
+    "magellan.model",
     "number",
     "repairs",
     "select",

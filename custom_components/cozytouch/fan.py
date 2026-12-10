@@ -16,14 +16,14 @@ from homeassistant.util.percentage import (
     percentage_to_ordered_list_item,
 )
 
-from .const import DOMAIN
-from .hub import (
+from .magellan.const import DOMAIN
+from .magellan.hub import (
     CozytouchConfigEntry,
     CozytouchDeviceEntity,
     Hub,
     add_capability_entities,
 )
-from .infos import CapabilityType
+from .magellan.infos import CapabilityType
 
 
 # config flow setup

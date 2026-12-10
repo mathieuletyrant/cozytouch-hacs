@@ -20,7 +20,8 @@ from types import SimpleNamespace
 from _harness import TRANSLATIONS
 import pytest
 
-from custom_components.cozytouch import const, device_trigger
+from custom_components.cozytouch import device_trigger
+from custom_components.cozytouch.magellan import const
 from homeassistant.components.device_automation.exceptions import (
     InvalidDeviceAutomationConfig,
 )

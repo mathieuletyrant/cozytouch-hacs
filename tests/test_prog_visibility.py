@@ -32,14 +32,14 @@ from custom_components.cozytouch import (
     async_migrate_entry,
     sensor as sensor_platform,
 )
-from custom_components.cozytouch.capability import get_capability_infos
-from custom_components.cozytouch.const import DOMAIN
-from custom_components.cozytouch.infos import (
+from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.const import DOMAIN
+from custom_components.cozytouch.magellan.infos import (
     CapabilityCategory,
     CapabilityInfos,
     CapabilityType,
 )
-from custom_components.cozytouch.model import get_model_infos
+from custom_components.cozytouch.magellan.model import get_model_infos
 from homeassistant.helpers import entity_registry as er
 
 HEATING = frozenset(range(196, 203))

@@ -14,9 +14,9 @@ as test_hvac_action.py drives it.
 
 from types import SimpleNamespace
 
-from custom_components.cozytouch.capability import get_capability_infos
 from custom_components.cozytouch.climate import CozytouchClimate
-from custom_components.cozytouch.model import get_model_infos
+from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.model import get_model_infos
 from custom_components.cozytouch.switch import CozytouchSwitch
 
 # #252's dump, the ids the boiler's climate and switches read.

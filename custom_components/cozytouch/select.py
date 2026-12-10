@@ -8,15 +8,15 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .capability import describe_capability_value
-from .const import DOMAIN, SERVICE_VALUES, declared_dhw_modes, narrowed_modes
-from .hub import (
+from .magellan.capability import describe_capability_value
+from .magellan.const import DOMAIN, SERVICE_VALUES, declared_dhw_modes, narrowed_modes
+from .magellan.hub import (
     CozytouchConfigEntry,
     CozytouchDeviceEntity,
     Hub,
     add_capability_entities,
 )
-from .infos import CapabilityType
+from .magellan.infos import CapabilityType
 from .overkiz.select import build_selects
 from .sensor import CozytouchSensor
 

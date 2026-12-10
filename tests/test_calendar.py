@@ -32,8 +32,8 @@ from custom_components.cozytouch.calendar import (
     PROGRAM_BLOCKS,
     CozytouchProgramCalendar,
 )
-from custom_components.cozytouch.const import DOMAIN
-from custom_components.cozytouch.infos import ModelInfos
+from custom_components.cozytouch.magellan.const import DOMAIN
+from custom_components.cozytouch.magellan.infos import ModelInfos
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 

@@ -208,7 +208,7 @@ and it is the answer to "is my device reachable", which the freshness sensor
 (`last_device_update`) cannot give — a healthy but idle device has an old date
 without being down.
 
-## `custom_components/cozytouch/capability.py`
+## `custom_components/cozytouch/magellan/capability.py`
 
 ### Capability 218 is a connectivity code, and was never a wifi flag
 
@@ -321,7 +321,7 @@ The heat-pump branch used to carry `# capability.highestValueCapabilityId =
 171` commented out, which would have read the absence setpoint as a maximum
 bound. It was never live and is now gone.
 
-## `custom_components/cozytouch/model.py`
+## `custom_components/cozytouch/magellan/model.py`
 
 ### 1734-1737 are the room air conditioners a gateway numbers past its fifth (issue #61)
 
@@ -2330,7 +2330,7 @@ it is offered to nobody is the intent, not something measured on HACS or
 the Marketplace yet. The manifest goes back to the released version before
 the pull request merges.
 
-## `custom_components/cozytouch/hub.py`
+## `custom_components/cozytouch/magellan/hub.py`
 
 ### The poll is the account's, every 60 seconds, and a write does not wait
 
@@ -2932,7 +2932,7 @@ reads which key came back ; reading `days` blind, it threw on an Alfea
 before this. The four raw sensors are named and go diagnostic, off by
 default, as the per-day sensors did once a calendar covered them.
 
-## `custom_components/cozytouch/account.py`
+## `custom_components/cozytouch/magellan/account.py`
 
 ### The account owns the session, the token and the setup view
 

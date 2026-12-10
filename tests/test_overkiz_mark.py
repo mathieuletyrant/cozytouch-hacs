@@ -18,8 +18,8 @@ import asyncio
 from types import SimpleNamespace
 
 from custom_components.cozytouch import diagnostics
-from custom_components.cozytouch.account import CozytouchAccount, device_urls
 from custom_components.cozytouch.diagnostics import series_urls
+from custom_components.cozytouch.magellan.account import CozytouchAccount, device_urls
 from custom_components.cozytouch.overkiz.dump import Addresses
 
 # #252's three series, with made-up URLs in the Overkiz shape.

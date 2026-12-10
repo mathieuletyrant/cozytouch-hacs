@@ -15,7 +15,7 @@ nobody meant to make.
 
 import pytest
 
-from custom_components.cozytouch.const import (
+from custom_components.cozytouch.magellan.const import (
     AIR_CIRCULATION_SPEED_HIGH,
     AIR_CIRCULATION_SPEED_LOW,
     AIR_CIRCULATION_SPEED_MEDIUM,
@@ -27,13 +27,13 @@ from custom_components.cozytouch.const import (
     SWING_MODE_MIDDLE_UP,
     SWING_MODE_UP,
 )
-from custom_components.cozytouch.model import (
+from custom_components.cozytouch.magellan.model import (
     MODEL_NAMES,
     CozytouchDeviceType,
     get_device_model_infos,
     get_model_infos,
 )
-from custom_components.cozytouch.model_catalogue import MODEL_CATALOGUE
+from custom_components.cozytouch.magellan.model_catalogue import MODEL_CATALOGUE
 from homeassistant.components.climate import HVACMode
 from homeassistant.components.climate.const import (
     FAN_AUTO,

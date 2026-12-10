@@ -34,16 +34,16 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from . import consumption, faults
-from .capability import describe_capability_value, read_setpoint
-from .const import DOMAIN, CozytouchCapabilityVariableType
-from .hub import (
+from .magellan import consumption, faults
+from .magellan.capability import describe_capability_value, read_setpoint
+from .magellan.const import DOMAIN, CozytouchCapabilityVariableType
+from .magellan.hub import (
     CozytouchConfigEntry,
     CozytouchDeviceEntity,
     Hub,
     add_capability_entities,
 )
-from .infos import CapabilityCategory, CapabilityType
+from .magellan.infos import CapabilityCategory, CapabilityType
 from .overkiz.sensor import build_sensors, replaced
 
 _LOGGER = logging.getLogger(__name__)

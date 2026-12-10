@@ -34,7 +34,7 @@ from homeassistant.helpers.trigger import TriggerActionType, TriggerInfo
 from homeassistant.helpers.typing import ConfigType
 
 from .climate import PRESET_BASIC, PRESET_OVERRIDE, PRESET_PROG
-from .const import DOMAIN, WRITABLE_PROGRAM_BLOCKS, program_days
+from .magellan.const import DOMAIN, WRITABLE_PROGRAM_BLOCKS, program_days
 
 # One per program the schedule services know, so the two stay in step.
 SCHEDULE_TRIGGER_TYPES = {

@@ -26,9 +26,9 @@ from homeassistant.helpers import selector
 # Both come from account.py, which is where they are raised. Declaring them
 # here again would put two different classes under one name, either of which
 # could shadow the other depending on import order.
-from .account import CannotConnect, CozytouchAccount, InvalidAuth
-from .const import DOMAIN
-from .hub import (
+from .magellan.account import CannotConnect, CozytouchAccount, InvalidAuth
+from .magellan.const import DOMAIN
+from .magellan.hub import (
     DEFAULT_POLL_INTERVAL,
     MAX_POLL_INTERVAL,
     MIN_POLL_INTERVAL,

@@ -21,8 +21,8 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .capability import read_setpoint
-from .const import (
+from .magellan.capability import read_setpoint
+from .magellan.const import (
     DOMAIN,
     PROGRAM_BLOCKS,
     PROGRAM_DAYS,

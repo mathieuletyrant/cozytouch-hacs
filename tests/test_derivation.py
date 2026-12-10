@@ -14,7 +14,7 @@ the table first, the device second, and never the other way round.
 
 import pytest
 
-from custom_components.cozytouch.model import (
+from custom_components.cozytouch.magellan.model import (
     CozytouchDeviceType,
     get_device_model_infos,
     get_model_infos,

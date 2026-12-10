@@ -21,7 +21,7 @@ import pytest
 import voluptuous as vol
 
 from custom_components.cozytouch import services
-from custom_components.cozytouch.const import PROGRAM_DAYS
+from custom_components.cozytouch.magellan.const import PROGRAM_DAYS
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError

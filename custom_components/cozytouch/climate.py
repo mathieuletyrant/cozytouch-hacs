@@ -23,9 +23,9 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, SERVICE_OFF, narrowed_modes
-from .hub import CozytouchConfigEntry, Hub, add_capability_entities
-from .infos import CapabilityType
+from .magellan.const import DOMAIN, SERVICE_OFF, narrowed_modes
+from .magellan.hub import CozytouchConfigEntry, Hub, add_capability_entities
+from .magellan.infos import CapabilityType
 from .overkiz.climate import build_climates
 from .sensor import CozytouchSensor
 

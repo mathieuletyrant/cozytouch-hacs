@@ -25,10 +25,16 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-from custom_components.cozytouch.capability import get_capability_infos
-from custom_components.cozytouch.capability_table import CAPABILITIES
-from custom_components.cozytouch.infos import CapabilityCategory, CapabilityType
-from custom_components.cozytouch.model import CozytouchDeviceType, get_model_infos
+from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.capability_table import CAPABILITIES
+from custom_components.cozytouch.magellan.infos import (
+    CapabilityCategory,
+    CapabilityType,
+)
+from custom_components.cozytouch.magellan.model import (
+    CozytouchDeviceType,
+    get_model_infos,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 

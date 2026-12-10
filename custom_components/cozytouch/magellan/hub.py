@@ -32,8 +32,8 @@ from .capability import get_capability_infos
 from .capability_table import CAPABILITIES
 from .const import DOMAIN
 from .infos import CapabilityCategory, CapabilityInfos, CapabilityType
+from .issues import async_check_faults
 from .model import get_device_model_infos, get_model_infos
-from .repairs import async_check_faults
 
 _LOGGER = logging.getLogger(__name__)
 

@@ -139,7 +139,7 @@ product id — so hardware nobody has reported still arrives typed, named and
 with the modes capability 100022 says it has. What a report brings is almost
 always the other half : **what the capabilities mean**.
 
-1. `custom_components/cozytouch/capability_table.py` — a row per capability id
+1. `custom_components/cozytouch/magellan/capability_table.py` — a row per capability id
    the dump lists as unmapped. A device that reads an id differently says so
    on its row (`absent_on`, `needs_flag`, `per_type`), never by changing the
    shared default and never keyed on a model id. An id the row cannot decide

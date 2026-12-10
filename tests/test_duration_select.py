@@ -15,7 +15,7 @@ Home Assistant beyond async_write_ha_state.
 
 from types import SimpleNamespace
 
-from custom_components.cozytouch.infos import CapabilityInfos
+from custom_components.cozytouch.magellan.infos import CapabilityInfos
 from custom_components.cozytouch.select import (
     CozytouchDurationSelect,
     duration_options,

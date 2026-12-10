@@ -14,8 +14,8 @@ from types import SimpleNamespace
 
 from custom_components.cozytouch.climate import FAN_QUIET, CozytouchClimate
 from custom_components.cozytouch.datetime import CozytouchAwayModeDateTime
-from custom_components.cozytouch.hub import Hub
-from custom_components.cozytouch.infos import CapabilityInfos, ModelInfos
+from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch.magellan.infos import CapabilityInfos, ModelInfos
 from homeassistant.components.climate import SWING_ON
 from homeassistant.util import dt as dt_util
 

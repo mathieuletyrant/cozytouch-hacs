@@ -16,8 +16,8 @@ import asyncio
 import pytest
 
 from custom_components.cozytouch import number as number_module
-from custom_components.cozytouch.hub import Hub
-from custom_components.cozytouch.infos import CapabilityInfos
+from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch.magellan.infos import CapabilityInfos
 from custom_components.cozytouch.number import (
     MinutesAdjustmentNumber,
     TemperatureAdjustmentNumber,

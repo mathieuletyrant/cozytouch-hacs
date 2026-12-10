@@ -9,9 +9,9 @@ from homeassistant.const import UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
-from .hub import CozytouchConfigEntry, Hub, add_capability_entities
-from .infos import CapabilityType
+from .magellan.const import DOMAIN
+from .magellan.hub import CozytouchConfigEntry, Hub, add_capability_entities
+from .magellan.infos import CapabilityType
 from .overkiz.number import build_numbers
 from .sensor import CozytouchSensor
 

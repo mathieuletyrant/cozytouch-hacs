@@ -22,7 +22,7 @@ from homeassistant.helpers import (
     issue_registry as ir,
 )
 
-from .const import DOMAIN
+from .magellan.const import DOMAIN
 
 NEW_DOMAIN = "cozytouch_cloud"
 

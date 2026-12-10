@@ -12,9 +12,9 @@ The masks below are the four the corpus of #206 reports, plus the Lineo
 
 from types import SimpleNamespace
 
-from custom_components.cozytouch.capability import get_capability_infos
-from custom_components.cozytouch.const import declared_dhw_modes
-from custom_components.cozytouch.model import get_model_infos
+from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.const import declared_dhw_modes
+from custom_components.cozytouch.magellan.model import get_model_infos
 from custom_components.cozytouch.select import CozytouchSelect
 
 LINEO = 1959
