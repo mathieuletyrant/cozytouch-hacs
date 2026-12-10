@@ -166,7 +166,26 @@ MAIN_COMMANDS = [
     "setAbsenceStartDateTime",
     "setAbsenceEndDateTime",
     "cancelAbsence",
+    "setTimeProgramById",
+    "refreshTimeProgramById",
 ]
+
+
+def _program(start: str, end: str) -> list[dict]:
+    unused = {"start": "00:00", "end": "00:00"}
+    return [
+        {day: [{"start": start, "end": end}, dict(unused), dict(unused)]}
+        for day in (
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday",
+        )
+    ]
+
 
 # The state a command with one parameter writes, as far as the fake goes.
 OVERKIZ_WRITES = {
@@ -273,6 +292,11 @@ OVERKIZ_SETUP = {
                     "io:AbsenceSchedulingModeState": "dateScheduling",
                     "core:AbsenceHeatingTargetTemperatureState": 8.0,
                     "core:AbsenceCoolingTargetTemperatureState": 35.0,
+                    "io:ThermalSchedulingModeState": (
+                        "heatingAndCoolingSeparatedScheduling"
+                    ),
+                    "core:TimeProgram1State": _program("06:00", "22:00"),
+                    "core:TimeProgram3State": _program("07:00", "22:00"),
                 }
             ),
             "attributes": _states(
@@ -317,6 +341,8 @@ OVERKIZ_SETUP = {
                     "core:EcoHeatingTargetTemperatureState": 19.0,
                     "core:ComfortCoolingTargetTemperatureState": 24.0,
                     "core:EcoCoolingTargetTemperatureState": 26.0,
+                    "core:ActiveHeatingTimeProgramState": "1",
+                    "core:ActiveCoolingTimeProgramState": "3",
                 }
             ),
             "attributes": [],
@@ -506,6 +532,9 @@ class FakeAtlantic:
             for command in action["commands"]:
                 name, parameters = command["name"], command["parameters"]
                 self.log.append(f"overkiz exec #{part} {name} {parameters}")
+                if name == "setTimeProgramById":
+                    number, week = parameters
+                    states[f"core:TimeProgram{number}State"]["value"] = week
                 if name in OVERKIZ_WRITES:
                     states[OVERKIZ_WRITES[name]]["value"] = parameters[0]
             if "core:TargetTemperatureState" in states:

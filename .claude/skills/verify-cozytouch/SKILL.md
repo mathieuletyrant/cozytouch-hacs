@@ -228,7 +228,8 @@ a hot water tank, whatever the dump) and a logout, which a dump of a PassAPC acc
 the same devices show as entities (`climate.zone_1`, `sensor.pompe_a_chaleur_*`)
 on a PassAPC account or one listing no device, and take the zone's and
 the heat pump's commands : the fake carries each out at once, writing the
-state it names, and holds no program, no override duration and no failure.
+state it names -- a program included, two of them held -- and holds no
+override duration and no failure.
 `R journal` lists the requests, a command as `overkiz exec #<part> <name>`. Anything else -- a
 programmed absence starting on its own, a 403 on a mirror write, a 429, a
 refused login -- does not happen here : a screenshot proves how the

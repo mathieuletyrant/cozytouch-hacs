@@ -208,6 +208,19 @@ class Connection:
 
         return body
 
+    async def setup(self) -> SetupAnswer:
+        """The whole setup, for a dump, read in the session already open."""
+        try:
+            status, body = await self._ask("GET", "setup")
+        except Refused as err:
+            return SetupAnswer(status=401, error=str(err))
+        except Unreachable as err:
+            return SetupAnswer(error=str(err))
+
+        if status != 200:
+            return SetupAnswer(status=status, error=body)
+        return SetupAnswer(status=200, setup=body if isinstance(body, dict) else None)
+
     async def execute(self, label: str, actions: list[dict]) -> str:
         """Hand the server a group of commands ; its id for the execution."""
         status, body = await self._ask(

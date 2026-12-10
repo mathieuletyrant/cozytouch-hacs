@@ -30,7 +30,7 @@ from .const import (
     period_programs,
     stored_in,
 )
-from .overkiz import absence as overkiz_absence
+from .overkiz import absence as overkiz_absence, schedule as overkiz_schedule
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -84,7 +84,7 @@ SET_SCHEDULE_SCHEMA = vol.Schema(
             [vol.In([*PROGRAM_DAYS, *DAY_GROUPS])],
             expand_days,
         ),
-        vol.Required("slots"): vol.All(
+        vol.Exclusive("slots", "day"): vol.All(
             cv.ensure_list,
             vol.Length(min=1, max=MAX_SLOTS),
             [
@@ -92,6 +92,19 @@ SET_SCHEDULE_SCHEMA = vol.Schema(
                     {
                         vol.Required("time"): cv.time,
                         vol.Required("temperature"): vol.Coerce(float),
+                    }
+                )
+            ],
+        ),
+        # A day of comfort periods, for a zone that holds its program that
+        # way ; an empty list is a day with none. See docs/decisions.md.
+        vol.Exclusive("periods", "day"): vol.All(
+            cv.ensure_list,
+            [
+                vol.Schema(
+                    {
+                        vol.Required("start"): cv.time,
+                        vol.Required("end"): cv.time,
                     }
                 )
             ],
@@ -144,6 +157,23 @@ def away_window(data: dict, now: datetime) -> tuple[int, int]:
         raise ServiceValidationError("That absence would already be over")
 
     return timestampStart, timestampEnd
+
+
+def _overkiz_entity(hass: HomeAssistant, entity_id: str):
+    """An Overkiz entity's coordinator and unique id, None for any other."""
+    found = er.async_get(hass).async_get(entity_id)
+    unique_id = getattr(found, "unique_id", None)
+    if not overkiz_absence.is_ours(unique_id):
+        return None
+
+    entry = hass.config_entries.async_get_entry(found.config_entry_id or "")
+    loaded = entry is not None and entry.state is ConfigEntryState.LOADED
+    overkiz = entry.runtime_data.overkiz if loaded else None
+    if overkiz is None:
+        raise ServiceValidationError(
+            "The Cozytouch entry behind that entity is not loaded"
+        )
+    return overkiz, unique_id
 
 
 async def _overkiz_absence(
@@ -508,10 +538,30 @@ def async_register_services(hass: HomeAssistant) -> None:
 
     async def async_set_schedule(call: ServiceCall) -> None:
         """Write the same day program to every requested day."""
-        slots = call.data["slots"]
+        slots = call.data.get("slots")
+        periods = call.data.get("periods")
         program = call.data["program"]
+        if slots is None and periods is None:
+            raise ServiceValidationError("Give the day its slots or its periods")
 
         for entity_id in call.data["entity_id"]:
+            if found := _overkiz_entity(hass, entity_id):
+                if periods is None:
+                    raise ServiceValidationError(
+                        f"{entity_id} holds comfort periods : give `periods`, "
+                        "a start and an end each, three a day at most"
+                    )
+                await overkiz_schedule.async_set_periods(
+                    *found, program, call.data["days"], periods
+                )
+                continue
+
+            if slots is None:
+                raise ServiceValidationError(
+                    f"{entity_id} holds setpoints : give `slots`, a time and "
+                    "a temperature each"
+                )
+
             hub = _resolve_hub(hass, entity_id)
             first = _block_of(hub, entity_id, program)
 
@@ -543,6 +593,13 @@ def async_register_services(hass: HomeAssistant) -> None:
 
         response: dict[str, Any] = {}
         for entity_id in call.data["entity_id"]:
+            if found := _overkiz_entity(hass, entity_id):
+                response[entity_id] = {
+                    "program": program,
+                    "periods": overkiz_schedule.periods_of(*found, program),
+                }
+                continue
+
             hub = _resolve_hub(hass, entity_id)
 
             week = None if where_stored(hub, program) else period_week_of(hub, program)

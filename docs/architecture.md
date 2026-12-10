@@ -526,6 +526,10 @@ A change goes the other way through the same coordinator.
 `overkiz/writes.py` answers which commands a change is, in the app's
 order, and talks to nothing ; `async_execute` sends them as one execution,
 waits for it, sends the device its refresh commands and reads again.
+`overkiz/program.py` is the weekly program the same way : which of the
+heat pump's programs a zone follows, its week read and rebuilt ;
+`overkiz/calendar.py` shows it and `overkiz/schedule.py` is what
+`get_schedule` and `set_schedule` reach it through.
 
 The dump carries the raw material a capability-only reading needs — every
 capability id with its value, and the API's own identity fields

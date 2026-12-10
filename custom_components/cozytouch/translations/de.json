@@ -1010,7 +1010,8 @@
             "fields": {
                 "program":  { "name": "Programm", "description": "Heizen oder Kühlen." },
                 "days":     { "name": "Tage", "description": "Die Tage, die dieses Programm erhalten. Jeden Tag, Wochentage und Wochenende stehen für die Tage, die sie benennen." },
-                "slots":    { "name": "Abschnitte", "description": "Liste von Uhrzeit/Temperatur-Paaren. Bis zum ersten Abschnitt gilt der letzte des Vortags. Höchstens zehn." }
+                "slots":    { "name": "Abschnitte", "description": "Liste von Uhrzeit/Temperatur-Paaren. Bis zum ersten Abschnitt gilt der letzte des Vortags. Höchstens zehn." },
+                "periods":  { "name": "Zeiträume", "description": "Komfortzeiträume für eine Zone, die ihr Programm so hält, jeweils mit Beginn und Ende. Höchstens drei pro Tag ; eine leere Liste ist ein Tag ohne Zeitraum." }
             }
         }
     }

@@ -1175,3 +1175,36 @@ def test_the_dump_carries_the_changes_under_stand_in_addresses():
     (url,) = told["commands"]
     assert url == f"io://{REDACTED}/1#{ZONE.partition('#')[2]}"
     assert told["result"] == "done"
+
+
+def test_a_dump_reads_the_setup_in_the_session_already_open():
+    setup = {"gateways": [], "devices": setup_devices()[:2]}
+    session = FakeSession(**{"login": [OK], "setup": [FakeResponse(200, setup)]})
+    link, _ = connection(session)
+    made = oc.OverkizCoordinator.__new__(oc.OverkizCoordinator)
+    made._connection = link
+    made.last_update_success = False
+    made.last_exception = RuntimeError("Overkiz refused the session: 401")
+    made.update_interval = oc.REFUSED_INTERVAL
+
+    told = asyncio.run(made.async_setup_dump(Addresses()))
+
+    assert session.requests == ["POST login", "GET setup"]
+    assert told["status"] == 200
+    assert told["session"] == "shared"
+    assert told["poll"] == {
+        "ok": False,
+        "error": "Overkiz refused the session: 401",
+        "every": 3600.0,
+    }
+    assert len(told["devices"]) == 2
+
+
+def test_a_dump_the_server_refuses_says_so_and_carries_no_setup():
+    session = FakeSession(**{"login": [OK], "setup": [DENIED, DENIED]})
+    link, _ = connection(session)
+
+    answer = asyncio.run(link.setup())
+
+    assert answer.setup is None
+    assert answer.error

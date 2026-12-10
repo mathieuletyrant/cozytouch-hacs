@@ -25,6 +25,7 @@ from .const import (
     period_programs,
 )
 from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub
+from .overkiz.calendar import build_calendars
 from .services import (
     build_matrix,
     in_charge_at,
@@ -49,6 +50,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up entry."""
+    if overkiz := config_entry.runtime_data.overkiz:
+        async_add_entities(build_calendars(overkiz))
+
     for subentry_id in config_entry.subentries:
         hub = config_entry.runtime_data.hubs[subentry_id]
 

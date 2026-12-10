@@ -999,7 +999,8 @@
             "fields": {
                 "program":  { "name": "Program", "description": "Heating or cooling." },
                 "days":     { "name": "Days", "description": "The days that will receive this program. Every day, Weekdays and Weekend stand for the days they name." },
-                "slots":    { "name": "Slots", "description": "List of time/temperature pairs. Until the first slot, the previous day's last one holds. Ten at most." }
+                "slots":    { "name": "Slots", "description": "List of time/temperature pairs. Until the first slot, the previous day's last one holds. Ten at most." },
+                "periods":  { "name": "Periods", "description": "Comfort periods for a zone that holds its program that way, a start and an end each. Three a day at most ; an empty list is a day with none." }
             }
         }
     }

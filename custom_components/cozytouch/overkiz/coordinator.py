@@ -8,8 +8,10 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from collections.abc import Awaitable, Callable
+from dataclasses import asdict
 from datetime import timedelta
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -20,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from .client import Connection, Failed, Refused, Unreachable
 from .devices import is_appliance
+from .dump import Addresses, describe_setup
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -152,6 +155,29 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
                 raise HomeAssistantError(f"Overkiz did not answer: {err}") from err
 
         await self.async_refresh()
+
+    async def async_setup_dump(self, addresses: Addresses) -> dict[str, Any]:
+        """The setup for a dump, read in this session, and how the beat goes.
+
+        See docs/decisions.md.
+        """
+        answer = asdict(await self._connection.setup())
+        setup = answer.pop("setup")
+        failure = self.last_exception
+        return (
+            answer
+            | {
+                "session": "shared",
+                "poll": {
+                    "ok": self.last_update_success,
+                    "error": str(failure) if failure else None,
+                    "every": self.update_interval.total_seconds()
+                    if self.update_interval
+                    else None,
+                },
+            }
+            | (describe_setup(setup, addresses) if setup else {})
+        )
 
     def shows_devices(self) -> bool:
         """Whether the last read holds something a tile is drawn for."""

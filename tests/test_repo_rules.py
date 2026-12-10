@@ -158,6 +158,7 @@ def _imports(path):
 # The one Magellan module that reaches into the Overkiz half.
 OVERKIZ_CALLERS = {
     "__init__.py",
+    "calendar.py",
     "climate.py",
     "diagnostics.py",
     "number.py",

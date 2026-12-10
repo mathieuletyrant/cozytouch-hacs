@@ -1010,7 +1010,8 @@
             "fields": {
                 "program":  { "name": "Programma", "description": "Riscaldamento o raffrescamento." },
                 "days":     { "name": "Giorni", "description": "I giorni che riceveranno questo programma. Tutti i giorni, Giorni feriali e Fine settimana valgono per i giorni che nominano." },
-                "slots":    { "name": "Fasce", "description": "Elenco di coppie ora/temperatura. Fino alla prima fascia vale l'ultima del giorno prima. Dieci al massimo." }
+                "slots":    { "name": "Fasce", "description": "Elenco di coppie ora/temperatura. Fino alla prima fascia vale l'ultima del giorno prima. Dieci al massimo." },
+                "periods":  { "name": "Periodi", "description": "Periodi di comfort per una zona che tiene così il programma, ciascuno con inizio e fine. Tre al giorno al massimo ; un elenco vuoto è un giorno senza periodi." }
             }
         }
     }

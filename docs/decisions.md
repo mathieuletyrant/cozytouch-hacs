@@ -3660,17 +3660,47 @@ then `setAbsenceEndDateTime`, or `cancelAbsence`. A date is the object
 builds it from the phone's calendar, ours from Home Assistant's time zone.
 The app sends the dates only where `io:AbsenceSchedulingAvailabilityState`
 is `available` and `io:AbsenceSchedulingModeState` is `dateScheduling`,
-and the service refuses elsewhere. Two things unseen : whether the server
-takes the object as such or as its text -- the app hands its library a
-string marked as JSON -- and what `core:AbsenceStartDateTimeState` reads
-once set, #229's being empty. So no entity shows the absence yet ; a zone
-in one reads `absence` as its profile.
+and the service refuses elsewhere. The object goes out as an object : the
+app's library quotes a parameter only when its type is a string, and a
+date is typed JSON. One thing unseen : what `core:AbsenceStartDateTimeState`
+reads once set, #229's being empty. So no entity shows the absence yet ; a
+zone in one reads `absence` as its profile.
 
-The weekly program is not written yet. The app sends the whole week to
-the main component, `setTimeProgramById` with the program's number and the
-week in the shape `core:TimeProgram<n>State` reads, for the program the
-zone's `core:Active{Heating,Cooling}TimeProgramState` names ; it never
-changes which program a zone follows.
+**The weekly program is a calendar, written through `set_schedule`.**
+The heat pump holds the programs, `core:TimeProgram<n>State`, a week of
+three periods a day in the shape the Alfea's 101-104 mirror ; a zone names
+the one it follows on each side, `core:Active{Heating,Cooling}TimeProgramState`,
+and under `heatingAndCoolingCommonScheduling` the heating one serves both.
+The first account read follows 1 heating and 3 cooling, of four held. A
+zone gets a calendar per side whose internal scheduling is available,
+read-only, a period being comfort and the rest eco, under the keys the
+Magellan calendars already use.
+
+`get_schedule` answers `periods` for any entity of a zone, and
+`set_schedule` takes `periods` beside `slots` -- a start and an end, three
+a day at most, an empty list for a day with none ; each half refuses the
+other's shape by name. The write is the app's one command, on the main
+component : `setTimeProgramById`, the number as a string and the whole week
+as an array, every day present, unused periods `00:00`-`00:00`. The app's
+library types them STRING and BLOB and quotes only the first (Android
+3.35.0, 2026-12-10). So the days not named are sent back as read, and a
+week that did not read whole is not rewritten. `refreshTimeProgramById`
+follows where declared, with the same number ; the app never calls it, so
+its parameter is a guess, and a refresh that fails is not held against the
+change. The app never changes which program a zone follows, and neither do
+we. Sent to no real device yet.
+
+**The dump reads the setup in the session already open**, where the
+account has a coordinator, and says how the beat goes (`poll` : whether the
+last read worked, its error, the interval). It used to log in a second time
+beside the running session and log out. The first tester's entities all
+went unavailable at once on build 2000.1.3b260, where a refused session
+stopped the beat for good ; whether the dump's own login is what ended the
+session is not known, and one login fewer costs nothing.
+
+**The first write on hardware** : the tester moved a setpoint on build
+2000.1.4b260 and it took (Alfea Extensa R32, one zone, 2026-12-10), by
+their word and before the dump kept writes. Nothing else is confirmed.
 
 
 ## `custom_components/cozytouch/device_trigger.py`

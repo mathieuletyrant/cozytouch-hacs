@@ -116,7 +116,8 @@ overturn one, edit the line here in the same pull request.
   2026-12-10). `overkiz/` imports nothing of the
   Magellan half.
   `docs/decisions.md`, *The Overkiz devices show as entities*.
-- **Overkiz writes follow the app, and are unproven on hardware** : a zone
+- **Overkiz writes follow the app ; one setpoint change is confirmed on
+  hardware** (tester's word, 2000.1.4b260, 2026-12-10), the rest unproven : a zone
   is switched on the side the heat pump is on (`set{Heating,Cooling}OnOffState`),
   its mode written after (`internalScheduling`, `comfort`), a setpoint goes
   to the override, comfort or eco by the mode and starts an override on a
@@ -124,7 +125,10 @@ overturn one, edit the line here in the same pull request.
   read 2026-12-10, sent to no real device yet. Setpoints are numbers ; the
   tank is a third device (on/off, boost ; mode on a boiler) ; an absence
   goes through `set_away_mode`, dates as `{year, month, day, hour, minute}`
-  local ; the override's hours are kept in HA. The program is not written.
+  local ; the override's hours are kept in HA. The program is a calendar per zone and side, written whole by
+  `setTimeProgramById` (number as a string, week as an array) through
+  `set_schedule`'s `periods`. The dump keeps the writes (`overkizWrites`)
+  and reads the setup in the coordinator's session.
   A failure is read from `history/executions` ; a refused session is
   retried hourly ; a 401 gets a login only for "Not authenticated".
   `docs/decisions.md`, *A zone and the heat pump are written as the app

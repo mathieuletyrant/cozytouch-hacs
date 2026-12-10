@@ -92,12 +92,18 @@ def series_urls(account, addresses: Addresses) -> dict[int, dict]:
 
 
 async def overkiz_setup(
-    hass: HomeAssistant, account: CozytouchAccount, addresses: Addresses
+    hass: HomeAssistant,
+    account: CozytouchAccount,
+    addresses: Addresses,
+    coordinator: Any = None,
 ) -> dict[str, Any] | None:
     """What Atlantic's Overkiz server says of this account, or None unasked.
 
     See docs/decisions.md.
     """
+    if coordinator is not None:
+        return await coordinator.async_setup_dump(addresses)
+
     if not account.may_be_on_overkiz():
         return None
 
@@ -164,7 +170,9 @@ async def async_get_config_entry_diagnostics(
     # The setup first : its devices are numbered in its own order, and the
     # series below then point at them by the same numbers.
     addresses = Addresses()
-    overkiz = await overkiz_setup(hass, runtime.account, addresses)
+    overkiz = await overkiz_setup(
+        hass, runtime.account, addresses, runtime.overkiz
+    )
 
     return async_redact_data(
         {
