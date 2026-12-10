@@ -12,10 +12,10 @@ The masks below are the four the corpus of #206 reports, plus the Lineo
 
 from types import SimpleNamespace
 
-from custom_components.cozytouch.magellan.capability import get_capability_infos
-from custom_components.cozytouch.magellan.const import declared_dhw_modes
-from custom_components.cozytouch.magellan.model import get_model_infos
-from custom_components.cozytouch.magellan.select import CozytouchSelect
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.const import declared_dhw_modes
+from custom_components.cozytouch_cloud.magellan.model import get_model_infos
+from custom_components.cozytouch_cloud.magellan.select import CozytouchSelect
 
 LINEO = 1959
 TABLE = {0: "manual", 3: "eco_plus", 4: "prog"}

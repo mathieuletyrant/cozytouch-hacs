@@ -15,14 +15,14 @@ from _harness import TRANSLATIONS
 import pytest
 from test_snapshot import MODEL_ID_RANGE
 
-from custom_components.cozytouch.magellan.capability_table import (
+from custom_components.cozytouch_cloud.magellan.capability_table import (
     CAPABILITIES,
     CapabilityType,
 )
-from custom_components.cozytouch.magellan.model_catalogue import MODEL_CATALOGUE
+from custom_components.cozytouch_cloud.magellan.model_catalogue import MODEL_CATALOGUE
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PACKAGE = ROOT / "custom_components" / "cozytouch"
+PACKAGE = ROOT / "custom_components" / "cozytouch_cloud"
 
 
 def entity_key_order(path):

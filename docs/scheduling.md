@@ -23,14 +23,14 @@ shape the other action takes, so a program can be read, edited and written
 back rather than retyped :
 
 ```yaml
-- action: cozytouch.get_schedule
+- action: cozytouch_cloud.get_schedule
   target:
     entity_id: climate.salon
   data:
     program: heating
   response_variable: schedule
 
-- action: cozytouch.set_schedule
+- action: cozytouch_cloud.set_schedule
   target:
     entity_id: climate.salon
   data:
@@ -54,7 +54,7 @@ two setpoints are numbers on the zone). The same two actions reach it, with
 `periods` in place of `slots` :
 
 ```yaml
-- action: cozytouch.set_schedule
+- action: cozytouch_cloud.set_schedule
   target:
     entity_id: climate.zone_1
   data:
@@ -94,7 +94,7 @@ is a trigger rather than an automation with a timer in it.
 ```yaml
 triggers:
   - trigger: device
-    domain: cozytouch
+    domain: cozytouch_cloud
     device_id: 8dd8b7f4c3a24b1e9e0e4a6d5c7b2f10
     type: heating_schedule_changed
 ```
@@ -176,8 +176,11 @@ Declare it once, in **Settings → Dashboards → ⋮ → Resources → Add**, a
 **JavaScript module**:
 
 ```
-/cozytouch/cozytouch-schedule-card.js
+/cozytouch_cloud/cozytouch-schedule-card.js
 ```
+
+A dashboard set up before the move may hold `/cozytouch/cozytouch-schedule-card.js` ;
+it still answers, unless gduteil/cozytouch runs beside this integration.
 
 Restart Home Assistant first if the integration was just installed -- the URL
 only exists once it has started. The card is served with `Cache-Control:

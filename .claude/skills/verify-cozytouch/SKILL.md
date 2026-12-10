@@ -88,7 +88,7 @@ R doctor
 ```
 
 It must show both processes running, the Home Assistant version you meant,
-`cozytouch entry: loaded`, and the dump you meant. It answers with this
+`cozytouch_cloud entry: loaded`, and the dump you meant. It answers with this
 instance's own owner token, so a reply proves the port is ours. Anything
 else : `R stop`, read `.test-ha/hass.log` and `.test-ha/fake.log`, start
 again.
@@ -109,7 +109,7 @@ again.
   logins, absence PUTs, capability writes. A write proven only by an
   entity's state is not proven ; find it here.
 - **Change the code** : edit, then `R restart`. It recopies
-  `custom_components/cozytouch` and restarts the process ; a reload is not
+  `custom_components/cozytouch_cloud` and restarts the process ; a reload is not
   enough, as on a real install.
 
 Entity ids come from the French names (`climate.room_chambre_parentale_piece`,

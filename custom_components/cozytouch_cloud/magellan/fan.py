@@ -16,7 +16,7 @@ from homeassistant.util.percentage import (
     percentage_to_ordered_list_item,
 )
 
-from .const import DOMAIN
+from .const import UNIQUE_ID_PREFIX
 from .hub import (
     CozytouchConfigEntry,
     CozytouchDeviceEntity,
@@ -60,7 +60,9 @@ class CozytouchFan(CozytouchDeviceEntity, FanEntity):
         self._capability = capability
         self._device_uniq_id = config_uniq_id
         self._attr_translation_key = capability.name
-        self._attr_unique_id = f"{DOMAIN}_{config_uniq_id}_fan_{capabilityId!s}"
+        self._attr_unique_id = (
+            f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_fan_{capabilityId!s}"
+        )
 
         # The speeds this model names, in the order they climb. A model that
         # names none leaves a fan that only runs or does not.

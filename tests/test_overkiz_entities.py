@@ -30,22 +30,24 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch import _retire_overkiz_devices
-from custom_components.cozytouch.magellan.account import CozytouchAccount
-from custom_components.cozytouch.magellan.hub import POLL_INTERVAL as MAGELLAN_POLL
-from custom_components.cozytouch.overkiz import devices as od
-from custom_components.cozytouch.overkiz.client import (
+from custom_components.cozytouch_cloud import _retire_overkiz_devices
+from custom_components.cozytouch_cloud.magellan.account import CozytouchAccount
+from custom_components.cozytouch_cloud.magellan.hub import (
+    POLL_INTERVAL as MAGELLAN_POLL,
+)
+from custom_components.cozytouch_cloud.overkiz import devices as od
+from custom_components.cozytouch_cloud.overkiz.client import (
     ENDPOINT,
     Connection,
     Refused,
     Unreachable,
 )
-from custom_components.cozytouch.overkiz.climate import build_climates
-from custom_components.cozytouch.overkiz.coordinator import (
+from custom_components.cozytouch_cloud.overkiz.climate import build_climates
+from custom_components.cozytouch_cloud.overkiz.coordinator import (
     POLL_INTERVAL,
     OverkizCoordinator,
 )
-from custom_components.cozytouch.overkiz.sensor import (
+from custom_components.cozytouch_cloud.overkiz.sensor import (
     absence_date,
     build_sensors,
     option,
@@ -394,7 +396,7 @@ def test_a_device_the_setup_stops_listing_is_unavailable():
     assert sensor.native_value is None
 
 
-PACKAGE = pathlib.Path(__file__).parent.parent / "custom_components" / "cozytouch"
+PACKAGE = pathlib.Path(__file__).parent.parent / "custom_components" / "cozytouch_cloud"
 
 
 @pytest.mark.parametrize(

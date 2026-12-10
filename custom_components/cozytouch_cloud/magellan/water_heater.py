@@ -10,7 +10,7 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, declared_dhw_modes
+from .const import UNIQUE_ID_PREFIX, declared_dhw_modes
 from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
@@ -82,7 +82,7 @@ class CozytouchWaterHeater(WaterHeaterEntity, CozytouchSensor):
             config_title=config_title,
             config_uniq_id=config_uniq_id,
             attr_uniq_id=(
-                f"{DOMAIN}_{config_uniq_id}_water_heater_{capability.capabilityId!s}"
+                f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_water_heater_{capability.capabilityId!s}"
             ),
             translation_key="hot_water",
             icon="mdi:water-boiler",

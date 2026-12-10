@@ -32,11 +32,11 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, declared, entry_over, set_up
 import pytest
 
-from custom_components.cozytouch.magellan import sensor as sensor_platform
-from custom_components.cozytouch.magellan.const import DOMAIN
-from custom_components.cozytouch.magellan.hub import Hub, as_epoch
-from custom_components.cozytouch.magellan.infos import ModelInfos
-from custom_components.cozytouch.magellan.sensor import (
+from custom_components.cozytouch_cloud.magellan import sensor as sensor_platform
+from custom_components.cozytouch_cloud.magellan.const import DOMAIN, UNIQUE_ID_PREFIX
+from custom_components.cozytouch_cloud.magellan.hub import Hub, as_epoch
+from custom_components.cozytouch_cloud.magellan.infos import ModelInfos
+from custom_components.cozytouch_cloud.magellan.sensor import (
     CozytouchLastPollSensor,
     CozytouchLastUpdateSensor,
 )
@@ -223,7 +223,7 @@ def test_the_sensor_is_a_diagnostic_and_keyed_on_the_entry():
     """Not on a capability id, since it answers for all of them."""
     sensor = build(CAPTURED)[0]
 
-    assert sensor.unique_id == f"{DOMAIN}_{SUBENTRY_ID}_last_device_update"
+    assert sensor.unique_id == f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_last_device_update"
     assert sensor.entity_category == "diagnostic"
     assert sensor.translation_key == "last_device_update"
 
@@ -308,7 +308,7 @@ def test_the_poll_sensor_is_a_diagnostic_and_keyed_on_the_entry():
     """Not on a capability id, since it answers for the whole account."""
     sensor = build(None, last_poll=POLLED)[0]
 
-    assert sensor.unique_id == f"{DOMAIN}_{SUBENTRY_ID}_last_poll"
+    assert sensor.unique_id == f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_last_poll"
     assert sensor.entity_category == "diagnostic"
     assert sensor.translation_key == "last_poll"
 

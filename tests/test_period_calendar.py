@@ -20,11 +20,11 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, entry_over, set_up
 import pytest
 
-from custom_components.cozytouch.magellan import calendar as calendar_platform
-from custom_components.cozytouch.magellan.calendar import CozytouchPeriodCalendar
-from custom_components.cozytouch.magellan.const import DOMAIN
-from custom_components.cozytouch.magellan.infos import ModelInfos
-from custom_components.cozytouch.magellan.program import parse_periods
+from custom_components.cozytouch_cloud.magellan import calendar as calendar_platform
+from custom_components.cozytouch_cloud.magellan.calendar import CozytouchPeriodCalendar
+from custom_components.cozytouch_cloud.magellan.const import UNIQUE_ID_PREFIX
+from custom_components.cozytouch_cloud.magellan.infos import ModelInfos
+from custom_components.cozytouch_cloud.magellan.program import parse_periods
 from homeassistant.util import dt as dt_util
 
 MONDAY = datetime.date(2026, 8, 24)
@@ -100,7 +100,7 @@ def test_issue_229_gets_one_heating_calendar():
     built = set_up(calendar_platform, entry_over(make_hub(ISSUE_229)))
 
     assert [entity.translation_key for entity in built] == ["heating_program"]
-    assert built[0].unique_id == f"{DOMAIN}_{SUBENTRY_ID}_heating_program"
+    assert built[0].unique_id == f"{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_heating_program"
 
 
 def test_a_week_without_its_availability_gets_no_calendar():

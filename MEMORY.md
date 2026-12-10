@@ -158,8 +158,15 @@ overturn one, edit the line here in the same pull request.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across
   a domain change and an uninstall while an entry exists, so a release in
-  between (`move.py`) hands the entry over first. `docs/decisions.md`, *A
-  domain of its own*.
+  between (`move.py`, 2026.12) hands the entry over first ; 2027.1 finishes it
+  (`migration.py`) and keeps the `cozytouch_` unique-id prefix and the old
+  service names. `docs/decisions.md`, *A domain of its own*.
+
+- **gduteil/cozytouch's entries have this one's shape** (2026.10.0, version
+  2.5, subentries), so the 2027 take-over carries them ; run alongside, it
+  owns `cozytouch.*` and `/cozytouch/` card URL, which Cozytouch Cloud
+  leaves it while it has an enabled entry. Test HA, 2026-12-10.
+  `docs/decisions.md`, *Beside gduteil/cozytouch*.
 
 - **The energy price is the setup's, at `/magellan/tariffs`** : the list
   keeps every tariff, `active` marks those in force ; mode 0 base, 1 peak,

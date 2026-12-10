@@ -20,14 +20,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch import config_flow as cf
-from custom_components.cozytouch.magellan import account as account_module
-from custom_components.cozytouch.magellan.account import (
+from custom_components.cozytouch_cloud import config_flow as cf
+from custom_components.cozytouch_cloud.magellan import account as account_module
+from custom_components.cozytouch_cloud.magellan.account import (
     CannotConnect,
     CozytouchAccount,
     InvalidAuth,
 )
-from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 

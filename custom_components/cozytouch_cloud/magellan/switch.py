@@ -10,7 +10,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
+from .const import UNIQUE_ID_PREFIX
 from .hub import (
     CozytouchConfigEntry,
     Hub,
@@ -58,7 +58,7 @@ class CozytouchSwitch(SwitchEntity, CozytouchSensor):
             capability=capability,
             config_title=config_title,
             config_uniq_id=config_uniq_id,
-            attr_uniq_id=f"{DOMAIN}_{config_uniq_id}_switch_{capabilityId!s}",
+            attr_uniq_id=f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_switch_{capabilityId!s}",
             name=name,
         )
         self._state = False

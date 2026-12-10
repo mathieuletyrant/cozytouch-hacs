@@ -17,11 +17,16 @@ from homeassistant.core import (
     callback,
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import config_validation as cv, entity_registry as er
+from homeassistant.helpers import (
+    config_validation as cv,
+    entity_registry as er,
+    issue_registry as ir,
+)
 from homeassistant.util import dt as dt_util
 
 from .magellan.const import (
     DOMAIN,
+    LEGACY_DOMAIN,
     PROGRAM_BLOCKS,
     PROGRAM_DAYS,
     WRITABLE_PROGRAM_BLOCKS,
@@ -288,9 +293,41 @@ def _block_of(hub, entity_id: str, program: str) -> int:
     return first
 
 
+def _legacy(hass: HomeAssistant, name: str, handler):
+    """A service under its old name : it answers, and says it moved."""
+
+    async def _call(call: ServiceCall):
+        _LOGGER.warning(
+            "%s.%s is now %s.%s ; the old name will stop answering",
+            LEGACY_DOMAIN,
+            name,
+            DOMAIN,
+            name,
+        )
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            f"legacy_service_{name}",
+            is_fixable=False,
+            is_persistent=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="legacy_service",
+            translation_placeholders={
+                "old": f"{LEGACY_DOMAIN}.{name}",
+                "new": f"{DOMAIN}.{name}",
+            },
+        )
+        return await handler(call)
+
+    return _call
+
+
 @callback
-def async_register_services(hass: HomeAssistant) -> None:
-    """Register the integration services, once for all config entries."""
+def async_register_services(hass: HomeAssistant, *, old_names: bool = True) -> None:
+    """Register the integration services, once for all config entries.
+
+    `old_names` is False while other code answers under the old domain.
+    """
     if hass.services.has_service(DOMAIN, SERVICE_SET_SCHEDULE):
         return
 
@@ -415,28 +452,28 @@ def async_register_services(hass: HomeAssistant) -> None:
                     "says why"
                 )
 
-    hass.services.async_register(
-        DOMAIN, SERVICE_SET_SCHEDULE, async_set_schedule, schema=SET_SCHEDULE_SCHEMA
+    services = (
+        (SERVICE_SET_SCHEDULE, async_set_schedule, SET_SCHEDULE_SCHEMA, None),
+        (SERVICE_SET_AWAY_MODE, async_set_away_mode, SET_AWAY_MODE_SCHEMA, None),
+        (SERVICE_CLEAR_AWAY_MODE, async_clear_away_mode, CLEAR_AWAY_MODE_SCHEMA, None),
+        (
+            SERVICE_GET_SCHEDULE,
+            async_get_schedule,
+            GET_SCHEDULE_SCHEMA,
+            SupportsResponse.ONLY,
+        ),
     )
-
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_SET_AWAY_MODE,
-        async_set_away_mode,
-        schema=SET_AWAY_MODE_SCHEMA,
-    )
-
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_CLEAR_AWAY_MODE,
-        async_clear_away_mode,
-        schema=CLEAR_AWAY_MODE_SCHEMA,
-    )
-
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_GET_SCHEDULE,
-        async_get_schedule,
-        schema=GET_SCHEDULE_SCHEMA,
-        supports_response=SupportsResponse.ONLY,
-    )
+    for name, handler, schema, response in services:
+        extra = {"supports_response": response} if response else {}
+        hass.services.async_register(DOMAIN, name, handler, schema=schema, **extra)
+        # The names scripts and automations called before the move, kept
+        # answering for a while. See docs/decisions.md, *A domain of its own*.
+        if not old_names or hass.services.has_service(LEGACY_DOMAIN, name):
+            continue
+        hass.services.async_register(
+            LEGACY_DOMAIN,
+            name,
+            _legacy(hass, name, handler),
+            schema=schema,
+            **extra,
+        )

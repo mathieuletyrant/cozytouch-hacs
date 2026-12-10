@@ -13,6 +13,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import (
     ConfigEntry,
+    ConfigEntryDisabler,
     ConfigFlow as BaseConfigFlow,
     ConfigFlowResult,
     ConfigSubentryFlow,
@@ -28,6 +29,7 @@ from homeassistant.helpers import selector
 # could shadow the other depending on import order.
 from .magellan.account import CannotConnect, CozytouchAccount, InvalidAuth
 from .magellan.const import DOMAIN
+from .migration import import_data, legacy_entries, legacy_is_running
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -108,6 +110,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
         """Init the flow."""
         self._credentials: dict[str, str] = {}
         self._devices: list[dict] = []
+        self._alongside = False
 
     @staticmethod
     @callback
@@ -125,6 +128,8 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         """Handle the initial step: the account."""
+        if user_input is None and not self._alongside and legacy_entries(self.hass):
+            return await self.async_step_choose()
         errors = {}
         if user_input is not None:
             try:
@@ -160,6 +165,41 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 {vol.Required("username"): str, vol.Required("password"): str}
             ),
             errors=errors,
+        )
+
+    async def async_step_choose(self, user_input=None):
+        """Ask whether to take over the old domain's account or run beside it."""
+        return self.async_show_menu(
+            step_id="choose", menu_options=["take_over", "alongside"]
+        )
+
+    async def async_step_alongside(self, user_input=None):
+        """Add an account of its own, leaving the old domain's running."""
+        self._alongside = True
+        return await self.async_step_user()
+
+    async def async_step_take_over(self, user_input=None):
+        """Carry over an account the old cozytouch domain still holds."""
+        old = legacy_entries(self.hass)[0]
+        await self.async_set_unique_id(old.unique_id)
+        self._abort_if_unique_id_configured()
+        if user_input is None:
+            return self.async_show_form(
+                step_id="take_over",
+                description_placeholders={"title": old.title},
+            )
+        if legacy_is_running(old):
+            # The old code is still installed : stop it polling, so the two
+            # never run together, and free its entities to be moved.
+            await self.hass.config_entries.async_set_disabled_by(
+                old.entry_id, ConfigEntryDisabler.USER
+            )
+        moved = import_data(old)
+        return self.async_create_entry(
+            title=moved["title"],
+            data=moved["data"],
+            options=moved["options"],
+            subentries=moved["subentries"],
         )
 
     async def async_step_devices(self, user_input=None):

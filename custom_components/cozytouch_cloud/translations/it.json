@@ -1,5 +1,5 @@
 {
-    "title": "Cozytouch",
+    "title": "Cozytouch Cloud",
     "config": {
         "step": {
             "user": {
@@ -7,6 +7,18 @@
                     "username": "Nome utente",
                     "password": "Password"
                 }
+            },
+            "choose": {
+                "title": "Cozytouch è già configurato",
+                "description": "Un account è configurato nell'integrazione chiamata cozytouch: il vecchio nome di questa integrazione, o gduteil/cozytouch. Riprendilo, oppure aggiungi Cozytouch Cloud accanto per provarle entrambe insieme.",
+                "menu_options": {
+                    "take_over": "Riprenderlo: mantenere entità e cronologia",
+                    "alongside": "Aggiungere un account accanto: lasciarlo in funzione"
+                }
+            },
+            "take_over": {
+                "title": "Riprendere il suo account Cozytouch",
+                "description": "L'account {title} è ancora configurato con il vecchio nome dell'integrazione (cozytouch). Cozytouch Cloud lo riprende: dispositivi, entità, entity_id, nomi, aree, etichette, alias, esposizione ad Assist e cronologia vengono mantenuti. Se la vecchia integrazione è ancora attiva, viene prima disattivata."
             },
             "reauth_confirm": {
                 "title": "Reinserisci la tua password Cozytouch",
@@ -949,27 +961,13 @@
             "title": "{device_name} segnala un guasto",
             "description": "Il dispositivo segnala il codice di guasto `{code}`. Atlantic lo chiama:\n\n**{label}**\n\nLe loro istruzioni di riparazione:\n\n{repair}\n\nNon c'è nulla da correggere in Home Assistant. Questo avviso scompare da solo quando il dispositivo smette di segnalare il codice."
         },
+        "legacy_service": {
+            "title": "{old} ora si chiama {new}",
+            "description": "Uno script o un'automazione ha chiamato **{old}**. Cozytouch ora è Cozytouch Cloud e i suoi servizi si chiamano **{new}**. Il vecchio nome funziona ancora per ora, ma smetterà di rispondere in una versione successiva: lo sostituisca ovunque lo usi.\n\nQuesto avviso scompare al prossimo riavvio se nulla chiama più il vecchio nome."
+        },
         "overkiz_device": {
             "title": "{device_name} potrebbe non essere supportato",
             "description": "Atlantic usa due protocolli per i suoi dispositivi. {device_name} sembra usare quello dell'integrazione ufficiale **Overkiz**, e potrebbe non funzionare con questa integrazione. In tal caso, usa l'integrazione ufficiale."
-        },
-        "move_to_cozytouch_cloud": {
-            "title": "Passa a Cozytouch Cloud",
-            "fix_flow": {
-                "step": {
-                    "confirm": {
-                        "title": "Passa a Cozytouch Cloud (1/2)",
-                        "description": "La versione {version} si chiama **Cozytouch Cloud**. Non si installa come aggiornamento, quindi servono due passaggi.\n\n**Passaggio 1, qui:** il suo account passa a Cozytouch Cloud.\n\n- Entity_id, nomi, aree, etichette e cronologia vengono mantenuti.\n- I dispositivi non si aggiornano fino al passaggio 2.\n- Servono circa 5 minuti."
-                    },
-                    "reinstall": {
-                        "title": "Reinstallare dal Marketplace (2/2)",
-                        "description": "1. **Marketplace** → **Cozytouch** → ⋮ → **Disinstalla**\n2. Stessa pagina → **Installa** {version}\n3. **Riavvia** Home Assistant\n\n⚠️ Mai **Elimina e disinstalla**, mai **Aggiorna**.\n\nGli script che chiamano `cozytouch.*` continuano a funzionare; li passi a `cozytouch_cloud.*` quando può."
-                    }
-                },
-                "abort": {
-                    "entry_gone": "L'account di cui parlava questo avviso non è più configurato qui."
-                }
-            }
         },
         "unnamed_capabilities": {
             "title": "Alcune capacità non hanno ancora un nome",

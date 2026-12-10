@@ -27,13 +27,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch import config_flow as cf, diagnostics
-from custom_components.cozytouch.magellan import account as account_module
-from custom_components.cozytouch.magellan.account import CozytouchAccount
-from custom_components.cozytouch.magellan.model import driven_over_overkiz
-from custom_components.cozytouch.overkiz import client, dump
-from custom_components.cozytouch.overkiz.client import ENDPOINT, read_setup
-from custom_components.cozytouch.overkiz.dump import Addresses, describe_setup
+from custom_components.cozytouch_cloud import config_flow as cf, diagnostics
+from custom_components.cozytouch_cloud.magellan import account as account_module
+from custom_components.cozytouch_cloud.magellan.account import CozytouchAccount
+from custom_components.cozytouch_cloud.magellan.model import driven_over_overkiz
+from custom_components.cozytouch_cloud.overkiz import client, dump
+from custom_components.cozytouch_cloud.overkiz.client import ENDPOINT, read_setup
+from custom_components.cozytouch_cloud.overkiz.dump import Addresses, describe_setup
 
 GATEWAY = "1234-5678-9012"
 

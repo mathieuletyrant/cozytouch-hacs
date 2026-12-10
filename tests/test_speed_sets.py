@@ -20,10 +20,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.magellan.capability import get_capability_infos
-from custom_components.cozytouch.magellan.fan import CozytouchFan
-from custom_components.cozytouch.magellan.model import get_device_model_infos
-from custom_components.cozytouch.magellan.select import CozytouchSelect
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.fan import CozytouchFan
+from custom_components.cozytouch_cloud.magellan.model import get_device_model_infos
+from custom_components.cozytouch_cloud.magellan.select import CozytouchSelect
 from homeassistant.components.fan import FanEntityFeature
 
 AIR_CIRCULATION = 102024

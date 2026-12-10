@@ -35,8 +35,8 @@ Three layers. `magellan/` is the Cozytouch API : the account, the hub, the
 capability tables, the model, and each platform's entities. `overkiz/` is
 Atlantic's other protocol, with its own client, coordinator and entities.
 The package root is what Home Assistant loads from there -- `__init__`, the
-config flow, the services, diagnostics, repairs, the triggers, the voice
-tools -- and one small file per platform that adds the Magellan entities,
+config flow, the services, diagnostics, the take-over of an old entry, the
+triggers, the voice tools -- and one small file per platform that adds the Magellan entities,
 then the Overkiz ones. A half imports its own folder and nothing else ; the
 linter and `tests/test_repo_rules.py` both hold it. A file named below
 without a folder is under `magellan/`.
@@ -558,7 +558,7 @@ and why the dump now carries inputs, not conclusions.
 ## The services
 
 Two services, and they are the same shape read in either direction.
-`cozytouch.set_schedule` writes a weekly program, `cozytouch.get_schedule`
+`cozytouch_cloud.set_schedule` writes a weekly program, `cozytouch_cloud.get_schedule`
 reads one back in the shape the first one takes. A day is a
 `[[minutes, temperature], …]` matrix of ten slots, unused ones `[0, 0]`, and
 the days are seven consecutive capability ids — 196 for heating Monday, 203

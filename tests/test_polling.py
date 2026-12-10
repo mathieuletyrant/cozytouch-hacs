@@ -25,16 +25,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.magellan import (
+from custom_components.cozytouch_cloud.magellan import (
     account as account_module,
     hub as hub_module,
 )
-from custom_components.cozytouch.magellan.account import (
+from custom_components.cozytouch_cloud.magellan.account import (
     RATE_LIMIT_BACKOFF,
     CozytouchAccount,
     CozytouchRateLimited,
 )
-from custom_components.cozytouch.magellan.hub import (
+from custom_components.cozytouch_cloud.magellan.hub import (
     POLL_INTERVAL,
     AccountCoordinator,
     Hub,

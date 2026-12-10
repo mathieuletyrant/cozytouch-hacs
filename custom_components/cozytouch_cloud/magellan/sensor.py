@@ -35,7 +35,7 @@ from homeassistant.util import dt as dt_util
 
 from . import consumption, faults
 from .capability import describe_capability_value, read_setpoint
-from .const import DOMAIN, CozytouchCapabilityVariableType
+from .const import DOMAIN, UNIQUE_ID_PREFIX, CozytouchCapabilityVariableType
 from .hub import (
     CozytouchConfigEntry,
     CozytouchDeviceEntity,
@@ -143,7 +143,9 @@ class CozytouchSensor(SensorEntity, CozytouchDeviceEntity):
             self._attr_unique_id = attr_uniq_id
         else:
             capabilityId = self._capability.capabilityId
-            self._attr_unique_id = f"{DOMAIN}_{config_uniq_id}_{capabilityId!s}"
+            self._attr_unique_id = (
+                f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_{capabilityId!s}"
+            )
 
         self.entity_description = SensorEntityDescription(
             key="capability_" + str(capability.capabilityId),
@@ -524,7 +526,7 @@ class _CozytouchDeviceTimestampSensor(CozytouchDeviceEntity, SensorEntity):
         # answers for all of them. The translation key is a name no capability
         # can take: capability.py only ever produces ids.
         self._attr_unique_id = (
-            f"{DOMAIN}_{config_uniq_id}_{self._attr_translation_key}"
+            f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_{self._attr_translation_key}"
         )
 
     @callback
@@ -696,7 +698,7 @@ class CozytouchConsumptionSensor(CoordinatorEntity, SensorEntity):
         self.entity_description = description
         self._account = account
         self._attr_unique_id = (
-            f"{DOMAIN}_{config_entry.entry_id}_consumption_{description.key}"
+            f"{UNIQUE_ID_PREFIX}_{config_entry.entry_id}_consumption_{description.key}"
         )
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, config_entry.entry_id)},

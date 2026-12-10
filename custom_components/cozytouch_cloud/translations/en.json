@@ -1,5 +1,5 @@
 {
-    "title": "Cozytouch",
+    "title": "Cozytouch Cloud",
     "config": {
         "step": {
             "user": {
@@ -7,6 +7,18 @@
                     "username": "Username",
                     "password": "Password"
                 }
+            },
+            "choose": {
+                "title": "Cozytouch is already set up",
+                "description": "An account is set up under the integration named cozytouch: this integration's former name, or gduteil/cozytouch. Take it over, or add Cozytouch Cloud beside it to try both at once.",
+                "menu_options": {
+                    "take_over": "Take it over: keep its entities and history",
+                    "alongside": "Add an account alongside: leave it running"
+                }
+            },
+            "take_over": {
+                "title": "Take over your Cozytouch account",
+                "description": "The account {title} is still set up under the old integration name (cozytouch). Cozytouch Cloud takes it over: devices, entities, entity ids, names, areas, labels, aliases, voice exposure and history are all kept. If the old integration is still running, it is disabled first."
             },
             "reauth_confirm": {
                 "title": "Re-enter your Cozytouch password",
@@ -949,33 +961,19 @@
             "title": "{device_name} reports a fault",
             "description": "The device is reporting fault code `{code}`. Atlantic names it:\n\n**{label}**\n\nTheir own repair instructions:\n\n{repair}\n\nThere is nothing for Home Assistant to fix here. This notice clears by itself once the device stops reporting the code."
         },
+        "legacy_service": {
+            "title": "{old} has moved to {new}",
+            "description": "A script or automation called **{old}**. Cozytouch is now Cozytouch Cloud, and its services are called **{new}**. The old name still works for now but will stop answering in a later release: replace it wherever you use it.\n\nThis notice goes away after the next restart if nothing calls the old name again."
+        },
         "overkiz_device": {
             "title": "{device_name} may not be supported",
             "description": "Atlantic runs two protocols for its devices. {device_name} seems to be on the one the official **Overkiz** integration uses, and may not work with this integration. If so, use the official integration."
-        },
-        "move_to_cozytouch_cloud": {
-            "title": "Move to Cozytouch Cloud",
-            "fix_flow": {
-                "step": {
-                    "confirm": {
-                        "title": "Move to Cozytouch Cloud (1/2)",
-                        "description": "Version {version} is called **Cozytouch Cloud**. It cannot be installed as an update, so it takes two steps.\n\n**Step 1, here:** your account moves to Cozytouch Cloud.\n\n- Entity ids, names, areas, labels and history are kept.\n- Your devices stop updating until step 2.\n- It takes about 5 minutes."
-                    },
-                    "reinstall": {
-                        "title": "Reinstall from the Marketplace (2/2)",
-                        "description": "1. **Marketplace** → **Cozytouch** → ⋮ → **Uninstall**\n2. Same page → **Install** {version}\n3. **Restart** Home Assistant\n\n⚠️ Never **Delete and uninstall**, never **Update**.\n\nScripts calling `cozytouch.*` keep working; switch them to `cozytouch_cloud.*` when you can."
-                    }
-                },
-                "abort": {
-                    "entry_gone": "The account this notice was about is no longer set up here."
-                }
-            }
         },
         "unnamed_capabilities": {
             "title": "Some capabilities are not named yet",
             "description": "{devices} of this account's devices report {count} capability ids the integration does not name, so they reach Home Assistant as nothing at all: {ids}.\n\nThis is a gap in the mapping, not a fault on the hardware, and nothing here is broken. If you would like them read, open an issue with your diagnostics file attached (device page, three dots, Download diagnostics). The file carries what each of your devices reports, and what Atlantic's own capability catalogue says about the ids it knows — which is most of what naming one takes.\n\nThis notice clears by itself once the mapping catches up."
         }
-    },
+        },
     "selector": {
         "days": {
             "options": {

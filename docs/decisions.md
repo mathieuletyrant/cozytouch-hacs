@@ -180,7 +180,7 @@ a `str | None` device name into the zone's `name` field, which the
 `(deviceName or "")` guard hid from the checker. The run that stays green is
 the run that found one.
 
-## `custom_components/cozytouch/magellan/binary_sensor.py`
+## `custom_components/cozytouch_cloud/magellan/binary_sensor.py`
 
 ### Two connectivity sensors, not one
 
@@ -208,7 +208,7 @@ and it is the answer to "is my device reachable", which the freshness sensor
 (`last_device_update`) cannot give — a healthy but idle device has an old date
 without being down.
 
-## `custom_components/cozytouch/magellan/capability.py`
+## `custom_components/cozytouch_cloud/magellan/capability.py`
 
 ### Capability 218 is a connectivity code, and was never a wifi flag
 
@@ -321,7 +321,7 @@ The heat-pump branch used to carry `# capability.highestValueCapabilityId =
 171` commented out, which would have read the absence setpoint as a maximum
 bound. It was never live and is now gone.
 
-## `custom_components/cozytouch/magellan/model.py`
+## `custom_components/cozytouch_cloud/magellan/model.py`
 
 ### 1734-1737 are the room air conditioners a gateway numbers past its fifth (issue #61)
 
@@ -1123,7 +1123,7 @@ the app offers too, which is nothing.
 Limits. That 19 reads 0 for want of demand is inferred, not measured.
 Nothing here was checked on hardware : the maintainer has no heat pump.
 
-## `custom_components/cozytouch/magellan/climate.py`
+## `custom_components/cozytouch_cloud/magellan/climate.py`
 
 ### A capability with no value reads as unknown (issue #252)
 
@@ -1313,7 +1313,7 @@ account with no Overkiz device, since the warning is logged when the class
 is defined, not when a zone is built. It picks its names the same way, and
 `tests/test_climate_temperatures.py` holds both classes.
 
-## `custom_components/cozytouch/magellan/select.py`
+## `custom_components/cozytouch_cloud/magellan/select.py`
 
 ### A select the device sends empty reads unknown (issue #229)
 
@@ -1767,7 +1767,7 @@ the family cannot tell the head from the units. The user-facing name is
 capability 154 (the room name typed in the vendor app), then `customName` ;
 the commercial name is the one thing the derivation cannot produce.
 
-## `custom_components/cozytouch/magellan/sensor.py`
+## `custom_components/cozytouch_cloud/magellan/sensor.py`
 
 ### A reading of zero is a reading
 
@@ -1897,7 +1897,7 @@ though one account-level request refreshes everything, so the reading sits on
 the device whose values it dates -- the duplication is the account beat made
 visible, not N measurements.
 
-## `custom_components/cozytouch/__init__.py`
+## `custom_components/cozytouch_cloud/__init__.py`
 
 ### Setup registers every device itself, before the platforms
 
@@ -2206,7 +2206,7 @@ real tank setpoints, all above the threshold. Applying the rule there would
 turn a 65 °C tank into 0 °C, which is why `parse_slots` takes the
 capability id and does nothing without one.
 
-## `custom_components/cozytouch/magellan/number.py`
+## `custom_components/cozytouch_cloud/magellan/number.py`
 
 ### Four classes that were one
 
@@ -2336,7 +2336,7 @@ it is offered to nobody is the intent, not something measured on HACS or
 the Marketplace yet. The manifest goes back to the released version before
 the pull request merges.
 
-## `custom_components/cozytouch/magellan/hub.py`
+## `custom_components/cozytouch_cloud/magellan/hub.py`
 
 ### The poll is the account's, every 60 seconds, and a write does not wait
 
@@ -2676,7 +2676,7 @@ way, then withdrawn.
 
 It is shown, not chosen. The absence is the account's, so a preset that set
 it from one room would switch the whole house ; choosing `away` writes
-nothing, and the switch and `cozytouch.set_away_mode` stay what set it. A
+nothing, and the switch and `cozytouch_cloud.set_away_mode` stay what set it. A
 programmed absence (a switch at 2) does not show until it starts.
 
 ### An unset absence window reads as unknown, not as a word of our own
@@ -2722,7 +2722,7 @@ somebody is acting, cheap the rest of the time.
 still unused here (`docs/api-surface.md`) : it asks the cloud to re-read one
 capability from the hardware rather than waiting for the hardware to report.
 
-## `custom_components/cozytouch/magellan/calendar.py`
+## `custom_components/cozytouch_cloud/magellan/calendar.py`
 
 ### The program is a calendar
 
@@ -2940,7 +2940,7 @@ reads which key came back ; reading `days` blind, it threw on an Alfea
 before this. The four raw sensors are named and go diagnostic, off by
 default, as the per-day sensors did once a calendar covered them.
 
-## `custom_components/cozytouch/magellan/account.py`
+## `custom_components/cozytouch_cloud/magellan/account.py`
 
 ### The account owns the session, the token and the setup view
 
@@ -3183,7 +3183,7 @@ subclass of `CozytouchApiError` so a caller that only cares that the call failed
 keeps working ; what it adds is `retry_after`, and what it does not do is touch
 `online`.
 
-## `custom_components/cozytouch/repairs.py` and `diagnostics.py`
+## `custom_components/cozytouch_cloud/repairs.py` and `diagnostics.py`
 
 ### Why the integration asks, rather than waiting to be told
 
@@ -3826,7 +3826,7 @@ refuses ; the answer in a half is neither.
 What moving cost : `services.py` held the program helpers the calendar
 reads, now `magellan/program.py` ; `repairs.py` held the device issues the
 hub raises, now `magellan/issues.py`. No logic changed and the snapshots
-did not move. A logger set on `custom_components.cozytouch.hub` is now
+did not move. A logger set on `custom_components.cozytouch_cloud.hub` is now
 `…cozytouch.magellan.hub` ; the package's own name still covers it. What
 is left at the root with Magellan in it : `services.py` (the schedule and
 absence actions resolve a hub), `llm.py`, `device_trigger.py`,
@@ -3877,7 +3877,7 @@ one running and one idle, are what would say.
 their word and before the dump kept writes. Nothing else is confirmed.
 
 
-## `custom_components/cozytouch/device_trigger.py`
+## `custom_components/cozytouch_cloud/device_trigger.py`
 
 ### Two gaps, and nothing else
 
@@ -3938,7 +3938,7 @@ carries no underscore. The two away-mode timestamps are the exception,
 `{subentry_id}_0` and `{subentry_id}_1`, and 0 and 1 fall outside every program
 block, so they rule themselves out.
 
-## `custom_components/cozytouch/magellan/datetime.py`
+## `custom_components/cozytouch_cloud/magellan/datetime.py`
 
 ### A room reads the absence window, it does not set it
 
@@ -3968,7 +3968,7 @@ The timezone id stays 315 on the room's row although no room reports it:
 `get_capability_value` answers "0" for an id a device does not carry, which is
 the offset a missing timezone should mean.
 
-## `custom_components/cozytouch/config_flow.py`
+## `custom_components/cozytouch_cloud/config_flow.py`
 
 ### One entry per account, one subentry per device
 
@@ -4018,7 +4018,7 @@ ask once a minute. A `poll_interval` left in an entry's options is ignored,
 and whoever had set another value is back at a minute ; nobody is known to
 have. The `rateLimit` ceiling stays, and still never bites.
 
-## `custom_components/cozytouch/translations/`
+## `custom_components/cozytouch_cloud/translations/`
 
 ### Five languages, and why these five
 
@@ -4104,7 +4104,7 @@ says nothing when it does. That is the same trade 2.2 made for the per-day
 program sensors, and the reason the entity is removed rather than left to rot
 is that an unavailable entity is a worse silence than a missing one.
 
-## `custom_components/cozytouch/llm.py`
+## `custom_components/cozytouch_cloud/llm.py`
 
 A weekly program is the thing in this integration a person is most likely to
 want to say out loud -- "hold 21 in the morning", "stop heating the bedroom
@@ -4257,7 +4257,7 @@ absences were cancelled, with the date states gone (*A zone and the heat
 pump are written as the app writes them*) ; whether they show during one,
 which is what this reading rests on, is unseen.
 
-## `custom_components/cozytouch/www/cozytouch-schedule-card.js`
+## `custom_components/cozytouch_cloud/www/cozytouch-schedule-card.js`
 
 The calendar came first and is the wrong shape for this. Home Assistant's
 calendar card draws a week as a diary : one column per day, events as boxes,
@@ -4305,7 +4305,7 @@ was the program's English key with `text-transform: capitalize`.
 schedules from Home Assistant : it calls `climate.set_temperature` when a
 cron-ish trigger fires, so the program lives in Home Assistant's database and
 stops when Home Assistant stops. This card writes capabilities 196-202 or
-203-209 through `cozytouch.set_schedule`, which is the program the device runs
+203-209 through `cozytouch_cloud.set_schedule`, which is the program the device runs
 on its own. The distinction is not academic -- a house heats correctly through
 a Home Assistant upgrade only in the second case.
 
@@ -6100,11 +6100,87 @@ background.
 `custom_components/`, so the same job releases the new domain. Betas
 themselves are *A beta is a prerelease named after its issue*.
 
+### The release under the new domain (2027.1)
+
+The directory, the domain and the manifest name change ; nothing keyed on
+them by a user does. Every unique id keeps its `cozytouch_` prefix
+(`UNIQUE_ID_PREFIX`), so the snapshots did not move and a moved entity is
+found under the same id. The schedule card is served at
+`/cozytouch_cloud/cozytouch-schedule-card.js`, and still at
+`/cozytouch/cozytouch-schedule-card.js`, which dashboards hold as a
+resource, unless other code answers there (below).
+
+`migration.py` finishes either way in. After the bridge, the entry carries
+`legacy_entry_id` and the registries are already moved : it removes the key.
+Without the bridge, a cozytouch entry is still there ; the config flow asks
+whether to take it over or to add an account alongside. Taking over
+disables the old entry if its code still runs, creates
+the same account with the same subentry ids, and setup moves the devices and
+entities. Both were run on the test HA (navizone.json, 282 entities,
+customised first) : the same entity and device ids, no difference in any
+field compared, Assist exposure and history kept.
+
+The services answer under both names. `cozytouch.*` runs the same handler
+and raises a repair naming the new one, so a script written before the move
+keeps working and is told what to change. The LLM tools are renamed
+`cozytouch_cloud__…` : Assist reads them fresh at every turn, nothing stores
+their names.
+
+The schedule card calls `cozytouch_cloud.*` : through the old names it
+would raise the moved-service repair at every use.
+
+### Its beta is 2027.1.1b240
+
+Named after the pull request rather than an issue : none was opened, and
+pull requests share the numbering. It is for gduteil/cozytouch's users,
+and for anyone here with beta versions turned on, whom 2026.12's
+`MOVE_VERSION` (2027.1.0b0) already shows the move notice. The January
+release has to be at least the last beta's patch, or HACS shows it as older
+to whoever ran the beta (*A beta is a prerelease named after its issue*).
+
+A second one, 2027.1.2b240 (2026-12-10), carries what `main` gained since :
+the Overkiz devices and the split into `magellan/` and `overkiz/`. It is
+the first build of the split to run on the maintainer's Navizone, whose
+install was already on the new domain. The release is 2027.1.2 or later.
+
+### Beside gduteil/cozytouch
+
+The upstream stopped at 2026.10.0, and its users are the ones a beta of
+this release is offered to, with "run it beside yours" as the pitch. Its
+code installs under `cozytouch` and its entries have this one's shape
+(version 2.5, a subentry per device), so the take-over reads them as it
+reads ours : on the test HA (2026.11.1, navizone.json, gduteil's main
+fetched 2026-12-10), 282 entities and 4 devices moved, a renamed entity
+kept its name and its history.
+
+Running both is what #240 got wrong, three ways :
+
+- adding Cozytouch Cloud went straight to the take-over, which disables the
+  old entry : there was no way to run both. Hence the menu ;
+- the `cozytouch.*` aliases took the names gduteil's services answer to.
+  Its registration stops when `cozytouch.set_schedule` exists, and Home
+  Assistant replaces a handler registered twice, so either way its own
+  `cozytouch.get_schedule` answered "provided by cozytouch, not by
+  Cozytouch" on its own entity -- seen on the test HA ;
+- both served the card at `/cozytouch/...`. Home Assistant's router keeps
+  the first route and does not fail, so this broke nothing on the test HA,
+  but which card a dashboard gets depended on the setup order.
+
+So `async_legacy_runs` asks whether code installed under `cozytouch` still
+has an enabled entry, and while it does this integration leaves the old
+names and the old URL to it. Once that entry is taken over or removed, the
+next start takes both back. An entry of another shape (version 1, one per
+device) is not offered for take-over : it has no subentries to carry.
+
 ### Left alone
 
-The services, `cozytouch.*`, become `cozytouch_cloud.*` with the new domain ;
-that belongs to the release that changes it. Device triggers carry
-`domain: cozytouch` in saved automations, same.
+A device trigger saved in an automation carries `domain: cozytouch`, which
+now resolves to Home Assistant's virtual integration and finds no trigger.
+Nothing can answer for it under that domain ; the release notes say to
+re-pick those triggers.
+
+Dropping the old service names is for a later release, once the repairs
+have had time to be read.
 
 ## What the agent instructions earn : an ablation (2026-12-04)
 

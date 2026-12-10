@@ -72,7 +72,7 @@ camelCase locals mirror the field names the Atlantic API itself uses, and
 Do not "fix" code to satisfy a rule the config deliberately drops.
 
 Two tidy-import rules keep `magellan/` and `overkiz/` to their own folder
-(no `from ..`, no absolute `custom_components.cozytouch`) ; only the root,
+(no `from ..`, no absolute `custom_components.cozytouch_cloud`) ; only the root,
 which Home Assistant loads, imports both.
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
@@ -142,7 +142,7 @@ product id — so hardware nobody has reported still arrives typed, named and
 with the modes capability 100022 says it has. What a report brings is almost
 always the other half : **what the capabilities mean**.
 
-1. `custom_components/cozytouch/magellan/capability_table.py` — a row per capability id
+1. `custom_components/cozytouch_cloud/magellan/capability_table.py` — a row per capability id
    the dump lists as unmapped. A device that reads an id differently says so
    on its row (`absent_on`, `needs_flag`, `per_type`), never by changing the
    shared default and never keyed on a model id. An id the row cannot decide

@@ -26,8 +26,8 @@ import pathlib
 
 import pytest
 
-from custom_components.cozytouch.magellan.capability import get_capability_infos
-from custom_components.cozytouch.magellan.model import (
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.model import (
     CozytouchDeviceType,
     get_model_infos,
 )

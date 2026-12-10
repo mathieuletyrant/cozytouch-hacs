@@ -1,7 +1,7 @@
 set_schedule:
   target:
     entity:
-      integration: cozytouch
+      integration: cozytouch_cloud
       domain: climate
   fields:
     program:
@@ -95,7 +95,7 @@ set_schedule:
 get_schedule:
   target:
     entity:
-      integration: cozytouch
+      integration: cozytouch_cloud
       domain: climate
   fields:
     program:
@@ -111,9 +111,9 @@ get_schedule:
 set_away_mode:
   target:
     entity:
-      - integration: cozytouch
+      - integration: cozytouch_cloud
         domain: switch
-      - integration: cozytouch
+      - integration: cozytouch_cloud
         domain: climate
   fields:
     start:
@@ -133,7 +133,7 @@ set_away_mode:
 clear_away_mode:
   target:
     entity:
-      - integration: cozytouch
+      - integration: cozytouch_cloud
         domain: switch
-      - integration: cozytouch
+      - integration: cozytouch_cloud
         domain: climate

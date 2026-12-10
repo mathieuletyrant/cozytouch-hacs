@@ -84,7 +84,7 @@ default_config:
 logger:
   default: warning
   logs:
-    custom_components.cozytouch: debug
+    custom_components.cozytouch_cloud: debug
 """
 
 
@@ -191,10 +191,10 @@ def kill(name):
 
 def copy_integration():
     """The working tree's integration, talking to the fake instead of Atlantic."""
-    target = CONFIG / "custom_components" / "cozytouch"
+    target = CONFIG / "custom_components" / "cozytouch_cloud"
     shutil.rmtree(target, ignore_errors=True)
     shutil.copytree(
-        ROOT / "custom_components" / "cozytouch",
+        ROOT / "custom_components" / "cozytouch_cloud",
         target,
         ignore=shutil.ignore_patterns("__pycache__"),
     )
@@ -281,7 +281,10 @@ def add_account():
     """The config flow, as the UI would run it : account, then every device."""
     token = access_token()
     flow = request(
-        "POST", "/api/config/config_entries/flow", {"handler": "cozytouch"}, token=token
+        "POST",
+        "/api/config/config_entries/flow",
+        {"handler": "cozytouch_cloud"},
+        token=token,
     )
     step = request(
         "POST",
@@ -436,9 +439,9 @@ def doctor():
     version = request("GET", "/api/config", token=token)["version"]
     print("home assistant:", version, HA_URL)
     entries = request(
-        "GET", "/api/config/config_entries/entry?domain=cozytouch", token=token
+        "GET", "/api/config/config_entries/entry?domain=cozytouch_cloud", token=token
     )
-    print("cozytouch entry:", ", ".join(e["state"] for e in entries) or "NONE")
+    print("cozytouch_cloud entry:", ", ".join(e["state"] for e in entries) or "NONE")
     print("dump:", SAVED["dump"])
     served = request("GET", "/fake/journal", base=FAKE_URL)
     print("fake:", FAKE_URL, len(served), "requests")

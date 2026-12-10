@@ -10,7 +10,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import consumption, tariff
-from .const import DOMAIN
+from .const import DOMAIN, UNIQUE_ID_PREFIX
 from .hub import CozytouchConfigEntry
 
 PRICE_KEYS = {
@@ -33,7 +33,7 @@ class _TariffEntity(CoordinatorEntity):
         super().__init__(runtime.coordinator)
         self._account = runtime.account
         self._attr_translation_key = key
-        self._attr_unique_id = f"{DOMAIN}_{config_entry.entry_id}_{key}"
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{config_entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, config_entry.entry_id)},
             manufacturer="Atlantic",

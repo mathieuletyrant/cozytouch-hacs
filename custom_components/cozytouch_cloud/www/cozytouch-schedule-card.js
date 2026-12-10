@@ -1,7 +1,7 @@
 /*
  * Cozytouch schedule card : a device's own weekly program, edited as the list
  * of slots the device actually stores and written back through
- * cozytouch.set_schedule.
+ * cozytouch_cloud.set_schedule.
  *
  * The program lives in the device, not in Home Assistant, so what this draws
  * is what runs when Home Assistant is off.
@@ -434,7 +434,7 @@ class CozytouchScheduleCard extends CardBase {
     try {
       const result = await this._hass.callWS({
         type: "call_service",
-        domain: "cozytouch",
+        domain: "cozytouch_cloud",
         service: "get_schedule",
         service_data: { program: this._config.program },
         target: { entity_id: this._config.entity },
@@ -511,7 +511,7 @@ class CozytouchScheduleCard extends CardBase {
     this._render();
     try {
       for (const day of this._dirty) {
-        await this._hass.callService("cozytouch", "set_schedule", {
+        await this._hass.callService("cozytouch_cloud", "set_schedule", {
           entity_id: this._config.entity,
           program: this._config.program,
           days: [day],

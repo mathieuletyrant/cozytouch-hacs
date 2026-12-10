@@ -18,13 +18,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 def _const():
     """`const.py` alone, loaded by path rather than as part of the package.
 
-    Importing `custom_components.cozytouch.magellan.const` runs the package's
+    Importing `custom_components.cozytouch_cloud.magellan.const` runs the package's
     `__init__`, which pulls in aiohttp and Home Assistant. `const.py` itself
     imports only `enum`.
     """
     spec = importlib.util.spec_from_file_location(
         "cozytouch_const",
-        ROOT / "custom_components" / "cozytouch" / "magellan" / "const.py",
+        ROOT / "custom_components" / "cozytouch_cloud" / "magellan" / "const.py",
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

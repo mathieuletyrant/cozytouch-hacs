@@ -38,7 +38,6 @@ MODULES = (
     "magellan.sensor",
     "magellan.switch",
     "number",
-    "repairs",
     "select",
     "sensor",
     "services",
@@ -52,12 +51,12 @@ MODULES = (
 @pytest.mark.parametrize("name", MODULES)
 def test_every_module_imports(name):
     """A missing name is a failure here, not on somebody's Home Assistant."""
-    assert importlib.import_module(f"custom_components.cozytouch.{name}")
+    assert importlib.import_module(f"custom_components.cozytouch_cloud.{name}")
 
 
 def test_the_integration_module_imports():
     """Separately, because importing the package pulls in every platform."""
-    assert importlib.import_module("custom_components.cozytouch")
+    assert importlib.import_module("custom_components.cozytouch_cloud")
 
 
 def test_config_subentries_exist_at_all():

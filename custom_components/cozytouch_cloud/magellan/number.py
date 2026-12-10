@@ -9,7 +9,7 @@ from homeassistant.const import UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import UNIQUE_ID_PREFIX
 from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
@@ -71,7 +71,7 @@ class CozytouchAdjustmentNumber(NumberEntity, CozytouchSensor):
             capability=capability,
             config_title=config_title,
             config_uniq_id=config_uniq_id,
-            attr_uniq_id=f"{DOMAIN}_{config_uniq_id}_number_{capabilityId!s}",
+            attr_uniq_id=f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_number_{capabilityId!s}",
             name=name,
             icon=icon,
         )

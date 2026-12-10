@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import UNIQUE_ID_PREFIX
 from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub, device_fields
 
 _LOGGER = logging.getLogger(__name__)
@@ -51,7 +51,7 @@ class CloudConnectivity(CozytouchDeviceEntity, BinarySensorEntity):
         """Initialize the Cloud connectivity binary sensor."""
         super().__init__(coordinator)
         self._title = title
-        self._attr_unique_id = f"{DOMAIN}_{uniq_id}_cloud_connectivity"
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{uniq_id}_cloud_connectivity"
         self._device_uniq_id = uniq_id
 
     @property
@@ -83,7 +83,7 @@ class DeviceAvailability(CozytouchDeviceEntity, BinarySensorEntity):
     def __init__(self, coordinator: Hub, uniq_id: str) -> None:
         """Initialize the device availability binary sensor."""
         super().__init__(coordinator)
-        self._attr_unique_id = f"{DOMAIN}_{uniq_id}_device_availability"
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{uniq_id}_device_availability"
         self._device_uniq_id = uniq_id
 
     @callback

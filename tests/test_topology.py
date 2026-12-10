@@ -17,16 +17,16 @@ from types import SimpleNamespace
 from _harness import declared
 import pytest
 
-from custom_components.cozytouch import _register_devices
-from custom_components.cozytouch.magellan import hub as hub_module
-from custom_components.cozytouch.magellan.binary_sensor import CloudConnectivity
-from custom_components.cozytouch.magellan.const import DOMAIN
-from custom_components.cozytouch.magellan.hub import (
+from custom_components.cozytouch_cloud import _register_devices
+from custom_components.cozytouch_cloud.magellan import hub as hub_module
+from custom_components.cozytouch_cloud.magellan.binary_sensor import CloudConnectivity
+from custom_components.cozytouch_cloud.magellan.const import DOMAIN
+from custom_components.cozytouch_cloud.magellan.hub import (
     Hub,
     device_info_for,
     via_device_info,
 )
-from custom_components.cozytouch.magellan.model import CozytouchDeviceType
+from custom_components.cozytouch_cloud.magellan.model import CozytouchDeviceType
 
 GATEWAY_ID = 1000
 ROOM_ID = 1001
