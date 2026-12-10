@@ -128,9 +128,45 @@ def _states(values: dict) -> list[dict]:
     return [{"name": name, "value": value} for name, value in values.items()]
 
 
-def _declared(values: dict) -> dict:
+ZONE_COMMANDS = [
+    "setHeatingOnOffState",
+    "setCoolingOnOffState",
+    "setPassAPCHeatingMode",
+    "setPassAPCCoolingMode",
+    "setComfortHeatingTargetTemperature",
+    "setEcoHeatingTargetTemperature",
+    "setComfortCoolingTargetTemperature",
+    "setEcoCoolingTargetTemperature",
+    "setDerogatedTargetTemperature",
+    "setDerogationOnOffState",
+    "setDerogationTime",
+    "refreshPassAPCHeatingMode",
+    "refreshPassAPCHeatingProfile",
+    "refreshPassAPCCoolingMode",
+    "refreshPassAPCCoolingProfile",
+    "refreshTargetTemperature",
+    "refreshDerogationRemainingTime",
+]
+
+# The state a command with one parameter writes, as far as the fake goes.
+OVERKIZ_WRITES = {
+    "setPassAPCOperatingMode": "io:PassAPCOperatingModeState",
+    "setHeatingOnOffState": "core:HeatingOnOffState",
+    "setCoolingOnOffState": "core:CoolingOnOffState",
+    "setPassAPCHeatingMode": "io:PassAPCHeatingModeState",
+    "setPassAPCCoolingMode": "io:PassAPCCoolingModeState",
+    "setComfortHeatingTargetTemperature": "core:ComfortHeatingTargetTemperatureState",
+    "setEcoHeatingTargetTemperature": "core:EcoHeatingTargetTemperatureState",
+    "setComfortCoolingTargetTemperature": "core:ComfortCoolingTargetTemperatureState",
+    "setEcoCoolingTargetTemperature": "core:EcoCoolingTargetTemperatureState",
+    "setDerogatedTargetTemperature": "core:DerogatedTargetTemperatureState",
+    "setDerogationOnOffState": "core:DerogationOnOffState",
+}
+
+
+def _declared(values: dict, commands: tuple | list = ()) -> dict:
     return {
-        "commands": [],
+        "commands": [{"commandName": name, "nparams": 1} for name in commands],
         "states": [
             {"type": "DiscreteState", "qualifiedName": name, "values": options}
             for name, options in values.items()
@@ -227,11 +263,17 @@ OVERKIZ_SETUP = {
                     "io:PassAPCCoolingModeState": ZONE_MODES,
                     "io:PassAPCHeatingProfileState": ZONE_PROFILES,
                     "io:PassAPCCoolingProfileState": ZONE_PROFILES,
-                }
+                },
+                ZONE_COMMANDS,
             ),
             "states": _states(
                 {
                     "core:TargetTemperatureState": 20.5,
+                    "core:DerogatedTargetTemperatureState": 21.0,
+                    "core:DerogationOnOffState": "off",
+                    "io:DerogationRemainingTimeState": 0,
+                    "io:HeatingInternalSchedulingAvailabilityState": "available",
+                    "io:CoolingInternalSchedulingAvailabilityState": "unavailable",
                     "core:HeatingOnOffState": "on",
                     "core:CoolingOnOffState": "off",
                     "io:PassAPCHeatingModeState": "internalScheduling",
@@ -249,6 +291,17 @@ OVERKIZ_SETUP = {
         _thermometer(9, "Zone", 20.1),
     ],
 }
+
+
+def _hold_setpoint(states: dict) -> None:
+    """The setpoint a zone holds : the override's, or its heating mode's."""
+    if states["core:DerogationOnOffState"]["value"] == "on":
+        source = "core:DerogatedTargetTemperatureState"
+    elif states["io:PassAPCHeatingModeState"]["value"] == "eco":
+        source = "core:EcoHeatingTargetTemperatureState"
+    else:
+        source = "core:ComfortHeatingTargetTemperatureState"
+    states["core:TargetTemperatureState"]["value"] = states[source]["value"]
 
 
 class FakeAtlantic:
@@ -377,6 +430,31 @@ class FakeAtlantic:
         self.log.append("overkiz devices")
         return web.json_response(OVERKIZ_SETUP["devices"])
 
+    async def overkiz_apply(self, request: web.Request) -> web.Response:
+        """Carry a group of commands out at once : the states they write."""
+        if request.cookies.get(OVERKIZ_COOKIE) != "fake":
+            return web.json_response(
+                {"errorCode": "RESOURCE_ACCESS_DENIED"}, status=401
+            )
+        body = await request.json()
+        devices = {device["deviceURL"]: device for device in OVERKIZ_SETUP["devices"]}
+        for action in body["actions"]:
+            device = devices[action["deviceURL"]]
+            states = {row["name"]: row for row in device["states"]}
+            part = action["deviceURL"].rpartition("#")[2]
+            for command in action["commands"]:
+                name, parameters = command["name"], command["parameters"]
+                self.log.append(f"overkiz exec #{part} {name} {parameters}")
+                if name in OVERKIZ_WRITES:
+                    states[OVERKIZ_WRITES[name]]["value"] = parameters[0]
+            if "core:TargetTemperatureState" in states:
+                _hold_setpoint(states)
+        return web.json_response({"execId": f"exec-{next(self.executions)}"})
+
+    async def overkiz_execution(self, request: web.Request) -> web.Response:
+        """Nothing is ever still running : the fake carries commands out at once."""
+        return web.Response(status=204)
+
     async def overkiz_logout(self, request: web.Request) -> web.Response:
         self.log.append("overkiz logout")
         return web.json_response({})
@@ -406,6 +484,8 @@ def application(setup: dict, consumptions=(200, [])) -> web.Application:
             web.post("/overkiz/login", fake.overkiz_login),
             web.get("/overkiz/setup", fake.overkiz_setup),
             web.get("/overkiz/setup/devices", fake.overkiz_devices),
+            web.post("/overkiz/exec/apply", fake.overkiz_apply),
+            web.get("/overkiz/exec/current/{id}", fake.overkiz_execution),
             web.post("/overkiz/logout", fake.overkiz_logout),
             web.get("/fake/journal", fake.journal),
         ]

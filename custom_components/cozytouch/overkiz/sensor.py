@@ -16,6 +16,8 @@ from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfTemperature
 from .coordinator import OverkizCoordinator
 from .devices import attribute, declared_values, is_zone, owner, state
 from .entity import OverkizEntity
+from .select import has_operating_mode
+from .writes import OPERATING_MODE
 
 ENERGY_UNITS = {
     "core:ElectricalEnergyInWh": UnitOfEnergy.WATT_HOUR,
@@ -90,6 +92,7 @@ def _descriptions(device: dict, zone_owned: bool) -> list[OverkizSensorDescripti
         description
         for description in (*SETPOINTS, *ENUMS, ERROR_CODE)
         if state(device, description.key) is not None
+        and not (description.key == OPERATING_MODE and has_operating_mode(device))
     ]
 
     if state(device, "core:TemperatureState") is not None:

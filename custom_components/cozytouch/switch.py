@@ -18,6 +18,7 @@ from .hub import (
     away_window_is_valid,
 )
 from .infos import CapabilityType
+from .overkiz.switch import build_switches
 from .sensor import CozytouchSensor
 
 _LOGGER = logging.getLogger(__name__)
@@ -38,6 +39,8 @@ async def async_setup_entry(
             CapabilityType.AWAY_MODE_SWITCH: CozytouchAwayModeSwitch,
         },
     )
+    if overkiz := config_entry.runtime_data.overkiz:
+        async_add_entities(build_switches(overkiz))
 
 
 class CozytouchSwitch(SwitchEntity, CozytouchSensor):

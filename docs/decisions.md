@@ -3416,7 +3416,7 @@ and eco setpoints are on the zone.
 
 Limits : one account, one zone, no tank. Nothing was written.
 
-### The Overkiz devices show as entities, read-only
+### The Overkiz devices show as entities
 
 The tester's account had an entry and nothing on it : the dump read his
 heat pump and Home Assistant showed none of it. The maintainer asked for
@@ -3446,12 +3446,12 @@ the translation files. A meter makes a sensor only where its
 `core:MeasuredValueType` says Wh or kWh ; the three seen are named by a
 word of their `controllableName`.
 
-**The zone is a climate entity that offers nothing.** It reads heat, cool
-or off from the zone's own `core:HeatingOnOffState` and
-`core:CoolingOnOffState`, lists that one mode and supports no feature, so
-no card shows a control that would write. Without the target-temperature
-feature Home Assistant drops the setpoint from a climate entity's
-attributes, hence the setpoint sensor beside it.
+**The zone is a climate entity.** It first offered nothing -- the one mode
+it was in, no feature -- and still does for a zone declaring no command.
+What it writes is the next entry. The setpoint sensor beside it dates from
+then, when Home Assistant dropped the setpoint from a climate entity
+without the target-temperature feature ; it stays, since an id that goes is
+a history that goes.
 
 **One read a minute, in a session kept open.** `GET setup/devices`, every
 60 s, the Magellan default. The session is opened at the first read and
@@ -3468,8 +3468,8 @@ URL, as in the official integration ; it holds the gateway's serial, so it
 stays out of the dump, where addresses are numbered.
 
 Limits : built from one account's dump and seen only against the fake
-cloud, which answers a made-up setup in that shape. Nothing is written :
-mode, setpoint, override, absence and program come next.
+cloud, which answers a made-up setup in that shape. The tester saw his two
+devices and their entities on `2000.1.3b260`.
 
 **One device, one protocol.** A PassAPC account can list the device in the
 setup view too, and somebody may have added it : #252's Naema, #229's
@@ -3498,6 +3498,86 @@ itself and reads none of the Magellan tables ; the Magellan half reaches in
 from the files the test lists. `tests/test_repo_rules.py` holds both
 directions. No dependency on `pyoverkiz` : Home Assistant pins the version
 its own integration needs, and three requests do not need a library.
+
+
+### A zone and the heat pump are written as the app writes them
+
+The maintainer asked for the writes next (2026-12-10). The sequences are
+the Android app's (3.35.0), read in its PassAPC zone and heat pump classes
+rather than copied from the official integration, which differs in places.
+Read, not captured : no command of ours has reached a real device yet.
+
+**A zone follows the heat pump.** The app picks the heating or the cooling
+commands from the main component's `io:PassAPCOperatingModeState` : heating
+for `heating`, cooling for `cooling` and `drying`. So the climate entity
+offers off and that one side, never both ; with the system stopped it
+offers off alone, and reads off whatever its own switches say.
+
+| Change | Commands, in order |
+| ------ | ------------------ |
+| off | `set{Heating,Cooling}OnOffState off` |
+| on | the same, `on` |
+| prog | the switch `on` if the zone is off, then `setPassAPC{Heating,Cooling}Mode internalScheduling` |
+| comfort | the switch `on` if off, then the mode `comfort` |
+| setpoint, override running | `setDerogatedTargetTemperature` |
+| setpoint, mode `comfort` or `manu` | `setComfort{Heating,Cooling}TargetTemperature` |
+| setpoint, mode `eco` | `setEco{Heating,Cooling}TargetTemperature` |
+| heat pump's mode | `setPassAPCOperatingMode` `stop`, `heating` or `cooling` |
+
+Where this leaves the app :
+
+- **A setpoint on a program starts an override** :
+  `setDerogatedTargetTemperature`, then `setDerogationOnOffState on`. The
+  app asks for a duration first (1 to 24 hours) and sends
+  `setDerogationTime` between the two. Home Assistant's setpoint has no
+  duration to give, so none is sent and the device keeps the one it holds,
+  which is what the official integration does. Unseen : what that duration
+  is on a device nobody ever overrode.
+- **A preset ends a running override first** (`setDerogationOnOffState
+  off`), which the app's mode change does not : in Home Assistant the
+  override is the preset shown, and choosing another has to leave it.
+- **On alone.** The app never turns a zone on without a mode behind it.
+  Home Assistant's heat does, so the zone comes back in the mode it had.
+- **The app's "on" for a zone without a program** writes the mode `comfort`
+  and no switch ; ours sends the switch too when the zone is off.
+- **Stopping the heat pump leaves the hot water alone.** The app's stop
+  also turns the tank off, and its other modes turn it on, where there is
+  one. A mode select that switches the hot water is not what its name says,
+  and the tank has no entity here yet ; decided with it.
+- `drying` is declared and never offered by the app : it is listed only
+  while it is the current mode. `manu` and `eco` are modes the app writes
+  on other products ; they read as comfort and eco, and are not offered.
+- A zone whose `io:{Heating,Cooling}InternalSchedulingAvailabilityState`
+  says `unavailable` is not offered prog. That state is #229's ; the app's
+  own test for it was not traced.
+
+**The override is a switch as well**, to end one from a card and to see
+one the app started. Turned on, it is `setDerogationOnOffState on` alone,
+the app's own short form : the override setpoint the zone already holds.
+
+**The heat pump's mode is a select, and no longer a sensor** on a device
+that declares the command : one entity per state. The tester's
+`sensor.hp_actuator_*` for it goes unavailable on a test build.
+
+**One execution, waited for, then the device is asked.** `POST exec/apply`
+with one action per device answers an `execId` ; `GET exec/current/<id>`
+answers the execution while it runs and nothing once it is over, polled
+every 2 s for at most 60 polls, the app's own counts on the Magellan side.
+Then, as the app does 1000 ms after a change, the zone is sent its refresh
+commands -- mode and profile of the side, target temperature, remaining
+override time, those it declares -- and the devices are read. The shapes
+are `pyoverkiz`'s, read in its source and not installed.
+
+What that does not tell : whether the execution failed. An execution that
+is over is gone from `exec/current` either way, and the read that follows
+shows what the device holds. The event listener would say, and is left
+out : registering one shortens the session's lifetime, and nothing here
+fetches events. A command the server refuses outright is an error on the
+card, with the server's code.
+
+Absence and the weekly program are not written yet. `setTimeProgramById`
+and the absence commands are on the main component ; the absence dates are
+a JSON object whose fields past the hour were not read.
 
 
 ## `custom_components/cozytouch/device_trigger.py`

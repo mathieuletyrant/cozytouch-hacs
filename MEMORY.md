@@ -106,16 +106,24 @@ overturn one, edit the line here in the same pull request.
   over Overkiz alone*.
 - **Overkiz is reopened, reading first** (maintainer, 2026-12-10, undoing
   the 2026-12-03 refusal) : a dump of a PassAPC account carries the Overkiz
-  setup, and its Overkiz devices show as read-only entities : a device per
+  setup, and its Overkiz devices show as entities : a device per
   `HeatingSystem` (heat pump, zone), sensors by state name, one read of
-  `setup/devices` a minute. Nothing is written yet. An account can list no
+  `setup/devices` a minute. An account can list no
   Magellan device at all (Alfea Extensa behind a Cozytouch V2) : it is
   added without one. A PassAPC device added on the Magellan side is removed
   once Overkiz shows the account's devices, and the picker no longer
   offers one : one device, one protocol, no transition (maintainer,
   2026-12-10). `overkiz/` imports nothing of the
   Magellan half.
-  `docs/decisions.md`, *The Overkiz devices show as entities, read-only*.
+  `docs/decisions.md`, *The Overkiz devices show as entities*.
+- **Overkiz writes follow the app, and are unproven on hardware** : a zone
+  is switched on the side the heat pump is on (`set{Heating,Cooling}OnOffState`),
+  its mode written after (`internalScheduling`, `comfort`), a setpoint goes
+  to the override, comfort or eco by the mode and starts an override on a
+  program ; the heat pump is `setPassAPCOperatingMode`. Android 3.35.0,
+  read 2026-12-10, sent to no real device yet. Absence and program are not
+  written. `docs/decisions.md`, *A zone and the heat pump are written as
+  the app writes them*.
 - **A series' `deviceUrl` is the Overkiz device's own** : on the first
   PassAPC account read (Alfea Extensa R32, Cozytouch V2, 2026-12-10) it is
   `io://…#1`, the heat pump's main component, for a device the setup view

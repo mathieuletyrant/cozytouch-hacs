@@ -47,6 +47,14 @@ def declared_values(device: dict, name: str) -> list[str]:
     return []
 
 
+def commands(device: dict) -> set[str]:
+    """The names of the commands a device says it takes."""
+    return {
+        entry.get("commandName")
+        for entry in (device.get("definition") or {}).get("commands") or []
+    }
+
+
 def is_appliance(device: dict) -> bool:
     """Whether the app draws a tile for it : the heat pump and each zone."""
     return device.get("uiClass") == "HeatingSystem"

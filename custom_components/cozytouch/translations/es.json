@@ -221,6 +221,20 @@
                         }
                     }
                 }
+            },
+            "overkiz_zone":
+            {
+                "state_attributes":
+                {
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "prog": "Prog",
+                            "override": "Anulación"
+                        }
+                    }
+                }
             }
         },
         "datetime": {
@@ -280,6 +294,15 @@
                     "auto": "Auto",
                     "dry": "Deshumidificación",
                     "fan": "Ventilación"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Modo de funcionamiento",
+                "state": {
+                    "cooling": "Refrigeración",
+                    "drying": "Secado",
+                    "heating": "Calefacción",
+                    "stop": "Apagado"
                 }
             }
         },
@@ -796,6 +819,7 @@
             "domestic_hot_water_boost": { "name": "Boost de agua caliente sanitaria" },
             "eco_mode":           { "name": "Modo Eco" },
             "identify_request":   { "name": "Solicitud de identificación" },
+            "overkiz_derogation": { "name": "Anulación" },
             "powerful_mode":      { "name": "Modo Powerful" },
             "presence_mode":      { "name": "Modo presencia" },
             "prog_mode":          { "name": "Modo programa" },

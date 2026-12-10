@@ -156,7 +156,14 @@ def _imports(path):
 
 
 # The one Magellan module that reaches into the Overkiz half.
-OVERKIZ_CALLERS = {"__init__.py", "climate.py", "diagnostics.py", "sensor.py"}
+OVERKIZ_CALLERS = {
+    "__init__.py",
+    "climate.py",
+    "diagnostics.py",
+    "select.py",
+    "sensor.py",
+    "switch.py",
+}
 
 
 @pytest.mark.parametrize(

@@ -17,6 +17,7 @@ from .hub import (
     add_capability_entities,
 )
 from .infos import CapabilityType
+from .overkiz.select import build_selects
 from .sensor import CozytouchSensor
 
 _LOGGER = logging.getLogger(__name__)
@@ -62,6 +63,8 @@ async def async_setup_entry(
             CapabilityType.SYSTEM_SERVICE: CozytouchSystemServiceSelect,
         },
     )
+    if overkiz := config_entry.runtime_data.overkiz:
+        async_add_entities(build_selects(overkiz))
 
 
 class CozytouchSelect(SelectEntity, CozytouchSensor):

@@ -1,25 +1,36 @@
-"""The Overkiz side of an account : one read of its devices on a beat.
+"""The Overkiz side of an account : its devices read on a beat, and written.
 
-Read-only. See docs/decisions.md.
+See docs/decisions.md.
 """
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
 import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .client import Connection, Refused, Unreachable
+from .client import Connection, Failed, Refused, Unreachable
 from .devices import is_appliance
 
 _LOGGER = logging.getLogger(__name__)
 
 POLL_INTERVAL = timedelta(seconds=60)
+
+# The app's own : see docs/decisions.md.
+EXECUTION_POLL = 2
+EXECUTION_POLLS = 60
+REFRESH_DELAY = 1
+
+LABEL = "Home Assistant"
+
+Commands = dict[str, list[tuple[str, list]]]
 
 
 class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
@@ -45,6 +56,7 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         # every integration shares.
         self._session = async_create_clientsession(hass)
         self._connection = Connection(self._session, fetch_jwt)
+        self._writing = asyncio.Lock()
 
     async def _async_update_data(self) -> dict[str, dict]:
         try:
@@ -61,6 +73,50 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
             for device in devices
             if isinstance(device, dict) and device.get("deviceURL")
         }
+
+    async def _apply(self, commands: Commands) -> None:
+        actions = [
+            {
+                "deviceURL": url,
+                "commands": [
+                    {"name": name, "parameters": parameters}
+                    for name, parameters in sequence
+                ],
+            }
+            for url, sequence in commands.items()
+            if sequence
+        ]
+        if not actions:
+            return
+
+        exec_id = await self._connection.execute(LABEL, actions)
+        for _ in range(EXECUTION_POLLS):
+            if not await self._connection.running(exec_id):
+                return
+            await asyncio.sleep(EXECUTION_POLL)
+
+    async def async_execute(
+        self, commands: Commands, refreshes: Commands | None = None
+    ) -> None:
+        """Send commands, wait for them, ask the devices again and read.
+
+        One change at a time, so a refresh is never sent ahead of the
+        change it follows.
+        """
+        async with self._writing:
+            try:
+                await self._apply(commands)
+                if refreshes:
+                    await asyncio.sleep(REFRESH_DELAY)
+                    await self._apply(refreshes)
+            except Failed as err:
+                raise HomeAssistantError(
+                    f"Overkiz would not take the command: {err}"
+                ) from err
+            except (Refused, Unreachable) as err:
+                raise HomeAssistantError(f"Overkiz did not answer: {err}") from err
+
+        await self.async_refresh()
 
     def shows_devices(self) -> bool:
         """Whether the last read holds something a tile is drawn for."""

@@ -9,7 +9,8 @@ devices, with what each one reads.
 
 The devices below are made up in the shape that account answered ; the
 values are not its own. Nothing is written yet, so the zone's climate
-entity offers the mode it is in and no other.
+entity offers the mode it is in and no other where the zone declares no
+command ; what a zone that declares them takes is tests/test_overkiz_writes.py.
 
 A device the app drives over Overkiz can show in the setup view too, and
 somebody may have added it here : #252's Naema, #229's Alfea. Once the
@@ -336,6 +337,23 @@ PACKAGE = pathlib.Path(__file__).parent.parent / "custom_components" / "cozytouc
     [PACKAGE / "strings.json", *sorted((PACKAGE / "translations").glob("*.json"))],
     ids=lambda path: path.stem,
 )
+def test_every_control_is_translated(path):
+    names = json.loads(path.read_text())["entity"]
+
+    assert "name" in names["switch"]["overkiz_derogation"]
+    assert "name" in names["select"]["overkiz_operating_mode"]
+    assert {"stop", "heating", "cooling", "drying"} <= set(
+        names["select"]["overkiz_operating_mode"]["state"]
+    )
+    presets = names["climate"]["overkiz_zone"]["state_attributes"]["preset_mode"]
+    assert {"prog", "override"} <= set(presets["state"])
+
+
+@pytest.mark.parametrize(
+    "path",
+    [PACKAGE / "strings.json", *sorted((PACKAGE / "translations").glob("*.json"))],
+    ids=lambda path: path.stem,
+)
 def test_every_name_and_every_option_is_translated(path):
     names = json.loads(path.read_text())["entity"]["sensor"]
 
@@ -372,15 +390,22 @@ def test_the_zone_reads_its_setpoint_and_the_sensor_after_it():
 
 
 @pytest.mark.parametrize(
-    ("heating", "cooling", "mode"),
+    ("system", "heating", "cooling", "mode"),
     [
-        ("on", "off", HVACMode.HEAT),
-        ("off", "on", HVACMode.COOL),
-        ("off", "off", HVACMode.OFF),
+        ("heating", "on", "off", HVACMode.HEAT),
+        ("heating", "off", "on", HVACMode.OFF),
+        ("cooling", "off", "on", HVACMode.COOL),
+        ("drying", "off", "on", HVACMode.COOL),
+        ("cooling", "on", "off", HVACMode.OFF),
+        ("stop", "on", "off", HVACMode.OFF),
+        ("heating", "off", "off", HVACMode.OFF),
     ],
 )
-def test_the_mode_is_the_zones_own_switches(heating, cooling, mode):
+def test_the_mode_is_the_zones_switch_for_what_the_system_does(
+    system, heating, cooling, mode
+):
     devices = setup_devices()
+    devices[1]["states"][0]["value"] = system
     for row in devices[6]["states"]:
         if row["name"] == "core:HeatingOnOffState":
             row["value"] = heating
@@ -390,7 +415,13 @@ def test_the_mode_is_the_zones_own_switches(heating, cooling, mode):
     assert zone_climate(devices).hvac_mode is mode
 
 
-def test_nothing_is_offered_but_the_mode_it_is_in():
+def test_a_zone_with_no_heat_pump_beside_it_reads_its_own_switches():
+    devices = [d for d in setup_devices() if not d["deviceURL"].endswith("#1")]
+
+    assert zone_climate(devices).hvac_mode is HVACMode.HEAT
+
+
+def test_a_zone_declaring_no_command_offers_only_the_mode_it_is_in():
     climate = zone_climate()
 
     assert climate.hvac_modes == [HVACMode.HEAT]
@@ -421,6 +452,7 @@ class FakeSession:
     def __init__(self, **answers):
         self.answers = {route: list(queue) for route, queue in answers.items()}
         self.requests = []
+        self.bodies = []
 
     def _answer(self, method, url):
         route = url.removeprefix(ENDPOINT + "/")
@@ -434,8 +466,9 @@ class FakeSession:
     def post(self, url, **kwargs):
         return self._answer("POST", url)
 
-    def get(self, url, **kwargs):
-        return self._answer("GET", url)
+    def request(self, method, url, json=None, **kwargs):
+        self.bodies.append(json)
+        return self._answer(method, url)
 
 
 OK = FakeResponse(200, {})

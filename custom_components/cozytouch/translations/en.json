@@ -221,6 +221,20 @@
                         }
                     }
                 }
+            },
+            "overkiz_zone":
+            {
+                "state_attributes":
+                {
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "prog": "Prog",
+                            "override": "Override"
+                        }
+                    }
+                }
             }
         },
         "datetime": {
@@ -280,6 +294,15 @@
                     "auto": "Auto",
                     "dry": "Dehumidify",
                     "fan": "Fan"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Operating mode",
+                "state": {
+                    "cooling": "Cooling",
+                    "drying": "Drying",
+                    "heating": "Heating",
+                    "stop": "Off"
                 }
             }
         },
@@ -796,6 +819,7 @@
             "domestic_hot_water_boost": { "name": "Domestic Hot Water Boost" },
             "eco_mode":           { "name": "Eco Mode" },
             "identify_request":   { "name": "Identify request" },
+            "overkiz_derogation": { "name": "Override" },
             "powerful_mode":      { "name": "Powerful Mode" },
             "presence_mode":      { "name": "Presence Mode" },
             "prog_mode":          { "name": "Prog Mode" },
