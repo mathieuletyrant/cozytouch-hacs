@@ -13,6 +13,7 @@ from .const import DOMAIN
 from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
+from .tariff_entities import tariff_prices
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -32,6 +33,10 @@ async def async_setup_entry(
             CapabilityType.MINUTES_ADJUSTMENT_NUMBER: MinutesAdjustmentNumber,
         },
     )
+
+    # The setup's, not a device's, so under no subentry.
+    if entities := tariff_prices(config_entry):
+        async_add_entities(entities, False)
 
 
 

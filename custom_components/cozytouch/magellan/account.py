@@ -83,6 +83,9 @@ API_DECLARED_FIELDS = (
 # aggregated in the cloud and move far slower than the setup view. See
 # docs/decisions.md.
 CONSUMPTION_INTERVAL = 900
+# See docs/decisions.md.
+TARIFF_INTERVAL = 3600
+TARIFF_WRITES_KEPT = 10
 
 # HOME_EnergyConsumptionCapabilities, whose bits its table row names. Every
 # member but the `_production` ones is a meter ; those are heat made. Derived
@@ -213,6 +216,9 @@ class CozytouchAccount:
         self.consumptions: list | None = None
         self.consumptions_status: int | None = None
         self._consumptions_due: float = 0
+        self.tariffs: list | None = None
+        self._tariffs_due: float = 0
+        self.tariff_writes: deque = deque(maxlen=TARIFF_WRITES_KEPT)
         # Set once the endpoint has said this setup has nothing to report, so
         # an account without a meter spends one request per start, not one
         # every quarter of an hour.
@@ -531,6 +537,140 @@ class CozytouchAccount:
             return None
 
         return body if isinstance(body, list) else None
+
+    async def _ask(self, path: str, what: str) -> dict:
+        """GET a route as a dump shows it : the status, and the body if JSON."""
+        if self.backoff_remaining:
+            return {"status": None, "answer": None}
+
+        try:
+            async with self._session.get(
+                COZYTOUCH_ATLANTIC_API + path,
+                headers=self._headers(),
+                timeout=REQUEST_TIMEOUT,
+            ) as response:
+                if response.status == 429:
+                    self._note_rate_limited(response, what)
+                    return {"status": 429, "answer": None}
+
+                try:
+                    body = await response.json()
+                except (ContentTypeError, ValueError):
+                    body = None
+
+                return {"status": response.status, "answer": body}
+        except (TimeoutError, ClientError) as err:
+            _LOGGER.debug("Reading %s failed: %s", what, why(err))
+            return {"status": None, "answer": None}
+
+    async def fetch_tariffs(self) -> dict:
+        """The energy prices the setup holds, and Atlantic's defaults.
+
+        Asked for only when a dump is taken. See docs/decisions.md.
+        """
+        setupId = self.setup.get("id")
+        if setupId is None:
+            return {"setup": None, "defaults": None}
+
+        return {
+            "setup": await self._ask(
+                f"/magellan/tariffs/?setupId={setupId}", "the tariffs"
+            ),
+            "defaults": await self._ask(
+                "/magellan/tariffs/default", "the default tariffs"
+            ),
+        }
+
+    async def refresh_tariffs(self, force: bool = False) -> None:
+        """Re-read the setup's tariffs, when due and where they matter.
+
+        Only for a setup the consumption endpoint answers, since the price
+        feeds its cost and nothing else. Never raises. See docs/decisions.md.
+        """
+        setupId = self.setup.get("id")
+        now = datetime.now(UTC).timestamp()
+        if (
+            setupId is None
+            or not self.consumptions
+            or (not force and now < self._tariffs_due)
+        ):
+            return
+
+        self._tariffs_due = now + TARIFF_INTERVAL
+        read = await self._ask(
+            f"/magellan/tariffs/?setupId={setupId}", "the tariffs"
+        )
+        if read["status"] == 200 and isinstance(read["answer"], list):
+            self.tariffs = read["answer"]
+
+    async def _send_tariffs(self, method: str, path: str, body=None):
+        """One tariff write ; its status and its JSON body, or a raise."""
+        if self.backoff_remaining:
+            raise CozytouchRateLimited(
+                "Rate limited, the tariff was not written", self.backoff_remaining
+            )
+
+        try:
+            send = self._session.post if method == "POST" else self._session.put
+            async with send(
+                COZYTOUCH_ATLANTIC_API + path,
+                json=body,
+                headers=self._headers(),
+                timeout=REQUEST_TIMEOUT,
+            ) as response:
+                if response.status == 429:
+                    retry_after = self._note_rate_limited(response, "a tariff")
+                    raise CozytouchRateLimited(
+                        "Rate limited writing a tariff", retry_after
+                    )
+
+                try:
+                    answer = await response.json()
+                except (ContentTypeError, ValueError):
+                    answer = None
+
+                return response.status, answer
+        except (TimeoutError, ClientError) as err:
+            raise CozytouchApiError(
+                f"Network error writing a tariff: {why(err)}"
+            ) from err
+
+    async def enable_tariffs(self, ids: list[int], note: dict | None = None) -> None:
+        """Put these tariffs in force, as the app does after creating them."""
+        note = note if note is not None else self._note_tariff_write()
+        note["enabled"] = ids
+        status, _ = await self._send_tariffs(
+            "PUT",
+            f"/magellan/tariffs/{self.setup['id']}/enable"
+            f"?tariffids={';'.join(str(tariffId) for tariffId in ids)}",
+        )
+        note["enableStatus"] = status
+        if status not in (200, 204):
+            raise CozytouchApiError(f"Atlantic refused the tariff ({status})")
+
+        await self.refresh_tariffs(force=True)
+
+    async def create_tariffs(self, inputs: list[dict]) -> None:
+        """Create tariffs and put them in force. See docs/decisions.md."""
+        note = self._note_tariff_write()
+        note["posted"] = inputs
+        status, ids = await self._send_tariffs("POST", "/magellan/tariffs", inputs)
+        note["createStatus"] = status
+        note["created"] = ids
+        if (
+            status not in (200, 201)
+            or not isinstance(ids, list)
+            or not ids
+            or not all(isinstance(tariffId, int) for tariffId in ids)
+        ):
+            raise CozytouchApiError(f"Atlantic did not create the tariff ({status})")
+
+        await self.enable_tariffs(ids, note)
+
+    def _note_tariff_write(self) -> dict:
+        note = {"at": datetime.now(UTC).isoformat(timespec="seconds")}
+        self.tariff_writes.append(note)
+        return note
 
     def may_be_on_overkiz(self) -> bool:
         """Whether Atlantic's Overkiz server is worth asking about this account.

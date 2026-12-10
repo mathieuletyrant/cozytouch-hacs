@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
+from types import SimpleNamespace
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -173,6 +174,7 @@ class AccountCoordinator(DataUpdateCoordinator):
 
             # connect() reads the setup view itself, so this round is done.
             await self._account.refresh_consumptions()
+            await self._account.refresh_tariffs()
             await self._publish()
             return
 
@@ -189,6 +191,7 @@ class AccountCoordinator(DataUpdateCoordinator):
         # On its own, slower clock ; a no-op on most polls. See
         # docs/decisions.md.
         await self._account.refresh_consumptions()
+        await self._account.refresh_tariffs()
         await self._publish()
 
     async def _publish(self) -> None:
@@ -231,6 +234,19 @@ def device_of(hub, deviceId: int | None = None) -> dict | None:
         (dev for dev in hub._account.devices if dev["deviceId"] == deviceId),
         None,
     )
+
+
+def describe_account(account: CozytouchAccount, entry: ConfigEntry) -> dict:
+    """`Hub.get_diagnostics` for an account, whether or not it has a hub.
+
+    An account driven over Overkiz alone has none. See docs/decisions.md.
+    """
+    asked = SimpleNamespace(_account=account, _entry=entry, _deviceId=None)
+    asked.get_zone_name = account.get_zone_name
+    asked.get_capability_names = lambda deviceId=None: Hub.get_capability_names(
+        asked, deviceId
+    )
+    return Hub.get_diagnostics(asked)
 
 
 class Hub(DataUpdateCoordinator):

@@ -19,7 +19,7 @@ import pytest
 from custom_components.cozytouch import diagnostics
 from custom_components.cozytouch.diagnostics import describe
 from custom_components.cozytouch.magellan.account import CozytouchAccount
-from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch.magellan.hub import Hub, describe_account
 
 
 def make_hub(devices, deviceId, zones=None):
@@ -374,3 +374,26 @@ def test_a_suppressed_id_is_not_reported_as_unnamed():
     assert 40 in mapped
     assert suppressed == [172]
     assert unmapped == [999]
+
+
+def test_an_account_with_no_device_added_still_describes_itself():
+    """An account driven over Overkiz alone has no hub to ask.
+
+    Its first dump (2000.1.1b262) came without `setup`, `zones` or
+    `devices`. See docs/decisions.md.
+    """
+    account = SimpleNamespace(
+        devices=[device(1, 557)],
+        setup={"id": 1532156, "name": "setup1"},
+        zones=[],
+        get_zone_name=lambda zoneId=None: None,
+    )
+    entry = SimpleNamespace(subentries={})
+
+    described = describe_account(account, entry)
+
+    assert described["setup"] == {"id": 1532156, "name": "setup1"}
+    assert described["zones"] == []
+    assert [each["deviceId"] for each in described["devices"]] == [1]
+    assert described["devices"][0]["isConfiguredHere"] is False
+    assert "values" in described["devices"][0]["capabilities"]

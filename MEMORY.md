@@ -158,6 +158,16 @@ overturn one, edit the line here in the same pull request.
   between (`move.py`) hands the entry over first. `docs/decisions.md`, *A
   domain of its own*.
 
+- **The energy price is the setup's, at `/magellan/tariffs`** : the list
+  keeps every tariff, `active` marks those in force ; mode 0 base, 1 peak,
+  2 off-peak, price per kWh, slots as seconds since midnight (dump of
+  2000.1.1b262, 2026-12-10). Written as the app does, create then enable
+  on the setup's id, a plan posted whole ; numbers and a plan select on
+  the installation's device, only where consumption answers. Prices and
+  the plan switch written on a tester's account, 201 then 204 ; a
+  replaced pair leaves the list (#262). `docs/decisions.md`, *The setup's tariffs
+  are read and written*.
+
 ## Rejected — do not re-propose
 
 - Turning the capability branches into a `SIMPLE_CAPABILITIES` dict (#86).

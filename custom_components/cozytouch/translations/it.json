@@ -254,6 +254,9 @@
             "target_temperature_dhw":        { "name": "Temperatura target ACS" },
             "target_temperature_eco_z1":     { "name": "Temperatura target Eco Z1" },
             "target_temperature_eco_z2":     { "name": "Temperatura target Eco Z2" },
+            "tariff_base_price": { "name": "Prezzo base" },
+            "tariff_offpeak_price": { "name": "Prezzo ore fuori punta" },
+            "tariff_peak_price": { "name": "Prezzo ore di punta" },
             "overkiz_absence_cooling": { "name": "Setpoint assenza (raffrescamento)" },
             "overkiz_absence_heating": { "name": "Setpoint assenza (riscaldamento)" },
             "overkiz_comfort_cooling": { "name": "Setpoint comfort (raffrescamento)" },
@@ -306,6 +309,13 @@
                     "auto": "Auto",
                     "dry": "Deumidificazione",
                     "fan": "Ventilazione"
+                }
+            },
+            "tariff_plan": {
+                "name": "Tariffa elettrica",
+                "state": {
+                    "base": "Base",
+                    "peak_offpeak": "Ore di punta e fuori punta"
                 }
             },
             "overkiz_active_cooling_program": { "name": "Programma di raffrescamento attivo" },
@@ -929,6 +939,9 @@
     "exceptions": {
         "cloud_unreachable":   { "message": "Il cloud Cozytouch non è raggiungibile al momento, quindi il comando non è stato inviato. L'integrazione si riconnette al prossimo aggiornamento." },
         "device_offline":      { "message": "Cozytouch segnala questo dispositivo come offline, quindi il comando non ha potuto raggiungerlo. Verifica la connessione del gateway e se l'app Cozytouch riesce a controllarlo." },
+        "tariff_never_set": { "message": "Questa tariffa non è mai stata impostata su questo impianto. Impostarla una volta nell'app Cozytouch." },
+        "tariff_no_hours": { "message": "Questo impianto non ha ancora ore di punta e fuori punta. Impostarle una volta nell'app Cozytouch." },
+        "tariff_other_plan": { "message": "Questo prezzo appartiene alla tariffa che non è in vigore. Selezionare prima quella tariffa, poi impostarne il prezzo." },
         "write_not_completed": { "message": "Cozytouch non ha eseguito il comando. Il prossimo aggiornamento mostrerà cosa sta facendo davvero il dispositivo." }
     },
     "issues": {
