@@ -151,11 +151,9 @@ class OverkizWaterHeater(OverkizEntity, WaterHeaterEntity):
         elif state(device, ON_OFF) == "off":
             steps.append((Command.SET_DHW_ON_OFF_STATE, ["on"]))
 
-        if operation_mode == STATE_OFF:
-            pass
-        elif operation_mode == BOOSTED:
+        if operation_mode == BOOSTED:
             steps.append((Command.SET_BOOST_ON_OFF_STATE, ["on"]))
-        else:
+        elif operation_mode != STATE_OFF:
             if state(device, BOOST) == "on":
                 steps.append((Command.SET_BOOST_ON_OFF_STATE, ["off"]))
             mode = next(

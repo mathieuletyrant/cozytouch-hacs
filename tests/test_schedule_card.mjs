@@ -232,3 +232,11 @@ test("a day refuses a fourth period", () => {
   const full = addPeriod(ZONE_DAY);
   assert.throws(() => addPeriod(full), { code: "periodsFull" });
 });
+
+test("a day in comfort from end to end has no room for another period", () => {
+  const whole = [
+    { start: "00:00", end: "12:00" },
+    { start: "12:00", end: "00:00" },
+  ];
+  assert.throws(() => addPeriod(whole), { code: "noRoom" });
+});

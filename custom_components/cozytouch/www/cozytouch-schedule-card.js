@@ -57,6 +57,7 @@ const STRINGS = {
         order: "A period ends after it starts",
         overlap: "Two periods cannot overlap",
         periodsFull: "A day holds three periods at most",
+        noRoom: "The day is in comfort from end to end already",
         heating: "Heating program", cooling: "Cooling program",
         hot_water: "Hot water program" },
   fr: { save: "Enregistrer", reload: "Recharger", loading: "Chargement…",
@@ -72,6 +73,7 @@ const STRINGS = {
         order: "Une période finit après son début",
         overlap: "Deux périodes ne peuvent pas se chevaucher",
         periodsFull: "Un jour ne tient que trois périodes",
+        noRoom: "La journée est déjà en confort d'un bout à l'autre",
         heating: "Programme chauffage", cooling: "Programme refroidissement",
         hot_water: "Programme eau chaude" },
   es: { save: "Guardar", reload: "Recargar", loading: "Cargando…",
@@ -87,6 +89,7 @@ const STRINGS = {
         order: "Un periodo termina después de empezar",
         overlap: "Dos periodos no pueden solaparse",
         periodsFull: "Un día admite tres periodos como máximo",
+        noRoom: "El día ya está en confort de principio a fin",
         heating: "Programa de calefacción", cooling: "Programa de refrigeración",
         hot_water: "Programa de agua caliente" },
   de: { save: "Speichern", reload: "Neu laden", loading: "Wird geladen…",
@@ -102,6 +105,7 @@ const STRINGS = {
         order: "Ein Zeitraum endet nach seinem Beginn",
         overlap: "Zwei Zeiträume dürfen sich nicht überschneiden",
         periodsFull: "Ein Tag fasst höchstens drei Zeiträume",
+        noRoom: "Der Tag ist bereits durchgehend im Komfort",
         heating: "Heizprogramm", cooling: "Kühlprogramm",
         hot_water: "Warmwasserprogramm" },
   it: { save: "Salva", reload: "Ricarica", loading: "Caricamento…",
@@ -117,6 +121,7 @@ const STRINGS = {
         order: "Un periodo finisce dopo il suo inizio",
         overlap: "Due periodi non possono sovrapporsi",
         periodsFull: "Un giorno tiene al massimo tre periodi",
+        noRoom: "La giornata è già in comfort dall'inizio alla fine",
         heating: "Programma di riscaldamento", cooling: "Programma di raffrescamento",
         hot_water: "Programma acqua calda" },
 };
@@ -370,6 +375,9 @@ export const addPeriod = (periods) => {
       widest = gap;
       from = bounds[index];
     }
+  }
+  if (widest === 0) {
+    throw refuse("noRoom", "The day is in comfort from end to end already");
   }
   const half = (minutes) => Math.round(minutes / 30) * 30;
   const start = Math.min(half(from + widest / 4), from + widest - 1);
