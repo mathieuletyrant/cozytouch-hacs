@@ -89,8 +89,9 @@ actions, the calendars, five device triggers, Assist, or the
 whole degrees, heating and cooling.
 
 A zone behind an Overkiz heat pump works differently: its program is up to
-three comfort periods a day, eco outside them. It shows as a calendar, and
-`cozytouch.set_schedule` takes `periods` there instead of `slots`.
+three comfort periods a day, eco outside them. It shows as a calendar, the
+card edits its periods, and `cozytouch.set_schedule` takes `periods` there
+instead of `slots`.
 
 ![The schedule card, one program open and one closed.](docs/images/schedule-card.png)
 

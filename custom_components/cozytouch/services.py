@@ -355,6 +355,8 @@ def async_register_services(hass: HomeAssistant) -> None:
                 response[entity_id] = {
                     "program": program,
                     "periods": overkiz_schedule.periods_of(*found, program),
+                    # see docs/decisions.md, *The card edits a zone's periods*
+                    "writable": True,
                 }
                 continue
 

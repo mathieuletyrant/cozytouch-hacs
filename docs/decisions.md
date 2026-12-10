@@ -4372,6 +4372,23 @@ sits at.
 Two setpoints, which is what most programs have, land on the two ends and the
 middle never shows.
 
+### The card edits a zone's periods
+
+A week of comfort periods used to show read-only, whatever held it : the
+Alfea's Magellan mirror refuses every write (*issue #236*), and the card
+could not tell that week from a zone's on the Overkiz side, which
+`set_schedule` does write. So `get_schedule` says `writable: true` for an
+Overkiz zone and nothing for the mirror, and the card edits what says so :
+two times a period, a cross, a plus up to three, and a day may be left
+with none, which is eco all day. `writePeriod` and `addPeriod` hold the
+rules `program.day_of` enforces -- an end after its start, 00:00 being
+midnight, no overlap, three at most -- so a day is refused on screen. A new
+period takes the middle half of the longest stretch left in eco.
+
+Checked in the test HA against the fake : a period added on Monday went
+out as one `setTimeProgramById` carrying the whole week. On no hardware ;
+the tester's week (2000.1.5b260) was written through the action.
+
 ### What is not tested by CI
 
 `tests/test_schedule_card.mjs` holds `writeSlot`, `addSlot` and `inChargeAt`
