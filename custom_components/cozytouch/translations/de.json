@@ -939,6 +939,9 @@
     "exceptions": {
         "cloud_unreachable":   { "message": "Die Cozytouch-Cloud ist gerade nicht erreichbar, der Befehl wurde nicht gesendet. Die Integration verbindet sich bei der nächsten Aktualisierung neu." },
         "device_offline":      { "message": "Cozytouch meldet dieses Gerät als offline, der Befehl konnte es nicht erreichen. Prüfe die Verbindung des Gateways und ob die Cozytouch-App es steuern kann." },
+        "tariff_never_set": { "message": "Dieser Tarif wurde für diese Anlage noch nie eingestellt. Stellen Sie ihn einmal in der Cozytouch-App ein." },
+        "tariff_no_hours": { "message": "Diese Anlage hat noch keine Hoch- und Niedertarifzeiten. Stellen Sie sie einmal in der Cozytouch-App ein." },
+        "tariff_other_plan": { "message": "Dieser Preis gehört zu dem Tarif, der nicht aktiv ist. Wählen Sie zuerst diesen Tarif und stellen Sie dann seinen Preis ein." },
         "write_not_completed": { "message": "Cozytouch hat den Befehl nicht ausgeführt. Die nächste Aktualisierung zeigt, was das Gerät tatsächlich tut." }
     },
     "issues": {

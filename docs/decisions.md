@@ -5862,8 +5862,18 @@ answers and no other, since the price feeds nothing else :
 A base tariff created where none exists is posted with one slot at "0",
 the shape the server holds ; what the app posts there was not read. The
 dump carries both reads under `tariffs` and the last writes under
-`tariffWrites`, each with what was posted and the two statuses. No write
-has reached Atlantic yet : the fake cloud is all that has answered one.
+`tariffWrites`, each with what was posted and the two statuses.
+
+Written on a real account, the same tester's, on 2000.1.2b262
+(2026-12-10) : six peak and off-peak prices, each create answering 201
+with two ids and each enable 204, the list then reading the new prices ;
+and the plan switched to base and back, 204 both times. The pairs a new
+one replaced are gone from the list, which holds the old base tariff and
+the last pair only, so a setup does not pile them up. A base price set
+while on peak and off-peak was refused before anything was sent, as
+meant, and read as an error of ours. So the prices of the plan not in
+force are unavailable, which closes their input (maintainer, 2026-12-10) ;
+the refusal stays behind it, worded in the user's language.
 How capabilities 107451, 107452, 107453 and 207451 relate is still open.
 
 ### Left alone

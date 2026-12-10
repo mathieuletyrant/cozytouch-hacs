@@ -45,7 +45,9 @@ class _TariffEntity(CoordinatorEntity):
         try:
             await write
         except tariff.TariffError as err:
-            raise HomeAssistantError(str(err)) from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key=err.key
+            ) from err
 
         self.coordinator.async_update_listeners()
 
@@ -65,6 +67,13 @@ class TariffPrice(_TariffEntity, NumberEntity):
         super().__init__(config_entry, PRICE_KEYS[mode])
         self._mode = mode
         self._attr_native_unit_of_measurement = f"{currency}/kWh"
+
+    @property
+    def available(self) -> bool:
+        """Only on the plan in force. See docs/decisions.md."""
+        return super().available and tariff.in_force(
+            self._account.tariffs, self._mode
+        )
 
     @property
     def native_value(self) -> float | None:

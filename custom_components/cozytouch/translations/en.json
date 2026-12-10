@@ -939,6 +939,9 @@
     "exceptions": {
         "cloud_unreachable":   { "message": "The Cozytouch cloud cannot be reached right now, so the command was not sent. The integration reconnects at its next update." },
         "device_offline":      { "message": "Cozytouch reports this device as offline, so the command could not reach it. Check the gateway's connection, and whether the Cozytouch app can control it." },
+        "tariff_never_set": { "message": "This plan was never set on this installation. Set it once in the Cozytouch app." },
+        "tariff_no_hours": { "message": "This installation has no peak and off-peak hours yet. Set them once in the Cozytouch app." },
+        "tariff_other_plan": { "message": "This price belongs to the plan that is not in force. Select that plan first, then set its price." },
         "write_not_completed": { "message": "Cozytouch did not carry out the command. The next update will show what the device is actually doing." }
     },
     "issues": {

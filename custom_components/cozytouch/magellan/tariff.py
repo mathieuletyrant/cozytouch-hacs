@@ -25,7 +25,15 @@ ALL_DAY = [{"day": EVERY_DAY, "energyTariffTimeSlots": [{"startTime": "0"}]}]
 
 
 class TariffError(ValueError):
-    """What was asked cannot be written from what the setup holds."""
+    """What was asked cannot be written from what the setup holds.
+
+    `key` names the message Home Assistant shows for it.
+    """
+
+    def __init__(self, key: str) -> None:
+        """Keep the message's key."""
+        super().__init__(key)
+        self.key = key
 
 
 def electricity(tariffs) -> list[dict]:
@@ -62,6 +70,12 @@ def plan(tariffs) -> str | None:
             return name
 
     return None
+
+
+def in_force(tariffs, mode: int) -> bool:
+    """Whether a mode belongs to the plan in force, or no plan is yet."""
+    ours = PLAN_BASE if mode == BASE else PLAN_PEAK_OFFPEAK
+    return plan(tariffs) in (None, ours)
 
 
 def _lines(tariff: dict | None) -> list[dict]:
@@ -105,9 +119,8 @@ def with_price(setupId: int, tariffs, mode: int, value: float) -> list[dict]:
     A plan is posted whole, as the app does, and only the plan in force :
     creating a tariff enables it. See docs/decisions.md.
     """
-    ours = next(name for name, modes in PLANS.items() if mode in modes)
-    if plan(tariffs) not in (None, ours):
-        raise TariffError(f"the setup is not on the {ours} plan")
+    if not in_force(tariffs, mode):
+        raise TariffError("tariff_other_plan")
 
     if mode == BASE:
         schedules = _schedules(current(tariffs, BASE)) or ALL_DAY
@@ -119,7 +132,7 @@ def with_price(setupId: int, tariffs, mode: int, value: float) -> list[dict]:
         schedules = _schedules(tariff)
         kept = price(tariffs, half)
         if schedules is None or kept is None:
-            raise TariffError("no peak and off-peak hours on this setup yet")
+            raise TariffError("tariff_no_hours")
 
         inputs.append(
             _input(setupId, half, value if half == mode else kept, schedules)
@@ -132,6 +145,6 @@ def ids_of(tariffs, name: str) -> list[int]:
     """The tariffs to enable for a plan : the current one of each mode."""
     found = [current(tariffs, mode) for mode in PLANS[name]]
     if any(tariff is None for tariff in found):
-        raise TariffError(f"no {name} tariff on this setup yet")
+        raise TariffError("tariff_never_set")
 
     return [tariff["id"] for tariff in found if tariff is not None]

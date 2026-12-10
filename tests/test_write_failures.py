@@ -27,6 +27,8 @@ DEVICE_ID = 27431459
 COMPONENT = Path(__file__).parent.parent / "custom_components/cozytouch"
 LANGUAGES = [COMPONENT / "strings.json", *sorted(COMPONENT.glob("translations/*.json"))]
 REASONS = ["cloud_unreachable", "device_offline", "write_not_completed"]
+# What a tariff entity refuses, raised in magellan/tariff.py.
+TARIFF_REASONS = ["tariff_never_set", "tariff_no_hours", "tariff_other_plan"]
 
 
 def make_hub(written, online=True, isAvailable=True):
@@ -96,5 +98,5 @@ def test_every_reason_has_a_message_in_every_language(path):
     """Without one, the person who pressed reads the raw key."""
     exceptions = json.loads(path.read_text(encoding="utf-8"))["exceptions"]
 
-    assert sorted(exceptions) == REASONS
-    assert all(exceptions[key]["message"] for key in REASONS)
+    assert sorted(exceptions) == sorted(REASONS + TARIFF_REASONS)
+    assert all(exceptions[key]["message"] for key in exceptions)

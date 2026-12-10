@@ -104,8 +104,10 @@ def test_a_base_price_is_posted_alone():
 
 def test_a_price_of_the_plan_not_in_force_is_refused():
     """Creating a tariff enables it, so this would change the plan."""
-    with pytest.raises(tariff.TariffError):
+    with pytest.raises(tariff.TariffError) as refused:
         tariff.with_price(5, SETUP, tariff.BASE, 0.21)
+
+    assert refused.value.key == "tariff_other_plan"
 
 
 def test_a_peak_price_needs_hours_the_setup_already_has():
@@ -119,3 +121,12 @@ def test_a_plan_is_enabled_from_its_current_tariffs():
 
     with pytest.raises(tariff.TariffError):
         tariff.ids_of([SETUP[0]], tariff.PLAN_PEAK_OFFPEAK)
+
+
+def test_only_the_prices_of_the_plan_in_force_can_be_set():
+    """The others show unavailable, so their input is closed."""
+    assert tariff.in_force(SETUP, tariff.PEAK)
+    assert tariff.in_force(SETUP, tariff.OFFPEAK)
+    assert not tariff.in_force(SETUP, tariff.BASE)
+    # No plan yet : a first base price can be set.
+    assert tariff.in_force([], tariff.BASE)
