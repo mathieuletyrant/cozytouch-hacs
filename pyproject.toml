@@ -121,6 +121,20 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 # A scraped table, kept in the vendor's own spelling. Five of the Alfea names
 # run past 88 columns; wrapping them would be editing the data.
 "custom_components/cozytouch/model_catalogue.py" = ["E501"]
+# The vendor's product line is PassAPC, and S105 reads "pass" in a member's
+# name as a password : these are command names, none of them a secret.
+"custom_components/cozytouch/overkiz/commands.py" = ["S105"]
+# The absolute name is how tests and scripts reach the package ; inside it,
+# see the tidy-imports block below.
+"!custom_components/**" = ["TID251"]
+
+# Two rules keep `overkiz/` from reaching the Magellan half : see
+# docs/decisions.md, *The lint seals the Overkiz half*.
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "parents"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"custom_components.cozytouch".msg = "Import the package's own modules relatively : an absolute name is how `overkiz/` could reach the Magellan half unseen."
 
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"

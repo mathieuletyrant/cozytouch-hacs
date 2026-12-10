@@ -28,6 +28,7 @@ from homeassistant.const import (
     UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -43,6 +44,7 @@ from .hub import (
     add_capability_entities,
 )
 from .infos import CapabilityCategory, CapabilityType
+from .overkiz.sensor import build_sensors, replaced
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -97,6 +99,22 @@ async def async_setup_entry(
     # The setup's, not a device's, so under no subentry.
     if consumed := consumption_sensors(config_entry):
         async_add_entities(consumed, False)
+
+    if overkiz := config_entry.runtime_data.overkiz:
+        # A setpoint was a sensor before it could be written : see
+        # docs/decisions.md.
+        registry = er.async_get(hass)
+        ours = {
+            found.unique_id: found.entity_id
+            for found in er.async_entries_for_config_entry(
+                registry, config_entry.entry_id
+            )
+            if found.domain == "sensor"
+        }
+        for unique_id in replaced(overkiz, list(ours)):
+            registry.async_remove(ours[unique_id])
+
+        async_add_entities(build_sensors(overkiz))
 
 
 class CozytouchSensor(SensorEntity, CozytouchDeviceEntity):

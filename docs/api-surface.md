@@ -468,7 +468,10 @@ treats it as an Overkiz device and writes its program as an Overkiz command
 on its `deviceURL` ; the JWT of step 2 is how the app opens that session. So
 the 401 above most likely means "no Overkiz device on this account", not a
 refused credential. Writing over Overkiz was then declined
-(`docs/decisions.md`, *The Alfea's program is a week of comfort periods*).
+(`docs/decisions.md`, *The Alfea's program is a week of comfort periods*),
+and reopened on 2026-12-10 with a read : a dump of an account listing a
+PassAPC device now carries what `enduserAPI/setup` answers (`docs/decisions.md`,
+*The Overkiz setup in the dump*).
 
 Two things checked before calling the 401 genuine, since the first two runs
 failed on this script being wrong rather than the server:

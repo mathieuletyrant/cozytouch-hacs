@@ -23,12 +23,15 @@
                     "create_unknown": "Create entities for unknown capabilities",
                     "dump_json": "Dump a JSON file with received data"
                 }
+            },
+            "empty": {
+                "title": "No device on this account",
+                "description": "This account lists no device on the protocol this integration speaks. Atlantic runs two, and yours may be on the other one, Overkiz. Submit to add the account anyway: what Atlantic's Overkiz server lists for it shows as read-only entities, and its diagnostics file carries the same, which is what a report needs."
             }
         },
         "abort": {
             "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-            "reauth_successful": "Re-authentication was successful",
-            "no_devices": "This Cozytouch account reports no device"
+            "reauth_successful": "Re-authentication was successful"
         },
         "error": {
             "cannot_connect": "Cannot connect to Atlantic Cozytouch servers",
@@ -71,6 +74,12 @@
                 }
             }
         }
+    },
+    "device": {
+        "overkiz_boiler": { "name": "Boiler" },
+        "overkiz_heat_pump": { "name": "Heat pump" },
+        "overkiz_hot_water": { "name": "Hot water" },
+        "overkiz_hybrid": { "name": "Hybrid heat pump" }
     },
     "entity": {
         "binary_sensor": {
@@ -213,11 +222,28 @@
                         }
                     }
                 }
+            },
+            "overkiz_zone":
+            {
+                "state_attributes":
+                {
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "manual": "Manual",
+                            "prog": "Prog",
+                            "override": "Override"
+                        }
+                    }
+                }
             }
         },
         "datetime": {
             "away_mode_start":  { "name": "Away Mode Start" },
-            "away_mode_stop":   { "name": "Away Mode Stop" }
+            "away_mode_stop":   { "name": "Away Mode Stop" },
+            "overkiz_absence_end": { "name": "Absence end" },
+            "overkiz_absence_start": { "name": "Absence start" }
         },
         "fan": {
             "air_circulation":  { "name": "Air Circulation" }
@@ -231,7 +257,19 @@
             "target_temperature_comfort_z2": { "name": "Target Temperature Comfort Z2" },
             "target_temperature_dhw":        { "name": "Target Temperature DHW" },
             "target_temperature_eco_z1":     { "name": "Target Temperature Eco Z1" },
-            "target_temperature_eco_z2":     { "name": "Target Temperature Eco Z2" }
+            "target_temperature_eco_z2":     { "name": "Target Temperature Eco Z2" },
+            "overkiz_absence_cooling": { "name": "Absence setpoint (cooling)" },
+            "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
+            "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
+            "overkiz_comfort_heating": { "name": "Comfort setpoint (heating)" },
+            "overkiz_cooling_target": { "name": "Cooling setpoint" },
+            "overkiz_derogated_temperature": { "name": "Override setpoint" },
+            "overkiz_derogation_hours": { "name": "Override duration" },
+            "overkiz_dhw_comfort": { "name": "Hot water comfort setpoint" },
+            "overkiz_dhw_eco": { "name": "Hot water eco setpoint" },
+            "overkiz_eco_cooling": { "name": "Eco setpoint (cooling)" },
+            "overkiz_eco_heating": { "name": "Eco setpoint (heating)" },
+            "overkiz_heating_target": { "name": "Heating setpoint" }
         },
         "select": {
             "air_circulation_speed":
@@ -272,6 +310,31 @@
                     "auto": "Auto",
                     "dry": "Dehumidify",
                     "fan": "Fan"
+                }
+            },
+            "overkiz_active_cooling_program": { "name": "Active cooling program" },
+            "overkiz_active_heating_program": { "name": "Active heating program" },
+            "overkiz_dhw_mode": {
+                "name": "Hot water mode",
+                "state": {
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "External schedule",
+                    "internal_scheduling": "Schedule",
+                    "manu": "Manual",
+                    "peak_and_off_peak_scheduling": "Peak and off-peak schedule",
+                    "peak_and_off_peak_times": "Peak and off-peak hours",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Operating mode",
+                "state": {
+                    "auto": "Auto",
+                    "cooling": "Cooling",
+                    "drying": "Drying",
+                    "heating": "Heating",
+                    "stop": "Off"
                 }
             }
         },
@@ -435,6 +498,114 @@
             "outside_compensation_slope_z1":  { "name": "Heating Curve Slope Z1" },
             "outside_compensation_slope_z2":  { "name": "Heating Curve Slope Z2" },
             "outside_temperature_available":  { "name": "Outside Temperature Available" },
+            "overkiz_absence_cooling": { "name": "Absence setpoint (cooling)" },
+            "overkiz_absence_end": { "name": "Absence end" },
+            "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
+            "overkiz_absence_start": { "name": "Absence start" },
+            "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
+            "overkiz_comfort_heating": { "name": "Comfort setpoint (heating)" },
+            "overkiz_cooling_mode": {
+                "name": "Cooling mode",
+                "state": {
+                    "absence": "Away",
+                    "auto": "Auto",
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "External schedule",
+                    "internal_scheduling": "Schedule",
+                    "manu": "Manual",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_cooling_profile": {
+                "name": "Cooling profile",
+                "state": {
+                    "absence": "Away",
+                    "comfort": "Comfort",
+                    "derogation": "Override",
+                    "eco": "Eco",
+                    "external_setpoint": "External setpoint",
+                    "frostprotection": "Frost protection",
+                    "manu": "Manual",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_derogated_temperature": { "name": "Override setpoint" },
+            "overkiz_derogation_remaining": { "name": "Override time left" },
+            "overkiz_dhw_comfort": { "name": "Hot water comfort setpoint" },
+            "overkiz_dhw_eco": { "name": "Hot water eco setpoint" },
+            "overkiz_dhw_mode": {
+                "name": "Hot water mode",
+                "state": {
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "External schedule",
+                    "internal_scheduling": "Schedule",
+                    "manu": "Manual",
+                    "peak_and_off_peak_scheduling": "Peak and off-peak schedule",
+                    "peak_and_off_peak_times": "Peak and off-peak hours",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_dhw_profile": {
+                "name": "Hot water profile",
+                "state": {
+                    "absence": "Absence",
+                    "comfort": "Comfort",
+                    "derogation": "Override",
+                    "eco": "Eco",
+                    "external_setpoint": "External setpoint",
+                    "frostprotection": "Frost protection",
+                    "manu": "Manual",
+                    "other": "Other",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_dhw_target": { "name": "Hot water setpoint" },
+            "overkiz_eco_cooling": { "name": "Eco setpoint (cooling)" },
+            "overkiz_eco_heating": { "name": "Eco setpoint (heating)" },
+            "overkiz_energy_cooling": { "name": "Cooling energy" },
+            "overkiz_energy_dhw": { "name": "Hot water energy" },
+            "overkiz_energy_heating": { "name": "Heating energy" },
+            "overkiz_energy_total": { "name": "Total energy" },
+            "overkiz_error_code": { "name": "Error code" },
+            "overkiz_heating_mode": {
+                "name": "Heating mode",
+                "state": {
+                    "absence": "Away",
+                    "auto": "Auto",
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "External schedule",
+                    "internal_scheduling": "Schedule",
+                    "manu": "Manual",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_heating_profile": {
+                "name": "Heating profile",
+                "state": {
+                    "absence": "Away",
+                    "comfort": "Comfort",
+                    "derogation": "Override",
+                    "eco": "Eco",
+                    "external_setpoint": "External setpoint",
+                    "frostprotection": "Frost protection",
+                    "manu": "Manual",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Operating mode",
+                "state": {
+                    "cooling": "Cooling",
+                    "drying": "Drying",
+                    "heating": "Heating",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_outside_temperature": { "name": "Outside temperature" },
+            "overkiz_target_temperature": { "name": "Setpoint" },
             "override_remain_time_z2":        { "name": "Override Remaining Time Z2" },
             "override_setpoint_activation_z2": { "name": "Override Active Z2" },
             "peak_electricity_price":         { "name": "Peak Electricity Price" },
@@ -716,6 +887,10 @@
             "domestic_hot_water_boost": { "name": "Domestic Hot Water Boost" },
             "eco_mode":           { "name": "Eco Mode" },
             "identify_request":   { "name": "Identify request" },
+            "overkiz_absence": { "name": "Absence" },
+            "overkiz_boost": { "name": "Hot water boost" },
+            "overkiz_derogation": { "name": "Override" },
+            "overkiz_dhw": { "name": "Hot water" },
             "powerful_mode":      { "name": "Powerful Mode" },
             "presence_mode":      { "name": "Presence Mode" },
             "prog_mode":          { "name": "Prog Mode" },
@@ -836,7 +1011,8 @@
             "fields": {
                 "program":  { "name": "Program", "description": "Heating or cooling." },
                 "days":     { "name": "Days", "description": "The days that will receive this program. Every day, Weekdays and Weekend stand for the days they name." },
-                "slots":    { "name": "Slots", "description": "List of time/temperature pairs. Until the first slot, the previous day's last one holds. Ten at most." }
+                "slots":    { "name": "Slots", "description": "List of time/temperature pairs. Until the first slot, the previous day's last one holds. Ten at most." },
+                "periods":  { "name": "Periods", "description": "Comfort periods for a zone that holds its program that way, a start and an end each. Three a day at most ; an empty list is a day with none." }
             }
         }
     }

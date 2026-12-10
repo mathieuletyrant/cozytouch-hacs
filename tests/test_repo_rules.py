@@ -142,6 +142,53 @@ def test_no_behaviour_is_keyed_on_a_model_id_outside_model_py(path):
     assert not keyed
 
 
+def _imports(path):
+    """The modules a file imports from this package, as dotted names from
+    its root : `overkiz.dump`, `model`.
+    """
+    here = path.relative_to(PACKAGE).parent.parts
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.ImportFrom) and node.level:
+            base = here[: len(here) - (node.level - 1)]
+            module = node.module.split(".") if node.module else []
+            for alias in node.names if not module else [None]:
+                yield ".".join([*base, *module, *([alias.name] if alias else [])])
+
+
+# The one Magellan module that reaches into the Overkiz half.
+OVERKIZ_CALLERS = {
+    "__init__.py",
+    "calendar.py",
+    "climate.py",
+    "datetime.py",
+    "diagnostics.py",
+    "number.py",
+    "select.py",
+    "sensor.py",
+    "services.py",
+    "switch.py",
+}
+
+
+@pytest.mark.parametrize(
+    "path", sorted(PACKAGE.rglob("*.py")), ids=lambda p: str(p.relative_to(PACKAGE))
+)
+def test_the_two_protocols_keep_to_their_own_modules(path):
+    """Overkiz names its devices itself, so nothing under `overkiz/` reads
+    the Magellan tables or its client ; and the Magellan half reaches in
+    only where a file is listed, so a change to one cannot break the other.
+    """
+    inside = path.relative_to(PACKAGE).parts[0] == "overkiz"
+    crossing = [
+        module
+        for module in _imports(path)
+        if (module.split(".")[0] == "overkiz") != inside
+    ]
+    if not inside and path.name in OVERKIZ_CALLERS:
+        return
+    assert not crossing
+
+
 @pytest.mark.parametrize(
     ("message", "ok"),
     [

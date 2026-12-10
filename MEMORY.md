@@ -99,6 +99,57 @@ overturn one, edit the line here in the same pull request.
   says : the Alfea, #229 and #236. Ask whether the official `overkiz`
   integration sees it as soon as a dump shows writes refused, and make that
   control read-only rather than probe further.
+- **`productId` 1, 2 and 3 are driven over Overkiz alone** (PassAPC boiler,
+  heat pump, hybrid) : the app builds no Magellan device for them and does
+  not poll their copy. Android 3.35.0, 2026-12-10 ; #252's Naema is 1,
+  #229's Alfea 2. `docs/decisions.md`, *The app drives the PassAPC products
+  over Overkiz alone*.
+- **Overkiz is reopened, reading first** (maintainer, 2026-12-10, undoing
+  the 2026-12-03 refusal) : a dump of a PassAPC account carries the Overkiz
+  setup, and its Overkiz devices show as entities : a device per
+  `HeatingSystem` (heat pump, zone), sensors by state name, `setup/devices` read once
+  a session and daily, then `events/{id}/fetch` every 30 s (a read a
+  minute left the tester unavailable after ten, twice ; cause unproven). An account can list no
+  Magellan device at all (Alfea Extensa behind a Cozytouch V2) : it is
+  added without one. A PassAPC device added on the Magellan side is removed
+  once Overkiz shows the account's devices, and the picker no longer
+  offers one : one device, one protocol, no transition (maintainer,
+  2026-12-10). `overkiz/` imports nothing of the
+  Magellan half.
+  `docs/decisions.md`, *The Overkiz devices show as entities*.
+- **Overkiz writes follow the app ; setpoints, zone mode, heat pump mode
+  and the weekly program are read back on hardware** (Alfea Extensa, dump
+  of 2000.1.5b260, 2026-12-10) ; an absence completes but shows nowhere,
+  tank, boiler and zone control are unseen : a zone
+  is switched on the side the heat pump is on (`set{Heating,Cooling}OnOffState`),
+  its mode written after (`internalScheduling`, `comfort`), a setpoint goes
+  to the override, comfort or eco by the mode and starts an override on a
+  program ; the heat pump is `setPassAPCOperatingMode`. Android 3.35.0,
+  read 2026-12-10, sent to no real device yet. Setpoints are numbers ; the
+  tank is a third device (on/off, boost ; mode on a boiler) ; an absence
+  goes through `set_away_mode`, dates as `{year, month, day, hour, minute}`
+  local, read back the same way, or through a switch and two date entities
+  on the heat pump, as on the Magellan side ; the override's
+  hours are kept in HA, its time left is minutes. The program is a calendar per zone and side, written whole by
+  `setTimeProgramById` (number as a string, week as an array) through
+  `set_schedule`'s `periods`. The dump keeps the writes (`overkizWrites`)
+  and reads the setup in the coordinator's session. A zone control (never
+  seen) gets the app's own sequences : auto switch before the mode, `manu`,
+  `set{Heating,Cooling}TargetTemperature`, refreshes on the main component
+  30 s later. No state says the heat pump runs :
+  `core:HeatingPowerConsumption*State` are rated powers in kW.
+  A failure is read from `history/executions` ; a refused session is
+  retried hourly ; a 401 gets a login only for "Not authenticated".
+  `docs/decisions.md`, *A zone and the heat pump are written as the app
+  writes them*.
+- **A series' `deviceUrl` is the Overkiz device's own** : on the first
+  PassAPC account read (Alfea Extensa R32, Cozytouch V2, 2026-12-10) it is
+  `io://…#1`, the heat pump's main component, for a device the setup view
+  does not list. Magellan accounts' series are setup-wide, both ids null.
+  The Overkiz login by JWT answers 200 there ; one address carries main
+  component, zone, temperatures and three energy meters. A repair still
+  points a marked device at the official integration ; controls stay
+  writable. `docs/decisions.md`, *The Overkiz setup in the dump*.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across
   a domain change and an uninstall while an entry exists, so a release in
@@ -107,9 +158,6 @@ overturn one, edit the line here in the same pull request.
 
 ## Rejected — do not re-propose
 
-- Writing over Overkiz (JWT + `enduserAPI`) for devices whose Magellan
-  writes are refused : declined by the maintainer (2026-12-03), Overkiz is
-  legacy and the official integration covers it.
 - Turning the capability branches into a `SIMPLE_CAPABILITIES` dict (#86).
 - An `OVERRIDES` entry typing LORIA 416-425 as a heat pump : deduced from the
   catalogue, not measured. Wait for a dump ; if it carries `modelFamily`, there
@@ -128,13 +176,6 @@ overturn one, edit the line here in the same pull request.
 - Whether the cloud turns a programmed absence (152 = 2) to 1 at its start.
   The 2026-09-25 dump fits, but that absence was touched from Home Assistant
   first. Needs a dump taken after the start of one programmed from the app.
-- A consumption series with a `deviceId` and a `deviceUrl` marks a device
-  driven over Overkiz : the four seen (Alfea #229/#231/#236, Naema #252) do,
-  Magellan accounts' series are setup-wide with both null. The dump keeps
-  the URL's scheme under `overkiz`, and a repair points such a device at the
-  official integration (maintainer's call, 2026-12-07) ; controls stay
-  writable. Needs a dump showing `io://` before anything goes read-only.
-  `docs/decisions.md`, *The dump marks a device driven over Overkiz*.
 - A room slot (557-561) is a room index behind a gateway, not a product ; read
   the gateway's model via `masterDeviceId` before touching `model.py`.
 
@@ -162,7 +203,9 @@ overturn one, edit the line here in the same pull request.
   it before every push.
 - **A beta is `YEAR.MONTH.<n>b<issue>`**, n counting that issue's betas
   from 1 : the first for #246 is `2026.12.1b246`, whatever other issues'
-  betas reached. `docs/decisions.md`, *A beta is a prerelease named after
+  betas reached. A build meant for one tester, not for everybody on betas,
+  is dated 2000 instead (`2000.1.1b260`), and the manifest goes back before
+  the merge. `docs/decisions.md`, *A beta is a prerelease named after
   its issue*.
 - Releases are the maintainer's call : never run the release workflow, tag or
   `gh release create`.

@@ -2321,6 +2321,15 @@ otherwise a release cut after a beta would list only what came since it.
 The job can be dispatched from the pull request's branch, so a beta needs no
 merge ; the manifest on that branch has to carry its version all the same.
 
+**A build for one tester is dated 2000.** A beta in the current month is an
+update for everybody who turned beta versions on. The Overkiz read (#260)
+is for one person with the hardware, so its build is `2000.1.1b260` : the
+job's pattern takes it, it sorts below every release there is, and it is
+meant to be picked by hand from the version list rather than offered. That
+it is offered to nobody is the intent, not something measured on HACS or
+the Marketplace yet. The manifest goes back to the released version before
+the pull request merges.
+
 ## `custom_components/cozytouch/hub.py`
 
 ### The poll is the account's, every 60 seconds, and a write does not wait
@@ -2911,6 +2920,8 @@ from the app, `set_schedule` refuses the device and points at the app, and
 `set_periods`, which #230 had added, is gone. The 184 preset writes that
 also never land are left as they are, for lack of a decision.
 
+Reopened on 2026-12-10, reading first : *The Overkiz setup in the dump*.
+
 **A period ending at midnight** reads as running to the end of the day : the
 device's empty period is 00:00 to 00:00, so 20:00 to 00:00 can only mean
 that.
@@ -3292,9 +3303,9 @@ Two limits, which is why the mark only informs and changes no control :
   there may be the series' shape rather than the protocol.
 
 So `account.device_urls` reads the mark, and the dump carries it under
-`overkiz` : by device id, the URL down to its scheme (the rest names the
-gateway's serial) and whether the setup view lists the device. The answer
-itself keeps `deviceUrl` redacted.
+`overkiz` : by device id, the URL with its gateway redacted and its address
+replaced by a number (*The Overkiz setup in the dump*), and whether the
+setup view lists the device. The answer itself keeps `deviceUrl` redacted.
 
 **A repair points at the official integration.** The maintainer's call
 (2026-12-07) : a device someone added here that carries the mark gets a
@@ -3306,7 +3317,519 @@ it. The planes and the mirror are for this file, not for the notice. That is wha
 here settles it. It is raised and cleared on the same sweep as the
 faults, so it goes by itself if the mark does. A device the setup view
 does not list gets none : nobody added it here. The controls stay as they
-are ; making them read-only waits for a report showing the scheme.
+are ; making them read-only waits for a report showing the scheme. The
+first one came on 2026-12-10 : `io`, and the URL is the Overkiz device's
+own (*The Overkiz setup in the dump*).
+
+### The app drives the PassAPC products over Overkiz alone
+
+Read off the Android app, 3.35.0 build 759 (2026-12-10), where the previous
+entry had only the consumption series to go by :
+
+- its `ProductType` gives `productId` 1, 2 and 3 -- `PASS_APC_BOILER`,
+  `PASS_APC_HEAT_PUMP`, `PASS_APC_HYBRID` -- no widget name, and the factory
+  that builds a Magellan device from a setup-view device builds the unknown
+  device, a class with no feature at all, for a type without one ;
+- its Magellan poll skips the unknown device by class ;
+- the Magellan copy is still counted : the settings screen compares the
+  Magellan devices of those three types with the Overkiz heat pumps and
+  says equipment is missing when there are fewer.
+
+The dumps agree : #252's Naema reports `productId` 1, #229's Alfea 2. So
+`model.driven_over_overkiz` answers from the `productId`, which every setup
+view carries, where the series' `deviceUrl` needs a meter.
+
+Limits : one version of the app, and the three PassAPC types only. A device
+driven over Overkiz need not show in the setup view at all : the first
+tester's account, an Alfea Extensa behind a Cozytouch V2 (2026-12-10),
+lists no device there. The repair above still goes by the series. The
+Magellan entities of these devices were first kept, for the setpoints
+#252's reporter writes through them ; they now go as soon as the Overkiz
+side shows the account (*The Overkiz devices show as entities,
+read-only*).
+
+### The Overkiz setup in the dump
+
+The maintainer reopened Overkiz on 2026-12-10 : reporters on that side
+(#229, #236, #252) find the official integration short of what the app
+does. It has no entity for `AtlanticPassAPCBoiler`, no program, no dated
+absence, and its tracker held 33 open issues that day, some 14 of them
+Atlantic's. The first step reads and writes nothing.
+
+**What is read.** When a dump is taken on an account listing a PassAPC
+device, and only then : `GET /magellan/accounts/jwt` with the token the
+account holds, `POST login` on `ha110-1.overkiz.com` with that JWT, `GET
+setup`, `POST logout`. No password is sent, so a refusal cannot count
+toward a lock, and nothing is retried. Each
+step's status is in the dump under `overkizSetup`, with the server's error
+code and not its sentence. An account whose devices are all of another kind
+reads `null` there and is never asked : the maintainer's Navizone gets a 401 from that server
+(`docs/api-surface.md`).
+
+**An account listing no device is added all the same.** The first tester's
+setup view came back with a setup and no device, and the flow ended on
+"this account reports no device" : no entry, so no dump, for exactly the
+account the read was written for. The flow now shows one step saying the
+devices may be on Overkiz, and adds the account without a device ; its dump
+asks Overkiz as a PassAPC account's does. Such an entry polls an empty
+setup view ; its entities are the Overkiz ones below.
+
+**A session of its own.** The login answers with a cookie and the read
+needs it. Home Assistant's shared session keeps one jar for every
+integration, so the read runs in a session made for it and detached after.
+
+**A whitelist.** A setup carries the address, the gateway's serial, the
+names people gave their devices, the network's name. The description keeps
+named fields only, so what the server adds tomorrow stays out : per gateway
+its type and state, per device what it is (`controllableName`, `widget`,
+`uiClass`), its commands with their parameter counts, the states it
+declares, and its states and attributes by name. A state whose name says it
+identifies something reads redacted, and so does every value of the
+gateway's own `internal://` components.
+
+**An address becomes a number.** `io://<gateway>/<address>#<part>` : the
+gateway is a serial and the address names the hardware, but the part is
+what says the zone from the tank, and the address what says they are one
+appliance. So the gateway is redacted and each address is numbered in the
+order the setup lists it. The series under `overkiz` take the same numbers,
+which is what says whether a Magellan device and an Overkiz one can be
+matched by that URL.
+
+**What the first account answered** (2026-12-10, an Alfea Extensa R32 behind
+a Cozytouch V2, build `2000.1.2b260`). Login and setup both 200, on an
+account whose setup view lists no device. The series' URL is the heat pump's
+own : device 791139, which the setup view does not list, reads
+`io://…/3#1`, and `#1` of address 3 is
+`io:AtlanticPassAPCHeatPumpMainComponent`. So the match holds on one account
+and the scheme is `io`, the two limits the mark's entry left open.
+
+One address carries the whole appliance : the main component (`#1`), the
+outside temperature (`#3`), three energy meters in Wh -- total, heating,
+cooling (`#4`, `#6`, `#7`) --, one zone
+(`io:AtlanticPassAPCHeatingAndCoolingZoneComponent`, `#8`) and its
+temperature (`#9`). No hot-water part : `io:DHWAvailabilityState` reads
+`unavailable`. The four `core:TimeProgram<n>State` are a week in 103's own
+shape, a list of days each holding three `start`/`end` periods, and the zone
+names the one it follows per season (`core:ActiveHeatingTimeProgramState`).
+The absence is dated on the main component, the override and the comfort
+and eco setpoints are on the zone.
+
+Limits : one account, one zone, no tank. Nothing was written.
+
+### The Overkiz devices show as entities
+
+The tester's account had an entry and nothing on it : the dump read his
+heat pump and Home Assistant showed none of it. The maintainer asked for
+the entities on the same pull request (2026-12-10).
+
+**Two devices, as the app draws two tiles.** His app shows the heat pump
+and "Zone 1". So a device whose `uiClass` is `HeatingSystem` is a Home
+Assistant device, the zone reached through the heat pump ; every other
+part of the address is an entity under one of them. The temperature
+sensor that follows a zone (`…ZoneTemperatureSensor`, the part after it)
+is the zone's, which is the rule the official integration applies ; the
+rest are the heat pump's. The gateway's own components make nothing.
+
+**`HP_Actuator` is the server's placeholder.** The tester's heat pump came
+out under that name (2026-12-10, build `2000.1.3b260`) where his app says
+heat pump ; his zone carried its own. A main component labelled exactly
+that takes a translated name from `io:PassAPCProductTypeState` -- heat
+pump, boiler, hybrid -- and any other label is kept, so a name somebody
+chose is not overwritten. Only the heat pump's placeholder has been seen :
+a boiler's or a hybrid's may differ, and then shows as the server gives it.
+
+**Entities by state name, not by device model.** A state that reads makes
+its sensor wherever it is : the operating mode, the zone's heating and
+cooling mode and profile, its setpoints, the temperatures, the error code.
+An enumeration offers the values the device declares, in snake case for
+the translation files. A meter makes a sensor only where its
+`core:MeasuredValueType` says Wh or kWh ; the three seen are named by a
+word of their `controllableName`.
+
+**The zone is a climate entity.** It first offered nothing -- the one mode
+it was in, no feature -- and still does for a zone declaring no command.
+What it writes is the next entry. The setpoint sensor beside it dates from
+then, when Home Assistant dropped the setpoint from a climate entity
+without the target-temperature feature ; it stays, since an id that goes is
+a history that goes.
+
+**One read a minute, in a session kept open.** `GET setup/devices`, every
+60 s, the Magellan default. The session is opened at the first read and
+again, once, when the server answers 401 ; each login asks Atlantic for a
+fresh JWT. A refused login stopped the beat until the entry was reloaded ;
+it is now left alone for an hour (next entry). A first read that fails leaves the entry without an Overkiz side rather
+than failing it -- the maintainer's Navizone is refused there and must
+load as before. A minute of that read turned out not to be tolerated,
+or so two failures suggest : the list is now read once a session (*The
+devices are listed once a session*, below).
+
+**Identity.** The registry's identifier and each unique id are the device
+URL, as in the official integration ; it holds the gateway's serial, so it
+stays out of the dump, where addresses are numbered.
+
+Limits : built from one account's dump and seen only against the fake
+cloud, which answers a made-up setup in that shape. The tester saw his two
+devices and their entities on `2000.1.3b260`.
+
+**One device, one protocol.** A PassAPC account can list the device in the
+setup view too, and somebody may have added it : #252's Naema, #229's
+Alfea, one Magellan device each with `productId` 1 or 2 and nothing
+hanging off it. Shown from both sides it would be two sets of entities for
+one appliance. The maintainer's call (2026-12-10) : no transition and no
+option. Once the Overkiz read holds a tile, every subentry whose device
+`model.driven_over_overkiz` names is removed at setup, with a line in the
+log ; a device of another kind stays, so a mixed account keeps each on its
+own side. The rule is the device's own `productId`, the app's.
+
+What that costs, knowingly : #252's reporter wrote his comfort and absence
+setpoints through the Magellan entities, and loses them until the Overkiz
+side writes. The entities' ids and history do not carry over.
+
+**Not offered either.** The picker no longer lists a PassAPC device, when
+an account is added or a device later : it could not know whether Overkiz
+answers, so it offered a device the next setup removed. An account whose
+only device is one lands on the step for an account listing none. The
+cost : where the Overkiz server answers nothing for such an account, the
+device shows nowhere, instead of half-working from the Magellan side. One
+already added stays until an Overkiz read shows the account.
+
+**Two halves that do not import each other.** `overkiz/` names its devices
+itself and reads none of the Magellan tables ; the Magellan half reaches in
+from the files the test lists. `tests/test_repo_rules.py` holds both
+directions. No dependency on `pyoverkiz` : Home Assistant pins the version
+its own integration needs, and three requests do not need a library.
+
+
+### A zone and the heat pump are written as the app writes them
+
+The maintainer asked for the writes next (2026-12-10). The sequences are
+the Android app's (3.35.0), read in its PassAPC zone and heat pump classes
+rather than copied from the official integration, which differs in places.
+Read, not captured : no command of ours has reached a real device yet.
+
+**A zone follows the heat pump.** The app picks the heating or the cooling
+commands from the main component's `io:PassAPCOperatingModeState` : heating
+for `heating`, cooling for `cooling` and `drying`. So the climate entity
+offers off and that one side, never both ; with the system stopped it
+offers off alone, and reads off whatever its own switches say.
+
+| Change | Commands, in order |
+| ------ | ------------------ |
+| off | `set{Heating,Cooling}OnOffState off` |
+| on | the same, `on` |
+| prog | the switch `on` if the zone is off, then `setPassAPC{Heating,Cooling}Mode internalScheduling` |
+| comfort | the switch `on` if off, then the mode `comfort` |
+| setpoint, override running | `setDerogatedTargetTemperature` |
+| setpoint, mode `comfort` or `manu` | `setComfort{Heating,Cooling}TargetTemperature` |
+| setpoint, mode `eco` | `setEco{Heating,Cooling}TargetTemperature` |
+| heat pump's mode | `setPassAPCOperatingMode` `stop`, `heating` or `cooling` |
+
+Where this leaves the app :
+
+- **A setpoint on a program starts an override** :
+  `setDerogatedTargetTemperature`, then `setDerogationOnOffState on`. The
+  app asks for a duration first (1 to 24 hours) and sends
+  `setDerogationTime` between the two. Home Assistant's setpoint has no
+  duration to give, so none is sent and the device keeps the one it holds,
+  which is what the official integration does. Unseen : what that duration
+  is on a device nobody ever overrode.
+- **A preset ends a running override first** (`setDerogationOnOffState
+  off`), which the app's mode change does not : in Home Assistant the
+  override is the preset shown, and choosing another has to leave it.
+- **On alone.** The app never turns a zone on without a mode behind it.
+  Home Assistant's heat does, so the zone comes back in the mode it had.
+- **The app's "on" for a zone without a program** writes the mode `comfort`
+  and no switch ; ours sends the switch too when the zone is off.
+- **Stopping the heat pump leaves the hot water alone.** The app's stop
+  also turns the tank off, and its other modes turn it on, where there is
+  one. A mode select that switches the hot water is not what its name
+  says ; the tank has its own switch.
+- `drying` is declared and never offered by the app : it is listed only
+  while it is the current mode. `manu` and `eco` are modes the app writes
+  on other products ; they read as comfort and eco, and are not offered.
+- A zone whose `io:{Heating,Cooling}InternalSchedulingAvailabilityState`
+  says `unavailable` is not offered prog. That state is #229's ; the app's
+  own test for it was not traced.
+
+**The override is a switch as well**, to end one from a card and to see
+one the app started. Turned on, it is `setDerogationOnOffState on` alone,
+the app's own short form : the override setpoint the zone already holds.
+
+**The heat pump's mode is a select, and no longer a sensor** on a device
+that declares the command : one entity per state. The tester's
+`sensor.hp_actuator_*` for it goes unavailable on a test build.
+
+**One execution, waited for, then the device is asked.** `POST exec/apply`
+with one action per device answers an `execId` ; `GET exec/current/<id>`
+answers the execution while it runs and nothing once it is over, polled
+every 2 s for at most 60 polls, the app's own counts on the Magellan side.
+Then, as the app does 1000 ms after a change, the zone is sent its refresh
+commands -- mode and profile of the side, target temperature, remaining
+override time, those it declares -- and the devices are read. The shapes
+are `pyoverkiz`'s, read in its source and not installed.
+
+**A failed execution is an error on the card.** An execution that is over
+is gone from `exec/current` whether it worked or not, so once it is gone
+`GET history/executions` is read for its id : `state` `FAILED` raises,
+with the server's `failureType`. The official integration's tracker shows
+why it matters -- a Somfy valve whose command ends `FAILED`,
+`CMDDEPRECATED`, while the service call returns clean (core#197097) -- and
+that the history does carry `COMPLETED` / `NO_FAILURE` (core#192903). A
+history that does not answer, or does not hold the id, is not a failure.
+The refresh that follows is not checked : it changes nothing. The event
+listener would say the same sooner and is left out : registering one
+shortens the session's lifetime, and nothing here fetches events.
+
+**Two executions a change, not eight.** The official integration sends
+each command and each refresh as its own execution, and a zone-control
+setpoint change there is eight of them, enough for "Too many requests, try
+again later" (core#190765, 2026-11). Ours is the change in one group and
+its refreshes in another. No number for the limit is known.
+
+**A refusal is told in the server's words, the known ones.** One
+`errorCode` covers several refusals, told apart by the sentence beside it
+(`pyoverkiz`'s table) : under `RESOURCE_ACCESS_DENIED`, "Not
+authenticated" is a session that ended, and "Too many executions", "too
+many concurrent requests" or "No such user account" are not. Only the
+first is worth a login, so a 401 is answered with one only when its
+sentence is that one or none we know. An error names the code and the
+known sentence ; any other sentence is dropped, since nobody has read what
+it may hold.
+
+**The dump carries the last thirty changes**, `overkizWrites` : when, the
+commands with their parameters under the device's stand-in address, and how
+it ended -- `done`, `failed: <failureType>`, the refusal, or `still running`
+past the wait. The first dump of the write build (2000.1.4b260, an Alfea
+Extensa R32, one zone, no tank) listed every command the sequences use and
+could not say whether one had been tried. Refreshes are not kept.
+
+**A refused session is left alone for an hour, not for good.** It used to
+stop the beat until the entry was reloaded. The official integration's
+users show what that costs on this very server : it answers "invalid
+authentication" to valid credentials and then stays unavailable for days,
+the workaround being an automation that reloads the entry (core#189638,
+core#192455). A login here is Atlantic's JWT handed over, not a password,
+and one an hour is not what locks an account. The first read failing
+still leaves the entry without an Overkiz side.
+
+**Every setpoint is a number, and no longer a sensor**, on a device that
+declares its command : a zone's comfort and eco setpoints for each side,
+its override setpoint, the absence setpoints, the hot water's. One entity
+per state, as for the mode. The app writes the two absence setpoints
+together, heating first, whichever was moved ; so does the number, sending
+the other at the value it reads. The bounds are ours -- 7 to 35 °C for a
+zone, 5 to 35 for an absence, 30 to 65 for hot water -- since the devices
+declare none and the app's were not read ; the device has the last word.
+
+**The override's duration is kept in Home Assistant.** The app sends
+`setDerogationTime` (whole hours, 1 to 24) with each override and nothing
+reads one back : `io:DerogationRemainingTimeState` is what is left, in a
+unit nobody has seen move. So the duration is a number that sends nothing
+when it is set and is restored across restarts ; a setpoint on a program
+then goes out as the app's three commands, the duration between the two.
+Left unset, none is sent, as before.
+
+**The hot water is a third tile**, #229's `io:AtlanticPassAPCDHWComponent`
+(`uiClass` `WaterHeatingSystem`), reached through the heat pump like a
+zone. Its label there is the server's own for a part nobody can name -- a
+word, then the address and the part in brackets, the sensors' and the
+meters' too, and the tank has no `core:NameState` -- so a tank under that
+shape, or under none, is called hot water in the language of the install.
+The dump masks the label : the shape is read, the word is not. The app's screen for a heat pump's tank is an on/off and a boost :
+`setDHWOnOffState` and `setBoostOnOffState`, a switch each. On a boiler it
+also chooses the mode -- `comfort`, `eco`, `internalScheduling` through
+`setPassAPCDHWMode` -- so the mode is a select where the main component's
+`io:PassAPCProductTypeState` is `boiler` and a sensor elsewhere. No
+boiler's tank has been seen : #252's Naema would be the first.
+
+The hot water's comfort and eco setpoints are the one thing here the app
+does not write for these products. The device declares the commands and
+the official integration uses them, with whole degrees ; they are numbers
+on that evidence.
+
+**Cooling is offered where a zone is plumbed for it.** The app drops it
+from the heat pump's modes when the installation is heating-only, which it
+reads off the zones' `core:ThermalConfigurationState`. Ours : not offered
+when every zone that says anything says `heating` ; offered when none says.
+
+**An absence goes through the two services that already set one.**
+`set_away_mode` and `clear_away_mode` take an entity ; one of this half's
+names its appliance, whose main component gets `setAbsenceStartDateTime`
+then `setAbsenceEndDateTime`, or `cancelAbsence`. A date is the object
+`{year, month, day, hour, minute}`, month from 1, in local time : the app
+builds it from the phone's calendar, ours from Home Assistant's time zone.
+The app sends the dates only where `io:AbsenceSchedulingAvailabilityState`
+is `available` and `io:AbsenceSchedulingModeState` is `dateScheduling`,
+and the service refuses elsewhere. The object goes out as an object : the
+app's library quotes a parameter only when its type is a string, and a
+date is typed JSON. One thing unseen : what `core:AbsenceStartDateTimeState`
+reads once set, #229's being empty. So no entity shows the absence yet ; a
+zone in one reads `absence` as its profile.
+
+**The weekly program is a calendar, written through `set_schedule`.**
+The heat pump holds the programs, `core:TimeProgram<n>State`, a week of
+three periods a day in the shape the Alfea's 101-104 mirror ; a zone names
+the one it follows on each side, `core:Active{Heating,Cooling}TimeProgramState`,
+and under `heatingAndCoolingCommonScheduling` the heating one serves both.
+The first account read follows 1 heating and 3 cooling, of four held. A
+zone gets a calendar per side whose internal scheduling is available,
+read-only, a period being comfort and the rest eco, under the keys the
+Magellan calendars already use.
+
+`get_schedule` answers `periods` for any entity of a zone, and
+`set_schedule` takes `periods` beside `slots` -- a start and an end, three
+a day at most, an empty list for a day with none ; each half refuses the
+other's shape by name. The write is the app's one command, on the main
+component : `setTimeProgramById`, the number as a string and the whole week
+as an array, every day present, unused periods `00:00`-`00:00`. The app's
+library types them STRING and BLOB and quotes only the first (Android
+3.35.0, 2026-12-10). So the days not named are sent back as read, and a
+week that did not read whole is not rewritten. `refreshTimeProgramById`
+follows where declared, with the same number ; the app never calls it, so
+its parameter is a guess, and a refresh that fails is not held against the
+change. The app never changes which program a zone follows, and neither do
+we. Sent to no real device yet.
+
+**The dump reads the setup in the session already open**, where the
+account has a coordinator, and says how the beat goes (`poll` : whether the
+last read worked, its error, the interval). It used to log in a second time
+beside the running session and log out. The first tester's entities all
+went unavailable at once on build 2000.1.3b260, where a refused session
+stopped the beat for good ; whether the dump's own login is what ended the
+session is not known, and one login fewer costs nothing.
+
+It happened again on 2000.1.4b260 : values at 13:35:12, everything
+unavailable at 13:45:12, ten minutes to the second after the entry loaded.
+That build retries a refused session hourly, so a refusal would look just
+like this ; the cause is still unread. The `poll` block is there to say it,
+and the Home Assistant log carries the same sentence once.
+
+**The devices are listed once a session, then followed by events.** Ten
+reads of `setup/devices`, one a minute, is what both failures have in
+common, and pyoverkiz marks `setup` and `setup/devices` as bulk loads the
+server limits per session. So the list is read when a session opens, when
+an event says the devices themselves changed (`DeviceCreated`, `Updated`,
+`Removed`) and once a day ; in between, `POST events/{id}/fetch` every
+30 s, the official integration's beat, after `POST events/register`. A
+`DeviceStateChangedEvent` carries its values as text with a type (1 an
+integer, 2 a float, 6 a boolean, 10 and 11 JSON, the rest text), cast
+before it replaces the state held ; `DeviceAvailable`, `Unavailable` and
+`Disabled` set the device's flag. A listener the server forgot ("No
+registered event listener", "Invalid event listener id") is registered
+again, once. After a change, two more fetches at 3 s and 10 s, so a
+control does not wait for the beat. The dump's `poll` keeps the last
+failures, dated (`failures`).
+
+That the limit is what cut the tester off is a hypothesis : no log line and
+no dump was taken while it was down. The event
+feed is checked against the fake and by tests, on no hardware.
+
+**The override's time left and the absence's dates**, read in Android
+3.35.0 on 2026-12-10. `io:DerogationRemainingTimeState` is minutes : the
+zone's screen formats it as hours (the value over 60) and minutes (the
+rest). `core:AbsenceStartDateTimeState` and `core:AbsenceEndDateTimeState`
+are the object the commands take, `{day, month, year, hour, minute,
+second}` on the heat pump's local clock ; a day or a month at 0 is no
+date, a year at 0 is the current one, and the app calls the house away
+while the end is still to come. So the zone gets a duration sensor and the
+heat pump two timestamps, built where the device declares the state, since
+the tester's dump declares both and holds no value for either. No real
+value of any of the three has been read : the fake holds the dates the
+commands write, and a dump taken during an absence would settle it.
+
+**An absence switch and its two dates, as on the Magellan side**
+(maintainer, 2026-12-10, after the tester asked how to set one). Where the
+heat pump dates its absences and takes the three commands, the two
+timestamps are date entities instead of sensors, and a switch sits beside
+them. The switch is on while the end is ahead, the app's own test, so a
+programmed absence reads on too. A date picked is kept in Home Assistant
+until the switch sends it ; turning on without an end ahead is refused,
+without a start it starts now ; a date changed while an absence is set is
+sent at once ; turning off is `cancelAbsence`. What the dates read after a
+cancelling on a real appliance is unseen : the fake empties them.
+
+**What the first tester's hardware took** (Alfea Extensa R32, one zone,
+build 2000.1.5b260, dump of 2026-12-10 with nineteen writes, every one
+ending `done`). `done` is the execution completing on the server ; what
+follows separates what the dump also shows from what it does not.
+
+- Read back in the same dump : the comfort and eco setpoints (20.0 and
+  19.0 after two changes each), the zone back on `internalScheduling`
+  after `comfort`, the heat pump back on `heating` after `cooling`
+  (`io:LastPassAPCOperatingModeState` reads `cooling`), the override off,
+  and the weekly program : `setTimeProgramById("1", <week>)` with Thursday
+  ending at 16:00, which `core:TimeProgram1State` then reads. So the
+  number goes as a string and the week as an array, as the app sends them.
+- Completed and not visible : the zone's `setHeatingOnOffState off` (it
+  reads `on` again, by a route the dump does not show), and three absences
+  each followed by `cancelAbsence`. After a cancelling the two date states
+  are not listed at all, as before any absence ; what they read during one
+  is still unseen, and the tester saw no effect in the app.
+- The read held for thirty minutes of commands on the event feed. One
+  fetch failed (`ServerDisconnectedError`, 13:35:34) and the next
+  succeeded : the ten-minute cut of the two earlier builds did not recur.
+- `core:HeatingPowerConsumptionState` and its `Extra` siblings read 6, 3,
+  3, 0 as in the earlier dump, and the main component's attribute
+  `core:ElectricPowerConsumptionStateMeasuredValueType` says
+  `core:ElectricalPowerInkW` : rated powers in kW (the heat pump and its
+  backup stages, most likely), not a sign that it runs.
+
+**The lint seals the Overkiz half.** `overkiz/` imports nothing of the
+Magellan half, and a test held that alone (`tests/test_repo_rules.py`,
+both directions). Two ruff rules now say it at the line, before a test
+runs. `TID252` with `ban-relative-imports = "parents"` refuses `from ..`
+anywhere, and only `overkiz/` has a parent to reach. `TID251` bans the
+package's absolute name inside `custom_components/`, the other way around
+a relative import ; tests and scripts are excused, that name being how
+they reach the package. Ruff resolves no relative import, so it cannot see
+`from .overkiz import` in a Magellan module : which files may reach in
+stays the test's to say (`OVERKIZ_CALLERS`). `TID252`'s own message advises
+an absolute import, which the other rule refuses ; the answer in `overkiz/`
+is neither.
+
+**A zone control is driven apart, as the app does**, and none has been
+seen : no dump, the fake holds none. It is told by `ZoneControl` in the
+main component's controllable name or widget, the app's own test. Read in
+Android 3.35.0, 2026-12-10 :
+
+- its mode is preceded by `setHeatingCoolingAutoSwitch`, `on` for auto and
+  `off` for anything else ; auto sends no mode, only `refreshOperatingMode`.
+  The select offers drying and auto there alone, and reads auto while
+  `core:HeatingCoolingAutoSwitchState` is `on` and the mode is not `stop` ;
+- afterwards the main component is asked `refreshZonesPassAPC{Heating,Cooling}Profile`
+  and `refreshZonesTargetTemperature`, thirty seconds later and not one ;
+- a zone is put on `manu` where a heat pump's is put on `comfort` -- the
+  preset is `manual` -- and a manual setpoint is `set{Heating,Cooling}TargetTemperature`,
+  also a number each ; it has no program while drying, and follows the
+  heating program on both sides.
+
+Its main component's widget holds the word `Zone`, so a zone is now a
+`HeatingSystem` with the word that is not part 1.
+
+**Which program a zone follows can be changed, off by default.** The zone
+declares `setActive{Heating,Cooling}TimeProgram` ; the app never sends
+them, so the parameter -- the number as the state reads it, a string -- is
+a guess. A select per side, among the programs the heat pump holds, where
+it holds more than one ; one side under common scheduling.
+
+**Nothing else dates an absence.** The app's heat pump has the two dates
+and `cancelAbsence` and no `setAbsenceMode` ; under a scheduling mode
+other than `dateScheduling` it sends nothing, and so do we.
+
+**A sensor a number replaced is removed.** A setpoint was a sensor in the
+read-only builds ; the tester's zone kept five of them, unavailable, beside
+the numbers. At setup a registered sensor whose state is now a control on
+a listed device goes ; one whose device is missing from a read stays.
+
+**No state says the heat pump is running.** Asked by the first tester. The
+Alfea's dump holds the mode, the zone's profile and cumulative energy
+meters, no compressor or demand state ; `core:HeatingPowerConsumptionState`
+and its `Extra` siblings read small integers of unknown meaning. Two dumps,
+one running and one idle, are what would say.
+
+**The first write on hardware** : the tester moved a setpoint on build
+2000.1.4b260 and it took (Alfea Extensa R32, one zone, 2026-12-10), by
+their word and before the dump kept writes. Nothing else is confirmed.
 
 
 ## `custom_components/cozytouch/device_trigger.py`

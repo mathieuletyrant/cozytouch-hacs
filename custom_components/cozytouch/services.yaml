@@ -32,7 +32,7 @@ set_schedule:
             - saturday
             - sunday
     slots:
-      required: true
+      required: false
       # Kept for the installs whose frontend predates the schema'd object
       # selector below : there this field is still a YAML box, and this is
       # the shape it expects.
@@ -68,6 +68,29 @@ set_schedule:
                   # Without this a slider is drawn, since min and max are
                   # both given -- unusable inside a slot row.
                   mode: box
+    periods:
+      required: false
+      example: |
+        - start: "06:00"
+          end: "08:30"
+        - start: "17:00"
+          end: "22:00"
+      selector:
+        object:
+          multiple: true
+          label_field: start
+          description_field: end
+          fields:
+            start:
+              required: true
+              label: Starts at
+              selector:
+                time:
+            end:
+              required: true
+              label: Ends at
+              selector:
+                time:
 
 get_schedule:
   target:
@@ -88,8 +111,10 @@ get_schedule:
 set_away_mode:
   target:
     entity:
-      integration: cozytouch
-      domain: switch
+      - integration: cozytouch
+        domain: switch
+      - integration: cozytouch
+        domain: climate
   fields:
     start:
       example: "2026-10-01 08:00:00"
@@ -108,5 +133,7 @@ set_away_mode:
 clear_away_mode:
   target:
     entity:
-      integration: cozytouch
-      domain: switch
+      - integration: cozytouch
+        domain: switch
+      - integration: cozytouch
+        domain: climate

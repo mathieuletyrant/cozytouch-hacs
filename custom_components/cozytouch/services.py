@@ -30,6 +30,7 @@ from .const import (
     period_programs,
     stored_in,
 )
+from .overkiz import absence as overkiz_absence, schedule as overkiz_schedule
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -83,7 +84,7 @@ SET_SCHEDULE_SCHEMA = vol.Schema(
             [vol.In([*PROGRAM_DAYS, *DAY_GROUPS])],
             expand_days,
         ),
-        vol.Required("slots"): vol.All(
+        vol.Exclusive("slots", "day"): vol.All(
             cv.ensure_list,
             vol.Length(min=1, max=MAX_SLOTS),
             [
@@ -91,6 +92,19 @@ SET_SCHEDULE_SCHEMA = vol.Schema(
                     {
                         vol.Required("time"): cv.time,
                         vol.Required("temperature"): vol.Coerce(float),
+                    }
+                )
+            ],
+        ),
+        # A day of comfort periods, for a zone that holds its program that
+        # way ; an empty list is a day with none. See docs/decisions.md.
+        vol.Exclusive("periods", "day"): vol.All(
+            cv.ensure_list,
+            [
+                vol.Schema(
+                    {
+                        vol.Required("start"): cv.time,
+                        vol.Required("end"): cv.time,
                     }
                 )
             ],
@@ -143,6 +157,57 @@ def away_window(data: dict, now: datetime) -> tuple[int, int]:
         raise ServiceValidationError("That absence would already be over")
 
     return timestampStart, timestampEnd
+
+
+def _overkiz_of(hass: HomeAssistant, entry_id: str | None):
+    """The Overkiz coordinator of a loaded entry, refusing any other."""
+    entry = hass.config_entries.async_get_entry(entry_id or "")
+    loaded = entry is not None and entry.state is ConfigEntryState.LOADED
+    overkiz = entry.runtime_data.overkiz if loaded else None
+    if overkiz is None:
+        raise ServiceValidationError(
+            "The Cozytouch entry behind that entity is not loaded"
+        )
+    return overkiz
+
+
+def _overkiz_entity(hass: HomeAssistant, entity_id: str):
+    """An Overkiz entity's coordinator and unique id, None for any other."""
+    found = er.async_get(hass).async_get(entity_id)
+    unique_id = getattr(found, "unique_id", None)
+    if not overkiz_absence.is_ours(unique_id):
+        return None
+
+    return _overkiz_of(hass, found.config_entry_id), unique_id
+
+
+async def _overkiz_absence(
+    hass: HomeAssistant,
+    entity_ids: list[str],
+    start: datetime | None,
+    end: datetime | None,
+) -> list[str]:
+    """Send the absence to the Overkiz appliances named ; the other targets.
+
+    An entity of the Overkiz half has no hub : its appliance takes the
+    absence itself. See docs/decisions.md.
+    """
+    registry = er.async_get(hass)
+    others = []
+    by_entry: dict[str, list[str]] = {}
+    for entity_id in entity_ids:
+        found = registry.async_get(entity_id)
+        unique_id = getattr(found, "unique_id", None)
+        if not overkiz_absence.is_ours(unique_id):
+            others.append(entity_id)
+            continue
+        by_entry.setdefault(found.config_entry_id or "", []).append(unique_id)
+
+    for entry_id, unique_ids in by_entry.items():
+        overkiz = _overkiz_of(hass, entry_id)
+        await overkiz_absence.async_set_absence(overkiz, unique_ids, start, end)
+
+    return others
 
 
 def _away_hubs(hass: HomeAssistant, entity_ids: list[str]) -> list:
@@ -472,10 +537,30 @@ def async_register_services(hass: HomeAssistant) -> None:
 
     async def async_set_schedule(call: ServiceCall) -> None:
         """Write the same day program to every requested day."""
-        slots = call.data["slots"]
+        slots = call.data.get("slots")
+        periods = call.data.get("periods")
         program = call.data["program"]
+        if slots is None and periods is None:
+            raise ServiceValidationError("Give the day its slots or its periods")
 
         for entity_id in call.data["entity_id"]:
+            if found := _overkiz_entity(hass, entity_id):
+                if periods is None:
+                    raise ServiceValidationError(
+                        f"{entity_id} holds comfort periods : give `periods`, "
+                        "a start and an end each, three a day at most"
+                    )
+                await overkiz_schedule.async_set_periods(
+                    *found, program, call.data["days"], periods
+                )
+                continue
+
+            if slots is None:
+                raise ServiceValidationError(
+                    f"{entity_id} holds setpoints : give `slots`, a time and "
+                    "a temperature each"
+                )
+
             hub = _resolve_hub(hass, entity_id)
             first = _block_of(hub, entity_id, program)
 
@@ -507,6 +592,13 @@ def async_register_services(hass: HomeAssistant) -> None:
 
         response: dict[str, Any] = {}
         for entity_id in call.data["entity_id"]:
+            if found := _overkiz_entity(hass, entity_id):
+                response[entity_id] = {
+                    "program": program,
+                    "periods": overkiz_schedule.periods_of(*found, program),
+                }
+                continue
+
             hub = _resolve_hub(hass, entity_id)
 
             week = None if where_stored(hub, program) else period_week_of(hub, program)
@@ -538,7 +630,14 @@ def async_register_services(hass: HomeAssistant) -> None:
             call.data, dt_util.now()
         )
 
-        for hub in _away_hubs(hass, call.data["entity_id"]):
+        entity_ids = await _overkiz_absence(
+            hass,
+            call.data["entity_id"],
+            dt_util.as_local(dt_util.utc_from_timestamp(timestampStart)),
+            dt_util.as_local(dt_util.utc_from_timestamp(timestampEnd)),
+        )
+
+        for hub in _away_hubs(hass, entity_ids):
             if not await hub.set_away_mode(timestampStart, timestampEnd):
                 raise HomeAssistantError(
                     "Atlantic did not accept the absence; the log says why"
@@ -546,7 +645,9 @@ def async_register_services(hass: HomeAssistant) -> None:
 
     async def async_clear_away_mode(call: ServiceCall) -> None:
         """Switch the absence off, window included."""
-        for hub in _away_hubs(hass, call.data["entity_id"]):
+        entity_ids = await _overkiz_absence(hass, call.data["entity_id"], None, None)
+
+        for hub in _away_hubs(hass, entity_ids):
             if not await hub.set_away_mode(None, None):
                 raise HomeAssistantError(
                     "Atlantic did not accept the end of the absence; the log "

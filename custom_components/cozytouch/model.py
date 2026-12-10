@@ -285,6 +285,14 @@ def product_type(productId: int | None) -> str | None:
     )
 
 
+def driven_over_overkiz(productId: int | None) -> bool:
+    """Whether the vendor's app drives this device over Overkiz alone.
+
+    See docs/decisions.md.
+    """
+    return (product_type(productId) or "").startswith("PASS_APC")
+
+
 # The slots named after their position rather than after a product : the word
 # they are called by, and the productId their numbering counts from. Rooms are
 # not here because the interface they hang off decides their word too.

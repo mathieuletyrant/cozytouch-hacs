@@ -154,12 +154,16 @@ def test_every_switch_key_is_also_a_sensor_key(path):
     name up in the sensor section. A key living only under switch therefore
     translates the control and shows the raw key on the twin -- which the
     flat check above cannot see, and where air_circulation and
-    domestic_hot_water_boost both lived.
+    domestic_hot_water_boost both lived. An Overkiz switch has no twin.
     """
     with open(path, encoding="utf-8") as handle:
         entity = json.load(handle)["entity"]
 
-    missing = set(entity["switch"]) - set(entity["sensor"])
+    missing = {
+        key
+        for key in set(entity["switch"]) - set(entity["sensor"])
+        if not key.startswith("overkiz_")
+    }
 
     assert not missing, f"{path} sensor section has no name for {sorted(missing)}"
 

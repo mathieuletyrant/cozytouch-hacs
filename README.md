@@ -14,10 +14,9 @@ Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 
 </div>
 
-Atlantic runs several protocols behind the Cozytouch brand. Home Assistant's
-built-in **Overkiz** integration covers one; this integration covers the API
-the Cozytouch mobile app talks to. If Overkiz does not see your device, this is
-the one you want.
+Atlantic runs two protocols behind the Cozytouch brand, Magellan and Overkiz,
+and the Cozytouch mobile app speaks both. So does this integration: one
+login, and each device goes through the protocol the app uses for it.
 
 > [!IMPORTANT]
 > **2027.1 becomes Cozytouch Cloud**, with its own name and logo.
@@ -62,7 +61,8 @@ Open **Cozytouch**, **Install**, then restart Home Assistant. The Marketplace
 repositories.
 
 The Marketplace warns that this replaces the built-in `cozytouch`
-integration: that is the Overkiz pointer described above, and it is why the
+integration: Home Assistant ships a `cozytouch` entry that only points to its
+Overkiz integration, and it is why the
 integration is moving to its own domain.
 
 ### Manually
@@ -88,6 +88,10 @@ actions, the calendars, five device triggers, Assist, or the
 `custom:cozytouch-schedule-card` the integration serves. Ten slots a day,
 whole degrees, heating and cooling.
 
+A zone behind an Overkiz heat pump works differently: its program is up to
+three comfort periods a day, eco outside them. It shows as a calendar, and
+`cozytouch.set_schedule` takes `periods` there instead of `slots`.
+
 ![The schedule card, one program open and one closed.](docs/images/schedule-card.png)
 
 📖 Everything in [docs/scheduling.md](docs/scheduling.md).
@@ -107,6 +111,9 @@ data:
 ```
 
 `cozytouch.clear_away_mode` ends it.
+
+An Overkiz heat pump has its own *Absence* switch and its two dates, on the
+heat pump's page; both actions reach it through any of its entities.
 
 ## ❓ Something missing or wrong
 
