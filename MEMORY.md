@@ -121,7 +121,10 @@ overturn one, edit the line here in the same pull request.
 - **Overkiz writes follow the app ; setpoints, zone mode, heat pump mode
   and the weekly program are read back on hardware** (Alfea Extensa, dump
   of 2000.1.5b260, 2026-12-10) ; an absence completes but shows nowhere,
-  tank, boiler and zone control are unseen : a zone
+  a boiler's tank took on/off and boost (#252's Naema, 2026.12.4) and its
+  one zone turned off stops the boiler itself, restarted by the boiler's
+  mode select as in the app (tester's account, no dump after) ; zone
+  control is unseen : a zone
   is switched on the side the heat pump is on (`set{Heating,Cooling}OnOffState`),
   its mode written after (`internalScheduling`, `comfort`), a setpoint goes
   to the override, comfort or eco by the mode and starts an override on a

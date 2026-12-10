@@ -3641,8 +3641,8 @@ The dump masks the label : the shape is read, the word is not. The app's screen 
 `setDHWOnOffState` and `setBoostOnOffState`, a switch each. On a boiler it
 also chooses the mode -- `comfort`, `eco`, `internalScheduling` through
 `setPassAPCDHWMode` -- so the mode is a select where the main component's
-`io:PassAPCProductTypeState` is `boiler` and a sensor elsewhere. No
-boiler's tank has been seen : #252's Naema would be the first.
+`io:PassAPCProductTypeState` is `boiler` and a sensor elsewhere. #252's
+Naema is the first boiler's tank seen : its on/off and boost were written.
 
 The hot water's comfort and eco setpoints are the one thing here the app
 does not write for these products. The device declares the commands and
@@ -3784,6 +3784,20 @@ follows separates what the dump also shows from what it does not.
   `core:ElectricPowerConsumptionStateMeasuredValueType` says
   `core:ElectricalPowerInkW` : rated powers in kW (the heat pump and its
   backup stages, most likely), not a sign that it runs.
+
+**What the first boiler took** (#252's Naema 2 Duo 35, one zone with its
+sensor, a tank, release 2026.12.4, 2026-12-10). The dump shows the tank's
+`setDHWOnOffState on` and `setBoostOnOffState on` ending `done` and read
+back in its states. The rest is the tester's account and screenshots, with
+no dump of the state after : turning the zone off from the climate entity
+also took the boiler's own mode from heating to stop, so the entity then
+offered off alone, and choosing heating on the boiler's mode select brought
+it back. The app sends nothing to the boiler on a zone's off
+(`setHeatingOnOffState off` alone, Android 3.35.0), so the boiler does that
+itself ; and in the app too a zone writes nothing while the boiler reads
+`stop`. Its boiler class offers stop and heating, which the select already
+comes to there, the zone declaring `heating` alone. Left as it is by the
+maintainer's call : no departure from the app.
 
 **Two folders, and the lint seals both.** The package is three layers
 (issue #263, 2026-12-10). `magellan/` is the Cozytouch API : the account,
