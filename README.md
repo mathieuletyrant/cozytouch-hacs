@@ -77,8 +77,8 @@ Cozytouch app credentials. Tick the devices you want: you get one entry for
 the account, with a device each.
 
 - **Add device** on the integration page adds one later.
-- **Configure** sets the poll interval (15 s minimum) and *Create entities
-  for unknown capabilities*, for working out what an unnamed value means.
+- **Configure** sets the poll interval (15 s minimum, for both protocols)
+  and *Create entities for unknown capabilities*, for working out what an unnamed value means.
 
 ## 🗓️ Programs
 

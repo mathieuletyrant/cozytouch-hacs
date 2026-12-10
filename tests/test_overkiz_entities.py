@@ -43,6 +43,7 @@ from custom_components.cozytouch.overkiz.climate import build_climates
 from custom_components.cozytouch.overkiz.coordinator import (
     POLL_INTERVAL,
     OverkizCoordinator,
+    beat_of,
 )
 from custom_components.cozytouch.overkiz.sensor import (
     absence_date,
@@ -689,6 +690,23 @@ def test_a_refused_session_is_left_alone_for_an_hour_then_asked_again():
 
     asyncio.run(made._async_update_data())
     assert made.update_interval == BEAT
+
+
+def test_the_beat_is_the_entrys_own_interval_after_a_read():
+    """The option that paces the Magellan poll paces the event feed too."""
+    session = FakeSession(**{"login": [OK], "setup/devices": [listed()]}, **LISTENING)
+    link, _ = connection(session)
+    made = beat(link)
+    made._beat = timedelta(seconds=90)
+
+    asyncio.run(made._async_update_data())
+
+    assert made.update_interval == timedelta(seconds=90)
+
+
+def test_a_beat_longer_than_a_listener_is_trusted_for_is_shortened():
+    assert beat_of(timedelta(seconds=15)) == timedelta(seconds=15)
+    assert beat_of(timedelta(minutes=10)) == timedelta(minutes=5)
 
 
 @pytest.mark.parametrize(

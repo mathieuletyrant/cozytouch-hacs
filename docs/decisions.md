@@ -3724,6 +3724,20 @@ That the limit is what cut the tester off is a hypothesis : no log line and
 no dump was taken while it was down. The event
 feed is checked against the fake and by tests, on no hardware.
 
+**The feed's beat is the entry's own interval** (2026-12-10, the
+maintainer's call). The README promises one poll per account at the
+interval *Configure* sets, 60 s unless changed, and the Overkiz half beat
+at a fixed 30 s whatever the option said. The root now hands the
+coordinator `poll_interval(entry, None)` -- no `rateLimit`, which is
+Magellan's -- and the option paces both halves. One thing is not the
+option's to decide : a listener nobody fetches from is forgotten by the
+server, ten minutes on by pyoverkiz's reading of other Overkiz servers,
+and `Connection.events` registers a new one without knowing what the old
+one never said. So the beat stops at five minutes (`LONGEST_BEAT`) where
+the option allows ten. Neither figure was measured on Atlantic's server ;
+the tester's half hour without a drop (2000.1.5b260) was at 30 s, and 60 s
+has run on no hardware.
+
 **The override's time left and the absence's dates**, read in Android
 3.35.0 on 2026-12-10. `io:DerogationRemainingTimeState` is minutes : the
 zone's screen formats it as hours (the value over 60) and minutes (the
