@@ -31,7 +31,7 @@ What the app does (Android 3.35.0, read, not captured) : it sends the whole week
 - [ ] An entity showing a programmed or running absence : `core:AbsenceStartDateTimeState` / `core:AbsenceEndDateTimeState` have only been seen empty.
 - [ ] `io:DerogationRemainingTimeState` : unit unknown, so the override's remaining time is not shown.
 - [x] Failed executions : read from `history/executions` (ee7567c), and the dump keeps the last thirty changes with how they ended (ee2c4ab).
-- [ ] Polling : one read a minute, tolerance of the server unmeasured ; the event listener would replace it.
+- [x] Polling : the devices are listed once a session and daily, then followed by the event listener every 30 s (aa54ad7). Whether the per-minute read is what left the tester unavailable after ten minutes is unproven ; a dump from this build says it (`poll.failures`).
 
 ## To confirm on real hardware
 
