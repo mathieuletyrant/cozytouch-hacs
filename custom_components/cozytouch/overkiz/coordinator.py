@@ -9,7 +9,7 @@ import asyncio
 from collections import deque
 from collections.abc import Awaitable, Callable
 from dataclasses import asdict
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 from typing import Any
 
@@ -17,16 +17,22 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from .client import Connection, Failed, Refused, Unreachable
-from .devices import is_appliance
+from .devices import apply_events, is_appliance
 from .dump import Addresses, describe_setup
 
 _LOGGER = logging.getLogger(__name__)
 
-POLL_INTERVAL = timedelta(seconds=60)
+# The official integration's beat on the event feed : see docs/decisions.md.
+POLL_INTERVAL = timedelta(seconds=30)
+# How often everything is read again whatever the events said.
+FULL_READ_EVERY = timedelta(hours=24)
+# When the events are asked for again after a change, in seconds.
+AFTER_A_CHANGE = (3, 10)
 # How long a refused session is left alone : see docs/decisions.md.
 REFUSED_INTERVAL = timedelta(hours=1)
 
@@ -71,17 +77,51 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         self.override_hours: dict[str, int] = {}
         # The last changes sent, newest last, for the dump.
         self.writes: deque[dict] = deque(maxlen=WRITES_KEPT)
+        # The last reads that failed, newest last, for the dump.
+        self.failures: deque[dict] = deque(maxlen=WRITES_KEPT)
 
     async def _async_update_data(self) -> dict[str, dict]:
         try:
-            devices = await self._connection.devices()
+            data = await self._read()
         except Refused as err:
             self.update_interval = REFUSED_INTERVAL
+            self._note(f"refused: {err}")
             raise UpdateFailed(f"Overkiz refused the session: {err}") from err
         except Unreachable as err:
+            self._note(f"unreachable: {err}")
             raise UpdateFailed(f"Overkiz did not answer: {err}") from err
 
         self.update_interval = POLL_INTERVAL
+        return data
+
+    def _note(self, failure: str) -> None:
+        failures = getattr(self, "failures", None)
+        if failures is not None:
+            failures.append(
+                {"at": dt_util.utcnow().isoformat(timespec="seconds"), "error": failure}
+            )
+
+    async def _read(self) -> dict[str, dict]:
+        """Everything once a session, then only what the server says changed.
+
+        See docs/decisions.md.
+        """
+        link = self._connection
+        held = getattr(self, "data", None)
+        read_at = getattr(self, "_read_at", None)
+        session = getattr(self, "_session_read", None)
+        due = read_at is None or dt_util.utcnow() - read_at >= FULL_READ_EVERY
+
+        if held and not due and session == link.sessions:
+            relisted = apply_events(held, await link.events())
+            if not relisted and session == link.sessions:
+                return held
+
+        devices = await link.devices()
+        # Before the next poll, so nothing between the read and it is lost.
+        await link.events()
+        self._read_at = dt_util.utcnow()
+        self._session_read = link.sessions
         return {
             device["deviceURL"]: device
             for device in devices
@@ -158,6 +198,18 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
                 raise HomeAssistantError(f"Overkiz did not answer: {err}") from err
 
         await self.async_refresh()
+        self._read_again_later()
+
+    def _read_again_later(self) -> None:
+        """Ask for the events again once the device has had time to report."""
+
+        async def read(_now: datetime) -> None:
+            await self.async_request_refresh()
+
+        for seconds in AFTER_A_CHANGE:
+            self.config_entry.async_on_unload(
+                async_call_later(self.hass, seconds, read)
+            )
 
     async def async_setup_dump(self, addresses: Addresses) -> dict[str, Any]:
         """The setup for a dump, read in this session, and how the beat goes.
@@ -177,6 +229,7 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
                     "every": self.update_interval.total_seconds()
                     if self.update_interval
                     else None,
+                    "failures": list(getattr(self, "failures", [])),
                 },
             }
             | (describe_setup(setup, addresses) if setup else {})

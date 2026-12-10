@@ -513,8 +513,8 @@ dump by `overkiz/`, the half of the package that knows that protocol and
 imports nothing of the Magellan one.
 
 The same half shows that account's Overkiz devices as entities :
-`overkiz/coordinator.py` reads `setup/devices` once a minute in a session
-of its own, `runtime_data.overkiz` holds it (None where that server has
+`overkiz/coordinator.py` reads `setup/devices` once per session, then the
+event feed every 30 s (`devices.apply_events`), in a session of its own, `runtime_data.overkiz` holds it (None where that server has
 nothing for the account), and the `sensor`, `climate`, `number`, `select`
 and `switch` platforms add what the module of the same name under
 `overkiz/` builds from it. A state another platform shows as a control

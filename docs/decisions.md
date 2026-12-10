@@ -3459,9 +3459,9 @@ again, once, when the server answers 401 ; each login asks Atlantic for a
 fresh JWT. A refused login stopped the beat until the entry was reloaded ;
 it is now left alone for an hour (next entry). A first read that fails leaves the entry without an Overkiz side rather
 than failing it -- the maintainer's Navizone is refused there and must
-load as before. Whether a minute is what that server tolerates is
-unmeasured : the official integration fetches events every 30 s, and its
-tracker reports an undocumented quota.
+load as before. A minute of that read turned out not to be tolerated,
+or so two failures suggest : the list is now read once a session (*The
+devices are listed once a session*, below).
 
 **Identity.** The registry's identifier and each unique id are the device
 URL, as in the official integration ; it holds the gateway's serial, so it
@@ -3703,6 +3703,26 @@ unavailable at 13:45:12, ten minutes to the second after the entry loaded.
 That build retries a refused session hourly, so a refusal would look just
 like this ; the cause is still unread. The `poll` block is there to say it,
 and the Home Assistant log carries the same sentence once.
+
+**The devices are listed once a session, then followed by events.** Ten
+reads of `setup/devices`, one a minute, is what both failures have in
+common, and pyoverkiz marks `setup` and `setup/devices` as bulk loads the
+server limits per session. So the list is read when a session opens, when
+an event says the devices themselves changed (`DeviceCreated`, `Updated`,
+`Removed`) and once a day ; in between, `POST events/{id}/fetch` every
+30 s, the official integration's beat, after `POST events/register`. A
+`DeviceStateChangedEvent` carries its values as text with a type (1 an
+integer, 2 a float, 6 a boolean, 10 and 11 JSON, the rest text), cast
+before it replaces the state held ; `DeviceAvailable`, `Unavailable` and
+`Disabled` set the device's flag. A listener the server forgot ("No
+registered event listener", "Invalid event listener id") is registered
+again, once. After a change, two more fetches at 3 s and 10 s, so a
+control does not wait for the beat. The dump's `poll` keeps the last
+failures, dated (`failures`).
+
+That the limit is what cut the tester off is a hypothesis : no log line and
+no dump was taken while it was down. The event
+feed is checked against the fake and by tests, on no hardware.
 
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the

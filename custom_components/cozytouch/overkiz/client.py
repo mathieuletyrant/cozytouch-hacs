@@ -40,7 +40,10 @@ KNOWN_REASONS = (
     "No such command",
     "Access denied to gateway",
     "cannot be accessed through this application",
+    "No registered event listener",
+    "Invalid event listener id",
 )
+LISTENER_GONE = ("No registered event listener", "Invalid event listener id")
 SESSION_DROPPED = "Not authenticated"
 
 
@@ -149,6 +152,9 @@ class Connection:
         self._session = session
         self._fetch_jwt = fetch_jwt
         self._open = False
+        self._listener: str | None = None
+        # How many sessions were opened : a new one has seen no event.
+        self.sessions = 0
 
     async def _login(self) -> None:
         jwt = await self._fetch_jwt()
@@ -162,6 +168,8 @@ class Connection:
                 raise Refused(await _error_code(response) or str(response.status))
 
         self._open = True
+        self._listener = None
+        self.sessions += 1
 
     async def _request(
         self, method: str, path: str, body: Any = None
@@ -220,6 +228,32 @@ class Connection:
         if status != 200:
             return SetupAnswer(status=status, error=body)
         return SetupAnswer(status=200, setup=body if isinstance(body, dict) else None)
+
+    async def _listen(self) -> str:
+        status, body = await self._ask("POST", "events/register")
+        if status != 200 or not isinstance(body, dict) or not body.get("id"):
+            raise Unreachable(str(body if isinstance(body, str) else status))
+        self._listener = body["id"]
+        return body["id"]
+
+    async def events(self) -> list[dict]:
+        """What changed since the last call, as the server's events.
+
+        The listener is registered on the first call of a session, and once
+        more when the server says it no longer knows it. See
+        docs/decisions.md.
+        """
+        for attempt in range(2):
+            listener = self._listener or await self._listen()
+            status, body = await self._ask("POST", f"events/{listener}/fetch")
+            if status == 200 and isinstance(body, list):
+                return [event for event in body if isinstance(event, dict)]
+
+            gone = isinstance(body, str) and body.endswith(LISTENER_GONE)
+            if not gone or attempt:
+                raise Unreachable(str(body or status))
+            self._listener = None
+        return []
 
     async def execute(self, label: str, actions: list[dict]) -> str:
         """Hand the server a group of commands ; its id for the execution."""

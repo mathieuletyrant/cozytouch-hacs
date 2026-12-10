@@ -7,6 +7,7 @@ See docs/decisions.md.
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -30,6 +31,57 @@ def state(device: dict, name: str) -> Any:
         if entry.get("name") == name:
             return entry.get("value")
     return None
+
+
+# The server's data types whose value an event carries as text.
+CASTS = {1: int, 2: float, 10: json.loads, 11: json.loads}
+BOOLEAN = 6
+
+
+def typed(row: dict) -> Any:
+    """A state's value as the setup would carry it, from an event's text."""
+    value = row.get("value")
+    if not isinstance(value, str):
+        return value
+    if row.get("type") == BOOLEAN:
+        return value == "true"
+    cast = CASTS.get(row.get("type"))
+    if cast is None:
+        return value
+    try:
+        return cast(value)
+    except ValueError:
+        return value
+
+
+def apply_events(devices: dict[str, dict], events: list[dict]) -> bool:
+    """Bring the devices up to date ; True when the list itself changed.
+
+    See docs/decisions.md.
+    """
+    relisted = False
+    for event in events:
+        name = event.get("name")
+        device = devices.get(event.get("deviceURL") or "")
+        if name in ("DeviceCreatedEvent", "DeviceUpdatedEvent", "DeviceRemovedEvent"):
+            relisted = True
+        if device is None:
+            continue
+
+        if name == "DeviceStateChangedEvent":
+            rows = {row.get("name"): row for row in device.setdefault("states", [])}
+            for changed in event.get("deviceStates") or []:
+                row = rows.get(changed.get("name"))
+                if row is None:
+                    row = {"name": changed.get("name")}
+                    device["states"].append(row)
+                row["type"] = changed.get("type")
+                row["value"] = typed(changed)
+        elif name == "DeviceAvailableEvent":
+            device["available"] = True
+        elif name in ("DeviceUnavailableEvent", "DeviceDisabledEvent"):
+            device["available"] = False
+    return relisted
 
 
 def attribute(device: dict, name: str) -> Any:

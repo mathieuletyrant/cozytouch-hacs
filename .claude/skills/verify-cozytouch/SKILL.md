@@ -223,7 +223,8 @@ what a capture showed : 102020 reaches every room, a gateway's 152 and 222
 are mirrored onto its rooms as 100261 and 100260, and a general stop sets
 every room to 7 = 0, 181 = 0, 166 = 1. The consumption endpoint serves the
 dump's `consumptions`, moved so the latest day is today. Its Overkiz side
-answers a login, one made-up setup (a heat pump, its sensors, a zone and
+answers a login, an event listener (a command's state changes come back
+through it), one made-up setup (a heat pump, its sensors, a zone and
 a hot water tank, whatever the dump) and a logout, which a dump of a PassAPC account reads ;
 the same devices show as entities (`climate.zone_1`, `sensor.pompe_a_chaleur_*`)
 on a PassAPC account or one listing no device, and take the zone's and

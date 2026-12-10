@@ -40,12 +40,15 @@ from custom_components.cozytouch.overkiz.client import (
     Unreachable,
 )
 from custom_components.cozytouch.overkiz.climate import build_climates
-from custom_components.cozytouch.overkiz.coordinator import OverkizCoordinator
+from custom_components.cozytouch.overkiz.coordinator import (
+    POLL_INTERVAL,
+    OverkizCoordinator,
+)
 from custom_components.cozytouch.overkiz.sensor import build_sensors, option
 from homeassistant.components.climate import HVACMode
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-BEAT = timedelta(seconds=60)
+BEAT = POLL_INTERVAL
 
 BASE = "io://1234-5678-9012/4108001"
 ZONE_MODES = [
@@ -585,8 +588,26 @@ def beat(link):
     return made
 
 
+LISTENING = {
+    "events/register": [FakeResponse(200, {"id": "heard"})],
+    "events/heard/fetch": [FakeResponse(200, [])],
+}
+
+
+def changed(url, **states):
+    """One event : a device's states as the feed carries them, typed text."""
+    return {
+        "name": "DeviceStateChangedEvent",
+        "deviceURL": url,
+        "deviceStates": [
+            {"name": name.replace("__", ":"), "type": kind, "value": value}
+            for name, (kind, value) in states.items()
+        ],
+    }
+
+
 def test_a_read_is_keyed_by_device_url():
-    session = FakeSession(**{"login": [OK], "setup/devices": [listed()]})
+    session = FakeSession(**{"login": [OK], "setup/devices": [listed()]}, **LISTENING)
     link, _ = connection(session)
 
     data = asyncio.run(beat(link)._async_update_data())
@@ -597,7 +618,7 @@ def test_a_read_is_keyed_by_device_url():
 
 def test_a_refused_session_is_left_alone_for_an_hour_then_asked_again():
     session = FakeSession(
-        **{"login": [DENIED, OK], "setup/devices": [listed()]}
+        **{"login": [DENIED, OK], "setup/devices": [listed()]}, **LISTENING
     )
     link, _ = connection(session)
     made = beat(link)
@@ -780,3 +801,144 @@ def test_every_product_name_is_translated(path):
         "overkiz_hot_water",
         "overkiz_hybrid",
     ]
+
+
+# --- everything once, then what changed -----------------------------------
+
+
+def test_the_devices_are_listed_once_and_then_only_the_events_are_asked():
+    session = FakeSession(**{"login": [OK], "setup/devices": [listed()]}, **LISTENING)
+    made = beat(connection(session)[0])
+
+    made.data = asyncio.run(made._async_update_data())
+    for _ in range(12):
+        asyncio.run(made._async_update_data())
+
+    assert session.requests.count("GET setup/devices") == 1
+    assert session.requests.count("POST events/register") == 1
+    assert session.requests.count("POST events/heard/fetch") == 13
+
+
+def test_an_event_moves_the_state_it_names_typed_as_the_setup_types_it():
+    event = changed(
+        f"{BASE}#8",
+        core__TargetTemperatureState=(2, "21.5"),
+        io__DerogationRemainingTimeState=(1, "3"),
+        io__PassAPCHeatingModeState=(3, "comfort"),
+        core__NewState=(10, '[{"monday": []}]'),
+    )
+    session = FakeSession(
+        **{
+            "login": [OK],
+            "setup/devices": [listed()],
+            "events/register": [FakeResponse(200, {"id": "heard"})],
+            "events/heard/fetch": [FakeResponse(200, []), FakeResponse(200, [event])],
+        }
+    )
+    made = beat(connection(session)[0])
+    made.data = asyncio.run(made._async_update_data())
+
+    data = asyncio.run(made._async_update_data())
+
+    zone = data[f"{BASE}#8"]
+    assert od.state(zone, "core:TargetTemperatureState") == 21.5
+    assert od.state(zone, "io:DerogationRemainingTimeState") == 3
+    assert od.state(zone, "io:PassAPCHeatingModeState") == "comfort"
+    assert od.state(zone, "core:NewState") == [{"monday": []}]
+
+
+@pytest.mark.parametrize(
+    ("name", "available"),
+    [("DeviceUnavailableEvent", False), ("DeviceAvailableEvent", True)],
+)
+def test_an_event_says_a_device_went_or_came_back(name, available):
+    devices = {f"{BASE}#8": {"deviceURL": f"{BASE}#8", "available": not available}}
+
+    relisted = od.apply_events(devices, [{"name": name, "deviceURL": f"{BASE}#8"}])
+
+    assert devices[f"{BASE}#8"]["available"] is available
+    assert relisted is False
+
+
+def test_an_event_for_a_device_nobody_listed_changes_nothing():
+    devices = {}
+
+    assert od.apply_events(devices, [changed("io://x/1#1", a__b=(1, "2"))]) is False
+    assert devices == {}
+
+
+def test_a_device_added_or_removed_has_everything_read_again():
+    event = {"name": "DeviceCreatedEvent", "deviceURL": f"{BASE}#12"}
+    session = FakeSession(
+        **{
+            "login": [OK],
+            "setup/devices": [listed()],
+            "events/register": [FakeResponse(200, {"id": "heard"})],
+            "events/heard/fetch": [
+                FakeResponse(200, []),
+                FakeResponse(200, [event]),
+                FakeResponse(200, []),
+            ],
+        }
+    )
+    made = beat(connection(session)[0])
+    made.data = asyncio.run(made._async_update_data())
+
+    asyncio.run(made._async_update_data())
+
+    assert session.requests.count("GET setup/devices") == 2
+
+
+def test_a_session_opened_again_reads_everything_and_listens_again():
+    ended = FakeResponse(
+        401, {"errorCode": "RESOURCE_ACCESS_DENIED", "error": "Not authenticated"}
+    )
+    session = FakeSession(
+        **{
+            "login": [OK],
+            "setup/devices": [listed()],
+            "events/register": [FakeResponse(200, {"id": "heard"})],
+            "events/heard/fetch": [
+                FakeResponse(200, []),
+                ended,
+                FakeResponse(200, []),
+            ],
+        }
+    )
+    made = beat(connection(session)[0])
+    made.data = asyncio.run(made._async_update_data())
+
+    asyncio.run(made._async_update_data())
+
+    assert session.requests.count("POST login") == 2
+    assert session.requests.count("POST events/register") == 2
+    assert session.requests.count("GET setup/devices") == 2
+
+
+def test_a_listener_the_server_forgot_is_registered_again_without_a_login():
+    forgot = FakeResponse(
+        400, {"errorCode": "UNSPECIFIED_ERROR", "error": "No registered event listener"}
+    )
+    session = FakeSession(
+        **{
+            "login": [OK],
+            "events/register": [FakeResponse(200, {"id": "heard"})],
+            "events/heard/fetch": [forgot, FakeResponse(200, [])],
+        }
+    )
+    link, _ = connection(session)
+
+    assert asyncio.run(link.events()) == []
+    assert session.requests.count("POST events/register") == 2
+    assert session.requests.count("POST login") == 1
+
+
+def test_a_read_that_fails_is_kept_for_the_dump():
+    session = FakeSession(login=[DENIED])
+    made = beat(connection(session)[0])
+    made.failures = []
+
+    with pytest.raises(UpdateFailed):
+        asyncio.run(made._async_update_data())
+
+    assert made.failures[0]["error"].startswith("refused: RESOURCE_ACCESS_DENIED")

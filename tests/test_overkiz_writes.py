@@ -937,6 +937,7 @@ def writer(session, monkeypatch):
 
     monkeypatch.setattr(oc.asyncio, "sleep", sleep)
     made.async_refresh = refresh
+    made._read_again_later = lambda: None
     return made, slept, refreshed
 
 
@@ -1198,6 +1199,7 @@ def test_a_dump_reads_the_setup_in_the_session_already_open():
         "ok": False,
         "error": "Overkiz refused the session: 401",
         "every": 3600.0,
+        "failures": [],
     }
     assert len(told["devices"]) == 2
 

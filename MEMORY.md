@@ -107,8 +107,9 @@ overturn one, edit the line here in the same pull request.
 - **Overkiz is reopened, reading first** (maintainer, 2026-12-10, undoing
   the 2026-12-03 refusal) : a dump of a PassAPC account carries the Overkiz
   setup, and its Overkiz devices show as entities : a device per
-  `HeatingSystem` (heat pump, zone), sensors by state name, one read of
-  `setup/devices` a minute. An account can list no
+  `HeatingSystem` (heat pump, zone), sensors by state name, `setup/devices` read once
+  a session and daily, then `events/{id}/fetch` every 30 s (a read a
+  minute left the tester unavailable after ten, twice ; cause unproven). An account can list no
   Magellan device at all (Alfea Extensa behind a Cozytouch V2) : it is
   added without one. A PassAPC device added on the Magellan side is removed
   once Overkiz shows the account's devices, and the picker no longer

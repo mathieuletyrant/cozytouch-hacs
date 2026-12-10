@@ -379,6 +379,19 @@ OVERKIZ_SETUP = {
 }
 
 
+def _as_event(name: str, value: object) -> dict:
+    """A state as an event carries it : its type's number, its value as text."""
+    if isinstance(value, bool):
+        return {"name": name, "type": 6, "value": "true" if value else "false"}
+    if isinstance(value, int):
+        return {"name": name, "type": 1, "value": str(value)}
+    if isinstance(value, float):
+        return {"name": name, "type": 2, "value": str(value)}
+    if isinstance(value, list):
+        return {"name": name, "type": 10, "value": json.dumps(value)}
+    return {"name": name, "type": 3, "value": value}
+
+
 def _hold_setpoint(states: dict) -> None:
     """The setpoint a zone holds : the override's, or its heating mode's."""
     if states["core:DerogationOnOffState"]["value"] == "on":
@@ -398,6 +411,7 @@ class FakeAtlantic:
         self.consumptions = consumptions
         self.executions = itertools.count(1)
         self.overkiz_history: list[dict] = []
+        self.overkiz_events: list[dict] = []
         self.log: list[str] = []
 
     def device(self, deviceId: int) -> dict | None:
@@ -528,6 +542,7 @@ class FakeAtlantic:
         for action in body["actions"]:
             device = devices[action["deviceURL"]]
             states = {row["name"]: row for row in device["states"]}
+            before = {name: row["value"] for name, row in states.items()}
             part = action["deviceURL"].rpartition("#")[2]
             for command in action["commands"]:
                 name, parameters = command["name"], command["parameters"]
@@ -539,11 +554,43 @@ class FakeAtlantic:
                     states[OVERKIZ_WRITES[name]]["value"] = parameters[0]
             if "core:TargetTemperatureState" in states:
                 _hold_setpoint(states)
+            changed = [
+                _as_event(name, row["value"])
+                for name, row in states.items()
+                if row["value"] != before[name]
+            ]
+            if changed:
+                self.overkiz_events.append(
+                    {
+                        "name": "DeviceStateChangedEvent",
+                        "deviceURL": action["deviceURL"],
+                        "deviceStates": changed,
+                    }
+                )
         exec_id = f"exec-{next(self.executions)}"
         self.overkiz_history.append(
             {"id": exec_id, "state": "COMPLETED", "failureType": "NO_FAILURE"}
         )
         return web.json_response({"execId": exec_id})
+
+    async def overkiz_listen(self, request: web.Request) -> web.Response:
+        if request.cookies.get(OVERKIZ_COOKIE) != "fake":
+            return web.json_response(
+                {"errorCode": "RESOURCE_ACCESS_DENIED"}, status=401
+            )
+        self.log.append("overkiz events register")
+        return web.json_response({"id": "listener-1"})
+
+    async def overkiz_fetch(self, request: web.Request) -> web.Response:
+        """What the commands changed since the last fetch, values as text."""
+        if request.cookies.get(OVERKIZ_COOKIE) != "fake":
+            return web.json_response(
+                {"errorCode": "RESOURCE_ACCESS_DENIED"}, status=401
+            )
+        events, self.overkiz_events = self.overkiz_events, []
+        if events:
+            self.log.append(f"overkiz events fetch {len(events)}")
+        return web.json_response(events)
 
     async def overkiz_executions(self, request: web.Request) -> web.Response:
         """Every execution so far : the fake completes them all."""
@@ -583,6 +630,8 @@ def application(setup: dict, consumptions=(200, [])) -> web.Application:
             web.get("/overkiz/setup", fake.overkiz_setup),
             web.get("/overkiz/setup/devices", fake.overkiz_devices),
             web.post("/overkiz/exec/apply", fake.overkiz_apply),
+            web.post("/overkiz/events/register", fake.overkiz_listen),
+            web.post("/overkiz/events/{id}/fetch", fake.overkiz_fetch),
             web.get("/overkiz/exec/current/{id}", fake.overkiz_execution),
             web.get("/overkiz/history/executions", fake.overkiz_executions),
             web.post("/overkiz/logout", fake.overkiz_logout),
