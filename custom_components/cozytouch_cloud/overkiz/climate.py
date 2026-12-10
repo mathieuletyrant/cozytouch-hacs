@@ -41,14 +41,42 @@ HVAC_OF_SIDE = {writes.HEATING: HVACMode.HEAT, writes.COOLING: HVACMode.COOL}
 
 WRITES = {Command.SET_HEATING_ON_OFF_STATE, Command.SET_PASS_APC_HEATING_MODE}
 
+# see docs/decisions.md, *The temperatures go under the names...*
+NATIVE_TEMPERATURES = hasattr(ClimateEntity, "native_current_temperature")
+
 
 class OverkizZoneClimate(OverkizEntity, ClimateEntity):
     """A zone : its mode, its setpoint, its temperature."""
 
     _attr_name = None
     _attr_translation_key = "overkiz_zone"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_target_temperature_step = 0.5
+
+    if NATIVE_TEMPERATURES:
+        _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+
+        @property
+        def native_target_temperature(self) -> float | None:
+            """The setpoint the zone is holding."""
+            return self._target
+
+        @property
+        def native_current_temperature(self) -> float | None:
+            """The zone's own sensor, the part after it."""
+            return self._measured
+
+    else:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
+
+        @property
+        def target_temperature(self) -> float | None:
+            """The setpoint the zone is holding."""
+            return self._target
+
+        @property
+        def current_temperature(self) -> float | None:
+            """The zone's own sensor, the part after it."""
+            return self._measured
 
     def __init__(self, coordinator: OverkizCoordinator, url: str) -> None:
         """A zone is its own tile."""
@@ -135,14 +163,12 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
         return presets
 
     @property
-    def target_temperature(self) -> float | None:
-        """The setpoint the zone is holding."""
+    def _target(self) -> float | None:
         device = self.device
         return state(device, "core:TargetTemperatureState") if device else None
 
     @property
-    def current_temperature(self) -> float | None:
-        """The zone's own sensor, the part after it."""
+    def _measured(self) -> float | None:
         sensor = zone_sensor(self._url, self.coordinator.data)
         return state(sensor, "core:TemperatureState") if sensor else None
 
