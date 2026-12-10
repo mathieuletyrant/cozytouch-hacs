@@ -116,6 +116,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
         """Init the flow."""
         self._credentials: dict[str, str] = {}
         self._devices: list[dict] = []
+        self._alongside = False
 
     @staticmethod
     @callback
@@ -133,8 +134,8 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         """Handle the initial step: the account."""
-        if user_input is None and legacy_entries(self.hass):
-            return await self.async_step_take_over()
+        if user_input is None and not self._alongside and legacy_entries(self.hass):
+            return await self.async_step_choose()
         errors = {}
         if user_input is not None:
             try:
@@ -171,6 +172,17 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
             ),
             errors=errors,
         )
+
+    async def async_step_choose(self, user_input=None):
+        """Ask whether to take over the old domain's account or run beside it."""
+        return self.async_show_menu(
+            step_id="choose", menu_options=["take_over", "alongside"]
+        )
+
+    async def async_step_alongside(self, user_input=None):
+        """Add an account of its own, leaving the old domain's running."""
+        self._alongside = True
+        return await self.async_step_user()
 
     async def async_step_take_over(self, user_input=None):
         """Carry over an account the old cozytouch domain still holds."""

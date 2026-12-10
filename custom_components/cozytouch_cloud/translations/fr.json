@@ -8,6 +8,14 @@
                     "password": "Mot de passe"
                 }
             },
+            "choose": {
+                "title": "Cozytouch est déjà configuré",
+                "description": "Un compte est configuré sous l'intégration nommée cozytouch : l'ancien nom de cette intégration, ou gduteil/cozytouch. Reprenez-le, ou ajoutez Cozytouch Cloud à côté pour essayer les deux en même temps.",
+                "menu_options": {
+                    "take_over": "Le reprendre : garder ses entités et leur historique",
+                    "alongside": "Ajouter un compte à côté : le laisser tourner"
+                }
+            },
             "take_over": {
                 "title": "Reprendre votre compte Cozytouch",
                 "description": "Le compte {title} est encore configuré sous l'ancien nom de l'intégration (cozytouch). Cozytouch Cloud le reprend : appareils, entités, entity_id, noms, pièces, labels, alias, exposition à Assist et historique sont conservés. Si l'ancienne intégration tourne encore, elle est d'abord désactivée."

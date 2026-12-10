@@ -499,8 +499,11 @@ def _legacy(hass: HomeAssistant, name: str, handler):
 
 
 @callback
-def async_register_services(hass: HomeAssistant) -> None:
-    """Register the integration services, once for all config entries."""
+def async_register_services(hass: HomeAssistant, *, old_names: bool = True) -> None:
+    """Register the integration services, once for all config entries.
+
+    `old_names` is False while other code answers under the old domain.
+    """
     if hass.services.has_service(DOMAIN, SERVICE_SET_SCHEDULE):
         return
 
@@ -603,6 +606,8 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass.services.async_register(DOMAIN, name, handler, schema=schema, **extra)
         # The names scripts and automations called before the move, kept
         # answering for a while. See docs/decisions.md, *A domain of its own*.
+        if not old_names or hass.services.has_service(LEGACY_DOMAIN, name):
+            continue
         hass.services.async_register(
             LEGACY_DOMAIN,
             name,

@@ -106,6 +106,12 @@ overturn one, edit the line here in the same pull request.
   (`migration.py`) and keeps the `cozytouch_` unique-id prefix and the old
   service names. `docs/decisions.md`, *A domain of its own*.
 
+- **gduteil/cozytouch's entries have this one's shape** (2026.10.0, version
+  2.5, subentries), so the 2027 take-over carries them ; run alongside, it
+  owns `cozytouch.*` and `/cozytouch/` card URL, which Cozytouch Cloud
+  leaves it while it has an enabled entry. Test HA, 2026-12-10.
+  `docs/decisions.md`, *Beside gduteil/cozytouch*.
+
 ## Rejected — do not re-propose
 
 - Writing over Overkiz (JWT + `enduserAPI`) for devices whose Magellan

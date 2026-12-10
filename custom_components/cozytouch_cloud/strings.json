@@ -8,6 +8,14 @@
                     "password": "Password"
                 }
             },
+            "choose": {
+                "title": "Cozytouch is already set up",
+                "description": "An account is set up under the integration named cozytouch: this integration's former name, or gduteil/cozytouch. Take it over, or add Cozytouch Cloud beside it to try both at once.",
+                "menu_options": {
+                    "take_over": "Take it over: keep its entities and history",
+                    "alongside": "Add an account alongside: leave it running"
+                }
+            },
             "take_over": {
                 "title": "Take over your Cozytouch account",
                 "description": "The account {title} is still set up under the old integration name (cozytouch). Cozytouch Cloud takes it over: devices, entities, entity ids, names, areas, labels, aliases, voice exposure and history are all kept. If the old integration is still running, it is disabled first."
