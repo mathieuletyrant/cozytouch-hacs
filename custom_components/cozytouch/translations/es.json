@@ -78,6 +78,7 @@
     "device": {
         "overkiz_boiler": { "name": "Caldera" },
         "overkiz_heat_pump": { "name": "Bomba de calor" },
+        "overkiz_hot_water": { "name": "Agua caliente" },
         "overkiz_hybrid": { "name": "Bomba de calor híbrida" }
     },
     "entity": {

@@ -3594,7 +3594,11 @@ Left unset, none is sent, as before.
 
 **The hot water is a third tile**, #229's `io:AtlanticPassAPCDHWComponent`
 (`uiClass` `WaterHeatingSystem`), reached through the heat pump like a
-zone. The app's screen for a heat pump's tank is an on/off and a boost :
+zone. Its label there is the server's own for a part nobody can name -- a
+word, then the address and the part in brackets, the sensors' and the
+meters' too, and the tank has no `core:NameState` -- so a tank under that
+shape, or under none, is called hot water in the language of the install.
+The dump masks the label : the shape is read, the word is not. The app's screen for a heat pump's tank is an on/off and a boost :
 `setDHWOnOffState` and `setBoostOnOffState`, a switch each. On a boiler it
 also chooses the mode -- `comfort`, `eco`, `internalScheduling` through
 `setPassAPCDHWMode` -- so the mode is a select where the main component's

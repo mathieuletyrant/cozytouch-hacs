@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import re
+
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import OverkizCoordinator
-from .devices import MAIN_PART, address, attribute, state
+from .devices import MAIN_PART, address, attribute, is_hot_water, state
 
 # The label the server gives a main component nobody named, and the product
 # types a name is translated for. See docs/decisions.md.
@@ -16,6 +18,9 @@ PRODUCT_NAMES = {
     "boiler": "overkiz_boiler",
     "hybrid": "overkiz_hybrid",
 }
+# What the server calls a part nobody can name : a word, then the address
+# and the part in brackets.
+GENERATED = re.compile(r"^\S+ \(\S+#\d+\)$")
 
 
 def device_info(coordinator: OverkizCoordinator, url: str) -> DeviceInfo:
@@ -31,8 +36,11 @@ def device_info(coordinator: OverkizCoordinator, url: str) -> DeviceInfo:
         sw_version=attribute(main, "core:FirmwareRevision"),
     )
     product = PRODUCT_NAMES.get(state(device, "io:PassAPCProductTypeState"))
-    if device.get("label") == UNNAMED and product:
+    label = device.get("label") or ""
+    if label == UNNAMED and product:
         info["translation_key"] = product
+    elif is_hot_water(device) and (not label or GENERATED.match(label)):
+        info["translation_key"] = "overkiz_hot_water"
     else:
         info["name"] = device.get("label")
     if url != main_url and main_url in coordinator.data:

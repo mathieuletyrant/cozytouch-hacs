@@ -78,6 +78,7 @@
     "device": {
         "overkiz_boiler": { "name": "Heizkessel" },
         "overkiz_heat_pump": { "name": "Wärmepumpe" },
+        "overkiz_hot_water": { "name": "Warmwasser" },
         "overkiz_hybrid": { "name": "Hybrid-Wärmepumpe" }
     },
     "entity": {

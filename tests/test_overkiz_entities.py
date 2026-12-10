@@ -740,4 +740,9 @@ def test_the_placeholder_stays_where_the_type_has_no_name():
 def test_every_product_name_is_translated(path):
     names = json.loads(path.read_text())["device"]
 
-    assert sorted(names) == ["overkiz_boiler", "overkiz_heat_pump", "overkiz_hybrid"]
+    assert sorted(names) == [
+        "overkiz_boiler",
+        "overkiz_heat_pump",
+        "overkiz_hot_water",
+        "overkiz_hybrid",
+    ]

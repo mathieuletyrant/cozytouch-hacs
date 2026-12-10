@@ -324,7 +324,7 @@ OVERKIZ_SETUP = {
         _thermometer(9, "Zone", 20.1),
         {
             "deviceURL": f"{OVERKIZ_BASE}#2",
-            "label": "DHW",
+            "label": "IO (1#2)",
             "controllableName": "io:AtlanticPassAPCDHWComponent",
             "widget": "AtlanticPassAPCDHW",
             "uiClass": "WaterHeatingSystem",

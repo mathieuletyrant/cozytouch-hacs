@@ -671,6 +671,17 @@ def test_the_tank_is_a_tile_of_its_own_reached_through_the_heat_pump():
     assert tank.device_info["name"] == "DHW"
 
 
+@pytest.mark.parametrize("label", ["IO (4108001#2)", "", None])
+def test_a_tank_under_the_servers_generated_label_is_called_hot_water(label):
+    listed = with_tank(devices())
+    listed[-1]["label"] = label
+
+    (tank, *_) = [s for s in build_switches(Recorder(listed)) if TANK in s.unique_id]
+
+    assert tank.device_info["translation_key"] == "overkiz_hot_water"
+    assert "name" not in tank.device_info
+
+
 @pytest.mark.parametrize(
     ("state", "command"),
     [

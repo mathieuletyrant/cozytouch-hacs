@@ -78,6 +78,7 @@
     "device": {
         "overkiz_boiler": { "name": "Caldaia" },
         "overkiz_heat_pump": { "name": "Pompa di calore" },
+        "overkiz_hot_water": { "name": "Acqua calda" },
         "overkiz_hybrid": { "name": "Pompa di calore ibrida" }
     },
     "entity": {
