@@ -175,3 +175,19 @@ Ensuite, peux-tu refaire l'essai :
 1. Chauffage allumé, éteins-le depuis la carte climate.
 2. Attends 2 minutes, puis télécharge le diagnostic **sans rien toucher d'autre**.
 3. Regarde dans l'application Cozytouch ce qu'elle affiche à ce moment-là : la zone seule est éteinte, ou toute la chaudière est à l'arrêt ? Une capture de l
+
+---
+
+astrmn :
+
+L'extinction du chauffage via la carte climate a pour conséquence également le passage du mode de fonctionnement dans "BL_actuator" (la chaudière) de "Chauffage" à "Arrêt" 
+
+ <img width="784" height="638" alt="Capture d’écran 2026-12-10 à 20 32 30" src="https://github.com/user-attachments/assets/e3c6c3ad-aea2-40a2-ac95-02f04e31042a" />
+
+Si je repasse la chaudière de "Arrêt" à "Chauffage", je peux à nouveau passer la carte climate en "Chauffage"
+
+<img width="609" height="693" alt="Capture d’écran 2026-12-10 à 20 33 09" src="https://github.com/user-attachments/assets/08816a88-e536-45ca-a4ad-c039552a4385" />
+
+
+Tout fonctionne donc parfaitement et ta carte climate affiche maintenant aussi la température de dérogation contrairement à l'intégration native de Overkiz.
+Merci beaucoup pour tes efforts et ta rapidité! 
