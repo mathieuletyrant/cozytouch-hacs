@@ -30,7 +30,8 @@ login, and each device goes through the protocol the app uses for it.
 **Control**
 
 - 🌡️ **Climate**: temperature, modes, presets, fan and swing where the hardware has them
-- 🚿 **Water heater**: the hot-water modes the tank declares, and its setpoint
+- 🚿 **Water heater**: the hot-water modes the tank declares, and its setpoint,
+  a heat pump's or a boiler's tank included
 - ✈️ **Away mode** for the whole account, from a switch, an action or your voice
 - 🗓️ **Weekly programs** the device runs on its own: read, written, shown as calendars
 

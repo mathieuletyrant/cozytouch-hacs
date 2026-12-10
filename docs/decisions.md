@@ -4182,6 +4182,25 @@ only what a tool hands back to the agent is wrapped.
 `homeassistant.components.llm` does, and unwraps every answer, asserting it
 is a `ToolResult` wherever the release has one.
 
+### An Overkiz tank is a water heater too
+
+Its switches, its mode and its two setpoints were all it had, where a
+Magellan tank gets the card Home Assistant draws for one.
+`overkiz/water_heater.py` adds that entity beside them and removes nothing. Its
+operations are what the other entities already write : off
+(`setDHWOnOffState`), the boost (`setBoostOnOffState`), and between them
+the modes of the tank's select where it has one -- a boiler's -- or plain
+on. Off is read first and the boost before the mode. Choosing an operation
+turns the tank on where it is off and the boost off where it is on, in one
+execution, then writes the mode ; that order is ours, the app was not read
+for it. A temperature goes to the setpoint the tank is heating to : eco in
+eco mode or on a program whose profile says eco, comfort otherwise, a whole
+number between the numbers' own bounds. It shows no current temperature :
+no state seen carries one.
+
+Checked in the test HA against the fake. No tank has been seen on
+hardware, on a heat pump or a boiler.
+
 ### The voice tools reach the Overkiz half
 
 They were written before it existed, and found it by accident : a zone's
