@@ -206,7 +206,7 @@ keeps is what was concluded from it, and the three catalogue routes as
 | `/productmodels/productnames` | 400, wants `devicesUrls` |
 | `/devices/{id}/consumptions` | 400, wants `periodicity` |
 | `/magellan/setups/{id}/consumptions?periodicity=daily` | not probed here ; read by `refresh_consumptions` on the strength of another fork's capture -- `docs/decisions.md` |
-| `/magellan/tariffs/?setupId={id}`, `/magellan/tariffs/default` | not probed ; read from the Android app and asked once per diagnostics dump (#262) -- `docs/decisions.md` |
+| `/magellan/tariffs/?setupId={id}`, `/magellan/tariffs/default` | 200 with an account token, on a tester's dump (#262) ; `POST /magellan/tariffs` and `PUT /magellan/tariffs/{setupId}/enable` are read from the Android app, sent to no server yet -- `docs/decisions.md` |
 | `/productmodels/families/{id}` | 400 on a `modelFamily` string; the integer `familyId` comes from `/products` |
 
 What the catalogue does **not** do is say which capability a given device

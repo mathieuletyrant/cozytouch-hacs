@@ -614,6 +614,7 @@ def before_consumptions(monkeypatch, answer, declared=None):
             "/users/token": FakeResponse(TOKEN_OK),
             "setupviewv2": FakeResponse(view),
             "/consumptions": answer,
+            "/tariffs/": FakeResponse([]),
         },
     )
     assert asyncio.run(account.connect()) is True
@@ -1122,12 +1123,19 @@ def test_a_refused_tariff_route_shows_its_status_and_its_body(monkeypatch):
     }
 
 
-def test_the_poll_never_reads_the_tariffs(monkeypatch):
+def test_the_tariffs_are_read_once_an_hour_on_a_metered_setup(monkeypatch):
+    """The price feeds the consumption's cost and nothing else."""
     account, session = before_consumptions(monkeypatch, FakeResponse(METERED))
 
-    asyncio.run(account.refresh_consumptions())
-
+    asyncio.run(account.refresh_tariffs())
     assert tariff_reads(session) == []
+
+    asyncio.run(account.refresh_consumptions())
+    asyncio.run(account.refresh_tariffs())
+    asyncio.run(account.refresh_tariffs())
+
+    assert len(tariff_reads(session)) == 1
+    assert account.tariffs == []
 
 
 def test_no_tariff_is_asked_for_during_a_rate_limit(monkeypatch):
@@ -1140,3 +1148,65 @@ def test_no_tariff_is_asked_for_during_a_rate_limit(monkeypatch):
         "defaults": {"status": None, "answer": None},
     }
     assert session.requests == []
+
+
+class Recorder(FakeSession):
+    """A session that also keeps what was sent."""
+
+    def __init__(self, answers):
+        super().__init__(answers)
+        self.sent = []
+
+    def post(self, url, **kwargs):
+        self.sent.append(("POST", url, kwargs.get("json")))
+        return self._answer(url)
+
+    def put(self, url, **kwargs):
+        self.sent.append(("PUT", url, kwargs.get("json")))
+        return self._answer(url)
+
+
+def metered_recorder(monkeypatch, answers):
+    session = Recorder({"/tariffs/?setupId": FakeResponse([TARIFF])} | answers)
+    monkeypatch.setattr(account_module, "async_get_clientsession", lambda hass: session)
+    account = CozytouchAccount(SimpleNamespace(), "someone@example.test", "pw")
+    account.setup = {"id": 1}
+    account.consumptions = METERED
+
+    return account, session
+
+
+def test_a_tariff_is_created_then_enabled_on_the_setup(monkeypatch):
+    """The app's two calls, in its order. See docs/decisions.md."""
+    account, session = metered_recorder(
+        monkeypatch,
+        {"/enable": FakeResponse(None, status=204), "/tariffs": FakeResponse([8, 9])},
+    )
+    inputs = [{"setupId": 1, "mode": 2}, {"setupId": 1, "mode": 1}]
+
+    asyncio.run(account.create_tariffs(inputs))
+
+    assert session.sent == [
+        ("POST", "https://apis.groupe-atlantic.com/magellan/tariffs", inputs),
+        (
+            "PUT",
+            "https://apis.groupe-atlantic.com/magellan/tariffs/1/enable"
+            "?tariffids=8;9",
+            None,
+        ),
+    ]
+    assert account.tariffs == [TARIFF]
+    assert account.tariff_writes[0]["created"] == [8, 9]
+    assert account.tariff_writes[0]["enableStatus"] == 204
+
+
+def test_a_tariff_atlantic_does_not_create_is_not_enabled(monkeypatch):
+    account, session = metered_recorder(
+        monkeypatch, {"/tariffs": FakeResponse({"message": "no"}, status=400)}
+    )
+
+    with pytest.raises(account_module.CozytouchApiError):
+        asyncio.run(account.create_tariffs([{"setupId": 1}]))
+
+    assert [method for method, _, _ in session.sent] == ["POST"]
+    assert account.tariff_writes[0]["createStatus"] == 400

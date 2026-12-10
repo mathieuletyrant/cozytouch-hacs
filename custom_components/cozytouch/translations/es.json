@@ -254,6 +254,9 @@
             "target_temperature_dhw":        { "name": "Temperatura de consigna ACS" },
             "target_temperature_eco_z1":     { "name": "Temperatura de consigna Eco Z1" },
             "target_temperature_eco_z2":     { "name": "Temperatura de consigna Eco Z2" },
+            "tariff_base_price": { "name": "Precio base" },
+            "tariff_offpeak_price": { "name": "Precio horas valle" },
+            "tariff_peak_price": { "name": "Precio horas punta" },
             "overkiz_absence_cooling": { "name": "Consigna de ausencia (refrigeración)" },
             "overkiz_absence_heating": { "name": "Consigna de ausencia (calefacción)" },
             "overkiz_comfort_cooling": { "name": "Consigna confort (frío)" },
@@ -306,6 +309,13 @@
                     "auto": "Auto",
                     "dry": "Deshumidificación",
                     "fan": "Ventilación"
+                }
+            },
+            "tariff_plan": {
+                "name": "Tarifa eléctrica",
+                "state": {
+                    "base": "Base",
+                    "peak_offpeak": "Horas punta y valle"
                 }
             },
             "overkiz_active_cooling_program": { "name": "Programa de refrigeración activo" },

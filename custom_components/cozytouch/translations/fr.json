@@ -254,6 +254,9 @@
             "target_temperature_dhw":        { "name": "Température Consigne DHW" },
             "target_temperature_eco_z1":     { "name": "Température Consigne Eco Z1" },
             "target_temperature_eco_z2":     { "name": "Température Consigne Eco Z2" },
+            "tariff_base_price": { "name": "Prix de base" },
+            "tariff_offpeak_price": { "name": "Prix heures creuses" },
+            "tariff_peak_price": { "name": "Prix heures pleines" },
             "overkiz_absence_cooling": { "name": "Consigne d'absence (froid)" },
             "overkiz_absence_heating": { "name": "Consigne d'absence (chaud)" },
             "overkiz_comfort_cooling": { "name": "Consigne confort (froid)" },
@@ -306,6 +309,13 @@
                     "auto": "Auto",
                     "dry": "Déshumidification",
                     "fan": "Ventilation"
+                }
+            },
+            "tariff_plan": {
+                "name": "Option tarifaire",
+                "state": {
+                    "base": "Base",
+                    "peak_offpeak": "Heures pleines / heures creuses"
                 }
             },
             "overkiz_active_cooling_program": { "name": "Programme de rafraîchissement actif" },

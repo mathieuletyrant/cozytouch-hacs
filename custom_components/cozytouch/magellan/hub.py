@@ -173,6 +173,7 @@ class AccountCoordinator(DataUpdateCoordinator):
 
             # connect() reads the setup view itself, so this round is done.
             await self._account.refresh_consumptions()
+            await self._account.refresh_tariffs()
             await self._publish()
             return
 
@@ -189,6 +190,7 @@ class AccountCoordinator(DataUpdateCoordinator):
         # On its own, slower clock ; a no-op on most polls. See
         # docs/decisions.md.
         await self._account.refresh_consumptions()
+        await self._account.refresh_tariffs()
         await self._publish()
 
     async def _publish(self) -> None:

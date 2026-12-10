@@ -254,6 +254,9 @@
             "target_temperature_dhw":        { "name": "Solltemperatur Warmwasser" },
             "target_temperature_eco_z1":     { "name": "Solltemperatur Eco Z1" },
             "target_temperature_eco_z2":     { "name": "Solltemperatur Eco Z2" },
+            "tariff_base_price": { "name": "Basispreis" },
+            "tariff_offpeak_price": { "name": "Preis Niedertarif" },
+            "tariff_peak_price": { "name": "Preis Hochtarif" },
             "overkiz_absence_cooling": { "name": "Abwesenheits-Sollwert (Kühlen)" },
             "overkiz_absence_heating": { "name": "Abwesenheits-Sollwert (Heizen)" },
             "overkiz_comfort_cooling": { "name": "Komfort-Sollwert (Kühlen)" },
@@ -306,6 +309,13 @@
                     "auto": "Auto",
                     "dry": "Entfeuchten",
                     "fan": "Lüften"
+                }
+            },
+            "tariff_plan": {
+                "name": "Stromtarif",
+                "state": {
+                    "base": "Einheitstarif",
+                    "peak_offpeak": "Hoch- und Niedertarif"
                 }
             },
             "overkiz_active_cooling_program": { "name": "Aktives Kühlprogramm" },

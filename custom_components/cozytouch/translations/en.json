@@ -254,6 +254,9 @@
             "target_temperature_dhw":        { "name": "Target Temperature DHW" },
             "target_temperature_eco_z1":     { "name": "Target Temperature Eco Z1" },
             "target_temperature_eco_z2":     { "name": "Target Temperature Eco Z2" },
+            "tariff_base_price": { "name": "Base price" },
+            "tariff_offpeak_price": { "name": "Off-peak price" },
+            "tariff_peak_price": { "name": "Peak price" },
             "overkiz_absence_cooling": { "name": "Absence setpoint (cooling)" },
             "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
             "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
@@ -306,6 +309,13 @@
                     "auto": "Auto",
                     "dry": "Dehumidify",
                     "fan": "Fan"
+                }
+            },
+            "tariff_plan": {
+                "name": "Electricity plan",
+                "state": {
+                    "base": "Base",
+                    "peak_offpeak": "Peak and off-peak"
                 }
             },
             "overkiz_active_cooling_program": { "name": "Active cooling program" },

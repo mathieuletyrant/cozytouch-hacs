@@ -39,6 +39,7 @@ login, and each device goes through the protocol the app uses for it.
 
 - 📊 **Sensors** per device: temperatures, energy, Wi-Fi signal, decoded error codes
 - ⚡ **Today's consumption**: energy (peak and off-peak), cost and water, where the installation reports it
+- 💶 **Energy price**: the plan (base, or peak and off-peak) and the price per kWh the Cozytouch app uses for that cost
 - 🔔 **Device triggers** for program changes and overrides
 - 🛠️ **Repairs** for device faults, in Atlantic's own words
 

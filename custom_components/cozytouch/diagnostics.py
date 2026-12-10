@@ -208,6 +208,8 @@ async def async_get_config_entry_diagnostics(
                 "answer": runtime.account.consumptions,
             },
             "tariffs": tariffs,
+            # What was sent to change them, and Atlantic's answers.
+            "tariffWrites": list(runtime.account.tariff_writes),
             "overkiz": series_urls(runtime.account, addresses),
             "overkizSetup": overkiz,
             # What was sent there and how it ended. See docs/decisions.md.

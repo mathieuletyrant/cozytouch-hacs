@@ -254,6 +254,9 @@
             "target_temperature_dhw":        { "name": "Temperatura target ACS" },
             "target_temperature_eco_z1":     { "name": "Temperatura target Eco Z1" },
             "target_temperature_eco_z2":     { "name": "Temperatura target Eco Z2" },
+            "tariff_base_price": { "name": "Prezzo base" },
+            "tariff_offpeak_price": { "name": "Prezzo ore fuori punta" },
+            "tariff_peak_price": { "name": "Prezzo ore di punta" },
             "overkiz_absence_cooling": { "name": "Setpoint assenza (raffrescamento)" },
             "overkiz_absence_heating": { "name": "Setpoint assenza (riscaldamento)" },
             "overkiz_comfort_cooling": { "name": "Setpoint comfort (raffrescamento)" },
@@ -306,6 +309,13 @@
                     "auto": "Auto",
                     "dry": "Deumidificazione",
                     "fan": "Ventilazione"
+                }
+            },
+            "tariff_plan": {
+                "name": "Tariffa elettrica",
+                "state": {
+                    "base": "Base",
+                    "peak_offpeak": "Ore di punta e fuori punta"
                 }
             },
             "overkiz_active_cooling_program": { "name": "Programma di raffrescamento attivo" },

@@ -101,8 +101,10 @@ def tariffs_from_dump(dump: dict) -> dict[str, tuple[int, object]]:
     """The status and answer the dump says each tariff route gave."""
     carried = dump["data"].get("tariffs") or {}
     return {
-        route: ((carried.get(route) or {}).get("status") or 200,
-                (carried.get(route) or {}).get("answer") or [])
+        route: (
+            (carried.get(route) or {}).get("status") or 200,
+            (carried.get(route) or {}).get("answer") or [],
+        )
         for route in ("setup", "defaults")
     }
 
@@ -526,6 +528,37 @@ class FakeAtlantic:
         self.log.append(f"tariffs setup {request.query.get('setupId')} ({status})")
         return web.json_response(answer, status=status)
 
+    async def create_tariffs(self, request: web.Request) -> web.Response:
+        """Keep what is posted, not in force until enabled, as Atlantic does."""
+        status, held = self.tariff_answers["setup"]
+        ids = []
+        for posted in await request.json():
+            ids.append(max([t["id"] for t in held] + [1000]) + 1)
+            held.append(
+                {
+                    "id": ids[-1],
+                    "mode": posted["mode"],
+                    "consumptionType": posted["consumptionType"],
+                    "active": False,
+                    "energyTariffLines": [
+                        line | {"name": ""} for line in posted["energyTariffLines"]
+                    ],
+                }
+            )
+        self.tariff_answers["setup"] = (status, held)
+        self.log.append(f"tariffs create {ids}")
+        return web.json_response(ids)
+
+    async def enable_tariffs(self, request: web.Request) -> web.Response:
+        ids = [int(each) for each in request.query["tariffids"].split(";")]
+        _, held = self.tariff_answers["setup"]
+        kinds = {t["consumptionType"] for t in held if t["id"] in ids}
+        for each in held:
+            if each["consumptionType"] in kinds:
+                each["active"] = each["id"] in ids
+        self.log.append(f"tariffs enable {request.match_info['id']} {ids}")
+        return web.Response(status=204)
+
     async def default_tariffs(self, request: web.Request) -> web.Response:
         status, answer = self.tariff_answers["defaults"]
         self.log.append(f"tariffs default ({status})")
@@ -670,6 +703,8 @@ def application(
             web.get("/magellan/setups/{id}/consumptions", fake.consumption),
             web.get("/magellan/tariffs/default", fake.default_tariffs),
             web.get("/magellan/tariffs/", fake.tariffs),
+            web.post("/magellan/tariffs", fake.create_tariffs),
+            web.put("/magellan/tariffs/{id}/enable", fake.enable_tariffs),
             web.get(
                 "/magellan/productmodels/models/{id}/detailederrors", fake.fault_table
             ),

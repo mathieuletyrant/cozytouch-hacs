@@ -89,6 +89,7 @@ def test_the_dump_keeps_the_stand_in_and_redacts_the_series():
         consumption_declared=lambda: None,
         fetch_capability_catalogue=lambda: asyncio.sleep(0, {}),
         fetch_tariffs=lambda: asyncio.sleep(0, {"setup": None, "defaults": None}),
+        tariff_writes=[],
         devices=[{"deviceId": 503755}],
     )
     account.may_be_on_overkiz = lambda: CozytouchAccount.may_be_on_overkiz(account)
