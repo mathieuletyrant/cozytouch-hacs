@@ -35,12 +35,15 @@
                     "create_unknown": "Entitäten für unbekannte Fähigkeiten anlegen",
                     "dump_json": "JSON-Datei mit den empfangenen Daten erzeugen"
                 }
+            },
+            "empty": {
+                "title": "Kein Gerät in diesem Konto",
+                "description": "Dieses Konto meldet kein Gerät über das Protokoll, das diese Integration spricht. Atlantic verwendet zwei, und Ihre Geräte laufen vielleicht über das andere, Overkiz. Absenden fügt das Konto trotzdem hinzu: Was der Overkiz-Server von Atlantic dafür meldet, erscheint als schreibgeschützte Entitäten, und seine Diagnosedatei enthält dasselbe, und das braucht ein Bericht."
             }
         },
         "abort": {
             "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-            "reauth_successful": "Die erneute Authentifizierung war erfolgreich",
-            "no_devices": "Dieses Cozytouch-Konto meldet kein Gerät"
+            "reauth_successful": "Die erneute Authentifizierung war erfolgreich"
         },
         "error": {
             "cannot_connect": "Verbindung zu den Atlantic-Cozytouch-Servern nicht möglich",
@@ -83,6 +86,12 @@
                 }
             }
         }
+    },
+    "device": {
+        "overkiz_boiler": { "name": "Heizkessel" },
+        "overkiz_heat_pump": { "name": "Wärmepumpe" },
+        "overkiz_hot_water": { "name": "Warmwasser" },
+        "overkiz_hybrid": { "name": "Hybrid-Wärmepumpe" }
     },
     "entity": {
         "binary_sensor": {
@@ -225,11 +234,28 @@
                         }
                     }
                 }
+            },
+            "overkiz_zone":
+            {
+                "state_attributes":
+                {
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "manual": "Manuell",
+                            "prog": "Prog",
+                            "override": "Übersteuerung"
+                        }
+                    }
+                }
             }
         },
         "datetime": {
             "away_mode_start":  { "name": "Beginn Abwesenheitsmodus" },
-            "away_mode_stop":   { "name": "Ende Abwesenheitsmodus" }
+            "away_mode_stop":   { "name": "Ende Abwesenheitsmodus" },
+            "overkiz_absence_end": { "name": "Ende der Abwesenheit" },
+            "overkiz_absence_start": { "name": "Beginn der Abwesenheit" }
         },
         "fan": {
             "air_circulation":  { "name": "Luftumwälzung" }
@@ -243,7 +269,19 @@
             "target_temperature_comfort_z2": { "name": "Komfort-Sollwert Z2" },
             "target_temperature_dhw":        { "name": "Solltemperatur Warmwasser" },
             "target_temperature_eco_z1":     { "name": "Solltemperatur Eco Z1" },
-            "target_temperature_eco_z2":     { "name": "Solltemperatur Eco Z2" }
+            "target_temperature_eco_z2":     { "name": "Solltemperatur Eco Z2" },
+            "overkiz_absence_cooling": { "name": "Abwesenheits-Sollwert (Kühlen)" },
+            "overkiz_absence_heating": { "name": "Abwesenheits-Sollwert (Heizen)" },
+            "overkiz_comfort_cooling": { "name": "Komfort-Sollwert (Kühlen)" },
+            "overkiz_comfort_heating": { "name": "Komfort-Sollwert (Heizen)" },
+            "overkiz_cooling_target": { "name": "Sollwert (Kühlen)" },
+            "overkiz_derogated_temperature": { "name": "Sollwert der Übersteuerung" },
+            "overkiz_derogation_hours": { "name": "Dauer der Übersteuerung" },
+            "overkiz_dhw_comfort": { "name": "Warmwasser-Komfortsollwert" },
+            "overkiz_dhw_eco": { "name": "Warmwasser-Eco-Sollwert" },
+            "overkiz_eco_cooling": { "name": "Eco-Sollwert (Kühlen)" },
+            "overkiz_eco_heating": { "name": "Eco-Sollwert (Heizen)" },
+            "overkiz_heating_target": { "name": "Sollwert (Heizen)" }
         },
         "select": {
             "air_circulation_speed":
@@ -284,6 +322,31 @@
                     "auto": "Auto",
                     "dry": "Entfeuchten",
                     "fan": "Lüften"
+                }
+            },
+            "overkiz_active_cooling_program": { "name": "Aktives Kühlprogramm" },
+            "overkiz_active_heating_program": { "name": "Aktives Heizprogramm" },
+            "overkiz_dhw_mode": {
+                "name": "Warmwassermodus",
+                "state": {
+                    "comfort": "Komfort",
+                    "eco": "Eco",
+                    "external_scheduling": "Externe Programmierung",
+                    "internal_scheduling": "Programmierung",
+                    "manu": "Manuell",
+                    "peak_and_off_peak_scheduling": "Programmierung Hoch- und Niedertarif",
+                    "peak_and_off_peak_times": "Hoch- und Niedertarifzeiten",
+                    "stop": "Aus"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Betriebsart",
+                "state": {
+                    "auto": "Auto",
+                    "cooling": "Kühlen",
+                    "drying": "Trocknen",
+                    "heating": "Heizen",
+                    "stop": "Aus"
                 }
             }
         },
@@ -447,6 +510,114 @@
             "outside_compensation_slope_z1":  { "name": "Heizkurvensteigung Z1" },
             "outside_compensation_slope_z2":  { "name": "Heizkurvensteigung Z2" },
             "outside_temperature_available":  { "name": "Außentemperatur verfügbar" },
+            "overkiz_absence_cooling": { "name": "Abwesenheits-Sollwert (Kühlen)" },
+            "overkiz_absence_end": { "name": "Ende der Abwesenheit" },
+            "overkiz_absence_heating": { "name": "Abwesenheits-Sollwert (Heizen)" },
+            "overkiz_absence_start": { "name": "Beginn der Abwesenheit" },
+            "overkiz_comfort_cooling": { "name": "Komfort-Sollwert (Kühlen)" },
+            "overkiz_comfort_heating": { "name": "Komfort-Sollwert (Heizen)" },
+            "overkiz_cooling_mode": {
+                "name": "Kühlmodus",
+                "state": {
+                    "absence": "Abwesenheit",
+                    "auto": "Auto",
+                    "comfort": "Komfort",
+                    "eco": "Eco",
+                    "external_scheduling": "Externes Zeitprogramm",
+                    "internal_scheduling": "Zeitprogramm",
+                    "manu": "Manuell",
+                    "stop": "Aus"
+                }
+            },
+            "overkiz_cooling_profile": {
+                "name": "Kühlprofil",
+                "state": {
+                    "absence": "Abwesenheit",
+                    "comfort": "Komfort",
+                    "derogation": "Übersteuerung",
+                    "eco": "Eco",
+                    "external_setpoint": "Externer Sollwert",
+                    "frostprotection": "Frostschutz",
+                    "manu": "Manuell",
+                    "stop": "Aus"
+                }
+            },
+            "overkiz_derogated_temperature": { "name": "Sollwert der Übersteuerung" },
+            "overkiz_derogation_remaining": { "name": "Restzeit der Übersteuerung" },
+            "overkiz_dhw_comfort": { "name": "Warmwasser-Komfortsollwert" },
+            "overkiz_dhw_eco": { "name": "Warmwasser-Eco-Sollwert" },
+            "overkiz_dhw_mode": {
+                "name": "Warmwassermodus",
+                "state": {
+                    "comfort": "Komfort",
+                    "eco": "Eco",
+                    "external_scheduling": "Externe Programmierung",
+                    "internal_scheduling": "Programmierung",
+                    "manu": "Manuell",
+                    "peak_and_off_peak_scheduling": "Programmierung Hoch- und Niedertarif",
+                    "peak_and_off_peak_times": "Hoch- und Niedertarifzeiten",
+                    "stop": "Aus"
+                }
+            },
+            "overkiz_dhw_profile": {
+                "name": "Warmwasserprofil",
+                "state": {
+                    "absence": "Abwesenheit",
+                    "comfort": "Komfort",
+                    "derogation": "Übersteuerung",
+                    "eco": "Eco",
+                    "external_setpoint": "Externer Sollwert",
+                    "frostprotection": "Frostschutz",
+                    "manu": "Manuell",
+                    "other": "Andere",
+                    "stop": "Aus"
+                }
+            },
+            "overkiz_dhw_target": { "name": "Warmwasser-Sollwert" },
+            "overkiz_eco_cooling": { "name": "Eco-Sollwert (Kühlen)" },
+            "overkiz_eco_heating": { "name": "Eco-Sollwert (Heizen)" },
+            "overkiz_energy_cooling": { "name": "Energie Kühlen" },
+            "overkiz_energy_dhw": { "name": "Energie Warmwasser" },
+            "overkiz_energy_heating": { "name": "Energie Heizen" },
+            "overkiz_energy_total": { "name": "Energie gesamt" },
+            "overkiz_error_code": { "name": "Fehlercode" },
+            "overkiz_heating_mode": {
+                "name": "Heizmodus",
+                "state": {
+                    "absence": "Abwesenheit",
+                    "auto": "Auto",
+                    "comfort": "Komfort",
+                    "eco": "Eco",
+                    "external_scheduling": "Externes Zeitprogramm",
+                    "internal_scheduling": "Zeitprogramm",
+                    "manu": "Manuell",
+                    "stop": "Aus"
+                }
+            },
+            "overkiz_heating_profile": {
+                "name": "Heizprofil",
+                "state": {
+                    "absence": "Abwesenheit",
+                    "comfort": "Komfort",
+                    "derogation": "Übersteuerung",
+                    "eco": "Eco",
+                    "external_setpoint": "Externer Sollwert",
+                    "frostprotection": "Frostschutz",
+                    "manu": "Manuell",
+                    "stop": "Aus"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Betriebsart",
+                "state": {
+                    "cooling": "Kühlen",
+                    "drying": "Trocknen",
+                    "heating": "Heizen",
+                    "stop": "Aus"
+                }
+            },
+            "overkiz_outside_temperature": { "name": "Außentemperatur" },
+            "overkiz_target_temperature": { "name": "Sollwert" },
             "override_remain_time_z2":        { "name": "Restzeit der Übersteuerung Z2" },
             "override_setpoint_activation_z2": { "name": "Übersteuerung aktiv Z2" },
             "peak_electricity_price":         { "name": "Strompreis Hochtarif" },
@@ -728,6 +899,10 @@
             "domestic_hot_water_boost": { "name": "Warmwasser-Boost" },
             "eco_mode":           { "name": "Eco-Modus" },
             "identify_request":   { "name": "Identifikationsanforderung" },
+            "overkiz_absence": { "name": "Abwesenheit" },
+            "overkiz_boost": { "name": "Warmwasser-Boost" },
+            "overkiz_derogation": { "name": "Übersteuerung" },
+            "overkiz_dhw": { "name": "Warmwasser" },
             "powerful_mode":      { "name": "Powerful-Modus" },
             "presence_mode":      { "name": "Anwesenheitsmodus" },
             "prog_mode":          { "name": "Programmmodus" },
@@ -845,7 +1020,8 @@
             "fields": {
                 "program":  { "name": "Programm", "description": "Heizen oder Kühlen." },
                 "days":     { "name": "Tage", "description": "Die Tage, die dieses Programm erhalten. Jeden Tag, Wochentage und Wochenende stehen für die Tage, die sie benennen." },
-                "slots":    { "name": "Abschnitte", "description": "Liste von Uhrzeit/Temperatur-Paaren. Bis zum ersten Abschnitt gilt der letzte des Vortags. Höchstens zehn." }
+                "slots":    { "name": "Abschnitte", "description": "Liste von Uhrzeit/Temperatur-Paaren. Bis zum ersten Abschnitt gilt der letzte des Vortags. Höchstens zehn." },
+                "periods":  { "name": "Zeiträume", "description": "Komfortzeiträume für eine Zone, die ihr Programm so hält, jeweils mit Beginn und Ende. Höchstens drei pro Tag ; eine leere Liste ist ein Tag ohne Zeitraum." }
             }
         }
     }

@@ -15,11 +15,11 @@ from _harness import TRANSLATIONS
 import pytest
 from test_snapshot import MODEL_ID_RANGE
 
-from custom_components.cozytouch_cloud.capability_table import (
+from custom_components.cozytouch_cloud.magellan.capability_table import (
     CAPABILITIES,
     CapabilityType,
 )
-from custom_components.cozytouch_cloud.model_catalogue import MODEL_CATALOGUE
+from custom_components.cozytouch_cloud.magellan.model_catalogue import MODEL_CATALOGUE
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / "custom_components" / "cozytouch_cloud"
@@ -127,8 +127,8 @@ def _int_literals(node):
 
 @pytest.mark.parametrize(
     "path",
-    sorted(p for p in PACKAGE.glob("*.py") if not p.name.startswith("model")),
-    ids=lambda p: p.name,
+    sorted(p for p in PACKAGE.rglob("*.py") if not p.name.startswith("model")),
+    ids=lambda p: str(p.relative_to(PACKAGE)),
 )
 def test_no_behaviour_is_keyed_on_a_model_id_outside_model_py(path):
     """A device is typed from its productId, its parent's productId or its
@@ -143,6 +143,38 @@ def test_no_behaviour_is_keyed_on_a_model_id_outside_model_py(path):
         and any(map(_int_literals, [node.left, *node.comparators]))
     ]
     assert not keyed
+
+
+def _imports(path):
+    """The modules a file imports from this package, as dotted names from
+    its root : `overkiz.dump`, `model`.
+    """
+    here = path.relative_to(PACKAGE).parent.parts
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.ImportFrom) and node.level:
+            base = here[: len(here) - (node.level - 1)]
+            module = node.module.split(".") if node.module else []
+            for alias in node.names if not module else [None]:
+                yield ".".join([*base, *module, *([alias.name] if alias else [])])
+
+
+HALVES = ("magellan", "overkiz")
+
+
+@pytest.mark.parametrize(
+    "path", sorted(PACKAGE.rglob("*.py")), ids=lambda p: str(p.relative_to(PACKAGE))
+)
+def test_the_two_protocols_keep_to_their_own_folders(path):
+    """A module under `magellan/` or `overkiz/` imports its own folder and
+    nothing else of the package ; only the root, which Home Assistant loads,
+    names both. So a change to one protocol cannot break the other.
+    """
+    home = path.relative_to(PACKAGE).parts[0]
+    if home not in HALVES:
+        return
+    assert not [
+        module for module in _imports(path) if module.split(".")[0] != home
+    ]
 
 
 @pytest.mark.parametrize(

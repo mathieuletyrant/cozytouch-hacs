@@ -20,8 +20,8 @@ Everything else answers as before : a room that reports no 103026 or no
 
 import pytest
 
-from custom_components.cozytouch_cloud.capability import get_capability_infos
-from custom_components.cozytouch_cloud.model import get_device_model_infos
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.model import get_device_model_infos
 
 # A split's room behind a CozyBox : room 557 of #224 (a Murao), cut to the
 # ids this reads.

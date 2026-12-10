@@ -1,6 +1,7 @@
 """The Atlantic Cozytouch integration."""
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from aiohttp import web
@@ -13,23 +14,27 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 import homeassistant.helpers.config_validation as cv
 
-from .account import CozytouchAccount
-from .const import (
+from .magellan.account import CozytouchAccount
+from .magellan.const import (
     DOMAIN,
     LEGACY_DOMAIN,
     PROGRAM_BLOCKS,
     UNIQUE_ID_PREFIX,
     program_block,
 )
-from .hub import (
+from .magellan.hub import (
     AccountCoordinator,
     CozytouchConfigEntry,
     CozytouchRuntimeData,
     Hub,
     device_fields,
 )
+from .magellan.model import driven_over_overkiz
 from .migration import async_legacy_runs, async_take_over
+from .overkiz.coordinator import OverkizCoordinator
 from .services import async_register_services
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -225,6 +230,47 @@ async def _async_entry_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
 
 
+async def _async_overkiz(
+    hass: HomeAssistant, entry: CozytouchConfigEntry, account: CozytouchAccount
+) -> OverkizCoordinator | None:
+    """The account's Overkiz side, None where that server has nothing for it.
+
+    Asked once per setup, and dropped on a first read that fails rather than
+    failing the entry. See docs/decisions.md.
+    """
+    if not account.may_be_on_overkiz():
+        return None
+
+    overkiz = OverkizCoordinator(hass, entry, DOMAIN, account.fetch_overkiz_jwt)
+    await overkiz.async_refresh()
+    if not overkiz.last_update_success:
+        await overkiz.async_close()
+        return None
+
+    entry.async_on_unload(overkiz.async_close)
+    return overkiz
+
+
+def _retire_overkiz_devices(
+    hass: HomeAssistant, entry: CozytouchConfigEntry, account: CozytouchAccount
+) -> None:
+    """Remove the devices added here that the Overkiz side now shows.
+
+    One device, one protocol, decided by its `productId` as the app does.
+    See docs/decisions.md.
+    """
+    products = {
+        device.get("deviceId"): device.get("productId") for device in account.devices
+    }
+    for subentry_id, subentry in list(entry.subentries.items()):
+        if driven_over_overkiz(products.get(subentry.data["deviceId"])):
+            _LOGGER.info(
+                "%s is driven over Overkiz and is now shown from there",
+                subentry.title,
+            )
+            hass.config_entries.async_remove_subentry(entry, subentry_id)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) -> bool:
     """Set up Atlantic Cozytouch from a config entry."""
     await async_take_over(hass, entry)
@@ -241,6 +287,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     if not await account.connect_or_auth_failed():
         raise ConfigEntryNotReady("Cannot connect to Atlantic Cozytouch API")
 
+    overkiz = await _async_overkiz(hass, entry, account)
+    if overkiz is not None and overkiz.shows_devices():
+        _retire_overkiz_devices(hass, entry, account)
+
+    # After the retirement above : removing a subentry fires this listener,
+    # and a reload in the middle of a setup is not wanted.
+    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
+
     create_unknown = _setting(entry, "create_unknown")
     hubs: dict[str, Hub] = {}
     for subentry_id, subentry in entry.subentries.items():
@@ -255,7 +309,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
         hubs[subentry_id] = hub
 
     coordinator = AccountCoordinator(hass, account, entry, hubs)
-    entry.runtime_data = CozytouchRuntimeData(account, hubs, coordinator)
+    entry.runtime_data = CozytouchRuntimeData(account, hubs, coordinator, overkiz)
 
     # async_refresh, not async_config_entry_first_refresh : connect() has
     # already read the capabilities, so a failing poll must not fail a setup

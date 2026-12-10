@@ -1,4 +1,4 @@
-"""Repair issues the integration raises about itself.
+"""Repair issues the devices of an account raise : faults, unnamed capabilities.
 
 A model the table does not know is asked about at the one moment it is obvious
 the mapping is missing, with the report already written. See docs/decisions.md.

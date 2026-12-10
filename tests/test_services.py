@@ -21,7 +21,8 @@ import pytest
 import voluptuous as vol
 
 from custom_components.cozytouch_cloud import services
-from custom_components.cozytouch_cloud.const import PROGRAM_DAYS
+from custom_components.cozytouch_cloud.magellan import program
+from custom_components.cozytouch_cloud.magellan.const import PROGRAM_DAYS
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
@@ -126,7 +127,7 @@ def call_with(**data):
 
 def test_a_program_is_stored_as_minutes_since_midnight():
     """The device indexes the day in minutes, not in hours and minutes."""
-    value = services.build_matrix(
+    value = program.build_matrix(
         [
             {"time": time(0, 0), "temperature": 17},
             {"time": time(6, 30), "temperature": 21},
@@ -138,14 +139,14 @@ def test_a_program_is_stored_as_minutes_since_midnight():
 
 def test_the_matrix_is_padded_to_the_ten_slots_the_device_stores():
     """A short matrix leaves the tail of the day at whatever was there."""
-    value = services.build_matrix([{"time": time(0, 0), "temperature": 19}])
+    value = program.build_matrix([{"time": time(0, 0), "temperature": 19}])
 
     assert len(json.loads(value)) == 10
 
 
 def test_the_slots_are_sorted_before_they_are_written():
     """The list is positional : out of order it programs the wrong hours."""
-    value = services.build_matrix(
+    value = program.build_matrix(
         [
             {"time": time(22, 0), "temperature": 17},
             {"time": time(0, 0), "temperature": 19},
@@ -159,7 +160,7 @@ def test_the_slots_are_sorted_before_they_are_written():
 def test_two_slots_at_the_same_time_are_refused():
     """One of them would win silently, and not always the same one."""
     with pytest.raises(ServiceValidationError):
-        services.build_matrix(
+        program.build_matrix(
             [
                 {"time": time(0, 0), "temperature": 19},
                 {"time": time(7, 0), "temperature": 21},
@@ -172,7 +173,7 @@ def test_a_day_that_does_not_start_at_midnight_is_written():
     """The Cozytouch app writes days starting at 00:15 or 05:00 (#210) ; the
     previous day's last slot holds until the first one.
     """
-    value = services.build_matrix([{"time": time(7, 0), "temperature": 21}])
+    value = program.build_matrix([{"time": time(7, 0), "temperature": 21}])
 
     assert value.startswith("[[420,21],[0,0],")
 
@@ -184,7 +185,7 @@ def test_a_period_before_a_late_first_slot_puts_back_what_was_carried():
         {"time": "21:00", "temperature": 17},
     ]
 
-    assert clock(services.apply_period(late, "01:00", "03:00", 22, 17)) == [
+    assert clock(program.apply_period(late, "01:00", "03:00", 22, 17)) == [
         ("01:00", 22),
         ("03:00", 17),
         ("05:00", 20.5),
@@ -194,7 +195,7 @@ def test_a_period_before_a_late_first_slot_puts_back_what_was_carried():
 
 def test_a_whole_degree_is_written_as_an_integer():
     """21.0 in the payload is not what the app sends, 21 is."""
-    value = services.build_matrix([{"time": time(0, 0), "temperature": 21.0}])
+    value = program.build_matrix([{"time": time(0, 0), "temperature": 21.0}])
 
     assert value.startswith("[[0,21],")
 
@@ -202,7 +203,7 @@ def test_a_whole_degree_is_written_as_an_integer():
 def test_a_program_with_no_slots_is_refused_rather_than_raising():
     """The first-slot check indexes blind; the service is not the only caller."""
     with pytest.raises(ServiceValidationError):
-        services.build_matrix([])
+        program.build_matrix([])
 
 
 # --- what the form sends -----------------------------------------------
@@ -223,7 +224,7 @@ def test_the_time_the_selector_returns_is_accepted(written):
         }
     )
 
-    assert json.loads(services.build_matrix(data["slots"]))[1] == [420, 21]
+    assert json.loads(program.build_matrix(data["slots"]))[1] == [420, 21]
 
 
 def test_a_single_slot_sent_as_a_mapping_is_still_a_list():
@@ -289,7 +290,7 @@ def test_a_day_list_that_names_nothing_real_is_refused(days):
 
 def test_a_device_that_advertises_fewer_slots_is_believed():
     """Capability 306 is the only thing that knows the real ceiling."""
-    assert services.slot_limit(FakeHub({306: "5"})) == 5
+    assert program.slot_limit(FakeHub({306: "5"})) == 5
 
 
 @pytest.mark.parametrize("value", [None, "", "0", "1", "many", "[5]", "99"])
@@ -297,7 +298,7 @@ def test_an_unreadable_slot_count_leaves_the_ten_that_work(value):
     """306 is self-describing and unverified : it may only tighten the check,
     never widen it and never break a write that works today.
     """
-    assert services.slot_limit(FakeHub({306: value})) == services.MAX_SLOTS
+    assert program.slot_limit(FakeHub({306: value})) == program.MAX_SLOTS
 
 
 # --- reading back --------------------------------------------------------
@@ -305,7 +306,7 @@ def test_an_unreadable_slot_count_leaves_the_ten_that_work(value):
 
 def test_the_padding_is_not_read_back_as_a_midnight_slot():
     """Eight [0,0] pairs are an empty tail, not eight programmed midnights."""
-    slots = services.parse_slots("[[0,17],[390,21]" + PADDING + "]")
+    slots = program.parse_slots("[[0,17],[390,21]" + PADDING + "]")
 
     assert slots == [
         {"time": "00:00", "temperature": 17},
@@ -317,7 +318,7 @@ def test_a_real_midnight_slot_survives_being_read_back():
     """It is the pair the padding rule has to be told apart from : a slot at
     midnight carries a setpoint, padding carries a zero.
     """
-    assert services.parse_slots("[[0,17]" + PADDING + ",[0,0]]")[0] == {
+    assert program.parse_slots("[[0,17]" + PADDING + ",[0,0]]")[0] == {
         "time": "00:00",
         "temperature": 17,
     }
@@ -326,14 +327,14 @@ def test_a_real_midnight_slot_survives_being_read_back():
 @pytest.mark.parametrize("value", [None, "", "0", "not json", "{}"])
 def test_a_device_that_stores_nothing_reads_as_no_slots(value):
     """A missing program is an empty day, not a failed service call."""
-    assert services.parse_slots(value) == []
+    assert program.parse_slots(value) == []
 
 
 def test_a_week_that_is_read_back_can_be_written_again_unchanged():
     """The whole promise of get_schedule : its answer is set_schedule's input."""
     stored = "[[0,17],[390,21],[1320,17]" + ",[0,0]" * 7 + "]"
 
-    slots = services.parse_slots(stored)
+    slots = program.parse_slots(stored)
     data = services.SET_SCHEDULE_SCHEMA(
         {
             "entity_id": ["climate.salon"],
@@ -343,7 +344,7 @@ def test_a_week_that_is_read_back_can_be_written_again_unchanged():
         }
     )
 
-    assert services.build_matrix(data["slots"]) == stored
+    assert program.build_matrix(data["slots"]) == stored
 
 
 # --- resolving the hub ---------------------------------------------------
@@ -581,7 +582,7 @@ def clock(slots):
 
 
 def test_a_period_puts_back_what_ran_after_it():
-    assert clock(services.apply_period(DAY, "09:00", "17:00", 21)) == [
+    assert clock(program.apply_period(DAY, "09:00", "17:00", 21)) == [
         ("00:00", 26),
         ("07:00", 24),
         ("09:00", 21),
@@ -593,7 +594,7 @@ def test_a_period_puts_back_what_ran_after_it():
 
 def test_a_period_replaces_the_slots_it_covers():
     """Otherwise a slot inside the period would take charge in the middle."""
-    assert clock(services.apply_period(DAY, "06:00", "23:00", 20)) == [
+    assert clock(program.apply_period(DAY, "06:00", "23:00", 20)) == [
         ("00:00", 26),
         ("06:00", 20),
         ("23:00", 26),
@@ -601,7 +602,7 @@ def test_a_period_replaces_the_slots_it_covers():
 
 
 def test_a_period_ending_at_midnight_ends_the_day():
-    assert clock(services.apply_period(DAY, "22:00", "00:00", 18)) == [
+    assert clock(program.apply_period(DAY, "22:00", "00:00", 18)) == [
         ("00:00", 26),
         ("07:00", 24),
         ("22:00", 18),
@@ -610,7 +611,7 @@ def test_a_period_ending_at_midnight_ends_the_day():
 
 def test_a_period_starting_at_midnight_keeps_the_day_startable():
     """00:00 is the one slot build_matrix insists on, so it is replaced."""
-    assert clock(services.apply_period(DAY, "00:00", "07:00", 20)) == [
+    assert clock(program.apply_period(DAY, "00:00", "07:00", 20)) == [
         ("00:00", 20),
         ("07:00", 24),
         ("22:00", 26),
@@ -619,7 +620,7 @@ def test_a_period_starting_at_midnight_keeps_the_day_startable():
 
 def test_a_period_ending_where_the_day_already_turns_writes_one_slot():
     """A second slot at 07:00 is what build_matrix refuses outright."""
-    assert clock(services.apply_period(DAY, "05:00", "07:00", 21)) == [
+    assert clock(program.apply_period(DAY, "05:00", "07:00", 21)) == [
         ("00:00", 26),
         ("05:00", 21),
         ("07:00", 24),
@@ -629,7 +630,7 @@ def test_a_period_ending_where_the_day_already_turns_writes_one_slot():
 
 def test_a_period_asking_for_what_already_runs_costs_no_slot():
     """A day holds ten, so a slot that changes nothing is one too few."""
-    assert clock(services.apply_period(DAY, "09:00", "17:00", 24)) == [
+    assert clock(program.apply_period(DAY, "09:00", "17:00", 24)) == [
         ("00:00", 26),
         ("07:00", 24),
         ("22:00", 26),
@@ -638,8 +639,8 @@ def test_a_period_asking_for_what_already_runs_costs_no_slot():
 
 def test_what_a_period_produces_can_be_written():
     """The point of the helper : build_matrix has to accept its output."""
-    slots = services.apply_period(DAY, "09:00", "17:00", 21)
-    assert json.loads(services.build_matrix(slots))[:3] == [
+    slots = program.apply_period(DAY, "09:00", "17:00", 21)
+    assert json.loads(program.build_matrix(slots))[:3] == [
         [0, 26],
         [420, 24],
         [540, 21],
@@ -648,7 +649,7 @@ def test_what_a_period_produces_can_be_written():
 
 def test_a_period_that_ends_before_it_starts_is_refused():
     with pytest.raises(ServiceValidationError):
-        services.apply_period(DAY, "17:00", "09:00", 21)
+        program.apply_period(DAY, "17:00", "09:00", 21)
 
 
 def test_the_extended_runs_store_triplets():
@@ -657,7 +658,7 @@ def test_the_extended_runs_store_triplets():
     A pair there is refused with "execution ended in state 4"
     (docs/decisions.md).
     """
-    value = services.build_matrix(
+    value = program.build_matrix(
         [
             {"time": time(7, 0), "temperature": 21},
             {"time": time(9, 0), "temperature": 17},
@@ -669,10 +670,10 @@ def test_the_extended_runs_store_triplets():
 
 
 def test_only_the_100320_and_100327_runs_are_extended():
-    assert services.stores_extended(100320)
-    assert services.stores_extended(100327)
-    assert not services.stores_extended(196)
-    assert not services.stores_extended(203)
+    assert program.stores_extended(100320)
+    assert program.stores_extended(100327)
+    assert not program.stores_extended(196)
+    assert not program.stores_extended(203)
 
 
 def test_a_triplet_program_reads_back_as_the_slots_that_were_written():
@@ -680,9 +681,9 @@ def test_a_triplet_program_reads_back_as_the_slots_that_were_written():
         {"time": time(7, 0), "temperature": 21},
         {"time": time(9, 0), "temperature": 17},
     ]
-    stored = services.build_matrix(slots, extended=True)
+    stored = program.build_matrix(slots, extended=True)
 
-    assert services.parse_slots(stored, 100320) == [
+    assert program.parse_slots(stored, 100320) == [
         {"time": "07:00", "temperature": 21},
         {"time": "09:00", "temperature": 17},
     ]

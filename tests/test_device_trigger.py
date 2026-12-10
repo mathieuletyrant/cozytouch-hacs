@@ -20,7 +20,8 @@ from types import SimpleNamespace
 from _harness import TRANSLATIONS
 import pytest
 
-from custom_components.cozytouch_cloud import const, device_trigger
+from custom_components.cozytouch_cloud import device_trigger
+from custom_components.cozytouch_cloud.magellan import const
 from homeassistant.components.device_automation.exceptions import (
     InvalidDeviceAutomationConfig,
 )
@@ -377,7 +378,7 @@ def test_the_preset_triggers_name_presets_the_climate_entity_can_report():
     """These three are strings, and nothing but this test ties them to the
     ones climate.py assigns.
     """
-    from custom_components.cozytouch_cloud.climate import (
+    from custom_components.cozytouch_cloud.magellan.climate import (
         PRESET_BASIC,
         PRESET_OVERRIDE,
         PRESET_PROG,

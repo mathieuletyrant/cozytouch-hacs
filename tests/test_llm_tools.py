@@ -25,7 +25,7 @@ from test_services import FakeHub, make_hass
 import voluptuous as vol
 
 from custom_components.cozytouch_cloud import llm, services
-from custom_components.cozytouch_cloud.hub import Hub
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.llm import LLM_API_ASSIST, ToolInput
 

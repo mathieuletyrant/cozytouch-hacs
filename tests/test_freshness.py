@@ -32,11 +32,11 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, declared, entry_over, set_up
 import pytest
 
-from custom_components.cozytouch_cloud import sensor as sensor_platform
-from custom_components.cozytouch_cloud.const import DOMAIN, UNIQUE_ID_PREFIX
-from custom_components.cozytouch_cloud.hub import Hub, as_epoch
-from custom_components.cozytouch_cloud.infos import ModelInfos
-from custom_components.cozytouch_cloud.sensor import (
+from custom_components.cozytouch_cloud.magellan import sensor as sensor_platform
+from custom_components.cozytouch_cloud.magellan.const import DOMAIN, UNIQUE_ID_PREFIX
+from custom_components.cozytouch_cloud.magellan.hub import Hub, as_epoch
+from custom_components.cozytouch_cloud.magellan.infos import ModelInfos
+from custom_components.cozytouch_cloud.magellan.sensor import (
     CozytouchLastPollSensor,
     CozytouchLastUpdateSensor,
 )

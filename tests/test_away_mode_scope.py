@@ -15,10 +15,13 @@ from types import SimpleNamespace
 
 from _harness import entry_over, set_up
 
-from custom_components.cozytouch_cloud import datetime as datetime_platform
-from custom_components.cozytouch_cloud.capability_table import CAPABILITIES
-from custom_components.cozytouch_cloud.hub import Hub
-from custom_components.cozytouch_cloud.infos import CapabilityInfos, CapabilityType
+from custom_components.cozytouch_cloud.magellan import datetime as datetime_platform
+from custom_components.cozytouch_cloud.magellan.capability_table import CAPABILITIES
+from custom_components.cozytouch_cloud.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan.infos import (
+    CapabilityInfos,
+    CapabilityType,
+)
 
 ROOM_TIMESTAMPS = 100260
 GATEWAY_TIMESTAMPS = 222

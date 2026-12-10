@@ -20,11 +20,11 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, entry_over, set_up
 import pytest
 
-from custom_components.cozytouch_cloud import calendar as calendar_platform
-from custom_components.cozytouch_cloud.calendar import CozytouchPeriodCalendar
-from custom_components.cozytouch_cloud.const import UNIQUE_ID_PREFIX
-from custom_components.cozytouch_cloud.infos import ModelInfos
-from custom_components.cozytouch_cloud.services import parse_periods
+from custom_components.cozytouch_cloud.magellan import calendar as calendar_platform
+from custom_components.cozytouch_cloud.magellan.calendar import CozytouchPeriodCalendar
+from custom_components.cozytouch_cloud.magellan.const import UNIQUE_ID_PREFIX
+from custom_components.cozytouch_cloud.magellan.infos import ModelInfos
+from custom_components.cozytouch_cloud.magellan.program import parse_periods
 from homeassistant.util import dt as dt_util
 
 MONDAY = datetime.date(2026, 8, 24)

@@ -17,39 +17,38 @@ from types import SimpleNamespace
 
 from hypothesis import assume, given, strategies as st
 
-from custom_components.cozytouch_cloud import faults
-from custom_components.cozytouch_cloud.account import CozytouchAccount
-from custom_components.cozytouch_cloud.calendar import CozytouchProgramCalendar
-from custom_components.cozytouch_cloud.capability import (
+from custom_components.cozytouch_cloud.magellan import faults
+from custom_components.cozytouch_cloud.magellan.account import CozytouchAccount
+from custom_components.cozytouch_cloud.magellan.calendar import CozytouchProgramCalendar
+from custom_components.cozytouch_cloud.magellan.capability import (
     THERMOSTAT_PROG_IDS,
     describe_capability_value,
     read_setpoint,
 )
-from custom_components.cozytouch_cloud.capability_table import CAPABILITIES
-from custom_components.cozytouch_cloud.const import PROGRAM_DAYS
-from custom_components.cozytouch_cloud.hub import (
+from custom_components.cozytouch_cloud.magellan.capability_table import CAPABILITIES
+from custom_components.cozytouch_cloud.magellan.const import PROGRAM_DAYS
+from custom_components.cozytouch_cloud.magellan.hub import (
     MAX_POLL_INTERVAL,
     MIN_POLL_INTERVAL,
     as_epoch,
     poll_interval,
 )
-from custom_components.cozytouch_cloud.model import (
+from custom_components.cozytouch_cloud.magellan.model import (
     SPEED_SETS,
     declared_speeds,
     get_model_infos,
     read_mask,
 )
-from custom_components.cozytouch_cloud.sensor import decode_error_code
-from custom_components.cozytouch_cloud.services import (
-    DAY_GROUPS,
+from custom_components.cozytouch_cloud.magellan.program import (
     MAX_SLOTS,
     apply_period,
     build_matrix,
-    expand_days,
     in_charge_at,
     parse_periods,
     parse_slots,
 )
+from custom_components.cozytouch_cloud.magellan.sensor import decode_error_code
+from custom_components.cozytouch_cloud.services import DAY_GROUPS, expand_days
 
 # What a capability value can be on the wire : a string, and sometimes one
 # Python's float() reads as infinity.

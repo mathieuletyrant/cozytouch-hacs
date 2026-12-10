@@ -14,10 +14,10 @@ as test_hvac_action.py drives it.
 
 from types import SimpleNamespace
 
-from custom_components.cozytouch_cloud.capability import get_capability_infos
-from custom_components.cozytouch_cloud.climate import CozytouchClimate
-from custom_components.cozytouch_cloud.model import get_model_infos
-from custom_components.cozytouch_cloud.switch import CozytouchSwitch
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.climate import CozytouchClimate
+from custom_components.cozytouch_cloud.magellan.model import get_model_infos
+from custom_components.cozytouch_cloud.magellan.switch import CozytouchSwitch
 
 # #252's dump, the ids the boiler's climate and switches read.
 NAEMA = {

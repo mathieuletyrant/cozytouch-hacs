@@ -17,10 +17,10 @@ runs or does not rather than getting an invented three-speed scale.
 import asyncio
 from types import SimpleNamespace
 
-from custom_components.cozytouch_cloud.capability import get_capability_infos
-from custom_components.cozytouch_cloud.fan import CozytouchFan
-from custom_components.cozytouch_cloud.infos import CapabilityType
-from custom_components.cozytouch_cloud.model import get_model_infos
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.fan import CozytouchFan
+from custom_components.cozytouch_cloud.magellan.infos import CapabilityType
+from custom_components.cozytouch_cloud.magellan.model import get_model_infos
 
 # The air circulation of a room air conditioner, which is the one device type
 # that reports it. The capability is read from the mapping rather than

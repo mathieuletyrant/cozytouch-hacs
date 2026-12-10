@@ -12,10 +12,15 @@ from datetime import UTC, datetime
 from functools import partial
 from types import SimpleNamespace
 
-from custom_components.cozytouch_cloud.climate import FAN_QUIET, CozytouchClimate
-from custom_components.cozytouch_cloud.datetime import CozytouchAwayModeDateTime
-from custom_components.cozytouch_cloud.hub import Hub
-from custom_components.cozytouch_cloud.infos import CapabilityInfos, ModelInfos
+from custom_components.cozytouch_cloud.magellan.climate import (
+    FAN_QUIET,
+    CozytouchClimate,
+)
+from custom_components.cozytouch_cloud.magellan.datetime import (
+    CozytouchAwayModeDateTime,
+)
+from custom_components.cozytouch_cloud.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan.infos import CapabilityInfos, ModelInfos
 from homeassistant.components.climate import SWING_ON
 from homeassistant.util import dt as dt_util
 

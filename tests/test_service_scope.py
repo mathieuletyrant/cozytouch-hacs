@@ -25,12 +25,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch_cloud.capability import get_capability_infos
-from custom_components.cozytouch_cloud.climate import CozytouchClimate
-from custom_components.cozytouch_cloud.const import SERVICE_OFF
-from custom_components.cozytouch_cloud.infos import CapabilityInfos
-from custom_components.cozytouch_cloud.model import get_model_infos
-from custom_components.cozytouch_cloud.select import CozytouchSystemServiceSelect
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.climate import CozytouchClimate
+from custom_components.cozytouch_cloud.magellan.const import SERVICE_OFF
+from custom_components.cozytouch_cloud.magellan.infos import CapabilityInfos
+from custom_components.cozytouch_cloud.magellan.model import get_model_infos
+from custom_components.cozytouch_cloud.magellan.select import (
+    CozytouchSystemServiceSelect,
+)
 from homeassistant.components.climate import HVACMode
 from homeassistant.exceptions import HomeAssistantError
 

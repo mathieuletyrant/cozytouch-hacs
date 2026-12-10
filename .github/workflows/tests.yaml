@@ -21,6 +21,9 @@ jobs:
   ruff:
     name: ruff
     runs-on: "ubuntu-latest"
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: "actions/checkout@v4"
         with:
@@ -35,11 +38,14 @@ jobs:
       - name: Check commit messages, the title and the body
         if: github.event_name == 'pull_request'
         env:
-          TITLE: ${{ github.event.pull_request.title }}
-          BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PULL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
           HEAD_REF: ${{ github.head_ref }}
         run: |
           gitlint --ignore-stdin --commits ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+          # read live, not from the event : see docs/decisions.md
+          TITLE=$(gh api "$PULL" --jq .title)
+          BODY=$(gh api "$PULL" --jq '.body // ""')
           printf '%s\n' "$TITLE" | gitlint --ignore body-is-missing
           # agents write long bodies (17 of 18 eval runs) ; people do not
           if [[ "$HEAD_REF" == claude/* ]] && [ "$(wc -w <<<"$BODY")" -gt 200 ]; then

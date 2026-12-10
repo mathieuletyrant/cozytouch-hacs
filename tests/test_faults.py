@@ -20,8 +20,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch_cloud import faults, repairs
-from custom_components.cozytouch_cloud.hub import Hub
+from custom_components.cozytouch_cloud.magellan import faults, issues
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 
 # Three rows from model 56's table, as the vendor returns them: the dotted
 # code an interface displays, and the packed integer beside it.
@@ -198,8 +198,8 @@ def check_faults(
     monkeypatch, described, open_issues=(), unnamed=(), consumptions=None
 ):
     registry = FakeRegistry(open_issues)
-    monkeypatch.setattr(repairs, "ir", registry)
-    repairs.async_check_faults(
+    monkeypatch.setattr(issues, "ir", registry)
+    issues.async_check_faults(
         None, entry_reporting(described, unnamed, consumptions)
     )
     return registry
@@ -297,7 +297,7 @@ def test_a_device_driven_over_overkiz_points_at_the_official_integration(
     _, kwargs = registry.created[0]
     assert kwargs["is_fixable"] is False
     assert kwargs["translation_key"] == "overkiz_device"
-    assert kwargs["learn_more_url"] == repairs.OVERKIZ_INTEGRATION
+    assert kwargs["learn_more_url"] == issues.OVERKIZ_INTEGRATION
     assert kwargs["translation_placeholders"] == {"device_name": "Chaudière"}
 
 

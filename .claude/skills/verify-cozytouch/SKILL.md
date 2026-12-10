@@ -222,7 +222,16 @@ It stores writes and serves them back. The only cloud behaviour it plays is
 what a capture showed : 102020 reaches every room, a gateway's 152 and 222
 are mirrored onto its rooms as 100261 and 100260, and a general stop sets
 every room to 7 = 0, 181 = 0, 166 = 1. The consumption endpoint serves the
-dump's `consumptions`, moved so the latest day is today. Anything else -- a
+dump's `consumptions`, moved so the latest day is today. Its Overkiz side
+answers a login, an event listener (a command's state changes come back
+through it), one made-up setup (a heat pump, its sensors, a zone and
+a hot water tank, whatever the dump) and a logout, which a dump of a PassAPC account reads ;
+the same devices show as entities (`climate.zone_1`, `sensor.pompe_a_chaleur_*`)
+on a PassAPC account or one listing no device, and take the zone's and
+the heat pump's commands : the fake carries each out at once, writing the
+state it names -- a program included, two of them held -- and holds no
+override duration and no failure.
+`R journal` lists the requests, a command as `overkiz exec #<part> <name>`. Anything else -- a
 programmed absence starting on its own, a 403 on a mirror write, a 429, a
 refused login -- does not happen here : a screenshot proves how the
 integration reads the API, never how Atlantic answers.

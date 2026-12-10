@@ -65,6 +65,11 @@ CLIENT_ID = HA_URL + "/"
 
 REAL_API = "https://apis.groupe-atlantic.com"
 
+# By name and not by address : a cookie from an IP address is not kept, and
+# the Overkiz session is one.
+REAL_OVERKIZ = "https://ha110-1.overkiz.com/enduser-mobile-web/enduserAPI"
+FAKE_OVERKIZ = f"http://localhost:{FAKE_PORT}/overkiz"
+
 OWNER = {"name": "Test", "username": "test", "password": "test-password"}
 
 CONFIGURATION = """\
@@ -193,11 +198,17 @@ def copy_integration():
         target,
         ignore=shutil.ignore_patterns("__pycache__"),
     )
-    const = target / "const.py"
+    const = target / "magellan" / "const.py"
     text = const.read_text()
     if REAL_API not in text:
-        raise SystemExit("const.py no longer names the API address this replaces")
+        raise SystemExit("magellan/const.py no longer names the API address")
     const.write_text(text.replace(REAL_API, FAKE_URL))
+
+    client = target / "overkiz" / "client.py"
+    text = client.read_text()
+    if REAL_OVERKIZ not in text:
+        raise SystemExit("overkiz/client.py no longer names the address this replaces")
+    client.write_text(text.replace(REAL_OVERKIZ, FAKE_OVERKIZ))
 
 
 def start_ha(onboarded=False):
@@ -286,6 +297,13 @@ def add_account():
             "POST",
             f"/api/config/config_entries/flow/{flow['flow_id']}",
             {"create_unknown": False, "dump_json": False},
+            token=token,
+        )
+    if step.get("type") == "form" and step.get("step_id") == "empty":
+        step = request(
+            "POST",
+            f"/api/config/config_entries/flow/{flow['flow_id']}",
+            {},
             token=token,
         )
     if step.get("type") != "create_entry":

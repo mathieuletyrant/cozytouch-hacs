@@ -29,6 +29,18 @@ capability is a number on the wire with no name and no unit.
 
 Everything else is plumbing around those two.
 
+## Where the code is
+
+Three layers. `magellan/` is the Cozytouch API : the account, the hub, the
+capability tables, the model, and each platform's entities. `overkiz/` is
+Atlantic's other protocol, with its own client, coordinator and entities.
+The package root is what Home Assistant loads from there -- `__init__`, the
+config flow, the services, diagnostics, the take-over of an old entry, the
+triggers, the voice tools -- and one small file per platform that adds the Magellan entities,
+then the Overkiz ones. A half imports its own folder and nothing else ; the
+linter and `tests/test_repo_rules.py` both hold it. A file named below
+without a folder is under `magellan/`.
+
 ## The shape of a running install
 
 One config entry is **one Atlantic account**, and one subentry of it is **one
@@ -507,6 +519,35 @@ added as of the last tick rather than the last reconnect. That is the half a
 dump is read for. It is read off the entry's subentries, so the dump does not
 depend on which hub produced it.
 
+An account listing a device the app drives over Overkiz also gets
+`overkizSetup` : what Atlantic's Overkiz server names for it, read once per
+dump by `overkiz/`, the half of the package that knows that protocol and
+imports nothing of the Magellan one.
+
+The same half shows that account's Overkiz devices as entities :
+`overkiz/coordinator.py` reads `setup/devices` once per session, then the
+event feed every 30 s (`devices.apply_events`), in a session of its own,
+`runtime_data.overkiz` holds it (None where that server has
+nothing for the account), and the `sensor`, `climate`, `number`, `select`,
+`switch` and `calendar` platforms add what the module of the same name under
+`overkiz/` builds from it. A state another platform shows as a control
+makes no sensor. The two absence services hand an entity of this half to
+`overkiz/absence.py`. Those entities sit under no subentry : their identity is
+the Overkiz device URL.
+
+A change goes the other way through the same coordinator.
+`overkiz/writes.py` answers which commands a change is, in the app's
+order, and talks to nothing ; `async_execute` sends them as one execution,
+waits for it, sends the device its refresh commands and reads again.
+`overkiz/commands.py` is every command that goes out, and the only place
+a command's name is written : the `Command` enum, and for each member the
+part it is sent to, its parameters' types and how they are known -- the
+app, the official integration, a refresh the device declares, or a guess.
+`overkiz/program.py` is the weekly program the same way : which of the
+heat pump's programs a zone follows, its week read and rebuilt ;
+`overkiz/calendar.py` shows it and `overkiz/schedule.py` is what
+`get_schedule` and `set_schedule` reach it through.
+
 The dump carries the raw material a capability-only reading needs — every
 capability id with its value, and the API's own identity fields
 (`customName`, `longName`, `modelFamily`, `masterDeviceId`) — rather than a
@@ -545,7 +586,8 @@ same table, so it stops in the same place — and so does the hot-water program
 
 ## The device triggers
 
-`device_trigger.py` adds five, and the interesting part is what it leaves out.
+The root's `device_trigger.py` adds five, and the interesting part is what
+it leaves out.
 Home Assistant builds device triggers from the entity domains a device happens
 to have — the connectivity binary sensor gives connected/disconnected, the
 away-mode switch gives turned on, the climate entity gives HVAC mode changed —

@@ -27,9 +27,9 @@ from homeassistant.helpers import selector
 # Both come from account.py, which is where they are raised. Declaring them
 # here again would put two different classes under one name, either of which
 # could shadow the other depending on import order.
-from .account import CannotConnect, CozytouchAccount, InvalidAuth
-from .const import DOMAIN
-from .hub import (
+from .magellan.account import CannotConnect, CozytouchAccount, InvalidAuth
+from .magellan.const import DOMAIN
+from .magellan.hub import (
     DEFAULT_POLL_INTERVAL,
     MAX_POLL_INTERVAL,
     MIN_POLL_INTERVAL,
@@ -229,7 +229,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
         options = _device_options(self._devices, taken=set())
         if not options:
-            return self.async_abort(reason="no_devices")
+            return await self.async_step_empty()
 
         return self.async_show_form(
             step_id="devices",
@@ -250,6 +250,18 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
             ),
         )
 
+
+    async def async_step_empty(self, user_input=None):
+        """Offer to add an account that lists no device, for its dump.
+
+        See docs/decisions.md.
+        """
+        if user_input is not None:
+            return self.async_create_entry(
+                title=self._credentials["username"], data=self._credentials
+            )
+
+        return self.async_show_form(step_id="empty", data_schema=vol.Schema({}))
 
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]

@@ -30,16 +30,16 @@ import pytest
 from custom_components.cozytouch_cloud import (
     _covered_prog_unique_ids,
     async_migrate_entry,
-    sensor as sensor_platform,
 )
-from custom_components.cozytouch_cloud.capability import get_capability_infos
-from custom_components.cozytouch_cloud.const import UNIQUE_ID_PREFIX
-from custom_components.cozytouch_cloud.infos import (
+from custom_components.cozytouch_cloud.magellan import sensor as sensor_platform
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.const import UNIQUE_ID_PREFIX
+from custom_components.cozytouch_cloud.magellan.infos import (
     CapabilityCategory,
     CapabilityInfos,
     CapabilityType,
 )
-from custom_components.cozytouch_cloud.model import get_model_infos
+from custom_components.cozytouch_cloud.magellan.model import get_model_infos
 from homeassistant.helpers import entity_registry as er
 
 HEATING = frozenset(range(196, 203))

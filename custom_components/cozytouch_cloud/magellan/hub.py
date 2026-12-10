@@ -32,8 +32,8 @@ from .capability import get_capability_infos
 from .capability_table import CAPABILITIES
 from .const import DOMAIN
 from .infos import CapabilityCategory, CapabilityInfos, CapabilityType
+from .issues import async_check_faults
 from .model import get_device_model_infos, get_model_infos
-from .repairs import async_check_faults
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -79,6 +79,10 @@ class CozytouchRuntimeData:
     account: CozytouchAccount
     hubs: dict[str, Hub]
     coordinator: AccountCoordinator
+    # An `overkiz.coordinator.OverkizCoordinator`, None where that server has
+    # nothing for the account. Not typed : the two halves do not import each
+    # other.
+    overkiz: Any = None
 
 # The firmware version, which the device registry wants as a string on the
 # device rather than as an entity somewhere in the list.

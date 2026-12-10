@@ -46,6 +46,32 @@ something those frontends can draw. Everything else works the same.
 Temperatures are whole degrees. Every program captured from a real device holds
 integers, so a half degree has never been confirmed to survive the write.
 
+## A zone behind an Overkiz heat pump
+
+A zone of an Alfea or a Naema holds another kind of program : up to three
+comfort periods a day, eco outside them, with no temperature of its own (the
+two setpoints are numbers on the zone). The same two actions reach it, with
+`periods` in place of `slots` :
+
+```yaml
+- action: cozytouch_cloud.set_schedule
+  target:
+    entity_id: climate.zone_1
+  data:
+    program: heating
+    days: [weekend]
+    periods:
+      - start: "08:00"
+        end: "12:00"
+      - start: "17:00"
+        end: "22:00"
+```
+
+Periods of one day cannot overlap, and an end at `00:00` is midnight. The
+program shows as a calendar per zone, one for heating and one for cooling.
+The triggers, the card and the voice tools below do not cover these zones
+yet, and the write is checked against a test server only.
+
 ## Triggering on the program
 
 Five device triggers, offered per device and only when the device reports what

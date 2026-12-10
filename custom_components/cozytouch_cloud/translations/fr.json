@@ -35,12 +35,15 @@
                     "create_unknown": "Créer des entités pour les capabilities inconnues",
                     "dump_json": "Générer un fichier JSON avec les données reçues"
                 }
+            },
+            "empty": {
+                "title": "Aucun appareil sur ce compte",
+                "description": "Ce compte ne déclare aucun appareil sur le protocole que parle cette intégration. Atlantic en utilise deux, et les vôtres sont peut-être sur l'autre, Overkiz. Validez pour ajouter le compte quand même : ce que le serveur Overkiz d'Atlantic déclare pour lui apparaît en entités en lecture seule, et son fichier de diagnostics le reprend, ce qu'il faut pour un rapport."
             }
         },
         "abort": {
             "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-            "reauth_successful": "La ré-authentification a réussi",
-            "no_devices": "Ce compte Cozytouch ne déclare aucun appareil"
+            "reauth_successful": "La ré-authentification a réussi"
         },
         "error": {
             "cannot_connect": "Connexion aux serveurs Atlantic Cozytouch impossible",
@@ -83,6 +86,12 @@
                 }
             }
         }
+    },
+    "device": {
+        "overkiz_boiler": { "name": "Chaudière" },
+        "overkiz_heat_pump": { "name": "Pompe à chaleur" },
+        "overkiz_hot_water": { "name": "Eau chaude" },
+        "overkiz_hybrid": { "name": "Pompe à chaleur hybride" }
     },
     "entity": {
         "binary_sensor": {
@@ -225,11 +234,28 @@
                         }
                     }
                 }
+            },
+            "overkiz_zone":
+            {
+                "state_attributes":
+                {
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "manual": "Manuel",
+                            "prog": "Prog",
+                            "override": "Dérogation"
+                        }
+                    }
+                }
             }
         },
         "datetime": {
             "away_mode_start":  { "name": "Absence Début" },
-            "away_mode_stop":   { "name": "Absence Fin" }
+            "away_mode_stop":   { "name": "Absence Fin" },
+            "overkiz_absence_end": { "name": "Fin d'absence" },
+            "overkiz_absence_start": { "name": "Début d'absence" }
         },
         "fan": {
             "air_circulation":  { "name": "Brassage d'air" }
@@ -243,7 +269,19 @@
             "target_temperature_comfort_z2": { "name": "Consigne confort Z2" },
             "target_temperature_dhw":        { "name": "Température Consigne DHW" },
             "target_temperature_eco_z1":     { "name": "Température Consigne Eco Z1" },
-            "target_temperature_eco_z2":     { "name": "Température Consigne Eco Z2" }
+            "target_temperature_eco_z2":     { "name": "Température Consigne Eco Z2" },
+            "overkiz_absence_cooling": { "name": "Consigne d'absence (froid)" },
+            "overkiz_absence_heating": { "name": "Consigne d'absence (chaud)" },
+            "overkiz_comfort_cooling": { "name": "Consigne confort (froid)" },
+            "overkiz_comfort_heating": { "name": "Consigne confort (chaud)" },
+            "overkiz_cooling_target": { "name": "Consigne (froid)" },
+            "overkiz_derogated_temperature": { "name": "Consigne de dérogation" },
+            "overkiz_derogation_hours": { "name": "Durée de dérogation" },
+            "overkiz_dhw_comfort": { "name": "Consigne eau chaude confort" },
+            "overkiz_dhw_eco": { "name": "Consigne eau chaude éco" },
+            "overkiz_eco_cooling": { "name": "Consigne éco (froid)" },
+            "overkiz_eco_heating": { "name": "Consigne éco (chaud)" },
+            "overkiz_heating_target": { "name": "Consigne (chaud)" }
         },
         "select": {
             "air_circulation_speed":
@@ -284,6 +322,31 @@
                     "auto": "Auto",
                     "dry": "Déshumidification",
                     "fan": "Ventilation"
+                }
+            },
+            "overkiz_active_cooling_program": { "name": "Programme de rafraîchissement actif" },
+            "overkiz_active_heating_program": { "name": "Programme de chauffage actif" },
+            "overkiz_dhw_mode": {
+                "name": "Mode eau chaude",
+                "state": {
+                    "comfort": "Confort",
+                    "eco": "Éco",
+                    "external_scheduling": "Programmation externe",
+                    "internal_scheduling": "Programmation",
+                    "manu": "Manuel",
+                    "peak_and_off_peak_scheduling": "Programmation heures pleines et creuses",
+                    "peak_and_off_peak_times": "Heures pleines et creuses",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Mode de fonctionnement",
+                "state": {
+                    "auto": "Auto",
+                    "cooling": "Rafraîchissement",
+                    "drying": "Séchage",
+                    "heating": "Chauffage",
+                    "stop": "Arrêt"
                 }
             }
         },
@@ -447,6 +510,114 @@
             "outside_compensation_slope_z1":  { "name": "Pente de la loi d'eau Z1" },
             "outside_compensation_slope_z2":  { "name": "Pente de la loi d'eau Z2" },
             "outside_temperature_available":  { "name": "Température extérieure disponible" },
+            "overkiz_absence_cooling": { "name": "Consigne d'absence (froid)" },
+            "overkiz_absence_end": { "name": "Fin d'absence" },
+            "overkiz_absence_heating": { "name": "Consigne d'absence (chaud)" },
+            "overkiz_absence_start": { "name": "Début d'absence" },
+            "overkiz_comfort_cooling": { "name": "Consigne confort (froid)" },
+            "overkiz_comfort_heating": { "name": "Consigne confort (chaud)" },
+            "overkiz_cooling_mode": {
+                "name": "Mode de rafraîchissement",
+                "state": {
+                    "absence": "Absence",
+                    "auto": "Auto",
+                    "comfort": "Confort",
+                    "eco": "Éco",
+                    "external_scheduling": "Programmation externe",
+                    "internal_scheduling": "Programmation",
+                    "manu": "Manuel",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_cooling_profile": {
+                "name": "Profil de rafraîchissement",
+                "state": {
+                    "absence": "Absence",
+                    "comfort": "Confort",
+                    "derogation": "Dérogation",
+                    "eco": "Éco",
+                    "external_setpoint": "Consigne externe",
+                    "frostprotection": "Hors gel",
+                    "manu": "Manuel",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_derogated_temperature": { "name": "Consigne de dérogation" },
+            "overkiz_derogation_remaining": { "name": "Dérogation restante" },
+            "overkiz_dhw_comfort": { "name": "Consigne eau chaude confort" },
+            "overkiz_dhw_eco": { "name": "Consigne eau chaude éco" },
+            "overkiz_dhw_mode": {
+                "name": "Mode eau chaude",
+                "state": {
+                    "comfort": "Confort",
+                    "eco": "Éco",
+                    "external_scheduling": "Programmation externe",
+                    "internal_scheduling": "Programmation",
+                    "manu": "Manuel",
+                    "peak_and_off_peak_scheduling": "Programmation heures pleines et creuses",
+                    "peak_and_off_peak_times": "Heures pleines et creuses",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_dhw_profile": {
+                "name": "Profil eau chaude",
+                "state": {
+                    "absence": "Absence",
+                    "comfort": "Confort",
+                    "derogation": "Dérogation",
+                    "eco": "Éco",
+                    "external_setpoint": "Consigne externe",
+                    "frostprotection": "Hors gel",
+                    "manu": "Manuel",
+                    "other": "Autre",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_dhw_target": { "name": "Consigne eau chaude" },
+            "overkiz_eco_cooling": { "name": "Consigne éco (froid)" },
+            "overkiz_eco_heating": { "name": "Consigne éco (chaud)" },
+            "overkiz_energy_cooling": { "name": "Énergie rafraîchissement" },
+            "overkiz_energy_dhw": { "name": "Énergie eau chaude" },
+            "overkiz_energy_heating": { "name": "Énergie chauffage" },
+            "overkiz_energy_total": { "name": "Énergie totale" },
+            "overkiz_error_code": { "name": "Code d'erreur" },
+            "overkiz_heating_mode": {
+                "name": "Mode de chauffage",
+                "state": {
+                    "absence": "Absence",
+                    "auto": "Auto",
+                    "comfort": "Confort",
+                    "eco": "Éco",
+                    "external_scheduling": "Programmation externe",
+                    "internal_scheduling": "Programmation",
+                    "manu": "Manuel",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_heating_profile": {
+                "name": "Profil de chauffage",
+                "state": {
+                    "absence": "Absence",
+                    "comfort": "Confort",
+                    "derogation": "Dérogation",
+                    "eco": "Éco",
+                    "external_setpoint": "Consigne externe",
+                    "frostprotection": "Hors gel",
+                    "manu": "Manuel",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Mode de fonctionnement",
+                "state": {
+                    "cooling": "Rafraîchissement",
+                    "drying": "Séchage",
+                    "heating": "Chauffage",
+                    "stop": "Arrêt"
+                }
+            },
+            "overkiz_outside_temperature": { "name": "Température extérieure" },
+            "overkiz_target_temperature": { "name": "Consigne" },
             "override_remain_time_z2":        { "name": "Temps restant de dérogation Z2" },
             "override_setpoint_activation_z2": { "name": "Dérogation active Z2" },
             "peak_electricity_price":         { "name": "Prix de l'électricité heures pleines" },
@@ -728,6 +899,10 @@
             "domestic_hot_water_boost": { "name": "Boost eau chaude" },
             "eco_mode":           { "name": "Mode Eco" },
             "identify_request":   { "name": "Demande d'identification" },
+            "overkiz_absence": { "name": "Absence" },
+            "overkiz_boost": { "name": "Boost eau chaude" },
+            "overkiz_derogation": { "name": "Dérogation" },
+            "overkiz_dhw": { "name": "Eau chaude" },
             "powerful_mode":      { "name": "Mode Powerful" },
             "presence_mode":      { "name": "Mode Présence" },
             "prog_mode":          { "name": "Mode Prog" },
@@ -845,7 +1020,8 @@
             "fields": {
                 "program":  { "name": "Programme", "description": "Chauffage ou refroidissement." },
                 "days":     { "name": "Jours", "description": "Les jours qui recevront ce programme. Tous les jours, Jours de semaine et Week-end désignent les jours qu'ils nomment." },
-                "slots":    { "name": "Créneaux", "description": "Liste de paires heure/température. Jusqu'au premier créneau, le dernier de la veille s'applique. Dix au maximum." }
+                "slots":    { "name": "Créneaux", "description": "Liste de paires heure/température. Jusqu'au premier créneau, le dernier de la veille s'applique. Dix au maximum." },
+                "periods":  { "name": "Périodes", "description": "Périodes de confort pour une zone qui tient son programme ainsi, un début et une fin chacune. Trois par jour au maximum ; une liste vide est un jour sans période." }
             }
         }
     }

@@ -17,15 +17,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch_cloud.climate import (
+from custom_components.cozytouch_cloud.magellan.climate import (
     PRESET_ACTIVITY,
     PRESET_BASIC,
     PRESET_OVERRIDE,
     PRESET_PROG,
     CozytouchClimate,
 )
-from custom_components.cozytouch_cloud.hub import Hub
-from custom_components.cozytouch_cloud.infos import CapabilityInfos
+from custom_components.cozytouch_cloud.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan.infos import CapabilityInfos
 from homeassistant.components.climate import PRESET_NONE, ClimateEntityFeature, HVACMode
 from homeassistant.exceptions import HomeAssistantError
 
