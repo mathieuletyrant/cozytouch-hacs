@@ -17,6 +17,11 @@ day, because that is what the device stores; a person asks for a stretch of
 one. Handing the raw write to an assistant means asking a language model to
 copy nine slots back unchanged, and the day that gets written is the day it
 remembered. `apply_period` does the merge instead.
+
+A zone behind an Overkiz heat pump holds comfort periods, three a day at
+most and no temperature : it gets a tool of its own that hands the day's
+periods to the service, which is small enough to copy. See docs/decisions.md,
+*The voice tools reach the Overkiz half*.
 """
 
 from __future__ import annotations
@@ -44,12 +49,15 @@ from homeassistant.util.json import JsonObjectType
 
 from .magellan.const import DOMAIN, PROGRAM_DAYS, WRITABLE_PROGRAM_BLOCKS
 from .magellan.program import apply_period
+from .overkiz import absence as overkiz_absence
+from .overkiz.program import PERIODS_A_DAY
 from .services import (
     DAY_GROUPS,
     SERVICE_CLEAR_AWAY_MODE,
     SERVICE_GET_SCHEDULE,
     SERVICE_SET_AWAY_MODE,
     SERVICE_SET_SCHEDULE,
+    _overkiz_entity,
     _resolve_hub,
     expand_days,
 )
@@ -60,6 +68,14 @@ PROMPT = (
     "one a time it starts and a temperature it asks for, and a slot runs until "
     "the next one starts. Read the program before answering questions about it, "
     "and change it with the period tool rather than describing the change."
+)
+
+PERIODS_PROMPT = (
+    "A zone behind a Cozytouch heat pump keeps a weekly program of comfort "
+    "periods, three a day at most : inside a period it holds its comfort "
+    "temperature, outside its eco one. Read the program before answering "
+    "questions about it, and change a day by giving every period it should "
+    "keep, with the comfort periods tool."
 )
 
 AWAY_PROMPT = (
@@ -89,8 +105,13 @@ _DAYS = vol.Required(
 )
 
 
-def _programmable(hass: HomeAssistant, llm_context: LLMContext) -> dict[str, str]:
+def _programmable(
+    hass: HomeAssistant, llm_context: LLMContext, periods: bool = False
+) -> dict[str, str]:
     """The devices these tools can reach, as entity id to where it lives.
+
+    Those holding slots, or with `periods` the Overkiz zones, which hold
+    comfort periods.
 
     Both tools take an entity id, and a language model that has not been told
     one will write the id it would have chosen -- which is how the first real
@@ -109,6 +130,8 @@ def _programmable(hass: HomeAssistant, llm_context: LLMContext) -> dict[str, str
     for entry in entities.entities.values():
         if entry.platform != DOMAIN or entry.domain != "climate":
             continue
+        if overkiz_absence.is_ours(entry.unique_id) is not periods:
+            continue
         if llm_context.assistant and not async_should_expose(
             hass, llm_context.assistant, entry.entity_id
         ):
@@ -126,9 +149,30 @@ def _programmable(hass: HomeAssistant, llm_context: LLMContext) -> dict[str, str
     return found
 
 
-def _checked(hass: HomeAssistant, llm_context: LLMContext, entity_id: str) -> str:
-    """Refuse an unknown id with the ids that do exist, so a retry can work."""
-    known = _programmable(hass, llm_context)
+def _checked(
+    hass: HomeAssistant,
+    llm_context: LLMContext,
+    entity_id: str,
+    periods: bool | None = None,
+) -> str:
+    """Refuse an unknown id with the ids that do exist, so a retry can work.
+
+    With `periods` given, an id of the other kind is refused too, naming the
+    tool that takes it.
+    """
+    slots = _programmable(hass, llm_context)
+    zones = _programmable(hass, llm_context, periods=True)
+    if periods is False and entity_id in zones:
+        raise ServiceValidationError(
+            f"{entity_id} holds comfort periods and no temperature : use "
+            f"{SetPeriods.name}"
+        )
+    if periods is True and entity_id in slots:
+        raise ServiceValidationError(
+            f"{entity_id} holds slots with a temperature : use {SetPeriod.name}"
+        )
+
+    known = zones if periods else slots if periods is False else slots | zones
     if entity_id in known:
         return entity_id
 
@@ -150,7 +194,7 @@ def _away_switches(hass: HomeAssistant, llm_context: LLMContext) -> list[str]:
         for entry in er.async_get(hass).entities.values()
         if entry.platform == DOMAIN
         and entry.domain == "switch"
-        and entry.translation_key == "away_mode"
+        and entry.translation_key in ("away_mode", "overkiz_absence")
         and not (
             llm_context.assistant
             and not async_should_expose(hass, llm_context.assistant, entry.entity_id)
@@ -168,6 +212,15 @@ def _away_status(hass: HomeAssistant, llm_context: LLMContext) -> JsonObjectType
     """What each reachable switch says : off, programmed or on, and when."""
     status: dict[str, Any] = {}
     for entity_id in _away_switches(hass, llm_context):
+        if found := _overkiz_entity(hass, entity_id):
+            state, start, end = overkiz_absence.reported(*found)
+            status[entity_id] = {
+                "absence": state,
+                "start": start.isoformat(timespec="minutes") if start else None,
+                "end": end.isoformat(timespec="minutes") if end else None,
+            }
+            continue
+
         hub = _resolve_hub(hass, entity_id)
         for capabilityId, settings in hub.away_mode_switches().items():
             value = hub.get_capability_value(capabilityId, None)
@@ -282,7 +335,8 @@ class ReadSchedule(CozytouchTool):
     description = (
         "Read the weekly program a Cozytouch heater or air conditioner keeps in "
         "its own memory. Answers with each day's slots: when each one starts and "
-        "the temperature it asks for, a slot running until the next one."
+        "the temperature it asks for, a slot running until the next one. For a "
+        "heat pump zone, answers with each day's comfort periods instead."
     )
     parameters = vol.Schema(
         {_ENTITY: cv.entity_id, _PROGRAM: vol.In(WRITABLE_PROGRAM_BLOCKS)}
@@ -337,10 +391,16 @@ class SetPeriod(CozytouchTool):
     ) -> Any:
         """Merge the period into each day, then write the days that changed."""
         args = self.parameters(tool_input.tool_args)
-        entity_id = _checked(hass, llm_context, args["entity_id"])
+        entity_id = _checked(hass, llm_context, args["entity_id"], periods=False)
         program = args["program"]
 
-        stored = (await _read(hass, llm_context, entity_id, program))["days"]
+        read = await _read(hass, llm_context, entity_id, program)
+        if "days" not in read:
+            raise ServiceValidationError(
+                f"{entity_id} holds comfort periods that cannot be changed "
+                "from Home Assistant"
+            )
+        stored = read["days"]
 
         # Days that end up identical are written together : one call is one
         # refresh of the device, and seven of them for "every day" is a poll
@@ -385,6 +445,75 @@ class SetPeriod(CozytouchTool):
         return _result(await _read(hass, llm_context, entity_id, program))
 
 
+class SetPeriods(CozytouchTool):
+    """Give some days of a heat pump zone their comfort periods."""
+
+    name = f"{DOMAIN}__set_schedule_comfort_periods"
+    description = (
+        "Give days of a Cozytouch heat pump zone's program their comfort "
+        "periods, replacing the ones those days had : the zone holds its "
+        "comfort temperature inside a period and its eco one outside. Give "
+        "every period the day should keep, three at most ; none means eco "
+        "all day. The other days are left as they are."
+    )
+    parameters = vol.Schema(
+        {
+            _ENTITY: cv.entity_id,
+            _PROGRAM: vol.In(WRITABLE_PROGRAM_BLOCKS),
+            _DAYS: vol.All(
+                cv.ensure_list,
+                vol.Length(min=1),
+                [vol.In([*PROGRAM_DAYS, *DAY_GROUPS])],
+            ),
+            vol.Required(
+                "periods",
+                description=(
+                    "The day's comfort periods, each a start and an end as "
+                    "HH:MM. An end of 00:00 means the end of the day"
+                ),
+            ): vol.All(
+                cv.ensure_list,
+                vol.Length(max=PERIODS_A_DAY),
+                [
+                    vol.Schema(
+                        {
+                            vol.Required("start"): cv.time,
+                            vol.Required("end"): cv.time,
+                        }
+                    )
+                ],
+            ),
+        }
+    )
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: ToolInput, llm_context: LLMContext
+    ) -> Any:
+        """Hand the day to the service, then answer with the week it left."""
+        args = self.parameters(tool_input.tool_args)
+        entity_id = _checked(hass, llm_context, args["entity_id"], periods=True)
+
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_SET_SCHEDULE,
+            {
+                "entity_id": entity_id,
+                "program": args["program"],
+                "days": args["days"],
+                "periods": [
+                    {
+                        bound: moment.isoformat(timespec="minutes")
+                        for bound, moment in period.items()
+                    }
+                    for period in args["periods"]
+                ],
+            },
+            blocking=True,
+            context=llm_context.context,
+        )
+        return _result(await _read(hass, llm_context, entity_id, args["program"]))
+
+
 async def _read(
     hass: HomeAssistant, llm_context: LLMContext, entity_id: str, program: str
 ) -> dict[str, Any]:
@@ -417,6 +546,15 @@ def async_get_tools(
         tools += [ReadSchedule(), SetPeriod()]
         prompts.append(
             f"{PROMPT}\nThe devices with a program, by entity id:\n{listed}"
+        )
+
+    zones = _programmable(hass, llm_context, periods=True)
+    if zones:
+        listed = "\n".join(f"- {eid}: {what}" for eid, what in zones.items())
+        tools += [SetPeriods()] if known else [ReadSchedule(), SetPeriods()]
+        prompts.append(
+            f"{PERIODS_PROMPT}\nThe zones with comfort periods, by entity id:"
+            f"\n{listed}"
         )
 
     if _away_switches(hass, llm_context):

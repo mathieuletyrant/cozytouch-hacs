@@ -78,11 +78,7 @@
             "init": {
                 "data": {
                     "create_unknown": "Entitäten für unbekannte Fähigkeiten anlegen",
-                    "dump_json": "JSON-Datei mit den empfangenen Daten erzeugen",
-                    "poll_interval": "Sekunden zwischen den Aktualisierungen"
-                },
-                "data_description": {
-                    "poll_interval": "Eine Anfrage aktualisiert alle Geräte des Kontos, das kostet also nicht mehr, wenn weitere Geräte hinzukommen."
+                    "dump_json": "JSON-Datei mit den empfangenen Daten erzeugen"
                 }
             }
         }

@@ -28,8 +28,8 @@ from .writes import REFRESH_DELAY
 
 _LOGGER = logging.getLogger(__name__)
 
-# The official integration's beat on the event feed : see docs/decisions.md.
-POLL_INTERVAL = timedelta(seconds=30)
+# The beat on the event feed, the Magellan poll's own : see docs/decisions.md.
+POLL_INTERVAL = timedelta(seconds=60)
 # How often everything is read again whatever the events said.
 FULL_READ_EVERY = timedelta(hours=24)
 # When the events are asked for again after a change, in seconds.

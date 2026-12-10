@@ -32,6 +32,9 @@ import pytest
 
 from custom_components.cozytouch_cloud import _retire_overkiz_devices
 from custom_components.cozytouch_cloud.magellan.account import CozytouchAccount
+from custom_components.cozytouch_cloud.magellan.hub import (
+    POLL_INTERVAL as MAGELLAN_POLL,
+)
 from custom_components.cozytouch_cloud.overkiz import devices as od
 from custom_components.cozytouch_cloud.overkiz.client import (
     ENDPOINT,
@@ -689,6 +692,10 @@ def test_a_refused_session_is_left_alone_for_an_hour_then_asked_again():
 
     asyncio.run(made._async_update_data())
     assert made.update_interval == BEAT
+
+
+def test_the_event_feed_beats_with_the_magellan_poll():
+    assert timedelta(seconds=MAGELLAN_POLL) == BEAT
 
 
 @pytest.mark.parametrize(

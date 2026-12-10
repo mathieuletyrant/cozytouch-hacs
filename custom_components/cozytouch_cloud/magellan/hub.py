@@ -37,13 +37,9 @@ from .model import get_device_model_infos, get_model_infos
 
 _LOGGER = logging.getLogger(__name__)
 
-# How often the account asks Atlantic for the setup view, and the bounds the
-# option is held between. See docs/decisions.md.
-DEFAULT_POLL_INTERVAL = 60
-MIN_POLL_INTERVAL = 15
-MAX_POLL_INTERVAL = 600
-
-POLL_INTERVAL_OPTION = "poll_interval"
+# How often the account asks Atlantic for the setup view, in seconds. See
+# docs/decisions.md.
+POLL_INTERVAL = 60
 
 # How long after a write the account is read a second time, in seconds. The
 # first read is immediate : both planes carry the new value the moment the
@@ -91,36 +87,19 @@ SOFTWARE_VERSION_CAPABILITY_ID = 121
 type CozytouchConfigEntry = ConfigEntry[CozytouchRuntimeData]
 
 
-def poll_interval(entry: ConfigEntry, rate_limit: int | None) -> timedelta:
-    """How often to poll, from the option and what the account will allow.
+def poll_interval(rate_limit: int | None) -> timedelta:
+    """How often to poll : a minute, or longer where the account allows less.
 
     The ceiling is `rateLimit` read as requests per minute. See
     docs/decisions.md.
     """
-    seconds = entry.options.get(
-        POLL_INTERVAL_OPTION,
-        entry.data.get(POLL_INTERVAL_OPTION, DEFAULT_POLL_INTERVAL),
-    )
-
-    try:
-        seconds = int(seconds)
-    except (TypeError, ValueError):
-        seconds = DEFAULT_POLL_INTERVAL
-
-    seconds = max(MIN_POLL_INTERVAL, min(MAX_POLL_INTERVAL, seconds))
+    seconds = POLL_INTERVAL
 
     if rate_limit and rate_limit > 0:
         # One request per interval is the whole steady-state cost, so the
         # budget is spent when the interval drops below 60 / rateLimit.
         allowed = 60 / rate_limit
         if seconds < allowed:
-            _LOGGER.warning(
-                "Poll interval of %ds exceeds the account's declared rateLimit"
-                " of %s; using %ds",
-                seconds,
-                rate_limit,
-                int(allowed) + 1,
-            )
             seconds = int(allowed) + 1
 
     return timedelta(seconds=seconds)
@@ -147,7 +126,7 @@ class AccountCoordinator(DataUpdateCoordinator):
             # Not the username : this name reaches every debug line written.
             config_entry=config_entry,
             name="Cozytouch_" + config_entry.entry_id,
-            update_interval=poll_interval(config_entry, account.rate_limit),
+            update_interval=poll_interval(account.rate_limit),
         )
         self._account = account
         self._hubs = hubs

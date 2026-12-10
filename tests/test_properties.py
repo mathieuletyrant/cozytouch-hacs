@@ -27,12 +27,7 @@ from custom_components.cozytouch_cloud.magellan.capability import (
 )
 from custom_components.cozytouch_cloud.magellan.capability_table import CAPABILITIES
 from custom_components.cozytouch_cloud.magellan.const import PROGRAM_DAYS
-from custom_components.cozytouch_cloud.magellan.hub import (
-    MAX_POLL_INTERVAL,
-    MIN_POLL_INTERVAL,
-    as_epoch,
-    poll_interval,
-)
+from custom_components.cozytouch_cloud.magellan.hub import as_epoch, poll_interval
 from custom_components.cozytouch_cloud.magellan.model import (
     SPEED_SETS,
     declared_speeds,
@@ -226,16 +221,11 @@ def test_a_modification_date_is_a_date_or_nothing(value):
     assert epoch is None or (isinstance(epoch, int) and epoch > 0)
 
 
-@given(
-    st.one_of(st.integers(-10**6, 10**6), st.text(max_size=5), st.none()),
-    st.one_of(st.none(), st.integers(-5, 1000)),
-)
-def test_the_poll_stays_in_bounds_and_inside_the_rate_limit(option, rate_limit):
-    options = {} if option is None else {"poll_interval": option}
-    entry = SimpleNamespace(options=options, data={})
-    seconds = poll_interval(entry, rate_limit).total_seconds()
+@given(st.one_of(st.none(), st.integers(-5, 1000)))
+def test_the_poll_is_a_minute_or_more_and_inside_the_rate_limit(rate_limit):
+    seconds = poll_interval(rate_limit).total_seconds()
 
-    assert MIN_POLL_INTERVAL <= seconds <= MAX_POLL_INTERVAL
+    assert seconds >= 60
     if rate_limit and rate_limit > 0:
         assert seconds * rate_limit >= 60
 

@@ -78,11 +78,7 @@
             "init": {
                 "data": {
                     "create_unknown": "Crear entidades para las capacidades desconocidas",
-                    "dump_json": "Generar un archivo JSON con los datos recibidos",
-                    "poll_interval": "Segundos entre actualizaciones"
-                },
-                "data_description": {
-                    "poll_interval": "Una sola petición actualiza todos los dispositivos de la cuenta, así que esto no cuesta más cuando se añaden más dispositivos."
+                    "dump_json": "Generar un archivo JSON con los datos recibidos"
                 }
             }
         }
