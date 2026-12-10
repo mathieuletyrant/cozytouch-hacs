@@ -92,6 +92,14 @@ def attribute(device: dict, name: str) -> Any:
     return None
 
 
+def declared(device: dict, name: str) -> bool:
+    """Whether a device's definition lists a state, read or not."""
+    return any(
+        entry.get("qualifiedName") == name
+        for entry in (device.get("definition") or {}).get("states") or []
+    )
+
+
 def declared_values(device: dict, name: str) -> list[str]:
     """The values a device says a state can take, in its order."""
     for entry in (device.get("definition") or {}).get("states") or []:

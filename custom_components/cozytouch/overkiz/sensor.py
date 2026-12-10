@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -10,10 +11,25 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfTemperature
+from homeassistant.const import (
+    EntityCategory,
+    UnitOfEnergy,
+    UnitOfTemperature,
+    UnitOfTime,
+)
+from homeassistant.util import dt as dt_util
 
 from .coordinator import OverkizCoordinator
-from .devices import attribute, declared_values, is_zone, main_of, option, owner, state
+from .devices import (
+    attribute,
+    declared,
+    declared_values,
+    is_zone,
+    main_of,
+    option,
+    owner,
+    state,
+)
 from .entity import OverkizEntity
 from .number import number_for
 from .select import select_for
@@ -94,6 +110,48 @@ ERROR_CODE = OverkizSensorDescription(
     entity_category=EntityCategory.DIAGNOSTIC,
 )
 
+# see docs/decisions.md, *The override's time left and the absence's dates*
+DEROGATION_REMAINING = OverkizSensorDescription(
+    key="io:DerogationRemainingTimeState",
+    translation_key="overkiz_derogation_remaining",
+    device_class=SensorDeviceClass.DURATION,
+    native_unit_of_measurement=UnitOfTime.MINUTES,
+)
+
+ABSENCE_DATES = (
+    OverkizSensorDescription(
+        key="core:AbsenceStartDateTimeState",
+        translation_key="overkiz_absence_start",
+        device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+    OverkizSensorDescription(
+        key="core:AbsenceEndDateTimeState",
+        translation_key="overkiz_absence_end",
+        device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+)
+
+
+def absence_date(value: object) -> datetime | None:
+    """The moment an absence date names, None for one that names no day."""
+    if not isinstance(value, dict):
+        return None
+    try:
+        day, month = int(value.get("day") or 0), int(value.get("month") or 0)
+        if not day or not month:
+            return None
+        return datetime(
+            int(value.get("year") or 0) or dt_util.now().year,
+            month,
+            day,
+            int(value.get("hour") or 0),
+            int(value.get("minute") or 0),
+            int(value.get("second") or 0),
+            tzinfo=dt_util.get_default_time_zone(),
+        )
+    except (TypeError, ValueError):
+        return None
+
 
 def _is_a_control(device: dict, main: dict | None, key: str) -> bool:
     """Whether another platform shows this state as something to change."""
@@ -110,10 +168,15 @@ def _descriptions(
     """Every sensor a device's states make."""
     found = [
         description
-        for description in (*SETPOINTS, *ENUMS, ERROR_CODE)
+        for description in (*SETPOINTS, *ENUMS, ERROR_CODE, DEROGATION_REMAINING)
         if state(device, description.key) is not None
         and not _is_a_control(device, main, description.key)
     ]
+    found.extend(
+        description
+        for description in ABSENCE_DATES
+        if declared(device, description.key)
+    )
 
     if state(device, "core:TemperatureState") is not None:
         found.append(
@@ -172,6 +235,8 @@ class OverkizSensor(OverkizEntity, SensorEntity):
             if not isinstance(value, str) or option(value) not in self.options:
                 return None
             return option(value)
+        if self.entity_description.device_class is SensorDeviceClass.TIMESTAMP:
+            return absence_date(value)
         return value
 
 

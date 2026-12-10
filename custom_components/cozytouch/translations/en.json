@@ -497,7 +497,9 @@
             "outside_compensation_slope_z2":  { "name": "Heating Curve Slope Z2" },
             "outside_temperature_available":  { "name": "Outside Temperature Available" },
             "overkiz_absence_cooling": { "name": "Absence setpoint (cooling)" },
+            "overkiz_absence_end": { "name": "Absence end" },
             "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
+            "overkiz_absence_start": { "name": "Absence start" },
             "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
             "overkiz_comfort_heating": { "name": "Comfort setpoint (heating)" },
             "overkiz_cooling_mode": {
@@ -527,6 +529,7 @@
                 }
             },
             "overkiz_derogated_temperature": { "name": "Override setpoint" },
+            "overkiz_derogation_remaining": { "name": "Override time left" },
             "overkiz_dhw_comfort": { "name": "Hot water comfort setpoint" },
             "overkiz_dhw_eco": { "name": "Hot water eco setpoint" },
             "overkiz_dhw_mode": {

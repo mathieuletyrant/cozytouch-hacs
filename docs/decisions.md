@@ -3724,6 +3724,19 @@ That the limit is what cut the tester off is a hypothesis : no log line and
 no dump was taken while it was down. The event
 feed is checked against the fake and by tests, on no hardware.
 
+**The override's time left and the absence's dates**, read in Android
+3.35.0 on 2026-12-10. `io:DerogationRemainingTimeState` is minutes : the
+zone's screen formats it as hours (the value over 60) and minutes (the
+rest). `core:AbsenceStartDateTimeState` and `core:AbsenceEndDateTimeState`
+are the object the commands take, `{day, month, year, hour, minute,
+second}` on the heat pump's local clock ; a day or a month at 0 is no
+date, a year at 0 is the current one, and the app calls the house away
+while the end is still to come. So the zone gets a duration sensor and the
+heat pump two timestamps, built where the device declares the state, since
+the tester's dump declares both and holds no value for either. No real
+value of any of the three has been read : the fake holds the dates the
+commands write, and a dump taken during an absence would settle it.
+
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
 main component's controllable name or widget, the app's own test. Read in

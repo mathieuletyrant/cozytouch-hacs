@@ -126,7 +126,8 @@ overturn one, edit the line here in the same pull request.
   read 2026-12-10, sent to no real device yet. Setpoints are numbers ; the
   tank is a third device (on/off, boost ; mode on a boiler) ; an absence
   goes through `set_away_mode`, dates as `{year, month, day, hour, minute}`
-  local ; the override's hours are kept in HA. The program is a calendar per zone and side, written whole by
+  local, read back the same way (start and end sensors) ; the override's
+  hours are kept in HA, its time left is minutes. The program is a calendar per zone and side, written whole by
   `setTimeProgramById` (number as a string, week as an array) through
   `set_schedule`'s `periods`. The dump keeps the writes (`overkizWrites`)
   and reads the setup in the coordinator's session. A zone control (never

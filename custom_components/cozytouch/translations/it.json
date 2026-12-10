@@ -497,7 +497,9 @@
             "outside_compensation_slope_z2":  { "name": "Pendenza della curva climatica Z2" },
             "outside_temperature_available":  { "name": "Temperatura esterna disponibile" },
             "overkiz_absence_cooling": { "name": "Setpoint assenza (raffrescamento)" },
+            "overkiz_absence_end": { "name": "Fine assenza" },
             "overkiz_absence_heating": { "name": "Setpoint assenza (riscaldamento)" },
+            "overkiz_absence_start": { "name": "Inizio assenza" },
             "overkiz_comfort_cooling": { "name": "Setpoint comfort (raffrescamento)" },
             "overkiz_comfort_heating": { "name": "Setpoint comfort (riscaldamento)" },
             "overkiz_cooling_mode": {
@@ -527,6 +529,7 @@
                 }
             },
             "overkiz_derogated_temperature": { "name": "Setpoint della forzatura" },
+            "overkiz_derogation_remaining": { "name": "Tempo residuo della forzatura" },
             "overkiz_dhw_comfort": { "name": "Setpoint comfort acqua calda" },
             "overkiz_dhw_eco": { "name": "Setpoint eco acqua calda" },
             "overkiz_dhw_mode": {

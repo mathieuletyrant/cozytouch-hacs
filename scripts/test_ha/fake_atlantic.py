@@ -188,6 +188,11 @@ def _program(start: str, end: str) -> list[dict]:
 
 
 # The state a command with one parameter writes, as far as the fake goes.
+ABSENCE_DATES = {
+    "setAbsenceStartDateTime": "core:AbsenceStartDateTimeState",
+    "setAbsenceEndDateTime": "core:AbsenceEndDateTimeState",
+}
+
 OVERKIZ_WRITES = {
     "setPassAPCOperatingMode": "io:PassAPCOperatingModeState",
     "setHeatingOnOffState": "core:HeatingOnOffState",
@@ -280,7 +285,11 @@ OVERKIZ_SETUP = {
                             "stop",
                         ]
                     }
-                )["states"],
+                )["states"]
+                + [
+                    {"type": "DataState", "qualifiedName": name}
+                    for name in ABSENCE_DATES.values()
+                ],
             },
             "states": _states(
                 {
@@ -389,6 +398,8 @@ def _as_event(name: str, value: object) -> dict:
         return {"name": name, "type": 2, "value": str(value)}
     if isinstance(value, list):
         return {"name": name, "type": 10, "value": json.dumps(value)}
+    if isinstance(value, dict):
+        return {"name": name, "type": 11, "value": json.dumps(value)}
     return {"name": name, "type": 3, "value": value}
 
 
@@ -552,12 +563,20 @@ class FakeAtlantic:
                     states[f"core:TimeProgram{number}State"]["value"] = week
                 if name in OVERKIZ_WRITES:
                     states[OVERKIZ_WRITES[name]]["value"] = parameters[0]
+                if name in ABSENCE_DATES:
+                    row = {"name": ABSENCE_DATES[name], "value": parameters[0]}
+                    states[row["name"]] = row
+                    device["states"] = list(states.values())
+                if name == "cancelAbsence":
+                    for gone in ABSENCE_DATES.values():
+                        if gone in states:
+                            states[gone]["value"] = {}
             if "core:TargetTemperatureState" in states:
                 _hold_setpoint(states)
             changed = [
                 _as_event(name, row["value"])
                 for name, row in states.items()
-                if row["value"] != before[name]
+                if row["value"] != before.get(name)
             ]
             if changed:
                 self.overkiz_events.append(

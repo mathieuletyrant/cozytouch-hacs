@@ -23,7 +23,7 @@ answered with a login -- and a refused session is left alone for an hour.
 """
 
 import asyncio
-from datetime import timedelta
+from datetime import datetime, timedelta
 import json
 import pathlib
 from types import SimpleNamespace
@@ -44,9 +44,14 @@ from custom_components.cozytouch.overkiz.coordinator import (
     POLL_INTERVAL,
     OverkizCoordinator,
 )
-from custom_components.cozytouch.overkiz.sensor import build_sensors, option
+from custom_components.cozytouch.overkiz.sensor import (
+    absence_date,
+    build_sensors,
+    option,
+)
 from homeassistant.components.climate import HVACMode
 from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.util import dt as dt_util
 
 BEAT = POLL_INTERVAL
 
@@ -312,6 +317,61 @@ def test_a_value_the_device_did_not_declare_reads_unknown():
     sensors = by_key(build_sensors(coordinator(devices)))
 
     assert sensors[f"{BASE}#1_io:PassAPCOperatingModeState"].native_value is None
+
+
+def with_absence(start=None, end=None):
+    devices = setup_devices()
+    main = devices[1]
+    main["definition"]["states"] += [
+        {"type": "DataState", "qualifiedName": "core:AbsenceStartDateTimeState"},
+        {"type": "DataState", "qualifiedName": "core:AbsenceEndDateTimeState"},
+    ]
+    if start is not None:
+        main["states"] += rows({"core:AbsenceStartDateTimeState": start})
+    if end is not None:
+        main["states"] += rows({"core:AbsenceEndDateTimeState": end})
+    return devices
+
+
+def test_an_absence_date_the_device_only_declares_makes_a_sensor_reading_unknown():
+    sensors = by_key(build_sensors(coordinator(with_absence())))
+
+    assert sensors[f"{BASE}#1_core:AbsenceStartDateTimeState"].native_value is None
+    assert sensors[f"{BASE}#1_core:AbsenceEndDateTimeState"].native_value is None
+
+
+def test_an_absence_date_reads_as_a_moment_of_the_local_clock():
+    day = {"day": 24, "month": 12, "year": 2026, "hour": 8, "minute": 30, "second": 0}
+    sensors = by_key(build_sensors(coordinator(with_absence(end=day))))
+
+    assert sensors[
+        f"{BASE}#1_core:AbsenceEndDateTimeState"
+    ].native_value == datetime(
+        2026, 12, 24, 8, 30, tzinfo=dt_util.get_default_time_zone()
+    )
+
+
+@pytest.mark.parametrize(
+    "value",
+    [{}, {"day": 0, "month": 0, "year": 0}, {"day": 31, "month": 2}, "2026-12-24"],
+)
+def test_an_absence_date_naming_no_day_reads_unknown(value):
+    assert absence_date(value) is None
+
+
+def test_an_absence_date_without_its_year_is_this_years():
+    assert absence_date({"day": 24, "month": 12}).year == dt_util.now().year
+
+
+def test_the_overrides_time_left_is_minutes():
+    devices = setup_devices()
+    devices[6]["states"] += rows({"io:DerogationRemainingTimeState": 90})
+    sensor = by_key(build_sensors(coordinator(devices)))[
+        f"{BASE}#8_io:DerogationRemainingTimeState"
+    ]
+
+    assert sensor.native_value == 90
+    assert sensor.native_unit_of_measurement == "min"
 
 
 def test_a_device_the_server_reports_unavailable_is_unavailable():
