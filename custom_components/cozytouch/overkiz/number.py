@@ -14,6 +14,7 @@ from homeassistant.components.number import (
 from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
 
 from . import writes
+from .commands import Command
 from .coordinator import OverkizCoordinator
 from .devices import commands, is_zone, main_of, state
 from .entity import OverkizEntity
@@ -23,7 +24,7 @@ from .entity import OverkizEntity
 class OverkizNumberDescription(NumberEntityDescription):
     """A state, and the command that writes it."""
 
-    command: str
+    command: Command
     # A second state and command sent in the same group, as the app does.
     together: tuple[str, str] | None = None
     whole: bool = False
@@ -54,72 +55,72 @@ ABSENCE_COOLING = "core:AbsenceCoolingTargetTemperatureState"
 NUMBERS = (
     _setpoint(
         "core:ComfortHeatingTargetTemperatureState",
-        "setComfortHeatingTargetTemperature",
+        Command.SET_COMFORT_HEATING_TARGET_TEMPERATURE,
         "overkiz_comfort_heating",
         7,
         35,
     ),
     _setpoint(
         "core:EcoHeatingTargetTemperatureState",
-        "setEcoHeatingTargetTemperature",
+        Command.SET_ECO_HEATING_TARGET_TEMPERATURE,
         "overkiz_eco_heating",
         7,
         35,
     ),
     _setpoint(
         "core:ComfortCoolingTargetTemperatureState",
-        "setComfortCoolingTargetTemperature",
+        Command.SET_COMFORT_COOLING_TARGET_TEMPERATURE,
         "overkiz_comfort_cooling",
         7,
         35,
     ),
     _setpoint(
         "core:EcoCoolingTargetTemperatureState",
-        "setEcoCoolingTargetTemperature",
+        Command.SET_ECO_COOLING_TARGET_TEMPERATURE,
         "overkiz_eco_cooling",
         7,
         35,
     ),
     _setpoint(
         "core:HeatingTargetTemperatureState",
-        "setHeatingTargetTemperature",
+        Command.SET_HEATING_TARGET_TEMPERATURE,
         "overkiz_heating_target",
         7,
         35,
     ),
     _setpoint(
         "core:CoolingTargetTemperatureState",
-        "setCoolingTargetTemperature",
+        Command.SET_COOLING_TARGET_TEMPERATURE,
         "overkiz_cooling_target",
         7,
         35,
     ),
     _setpoint(
         "core:DerogatedTargetTemperatureState",
-        "setDerogatedTargetTemperature",
+        Command.SET_DEROGATED_TARGET_TEMPERATURE,
         "overkiz_derogated_temperature",
         7,
         35,
     ),
     _setpoint(
         ABSENCE_HEATING,
-        "setAbsenceHeatingTargetTemperature",
+        Command.SET_ABSENCE_HEATING_TARGET_TEMPERATURE,
         "overkiz_absence_heating",
         5,
         35,
-        together=(ABSENCE_COOLING, "setAbsenceCoolingTargetTemperature"),
+        together=(ABSENCE_COOLING, Command.SET_ABSENCE_COOLING_TARGET_TEMPERATURE),
     ),
     _setpoint(
         ABSENCE_COOLING,
-        "setAbsenceCoolingTargetTemperature",
+        Command.SET_ABSENCE_COOLING_TARGET_TEMPERATURE,
         "overkiz_absence_cooling",
         5,
         35,
-        together=(ABSENCE_HEATING, "setAbsenceHeatingTargetTemperature"),
+        together=(ABSENCE_HEATING, Command.SET_ABSENCE_HEATING_TARGET_TEMPERATURE),
     ),
     _setpoint(
         "core:ComfortTargetDHWTemperatureState",
-        "setComfortTargetDHWTemperature",
+        Command.SET_COMFORT_TARGET_DHW_TEMPERATURE,
         "overkiz_dhw_comfort",
         30,
         65,
@@ -127,7 +128,7 @@ NUMBERS = (
     ),
     _setpoint(
         "core:EcoTargetDHWTemperatureState",
-        "setEcoTargetDHWTemperature",
+        Command.SET_ECO_TARGET_DHW_TEMPERATURE,
         "overkiz_dhw_eco",
         30,
         65,
@@ -174,7 +175,7 @@ class OverkizNumber(OverkizEntity, NumberEntity):
         description = self.entity_description
         device = self.device
         written = int(value) if description.whole else value
-        sequence: list[writes.Command] = [(description.command, [written])]
+        sequence: list[writes.Step] = [(description.command, [written])]
 
         if description.together and device:
             other_state, other_command = description.together
@@ -236,6 +237,6 @@ def build_numbers(coordinator: OverkizCoordinator) -> list[NumberEntity]:
             for description in NUMBERS
             if number_for(device, description.key) is description
         )
-        if is_zone(device) and "setDerogationTime" in commands(device):
+        if is_zone(device) and Command.SET_DEROGATION_TIME in commands(device):
             numbers.append(OverkizOverrideHours(coordinator, url))
     return numbers

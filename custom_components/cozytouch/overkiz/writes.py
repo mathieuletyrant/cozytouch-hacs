@@ -10,9 +10,10 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from .commands import Command
 from .devices import commands, is_zone, state
 
-Command = tuple[str, list[Any]]
+Step = tuple[Command, list[Any]]
 
 HEATING = "Heating"
 COOLING = "Cooling"
@@ -26,7 +27,7 @@ COMFORT = "comfort"
 MANUAL = "manu"
 AUTO = "auto"
 AUTO_SWITCH = "core:HeatingCoolingAutoSwitchState"
-SET_AUTO_SWITCH = "setHeatingCoolingAutoSwitch"
+SET_AUTO_SWITCH = Command.SET_HEATING_COOLING_AUTO_SWITCH
 
 # Seconds the app waits before asking a device to read itself again.
 REFRESH_DELAY = 1
@@ -92,33 +93,33 @@ def _side(main: dict | None) -> str:
     return current
 
 
-def _switch_on(zone: dict, current: str) -> list[Command]:
+def _switch_on(zone: dict, current: str) -> list[Step]:
     if state(zone, f"core:{current}OnOffState") == "on":
         return []
-    return [(f"set{current}OnOffState", ["on"])]
+    return [(Command(f"set{current}OnOffState"), ["on"])]
 
 
-def zone_switch(zone: dict, main: dict | None, on: bool) -> list[Command]:
+def zone_switch(zone: dict, main: dict | None, on: bool) -> list[Step]:
     """Turn a zone on or off, on the side the system is on."""
     return [(f"set{_side(main)}OnOffState", ["on" if on else "off"])]
 
 
-def zone_set_mode(zone: dict, main: dict | None, mode: str) -> list[Command]:
+def zone_set_mode(zone: dict, main: dict | None, mode: str) -> list[Step]:
     """Put a zone on its program or on comfort, turning it on if it is off."""
     current = _side(main)
-    sequence: list[Command] = []
+    sequence: list[Step] = []
     if state(zone, DEROGATION) == "on":
-        sequence.append(("setDerogationOnOffState", ["off"]))
+        sequence.append((Command.SET_DEROGATION_ON_OFF_STATE, ["off"]))
     sequence += _switch_on(zone, current)
     if mode == COMFORT:
         mode = manual_mode(main)
-    sequence.append((f"setPassAPC{current}Mode", [mode]))
+    sequence.append((Command(f"setPassAPC{current}Mode"), [mode]))
     return sequence
 
 
 def zone_set_temperature(
     zone: dict, main: dict | None, temperature: float, hours: int | None = None
-) -> list[Command]:
+) -> list[Step]:
     """The setpoint the zone's mode reads, or an override on a program.
 
     `hours` is how long an override started here lasts ; without it the
@@ -126,59 +127,65 @@ def zone_set_temperature(
     """
     current = _side(main)
     if state(zone, DEROGATION) == "on":
-        return [("setDerogatedTargetTemperature", [temperature])]
+        return [(Command.SET_DEROGATED_TARGET_TEMPERATURE, [temperature])]
 
     mode = zone_mode(zone, main)
-    if mode == MANUAL and f"set{current}TargetTemperature" in commands(zone):
-        return [(f"set{current}TargetTemperature", [temperature])]
+    manual = Command(f"set{current}TargetTemperature")
+    if mode == MANUAL and manual in commands(zone):
+        return [(manual, [temperature])]
     if mode in (MANUAL, COMFORT):
-        return [(f"setComfort{current}TargetTemperature", [temperature])]
+        return [(Command(f"setComfort{current}TargetTemperature"), [temperature])]
     if mode == "eco":
-        return [(f"setEco{current}TargetTemperature", [temperature])]
+        return [(Command(f"setEco{current}TargetTemperature"), [temperature])]
     if mode == PROG:
-        duration: list[Command] = [("setDerogationTime", [hours])] if hours else []
+        duration: list[Step] = (
+            [(Command.SET_DEROGATION_TIME, [hours])] if hours else []
+        )
         return [
-            ("setDerogatedTargetTemperature", [temperature]),
+            (Command.SET_DEROGATED_TARGET_TEMPERATURE, [temperature]),
             *duration,
-            ("setDerogationOnOffState", ["on"]),
+            (Command.SET_DEROGATION_ON_OFF_STATE, ["on"]),
         ]
     raise NotPossible(f"no setpoint to write in mode {mode}")
 
 
-def _declared(device: dict, names: list[str]) -> list[Command]:
+def _declared(device: dict, names: list[Command]) -> list[Step]:
     known = commands(device)
     return [(name, []) for name in names if name in known]
 
 
-def zone_refreshes(zone: dict, main: dict | None) -> list[Command]:
+def zone_refreshes(zone: dict, main: dict | None) -> list[Step]:
     """What the app asks a zone to read again after a change."""
     current = side(main)
-    names = ["refreshTargetTemperature", "refreshDerogationRemainingTime"]
+    names = [
+        Command.REFRESH_TARGET_TEMPERATURE,
+        Command.REFRESH_DEROGATION_REMAINING_TIME,
+    ]
     if current:
         names = [
-            f"refreshPassAPC{current}Mode",
-            f"refreshPassAPC{current}Profile",
+            Command(f"refreshPassAPC{current}Mode"),
+            Command(f"refreshPassAPC{current}Profile"),
             *names,
         ]
     return _declared(zone, names)
 
 
-def hot_water_refreshes(tank: dict) -> list[Command]:
+def hot_water_refreshes(tank: dict) -> list[Step]:
     """What a tank is asked to read again after a change."""
     return _declared(
         tank,
         [
-            "refreshDHWOnOffState",
-            "refreshPassAPCDHWMode",
-            "refreshPassAPCDHWProfile",
-            "refreshComfortTargetDHWTemperature",
-            "refreshEcoTargetDHWTemperature",
-            "refreshTargetDHWTemperature",
+            Command.REFRESH_DHW_ON_OFF_STATE,
+            Command.REFRESH_PASS_APC_DHW_MODE,
+            Command.REFRESH_PASS_APC_DHW_PROFILE,
+            Command.REFRESH_COMFORT_TARGET_DHW_TEMPERATURE,
+            Command.REFRESH_ECO_TARGET_DHW_TEMPERATURE,
+            Command.REFRESH_TARGET_DHW_TEMPERATURE,
         ],
     )
 
 
-def refreshes(device: dict, main: dict | None) -> list[Command]:
+def refreshes(device: dict, main: dict | None) -> list[Step]:
     """The refreshes that follow a change to a device, by what it is."""
     if device.get("uiClass") == "WaterHeatingSystem":
         return hot_water_refreshes(device)
@@ -215,23 +222,27 @@ def offered_operating_modes(main: dict) -> tuple[str, ...]:
     )
 
 
-def set_operating_mode(main: dict, mode: str) -> list[Command]:
+def set_operating_mode(main: dict, mode: str) -> list[Step]:
     """The mode of an appliance ; a zone control's auto switch goes first."""
-    sequence: list[Command] = []
+    sequence: list[Step] = []
     if SET_AUTO_SWITCH in commands(main) and is_zone_control(main):
         sequence.append((SET_AUTO_SWITCH, ["on" if mode == AUTO else "off"]))
     if mode == AUTO:
-        return [*sequence, *_declared(main, ["refreshOperatingMode"])]
-    return [*sequence, ("setPassAPCOperatingMode", [mode])]
+        return [*sequence, *_declared(main, [Command.REFRESH_OPERATING_MODE])]
+    return [*sequence, (Command.SET_PASS_APC_OPERATING_MODE, [mode])]
 
 
-def zones_refreshes(main: dict, mode: str) -> list[Command]:
+def zones_refreshes(main: dict, mode: str) -> list[Step]:
     """What a zone control is asked about its zones after a mode change."""
     current = SIDES.get(mode)
     if current is None:
         return []
     return _declared(
-        main, [f"refreshZonesPassAPC{current}Profile", "refreshZonesTargetTemperature"]
+        main,
+        [
+            Command(f"refreshZonesPassAPC{current}Profile"),
+            Command.REFRESH_ZONES_TARGET_TEMPERATURE,
+        ],
     )
 
 
@@ -252,20 +263,20 @@ def _date(moment: datetime) -> dict[str, int]:
     }
 
 
-def absence(main: dict, start: datetime, end: datetime) -> list[Command]:
+def absence(main: dict, start: datetime, end: datetime) -> list[Step]:
     """An absence between two local times, on an appliance that dates one."""
     if state(main, "io:AbsenceSchedulingAvailabilityState") != "available":
         raise NotPossible("this appliance schedules no absence")
     if state(main, "io:AbsenceSchedulingModeState") != "dateScheduling":
         raise NotPossible("this appliance does not date its absences")
     return [
-        ("setAbsenceStartDateTime", [_date(start)]),
-        ("setAbsenceEndDateTime", [_date(end)]),
+        (Command.SET_ABSENCE_START_DATE_TIME, [_date(start)]),
+        (Command.SET_ABSENCE_END_DATE_TIME, [_date(end)]),
     ]
 
 
-def cancel_absence(main: dict) -> list[Command]:
+def cancel_absence(main: dict) -> list[Step]:
     """End the absence, running or still to come."""
     if state(main, "io:AbsenceSchedulingAvailabilityState") != "available":
         raise NotPossible("this appliance schedules no absence")
-    return [("cancelAbsence", [])]
+    return [(Command.CANCEL_ABSENCE, [])]

@@ -121,6 +121,9 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 # A scraped table, kept in the vendor's own spelling. Five of the Alfea names
 # run past 88 columns; wrapping them would be editing the data.
 "custom_components/cozytouch/model_catalogue.py" = ["E501"]
+# The vendor's product line is PassAPC, and S105 reads "pass" in a member's
+# name as a password : these are command names, none of them a secret.
+"custom_components/cozytouch/overkiz/commands.py" = ["S105"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"

@@ -526,6 +526,10 @@ A change goes the other way through the same coordinator.
 `overkiz/writes.py` answers which commands a change is, in the app's
 order, and talks to nothing ; `async_execute` sends them as one execution,
 waits for it, sends the device its refresh commands and reads again.
+`overkiz/commands.py` is every command that goes out, and the only place
+a command's name is written : the `Command` enum, and for each member the
+part it is sent to, its parameters' types and how they are known -- the
+app, the official integration, a refresh the device declares, or a guess.
 `overkiz/program.py` is the weekly program the same way : which of the
 heat pump's programs a zone follows, its week read and rebuilt ;
 `overkiz/calendar.py` shows it and `overkiz/schedule.py` is what

@@ -15,6 +15,7 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.exceptions import HomeAssistantError
 
 from . import writes
+from .commands import Command
 from .coordinator import OverkizCoordinator
 from .devices import MAIN_PART, address, commands, is_zone, state, zone_sensor
 from .entity import OverkizEntity
@@ -37,7 +38,7 @@ MODE_OF_PRESET = {
 
 HVAC_OF_SIDE = {writes.HEATING: HVACMode.HEAT, writes.COOLING: HVACMode.COOL}
 
-WRITES = {"setHeatingOnOffState", "setPassAPCHeatingMode"}
+WRITES = {Command.SET_HEATING_ON_OFF_STATE, Command.SET_PASS_APC_HEATING_MODE}
 
 
 class OverkizZoneClimate(OverkizEntity, ClimateEntity):
@@ -145,7 +146,7 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
         sensor = zone_sensor(self._url, self.coordinator.data)
         return state(sensor, "core:TemperatureState") if sensor else None
 
-    async def _send(self, sequence: list[writes.Command]) -> None:
+    async def _send(self, sequence: list[writes.Step]) -> None:
         device = self.device
         refreshes = writes.zone_refreshes(device, self._main) if device else []
         await self.coordinator.async_execute(

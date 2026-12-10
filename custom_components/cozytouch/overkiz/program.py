@@ -10,8 +10,9 @@ from datetime import time
 import json
 import re
 
+from .commands import Command
 from .devices import commands, state
-from .writes import COOLING, HEATING, Command, NotPossible, is_zone_control
+from .writes import COOLING, HEATING, NotPossible, Step, is_zone_control
 
 DAYS = (
     "monday",
@@ -29,8 +30,8 @@ MIDNIGHT = time(0, 0)
 
 SCHEDULING_MODE = "io:ThermalSchedulingModeState"
 COMMON = "heatingAndCoolingCommonScheduling"
-SET = "setTimeProgramById"
-REFRESH = "refreshTimeProgramById"
+SET = Command.SET_TIME_PROGRAM_BY_ID
+REFRESH = Command.REFRESH_TIME_PROGRAM_BY_ID
 
 Week = dict[str, list[dict[str, str]]]
 
@@ -149,7 +150,7 @@ def stored(week: Week) -> list[dict]:
 
 def set_days(
     main: dict, number: str, days: list[str], periods: list[dict]
-) -> list[Command]:
+) -> list[Step]:
     """Give some days of a program the same periods, the others kept."""
     if SET not in commands(main):
         raise NotPossible("this appliance takes no program")
@@ -162,6 +163,6 @@ def set_days(
     return [(SET, [number, stored(week | dict.fromkeys(days, day))])]
 
 
-def refresh(main: dict, number: str) -> list[Command]:
+def refresh(main: dict, number: str) -> list[Step]:
     """Ask the heat pump to report a program again."""
     return [(REFRESH, [number])] if REFRESH in commands(main) else []

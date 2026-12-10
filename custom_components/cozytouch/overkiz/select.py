@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
 
 from . import program, writes
+from .commands import Command
 from .coordinator import OverkizCoordinator
 from .devices import (
     address,
@@ -37,7 +38,7 @@ def _on_a_boilers_tank(device: dict, main: dict | None) -> bool:
 class OverkizSelectDescription(SelectEntityDescription):
     """A state with values to choose from, and the command that writes it."""
 
-    command: str
+    command: Command
     # What the app offers ; a value outside it shows only while current.
     offered: tuple[str, ...]
     applies: Callable[[dict, dict | None], bool]
@@ -46,14 +47,14 @@ class OverkizSelectDescription(SelectEntityDescription):
 SELECTS = (
     OverkizSelectDescription(
         key=writes.OPERATING_MODE,
-        command="setPassAPCOperatingMode",
+        command=Command.SET_PASS_APC_OPERATING_MODE,
         translation_key="overkiz_operating_mode",
         offered=writes.OFFERED_OPERATING_MODES,
         applies=_on_a_heat_pump,
     ),
     OverkizSelectDescription(
         key=DHW_MODE,
-        command="setPassAPCDHWMode",
+        command=Command.SET_PASS_APC_DHW_MODE,
         translation_key="overkiz_dhw_mode",
         offered=("comfort", "eco", "internalScheduling"),
         applies=_on_a_boilers_tank,
@@ -185,7 +186,7 @@ class OverkizActiveProgram(OverkizEntity, SelectEntity):
     def __init__(self, coordinator: OverkizCoordinator, url: str, side: str) -> None:
         """Under the zone's tile, one per side."""
         self._state = f"core:Active{program.SIDES[side]}TimeProgramState"
-        self._command = f"setActive{program.SIDES[side]}TimeProgram"
+        self._command = Command(f"setActive{program.SIDES[side]}TimeProgram")
         super().__init__(coordinator, url, url, self._state)
         self._attr_translation_key = f"overkiz_active_{side}_program"
 
@@ -216,7 +217,7 @@ def active_program_sides(zone: dict, main: dict | None) -> list[str]:
     return [
         side
         for side, name in program.SIDES.items()
-        if f"setActive{name}TimeProgram" in commands(zone)
+        if Command(f"setActive{name}TimeProgram") in commands(zone)
         and state(zone, f"core:Active{name}TimeProgramState") is not None
         and not (side == "cooling" and program.is_common(main))
     ]

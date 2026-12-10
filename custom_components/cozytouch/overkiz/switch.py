@@ -8,6 +8,7 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 
 from . import writes
+from .commands import Command
 from .coordinator import OverkizCoordinator
 from .devices import commands, main_of, state
 from .entity import OverkizEntity
@@ -17,23 +18,23 @@ from .entity import OverkizEntity
 class OverkizSwitchDescription(SwitchEntityDescription):
     """An on/off state, and the command that writes it."""
 
-    command: str
+    command: Command
 
 
 SWITCHES = (
     OverkizSwitchDescription(
         key=writes.DEROGATION,
-        command="setDerogationOnOffState",
+        command=Command.SET_DEROGATION_ON_OFF_STATE,
         translation_key="overkiz_derogation",
     ),
     OverkizSwitchDescription(
         key="core:DHWOnOffState",
-        command="setDHWOnOffState",
+        command=Command.SET_DHW_ON_OFF_STATE,
         translation_key="overkiz_dhw",
     ),
     OverkizSwitchDescription(
         key="core:BoostOnOffState",
-        command="setBoostOnOffState",
+        command=Command.SET_BOOST_ON_OFF_STATE,
         translation_key="overkiz_boost",
     ),
 )
