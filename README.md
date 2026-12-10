@@ -14,10 +14,19 @@ Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 
 </div>
 
-Atlantic runs several protocols behind the Cozytouch brand. Home Assistant's
-built-in **Overkiz** integration covers one; this integration covers the API
-the Cozytouch mobile app talks to. If Overkiz does not see your device, this is
-the one you want.
+Atlantic runs two protocols behind the Cozytouch brand, and the Cozytouch
+mobile app speaks both. So does this integration: one login, and each device
+is read and driven over the protocol the app uses for it.
+
+- **Most devices** (water heaters, towel rails, radiators, air conditioners,
+  many boilers) go through the Cozytouch API.
+- **Heat pumps and boilers the app drives over Overkiz** (Alfea, Naema and
+  their zones) go through Atlantic's Overkiz server. This part is new: it
+  reads everything, and its controls follow what the app sends, but most of
+  them are confirmed on one installation only. A report from yours is welcome.
+
+Home Assistant's built-in **Overkiz** integration covers that second protocol
+too, with a different set of entities. You do not need both.
 
 > [!IMPORTANT]
 > **2027.1 becomes Cozytouch Cloud**, with its own name and logo.
@@ -87,6 +96,10 @@ Reach it with the `cozytouch.set_schedule` and `cozytouch.get_schedule`
 actions, the calendars, five device triggers, Assist, or the
 `custom:cozytouch-schedule-card` the integration serves. Ten slots a day,
 whole degrees, heating and cooling.
+
+A zone behind an Overkiz heat pump works differently: its program is up to
+three comfort periods a day, eco outside them. It shows as a calendar, and
+`cozytouch.set_schedule` takes `periods` there instead of `slots`.
 
 ![The schedule card, one program open and one closed.](docs/images/schedule-card.png)
 
