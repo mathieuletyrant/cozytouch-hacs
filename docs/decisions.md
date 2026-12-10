@@ -5409,6 +5409,9 @@ text was deleted. What separated them :
   the rows typed from the corpus, which is not committed ; it only shrinks.
 - 17 PR bodies of 18 ran past 200 words, the `pr-description` skill was
   never opened, so CI caps a `claude/*` branch's body at 200 words.
+  The check reads the title and the body from the API, not from the
+  event : a re-run replays the event as it was, so on #240 a body cut to
+  142 words still failed at 249, and only a push could clear it.
 - A commit body that states the limits of its evidence came only from text
   (A and B 2 of 2, C 1 to 1.5) : that stays prose.
 
