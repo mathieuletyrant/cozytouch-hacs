@@ -3748,6 +3748,32 @@ without a start it starts now ; a date changed while an absence is set is
 sent at once ; turning off is `cancelAbsence`. What the dates read after a
 cancelling on a real appliance is unseen : the fake empties them.
 
+**What the first tester's hardware took** (Alfea Extensa R32, one zone,
+build 2000.1.5b260, dump of 2026-12-10 with nineteen writes, every one
+ending `done`). `done` is the execution completing on the server ; what
+follows separates what the dump also shows from what it does not.
+
+- Read back in the same dump : the comfort and eco setpoints (20.0 and
+  19.0 after two changes each), the zone back on `internalScheduling`
+  after `comfort`, the heat pump back on `heating` after `cooling`
+  (`io:LastPassAPCOperatingModeState` reads `cooling`), the override off,
+  and the weekly program : `setTimeProgramById("1", <week>)` with Thursday
+  ending at 16:00, which `core:TimeProgram1State` then reads. So the
+  number goes as a string and the week as an array, as the app sends them.
+- Completed and not visible : the zone's `setHeatingOnOffState off` (it
+  reads `on` again, by a route the dump does not show), and three absences
+  each followed by `cancelAbsence`. After a cancelling the two date states
+  are not listed at all, as before any absence ; what they read during one
+  is still unseen, and the tester saw no effect in the app.
+- The read held for thirty minutes of commands on the event feed. One
+  fetch failed (`ServerDisconnectedError`, 13:35:34) and the next
+  succeeded : the ten-minute cut of the two earlier builds did not recur.
+- `core:HeatingPowerConsumptionState` and its `Extra` siblings read 6, 3,
+  3, 0 as in the earlier dump, and the main component's attribute
+  `core:ElectricPowerConsumptionStateMeasuredValueType` says
+  `core:ElectricalPowerInkW` : rated powers in kW (the heat pump and its
+  backup stages, most likely), not a sign that it runs.
+
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
 main component's controllable name or widget, the app's own test. Read in

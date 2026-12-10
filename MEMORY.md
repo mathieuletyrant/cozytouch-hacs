@@ -117,8 +117,10 @@ overturn one, edit the line here in the same pull request.
   2026-12-10). `overkiz/` imports nothing of the
   Magellan half.
   `docs/decisions.md`, *The Overkiz devices show as entities*.
-- **Overkiz writes follow the app ; one setpoint change is confirmed on
-  hardware** (tester's word, 2000.1.4b260, 2026-12-10), the rest unproven : a zone
+- **Overkiz writes follow the app ; setpoints, zone mode, heat pump mode
+  and the weekly program are read back on hardware** (Alfea Extensa, dump
+  of 2000.1.5b260, 2026-12-10) ; an absence completes but shows nowhere,
+  tank, boiler and zone control are unseen : a zone
   is switched on the side the heat pump is on (`set{Heating,Cooling}OnOffState`),
   its mode written after (`internalScheduling`, `comfort`), a setpoint goes
   to the override, comfort or eco by the mode and starts an override on a
@@ -134,8 +136,8 @@ overturn one, edit the line here in the same pull request.
   and reads the setup in the coordinator's session. A zone control (never
   seen) gets the app's own sequences : auto switch before the mode, `manu`,
   `set{Heating,Cooling}TargetTemperature`, refreshes on the main component
-  30 s later. No state says the heat pump runs : two dumps, running and
-  idle, would tell what `core:HeatingPowerConsumption*State` are.
+  30 s later. No state says the heat pump runs :
+  `core:HeatingPowerConsumption*State` are rated powers in kW.
   A failure is read from `history/executions` ; a refused session is
   retried hourly ; a 401 gets a login only for "Not authenticated".
   `docs/decisions.md`, *A zone and the heat pump are written as the app
