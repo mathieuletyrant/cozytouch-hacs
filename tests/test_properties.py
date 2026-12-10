@@ -39,17 +39,16 @@ from custom_components.cozytouch.magellan.model import (
     get_model_infos,
     read_mask,
 )
-from custom_components.cozytouch.sensor import decode_error_code
-from custom_components.cozytouch.services import (
-    DAY_GROUPS,
+from custom_components.cozytouch.magellan.program import (
     MAX_SLOTS,
     apply_period,
     build_matrix,
-    expand_days,
     in_charge_at,
     parse_periods,
     parse_slots,
 )
+from custom_components.cozytouch.sensor import decode_error_code
+from custom_components.cozytouch.services import DAY_GROUPS, expand_days
 
 # What a capability value can be on the wire : a string, and sometimes one
 # Python's float() reads as infinity.

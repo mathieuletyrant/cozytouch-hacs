@@ -24,7 +24,7 @@ from custom_components.cozytouch import calendar as calendar_platform
 from custom_components.cozytouch.calendar import CozytouchPeriodCalendar
 from custom_components.cozytouch.magellan.const import DOMAIN
 from custom_components.cozytouch.magellan.infos import ModelInfos
-from custom_components.cozytouch.services import parse_periods
+from custom_components.cozytouch.magellan.program import parse_periods
 from homeassistant.util import dt as dt_util
 
 MONDAY = datetime.date(2026, 8, 24)

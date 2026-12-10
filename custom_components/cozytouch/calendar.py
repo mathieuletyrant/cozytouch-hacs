@@ -25,8 +25,7 @@ from .magellan.const import (
     period_programs,
 )
 from .magellan.hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub
-from .overkiz.calendar import build_calendars
-from .services import (
+from .magellan.program import (
     build_matrix,
     in_charge_at,
     parse_periods,
@@ -35,6 +34,7 @@ from .services import (
     stores_extended,
     where_stored,
 )
+from .overkiz.calendar import build_calendars
 
 _LOGGER = logging.getLogger(__name__)
 
