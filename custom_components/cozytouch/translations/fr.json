@@ -231,6 +231,7 @@
                     {
                         "state":
                         {
+                            "manual": "Manuel",
                             "prog": "Prog",
                             "override": "Dérogation"
                         }
@@ -259,12 +260,14 @@
             "overkiz_absence_heating": { "name": "Consigne d'absence (chaud)" },
             "overkiz_comfort_cooling": { "name": "Consigne confort (froid)" },
             "overkiz_comfort_heating": { "name": "Consigne confort (chaud)" },
+            "overkiz_cooling_target": { "name": "Consigne (froid)" },
             "overkiz_derogated_temperature": { "name": "Consigne de dérogation" },
             "overkiz_derogation_hours": { "name": "Durée de dérogation" },
             "overkiz_dhw_comfort": { "name": "Consigne eau chaude confort" },
             "overkiz_dhw_eco": { "name": "Consigne eau chaude éco" },
             "overkiz_eco_cooling": { "name": "Consigne éco (froid)" },
-            "overkiz_eco_heating": { "name": "Consigne éco (chaud)" }
+            "overkiz_eco_heating": { "name": "Consigne éco (chaud)" },
+            "overkiz_heating_target": { "name": "Consigne (chaud)" }
         },
         "select": {
             "air_circulation_speed":
@@ -307,6 +310,8 @@
                     "fan": "Ventilation"
                 }
             },
+            "overkiz_active_cooling_program": { "name": "Programme de rafraîchissement actif" },
+            "overkiz_active_heating_program": { "name": "Programme de chauffage actif" },
             "overkiz_dhw_mode": {
                 "name": "Mode eau chaude",
                 "state": {
@@ -323,6 +328,7 @@
             "overkiz_operating_mode": {
                 "name": "Mode de fonctionnement",
                 "state": {
+                    "auto": "Auto",
                     "cooling": "Rafraîchissement",
                     "drying": "Séchage",
                     "heating": "Chauffage",

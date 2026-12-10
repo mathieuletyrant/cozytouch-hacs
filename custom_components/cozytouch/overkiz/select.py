@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
 
-from . import writes
+from . import program, writes
 from .coordinator import OverkizCoordinator
 from .devices import (
     address,
@@ -105,26 +105,37 @@ class OverkizSelect(OverkizEntity, SelectEntity):
 
         description = self.entity_description
         declared = declared_values(device, description.key)
+        heat_pump = description.key == writes.OPERATING_MODE
+        offered = (
+            writes.offered_operating_modes(device) if heat_pump else description.offered
+        )
         values = [
             value
-            for value in description.offered
-            if not declared or value in declared
+            for value in offered
+            if not declared or value in declared or value == writes.AUTO
         ]
-        if description.key == writes.OPERATING_MODE and not (
+        if heat_pump and not (
             writes.cooling_is_possible(list(self._zones().values()))
         ):
             values = [value for value in values if value != "cooling"]
 
-        current = state(device, description.key)
+        current = self._current()
         if current and current not in values:
             values.append(current)
         return values
 
+    def _current(self) -> str | None:
+        device = self.device
+        if device is None:
+            return None
+        if self.entity_description.key == writes.OPERATING_MODE:
+            return writes.operating_mode(device)
+        return state(device, self.entity_description.key)
+
     @property
     def current_option(self) -> str | None:
         """The value as the device reports it."""
-        device = self.device
-        value = state(device, self.entity_description.key) if device else None
+        value = self._current()
         return option(value) if isinstance(value, str) else None
 
     @property
@@ -141,22 +152,77 @@ class OverkizSelect(OverkizEntity, SelectEntity):
         description = self.entity_description
         device = self.device
 
-        if description.key == writes.OPERATING_MODE:
-            after = {"states": [{"name": writes.OPERATING_MODE, "value": value}]}
-            refreshes = {
-                url: writes.zone_refreshes(zone, after)
-                for url, zone in self._zones().items()
-            }
-        else:
-            main = main_of(self._url, self.coordinator.data)
-            refreshes = {self._url: writes.refreshes(device, main) if device else []}
+        if description.key == writes.OPERATING_MODE and device:
+            sequence = writes.set_operating_mode(device, value)
+            if writes.is_zone_control(device):
+                refreshes = {self._url: writes.zones_refreshes(device, value)}
+            else:
+                after = {"states": [{"name": writes.OPERATING_MODE, "value": value}]}
+                refreshes = {
+                    url: writes.zone_refreshes(zone, after)
+                    for url, zone in self._zones().items()
+                }
+            await self.coordinator.async_execute(
+                {self._url: sequence}, refreshes, writes.refresh_delay(device)
+            )
+            return
 
+        main = main_of(self._url, self.coordinator.data)
+        refreshes = {self._url: writes.refreshes(device, main) if device else []}
         await self.coordinator.async_execute(
             {self._url: [(description.command, [value])]}, refreshes
         )
 
 
-def build_selects(coordinator: OverkizCoordinator) -> list[OverkizSelect]:
+class OverkizActiveProgram(OverkizEntity, SelectEntity):
+    """Which of the heat pump's programs a zone follows on a side.
+
+    The app never changes it : see docs/decisions.md.
+    """
+
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, coordinator: OverkizCoordinator, url: str, side: str) -> None:
+        """Under the zone's tile, one per side."""
+        self._state = f"core:Active{program.SIDES[side]}TimeProgramState"
+        self._command = f"setActive{program.SIDES[side]}TimeProgram"
+        super().__init__(coordinator, url, url, self._state)
+        self._attr_translation_key = f"overkiz_active_{side}_program"
+
+    @property
+    def current_option(self) -> str | None:
+        """The program's number."""
+        device = self.device
+        value = state(device, self._state) if device else None
+        return str(value) if value is not None else None
+
+    @property
+    def options(self) -> list[str]:
+        """The programs the heat pump holds."""
+        main = main_of(self._url, self.coordinator.data)
+        return program.held(main) if main else []
+
+    async def async_select_option(self, option_chosen: str) -> None:
+        """Name another program for the zone to follow."""
+        await self.coordinator.async_execute(
+            {self._url: [(self._command, [option_chosen])]}
+        )
+
+
+def active_program_sides(zone: dict, main: dict | None) -> list[str]:
+    """The sides a zone can be given another program on."""
+    if main is None or len(program.held(main)) < 2:
+        return []
+    return [
+        side
+        for side, name in program.SIDES.items()
+        if f"setActive{name}TimeProgram" in commands(zone)
+        and state(zone, f"core:Active{name}TimeProgramState") is not None
+        and not (side == "cooling" and program.is_common(main))
+    ]
+
+
+def build_selects(coordinator: OverkizCoordinator) -> list[SelectEntity]:
     """One select per choice a device takes the command for."""
     devices = coordinator.data
     return [
@@ -164,4 +230,9 @@ def build_selects(coordinator: OverkizCoordinator) -> list[OverkizSelect]:
         for url, device in devices.items()
         for description in SELECTS
         if select_for(device, main_of(url, devices), description.key) is description
+    ] + [
+        OverkizActiveProgram(coordinator, url, side)
+        for url, device in devices.items()
+        if is_zone(device)
+        for side in active_program_sides(device, main_of(url, devices))
     ]

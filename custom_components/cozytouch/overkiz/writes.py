@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from .devices import commands, state
+from .devices import commands, is_zone, state
 
 Command = tuple[str, list[Any]]
 
@@ -22,6 +22,15 @@ DEROGATION = "core:DerogationOnOffState"
 
 PROG = "internalScheduling"
 COMFORT = "comfort"
+# What a zone control calls the mode a person sets the temperature in.
+MANUAL = "manu"
+AUTO = "auto"
+AUTO_SWITCH = "core:HeatingCoolingAutoSwitchState"
+SET_AUTO_SWITCH = "setHeatingCoolingAutoSwitch"
+
+# Seconds the app waits before asking a device to read itself again.
+REFRESH_DELAY = 1
+ZONE_CONTROL_REFRESH_DELAY = 30
 # What the app offers on the heat pump ; drying is declared and never offered.
 OFFERED_OPERATING_MODES = ("stop", "heating", "cooling")
 
@@ -30,6 +39,23 @@ SIDES = {"heating": HEATING, "cooling": COOLING, "drying": COOLING}
 
 class NotPossible(Exception):
     """The device is in no state to take this change."""
+
+
+def is_zone_control(main: dict | None) -> bool:
+    """Whether an appliance is a zone control, which the app drives apart."""
+    return bool(main) and "ZoneControl" in (
+        f"{main.get('controllableName')} {main.get('widget')}"
+    )
+
+
+def refresh_delay(main: dict | None) -> int:
+    """How long after a change the refreshes go out."""
+    return ZONE_CONTROL_REFRESH_DELAY if is_zone_control(main) else REFRESH_DELAY
+
+
+def manual_mode(main: dict | None) -> str:
+    """The mode a zone holds one setpoint in, by what drives it."""
+    return MANUAL if is_zone_control(main) else COMFORT
 
 
 def side(main: dict | None) -> str | None:
@@ -84,6 +110,8 @@ def zone_set_mode(zone: dict, main: dict | None, mode: str) -> list[Command]:
     if state(zone, DEROGATION) == "on":
         sequence.append(("setDerogationOnOffState", ["off"]))
     sequence += _switch_on(zone, current)
+    if mode == COMFORT:
+        mode = manual_mode(main)
     sequence.append((f"setPassAPC{current}Mode", [mode]))
     return sequence
 
@@ -101,7 +129,9 @@ def zone_set_temperature(
         return [("setDerogatedTargetTemperature", [temperature])]
 
     mode = zone_mode(zone, main)
-    if mode in ("manu", COMFORT):
+    if mode == MANUAL and f"set{current}TargetTemperature" in commands(zone):
+        return [(f"set{current}TargetTemperature", [temperature])]
+    if mode in (MANUAL, COMFORT):
         return [(f"setComfort{current}TargetTemperature", [temperature])]
     if mode == "eco":
         return [(f"setEco{current}TargetTemperature", [temperature])]
@@ -152,9 +182,57 @@ def refreshes(device: dict, main: dict | None) -> list[Command]:
     """The refreshes that follow a change to a device, by what it is."""
     if device.get("uiClass") == "WaterHeatingSystem":
         return hot_water_refreshes(device)
-    if "Zone" in (device.get("widget") or ""):
+    if is_zone(device):
         return zone_refreshes(device, main)
     return []
+
+
+def has_auto(main: dict) -> bool:
+    """Whether a zone control picks heating or cooling by itself on demand."""
+    return (
+        is_zone_control(main)
+        and SET_AUTO_SWITCH in commands(main)
+        and state(main, AUTO_SWITCH) is not None
+    )
+
+
+def operating_mode(main: dict) -> str | None:
+    """The mode as the app reads it : auto while the switch is on."""
+    mode = state(main, OPERATING_MODE)
+    if has_auto(main) and state(main, AUTO_SWITCH) == "on" and mode != "stop":
+        return AUTO
+    return mode
+
+
+def offered_operating_modes(main: dict) -> tuple[str, ...]:
+    """What the app offers : drying and auto on a zone control alone."""
+    if not is_zone_control(main):
+        return OFFERED_OPERATING_MODES
+    return (
+        *OFFERED_OPERATING_MODES,
+        "drying",
+        *((AUTO,) if has_auto(main) else ()),
+    )
+
+
+def set_operating_mode(main: dict, mode: str) -> list[Command]:
+    """The mode of an appliance ; a zone control's auto switch goes first."""
+    sequence: list[Command] = []
+    if SET_AUTO_SWITCH in commands(main) and is_zone_control(main):
+        sequence.append((SET_AUTO_SWITCH, ["on" if mode == AUTO else "off"]))
+    if mode == AUTO:
+        return [*sequence, *_declared(main, ["refreshOperatingMode"])]
+    return [*sequence, ("setPassAPCOperatingMode", [mode])]
+
+
+def zones_refreshes(main: dict, mode: str) -> list[Command]:
+    """What a zone control is asked about its zones after a mode change."""
+    current = SIDES.get(mode)
+    if current is None:
+        return []
+    return _declared(
+        main, [f"refreshZonesPassAPC{current}Profile", "refreshZonesTargetTemperature"]
+    )
 
 
 def cooling_is_possible(zones: list[dict]) -> bool:

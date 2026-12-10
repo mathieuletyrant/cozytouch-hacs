@@ -3698,6 +3698,46 @@ went unavailable at once on build 2000.1.3b260, where a refused session
 stopped the beat for good ; whether the dump's own login is what ended the
 session is not known, and one login fewer costs nothing.
 
+**A zone control is driven apart, as the app does**, and none has been
+seen : no dump, the fake holds none. It is told by `ZoneControl` in the
+main component's controllable name or widget, the app's own test. Read in
+Android 3.35.0, 2026-12-10 :
+
+- its mode is preceded by `setHeatingCoolingAutoSwitch`, `on` for auto and
+  `off` for anything else ; auto sends no mode, only `refreshOperatingMode`.
+  The select offers drying and auto there alone, and reads auto while
+  `core:HeatingCoolingAutoSwitchState` is `on` and the mode is not `stop` ;
+- afterwards the main component is asked `refreshZonesPassAPC{Heating,Cooling}Profile`
+  and `refreshZonesTargetTemperature`, thirty seconds later and not one ;
+- a zone is put on `manu` where a heat pump's is put on `comfort` -- the
+  preset is `manual` -- and a manual setpoint is `set{Heating,Cooling}TargetTemperature`,
+  also a number each ; it has no program while drying, and follows the
+  heating program on both sides.
+
+Its main component's widget holds the word `Zone`, so a zone is now a
+`HeatingSystem` with the word that is not part 1.
+
+**Which program a zone follows can be changed, off by default.** The zone
+declares `setActive{Heating,Cooling}TimeProgram` ; the app never sends
+them, so the parameter -- the number as the state reads it, a string -- is
+a guess. A select per side, among the programs the heat pump holds, where
+it holds more than one ; one side under common scheduling.
+
+**Nothing else dates an absence.** The app's heat pump has the two dates
+and `cancelAbsence` and no `setAbsenceMode` ; under a scheduling mode
+other than `dateScheduling` it sends nothing, and so do we.
+
+**A sensor a number replaced is removed.** A setpoint was a sensor in the
+read-only builds ; the tester's zone kept five of them, unavailable, beside
+the numbers. At setup a registered sensor whose state is now a control on
+a listed device goes ; one whose device is missing from a read stays.
+
+**No state says the heat pump is running.** Asked by the first tester. The
+Alfea's dump holds the mode, the zone's profile and cumulative energy
+meters, no compressor or demand state ; `core:HeatingPowerConsumptionState`
+and its `Extra` siblings read small integers of unknown meaning. Two dumps,
+one running and one idle, are what would say.
+
 **The first write on hardware** : the tester moved a setpoint on build
 2000.1.4b260 and it took (Alfea Extensa R32, one zone, 2026-12-10), by
 their word and before the dump kept writes. Nothing else is confirmed.

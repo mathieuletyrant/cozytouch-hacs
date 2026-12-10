@@ -231,6 +231,7 @@
                     {
                         "state":
                         {
+                            "manual": "Manuell",
                             "prog": "Prog",
                             "override": "Übersteuerung"
                         }
@@ -259,12 +260,14 @@
             "overkiz_absence_heating": { "name": "Abwesenheits-Sollwert (Heizen)" },
             "overkiz_comfort_cooling": { "name": "Komfort-Sollwert (Kühlen)" },
             "overkiz_comfort_heating": { "name": "Komfort-Sollwert (Heizen)" },
+            "overkiz_cooling_target": { "name": "Sollwert (Kühlen)" },
             "overkiz_derogated_temperature": { "name": "Sollwert der Übersteuerung" },
             "overkiz_derogation_hours": { "name": "Dauer der Übersteuerung" },
             "overkiz_dhw_comfort": { "name": "Warmwasser-Komfortsollwert" },
             "overkiz_dhw_eco": { "name": "Warmwasser-Eco-Sollwert" },
             "overkiz_eco_cooling": { "name": "Eco-Sollwert (Kühlen)" },
-            "overkiz_eco_heating": { "name": "Eco-Sollwert (Heizen)" }
+            "overkiz_eco_heating": { "name": "Eco-Sollwert (Heizen)" },
+            "overkiz_heating_target": { "name": "Sollwert (Heizen)" }
         },
         "select": {
             "air_circulation_speed":
@@ -307,6 +310,8 @@
                     "fan": "Lüften"
                 }
             },
+            "overkiz_active_cooling_program": { "name": "Aktives Kühlprogramm" },
+            "overkiz_active_heating_program": { "name": "Aktives Heizprogramm" },
             "overkiz_dhw_mode": {
                 "name": "Warmwassermodus",
                 "state": {
@@ -323,6 +328,7 @@
             "overkiz_operating_mode": {
                 "name": "Betriebsart",
                 "state": {
+                    "auto": "Auto",
                     "cooling": "Kühlen",
                     "drying": "Trocknen",
                     "heating": "Heizen",

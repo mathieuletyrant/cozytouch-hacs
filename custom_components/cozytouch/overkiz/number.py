@@ -81,6 +81,20 @@ NUMBERS = (
         35,
     ),
     _setpoint(
+        "core:HeatingTargetTemperatureState",
+        "setHeatingTargetTemperature",
+        "overkiz_heating_target",
+        7,
+        35,
+    ),
+    _setpoint(
+        "core:CoolingTargetTemperatureState",
+        "setCoolingTargetTemperature",
+        "overkiz_cooling_target",
+        7,
+        35,
+    ),
+    _setpoint(
         "core:DerogatedTargetTemperatureState",
         "setDerogatedTargetTemperature",
         "overkiz_derogated_temperature",

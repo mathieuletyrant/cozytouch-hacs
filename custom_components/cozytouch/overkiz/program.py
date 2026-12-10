@@ -8,9 +8,10 @@ from __future__ import annotations
 
 from datetime import time
 import json
+import re
 
 from .devices import commands, state
-from .writes import COOLING, HEATING, Command, NotPossible
+from .writes import COOLING, HEATING, Command, NotPossible, is_zone_control
 
 DAYS = (
     "monday",
@@ -43,11 +44,25 @@ def has_program(zone: dict, main: dict | None, side: str) -> bool:
     )
 
 
+def is_common(main: dict) -> bool:
+    """Whether one program serves heating and cooling alike."""
+    return state(main, SCHEDULING_MODE) == COMMON
+
+
+def held(main: dict) -> list[str]:
+    """The numbers of the programs a heat pump holds, in order."""
+    found = [
+        re.fullmatch(r"core:TimeProgram(\d+)State", entry.get("name") or "")
+        for entry in main.get("states") or []
+    ]
+    return sorted((match.group(1) for match in found if match), key=int)
+
+
 def number_of(zone: dict, main: dict | None, side: str) -> str | None:
     """Which of the heat pump's programs a zone follows on a side."""
     if main is None:
         return None
-    if state(main, SCHEDULING_MODE) == COMMON:
+    if is_common(main) or is_zone_control(main):
         side = "heating"
     number = state(zone, f"core:Active{SIDES[side]}TimeProgramState")
     if number is None or state(main, f"core:TimeProgram{number}State") is None:

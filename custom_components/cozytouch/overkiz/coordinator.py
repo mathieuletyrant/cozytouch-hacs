@@ -120,7 +120,10 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         return True
 
     async def async_execute(
-        self, commands: Commands, refreshes: Commands | None = None
+        self,
+        commands: Commands,
+        refreshes: Commands | None = None,
+        delay: float = REFRESH_DELAY,
     ) -> None:
         """Send commands, wait for them, ask the devices again and read.
 
@@ -141,7 +144,7 @@ class OverkizCoordinator(DataUpdateCoordinator[dict[str, dict]]):
                 ended = await self._apply(commands)
                 written["result"] = "done" if ended else "still running"
                 if refreshes:
-                    await asyncio.sleep(REFRESH_DELAY)
+                    await asyncio.sleep(delay)
                     await self._apply(refreshes, told=False)
             except Failed as err:
                 written["result"] = f"failed: {err}"

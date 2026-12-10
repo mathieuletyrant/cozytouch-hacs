@@ -128,7 +128,11 @@ overturn one, edit the line here in the same pull request.
   local ; the override's hours are kept in HA. The program is a calendar per zone and side, written whole by
   `setTimeProgramById` (number as a string, week as an array) through
   `set_schedule`'s `periods`. The dump keeps the writes (`overkizWrites`)
-  and reads the setup in the coordinator's session.
+  and reads the setup in the coordinator's session. A zone control (never
+  seen) gets the app's own sequences : auto switch before the mode, `manu`,
+  `set{Heating,Cooling}TargetTemperature`, refreshes on the main component
+  30 s later. No state says the heat pump runs : two dumps, running and
+  idle, would tell what `core:HeatingPowerConsumption*State` are.
   A failure is read from `history/executions` ; a refused session is
   retried hourly ; a 401 gets a login only for "Not authenticated".
   `docs/decisions.md`, *A zone and the heat pump are written as the app

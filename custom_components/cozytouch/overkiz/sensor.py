@@ -190,3 +190,23 @@ def build_sensors(coordinator: OverkizCoordinator) -> list[OverkizSensor]:
             )
         )
     return sensors
+
+
+def replaced(coordinator: OverkizCoordinator, unique_ids: list[str]) -> list[str]:
+    """The sensors of an earlier version whose state is a control now.
+
+    Only where the device is listed and takes the command : a sensor whose
+    device is missing from one read is left alone.
+    """
+    devices = coordinator.data
+    gone = []
+    for unique_id in unique_ids:
+        url, _, key = unique_id.removeprefix("overkiz_").rpartition("_")
+        device = devices.get(url)
+        if (
+            unique_id.startswith("overkiz_")
+            and device is not None
+            and _is_a_control(device, main_of(url, devices), key)
+        ):
+            gone.append(unique_id)
+    return gone

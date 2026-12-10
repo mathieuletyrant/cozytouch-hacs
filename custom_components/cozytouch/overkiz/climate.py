@@ -21,14 +21,19 @@ from .entity import OverkizEntity
 
 PRESET_PROG = "prog"
 PRESET_OVERRIDE = "override"
+PRESET_MANUAL = "manual"
 
 PRESET_OF_MODE = {
     writes.PROG: PRESET_PROG,
     writes.COMFORT: PRESET_COMFORT,
-    "manu": PRESET_COMFORT,
+    writes.MANUAL: PRESET_MANUAL,
     "eco": PRESET_ECO,
 }
-MODE_OF_PRESET = {PRESET_PROG: writes.PROG, PRESET_COMFORT: writes.COMFORT}
+MODE_OF_PRESET = {
+    PRESET_PROG: writes.PROG,
+    PRESET_COMFORT: writes.COMFORT,
+    PRESET_MANUAL: writes.COMFORT,
+}
 
 HVAC_OF_SIDE = {writes.HEATING: HVACMode.HEAT, writes.COOLING: HVACMode.COOL}
 
@@ -115,8 +120,12 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
         if device is None:
             return []
 
-        presets = [PRESET_COMFORT]
-        if writes.prog_is_available(device, self._main):
+        zone_control = writes.is_zone_control(self._main)
+        presets = [PRESET_MANUAL if zone_control else PRESET_COMFORT]
+        drying = state(self._main, writes.OPERATING_MODE) == "drying"
+        if writes.prog_is_available(device, self._main) and not (
+            zone_control and drying
+        ):
             presets.insert(0, PRESET_PROG)
 
         current = self.preset_mode
@@ -140,7 +149,9 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
         device = self.device
         refreshes = writes.zone_refreshes(device, self._main) if device else []
         await self.coordinator.async_execute(
-            {self._url: sequence}, {self._url: refreshes}
+            {self._url: sequence},
+            {self._url: refreshes},
+            writes.refresh_delay(self._main),
         )
 
     def _zone(self) -> dict:

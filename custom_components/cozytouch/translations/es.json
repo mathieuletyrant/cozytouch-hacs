@@ -231,6 +231,7 @@
                     {
                         "state":
                         {
+                            "manual": "Manual",
                             "prog": "Prog",
                             "override": "Anulación"
                         }
@@ -259,12 +260,14 @@
             "overkiz_absence_heating": { "name": "Consigna de ausencia (calefacción)" },
             "overkiz_comfort_cooling": { "name": "Consigna confort (frío)" },
             "overkiz_comfort_heating": { "name": "Consigna confort (calor)" },
+            "overkiz_cooling_target": { "name": "Consigna (frío)" },
             "overkiz_derogated_temperature": { "name": "Consigna de anulación" },
             "overkiz_derogation_hours": { "name": "Duración de la anulación" },
             "overkiz_dhw_comfort": { "name": "Consigna confort de agua caliente" },
             "overkiz_dhw_eco": { "name": "Consigna eco de agua caliente" },
             "overkiz_eco_cooling": { "name": "Consigna eco (frío)" },
-            "overkiz_eco_heating": { "name": "Consigna eco (calor)" }
+            "overkiz_eco_heating": { "name": "Consigna eco (calor)" },
+            "overkiz_heating_target": { "name": "Consigna (calor)" }
         },
         "select": {
             "air_circulation_speed":
@@ -307,6 +310,8 @@
                     "fan": "Ventilación"
                 }
             },
+            "overkiz_active_cooling_program": { "name": "Programa de refrigeración activo" },
+            "overkiz_active_heating_program": { "name": "Programa de calefacción activo" },
             "overkiz_dhw_mode": {
                 "name": "Modo de agua caliente",
                 "state": {
@@ -323,6 +328,7 @@
             "overkiz_operating_mode": {
                 "name": "Modo de funcionamiento",
                 "state": {
+                    "auto": "Auto",
                     "cooling": "Refrigeración",
                     "drying": "Secado",
                     "heating": "Calefacción",

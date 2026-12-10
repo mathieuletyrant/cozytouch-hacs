@@ -68,8 +68,11 @@ def is_appliance(device: dict) -> bool:
 
 def is_zone(device: dict) -> bool:
     """Whether a device is a zone of its appliance rather than its body."""
-    return device.get("uiClass") == "HeatingSystem" and "Zone" in (
-        device.get("widget") or ""
+    # A zone control's main component carries the word too.
+    return (
+        device.get("uiClass") == "HeatingSystem"
+        and "Zone" in (device.get("widget") or "")
+        and part(device.get("deviceURL") or "") != MAIN_PART
     )
 
 

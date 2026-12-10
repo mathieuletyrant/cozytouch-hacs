@@ -231,6 +231,7 @@
                     {
                         "state":
                         {
+                            "manual": "Manuale",
                             "prog": "Prog",
                             "override": "Forzatura"
                         }
@@ -259,12 +260,14 @@
             "overkiz_absence_heating": { "name": "Setpoint assenza (riscaldamento)" },
             "overkiz_comfort_cooling": { "name": "Setpoint comfort (raffrescamento)" },
             "overkiz_comfort_heating": { "name": "Setpoint comfort (riscaldamento)" },
+            "overkiz_cooling_target": { "name": "Setpoint (raffrescamento)" },
             "overkiz_derogated_temperature": { "name": "Setpoint della forzatura" },
             "overkiz_derogation_hours": { "name": "Durata della forzatura" },
             "overkiz_dhw_comfort": { "name": "Setpoint comfort acqua calda" },
             "overkiz_dhw_eco": { "name": "Setpoint eco acqua calda" },
             "overkiz_eco_cooling": { "name": "Setpoint eco (raffrescamento)" },
-            "overkiz_eco_heating": { "name": "Setpoint eco (riscaldamento)" }
+            "overkiz_eco_heating": { "name": "Setpoint eco (riscaldamento)" },
+            "overkiz_heating_target": { "name": "Setpoint (riscaldamento)" }
         },
         "select": {
             "air_circulation_speed":
@@ -307,6 +310,8 @@
                     "fan": "Ventilazione"
                 }
             },
+            "overkiz_active_cooling_program": { "name": "Programma di raffrescamento attivo" },
+            "overkiz_active_heating_program": { "name": "Programma di riscaldamento attivo" },
             "overkiz_dhw_mode": {
                 "name": "Modalità acqua calda",
                 "state": {
@@ -323,6 +328,7 @@
             "overkiz_operating_mode": {
                 "name": "Modalità di funzionamento",
                 "state": {
+                    "auto": "Auto",
                     "cooling": "Raffrescamento",
                     "drying": "Deumidificazione",
                     "heating": "Riscaldamento",

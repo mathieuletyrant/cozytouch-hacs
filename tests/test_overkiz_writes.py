@@ -44,7 +44,7 @@ from custom_components.cozytouch.overkiz.climate import build_climates
 from custom_components.cozytouch.overkiz.dump import Addresses, describe_writes
 from custom_components.cozytouch.overkiz.number import build_numbers
 from custom_components.cozytouch.overkiz.select import build_selects
-from custom_components.cozytouch.overkiz.sensor import build_sensors
+from custom_components.cozytouch.overkiz.sensor import build_sensors, replaced
 from custom_components.cozytouch.overkiz.switch import build_switches
 from homeassistant.components.climate import ClimateEntityFeature, HVACMode
 from homeassistant.components.diagnostics import REDACTED
@@ -124,11 +124,13 @@ class Recorder(SimpleNamespace):
             domain="cozytouch",
             last_update_success=True,
             sent=[],
+            delays=[],
             override_hours={},
         )
 
-    async def async_execute(self, commands, refreshes=None):
+    async def async_execute(self, commands, refreshes=None, delay=1):
         self.sent.append((commands, refreshes))
+        self.delays.append(delay)
 
 
 def zone(listed):
@@ -191,7 +193,7 @@ def test_a_zone_without_a_program_on_this_side_offers_comfort_alone():
 
 @pytest.mark.parametrize(
     ("mode", "preset"),
-    [("manu", "comfort"), ("comfort", "comfort"), ("eco", "eco"), ("stop", None)],
+    [("manu", "manual"), ("comfort", "comfort"), ("eco", "eco"), ("stop", None)],
 )
 def test_a_mode_reads_as_its_preset(mode, preset):
     climate, _ = zone(devices(io__PassAPCHeatingModeState=mode))
@@ -1208,3 +1210,206 @@ def test_a_dump_the_server_refuses_says_so_and_carries_no_setup():
 
     assert answer.setup is None
     assert answer.error
+
+
+# --- a zone control, the ducted system the app drives apart ----------------
+
+
+def zone_control(system="heating", auto="off", **zone_states):
+    listed = devices(system, **zone_states)
+    main, zone = listed[1], listed[6]
+    main["controllableName"] = "io:AtlanticPassAPCZoneControlMainComponent"
+    main["widget"] = "AtlanticPassAPCZoneControl"
+    main["definition"]["commands"] += [
+        {"commandName": name}
+        for name in (
+            "setHeatingCoolingAutoSwitch",
+            "refreshZonesPassAPCHeatingProfile",
+            "refreshZonesPassAPCCoolingProfile",
+            "refreshZonesTargetTemperature",
+        )
+    ]
+    set_state(main, "core:HeatingCoolingAutoSwitchState", auto)
+    zone["definition"]["commands"] += [
+        {"commandName": "setHeatingTargetTemperature"},
+        {"commandName": "setCoolingTargetTemperature"},
+    ]
+    set_state(zone, "core:HeatingTargetTemperatureState", 20.0)
+    set_state(zone, "core:CoolingTargetTemperatureState", 25.0)
+    return listed
+
+
+def mode_select(made):
+    (select,) = [
+        found
+        for found in build_selects(made)
+        if found.unique_id.startswith(f"overkiz_{MAIN}")
+    ]
+    return select
+
+
+def test_a_zone_control_zone_is_set_to_manual_and_not_to_comfort():
+    climate, made = zone(
+        zone_control(io__PassAPCHeatingModeState="internalScheduling")
+    )
+
+    assert climate.preset_modes == ["prog", "manual"]
+    asyncio.run(climate.async_set_preset_mode("manual"))
+
+    assert sent(made) == [("setPassAPCHeatingMode", ["manu"])]
+
+
+def test_a_zone_control_zone_has_no_program_while_drying():
+    climate, _ = zone(zone_control("drying", io__PassAPCCoolingModeState="manu"))
+
+    assert climate.preset_modes == ["manual"]
+
+
+@pytest.mark.parametrize(
+    ("system", "command"),
+    [
+        ("heating", "setHeatingTargetTemperature"),
+        ("cooling", "setCoolingTargetTemperature"),
+    ],
+)
+def test_a_manual_zone_takes_its_setpoint_on_the_side_the_system_is_on(
+    system, command
+):
+    climate, made = zone(
+        zone_control(
+            system,
+            io__PassAPCHeatingModeState="manu",
+            io__PassAPCCoolingModeState="manu",
+            core__CoolingOnOffState="on",
+        )
+    )
+
+    asyncio.run(climate.async_set_temperature(temperature=22.5))
+
+    assert sent(made) == [(command, [22.5])]
+
+
+def test_a_zone_control_is_asked_again_thirty_seconds_later():
+    listed = zone_control()
+
+    assert writes.refresh_delay(listed[1]) == 30
+    assert writes.refresh_delay(devices()[1]) == 1
+
+
+def test_a_zone_control_offers_drying_and_auto_and_reads_auto_off_its_switch():
+    made = Recorder(zone_control(auto="on"))
+    select = mode_select(made)
+
+    assert select.options == ["stop", "heating", "cooling", "drying", "auto"]
+    assert select.current_option == "auto"
+
+
+def test_a_heat_pump_is_offered_neither():
+    made = Recorder(devices())
+    select = mode_select(made)
+
+    assert select.options == ["stop", "heating", "cooling"]
+
+
+@pytest.mark.parametrize(
+    ("chosen", "sequence", "asked"),
+    [
+        (
+            "cooling",
+            [
+                ("setHeatingCoolingAutoSwitch", ["off"]),
+                ("setPassAPCOperatingMode", ["cooling"]),
+            ],
+            [
+                ("refreshZonesPassAPCCoolingProfile", []),
+                ("refreshZonesTargetTemperature", []),
+            ],
+        ),
+        (
+            "auto",
+            [("setHeatingCoolingAutoSwitch", ["on"]), ("refreshOperatingMode", [])],
+            [],
+        ),
+    ],
+)
+def test_a_zone_controls_mode_sets_its_auto_switch_first(chosen, sequence, asked):
+    made = Recorder(zone_control())
+    select = mode_select(made)
+
+    asyncio.run(select.async_select_option(chosen))
+
+    ((commands, refreshes),) = made.sent
+    assert commands == {MAIN: sequence}
+    assert refreshes == {MAIN: asked}
+
+
+def test_a_manual_setpoint_a_zone_takes_is_a_number():
+    made = Recorder(zone_control())
+
+    keys = {number.translation_key for number in build_numbers(made)}
+
+    assert {"overkiz_heating_target", "overkiz_cooling_target"} <= keys
+
+
+# --- which program a zone follows ------------------------------------------
+
+
+SEPARATED = "heatingAndCoolingSeparatedScheduling"
+
+
+def with_programs(listed, numbers=("1", "3"), mode=SEPARATED):
+    main, zone = listed[1], listed[6]
+    for number in numbers:
+        set_state(main, f"core:TimeProgram{number}State", [])
+    set_state(main, "io:ThermalSchedulingModeState", mode)
+    zone["definition"]["commands"] += [
+        {"commandName": "setActiveHeatingTimeProgram"},
+        {"commandName": "setActiveCoolingTimeProgram"},
+    ]
+    set_state(zone, "core:ActiveHeatingTimeProgramState", "1")
+    set_state(zone, "core:ActiveCoolingTimeProgramState", "3")
+    return listed
+
+
+def active(made):
+    return [s for s in build_selects(made) if "TimeProgram" in s.unique_id]
+
+
+def test_a_zone_can_be_given_another_program_per_side_off_by_default():
+    made = Recorder(with_programs(devices()))
+
+    heating, cooling = active(made)
+
+    assert heating.options == ["1", "3"]
+    assert (heating.current_option, cooling.current_option) == ("1", "3")
+    assert heating.entity_registry_enabled_default is False
+
+    asyncio.run(cooling.async_select_option("1"))
+    ((commands, _),) = made.sent
+    assert commands == {ZONE: [("setActiveCoolingTimeProgram", ["1"])]}
+
+
+def test_one_program_for_both_sides_leaves_one_choice():
+    made = Recorder(
+        with_programs(devices(), mode="heatingAndCoolingCommonScheduling")
+    )
+
+    assert len(active(made)) == 1
+
+
+def test_a_heat_pump_holding_one_program_leaves_nothing_to_choose():
+    made = Recorder(with_programs(devices(), numbers=("1",)))
+
+    assert active(made) == []
+
+
+# --- sensors an earlier build made of what is a number now -----------------
+
+
+def test_a_sensor_whose_state_became_a_control_is_named_for_removal():
+    made = Recorder(devices())
+    setpoint = f"overkiz_{ZONE}_core:ComfortHeatingTargetTemperatureState"
+    kept = f"overkiz_{ZONE}_core:TargetTemperatureState"
+    elsewhere = "overkiz_io://0000/1#8_core:ComfortHeatingTargetTemperatureState"
+
+    assert replaced(made, [setpoint, kept, elsewhere, "cozytouch_x"]) == [setpoint]

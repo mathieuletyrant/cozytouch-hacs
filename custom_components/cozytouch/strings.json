@@ -231,6 +231,7 @@
                     {
                         "state":
                         {
+                            "manual": "Manual",
                             "prog": "Prog",
                             "override": "Override"
                         }
@@ -259,12 +260,14 @@
             "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
             "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
             "overkiz_comfort_heating": { "name": "Comfort setpoint (heating)" },
+            "overkiz_cooling_target": { "name": "Cooling setpoint" },
             "overkiz_derogated_temperature": { "name": "Override setpoint" },
             "overkiz_derogation_hours": { "name": "Override duration" },
             "overkiz_dhw_comfort": { "name": "Hot water comfort setpoint" },
             "overkiz_dhw_eco": { "name": "Hot water eco setpoint" },
             "overkiz_eco_cooling": { "name": "Eco setpoint (cooling)" },
-            "overkiz_eco_heating": { "name": "Eco setpoint (heating)" }
+            "overkiz_eco_heating": { "name": "Eco setpoint (heating)" },
+            "overkiz_heating_target": { "name": "Heating setpoint" }
         },
         "select": {
             "air_circulation_speed":
@@ -307,6 +310,8 @@
                     "fan": "Fan"
                 }
             },
+            "overkiz_active_cooling_program": { "name": "Active cooling program" },
+            "overkiz_active_heating_program": { "name": "Active heating program" },
             "overkiz_dhw_mode": {
                 "name": "Hot water mode",
                 "state": {
@@ -323,6 +328,7 @@
             "overkiz_operating_mode": {
                 "name": "Operating mode",
                 "state": {
+                    "auto": "Auto",
                     "cooling": "Cooling",
                     "drying": "Drying",
                     "heating": "Heating",
