@@ -97,10 +97,10 @@ async def overkiz_setup(
 ) -> dict[str, Any] | None:
     """What Atlantic's Overkiz server says of this account, or None unasked.
 
-    Asked only where the setup view lists a device the app drives over
-    Overkiz. See docs/decisions.md.
+    Asked where the setup view lists a device the app drives over Overkiz,
+    or no device at all. See docs/decisions.md.
     """
-    if not any(
+    if account.devices and not any(
         driven_over_overkiz(device.get("productId")) for device in account.devices
     ):
         return None

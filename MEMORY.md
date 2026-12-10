@@ -106,7 +106,9 @@ overturn one, edit the line here in the same pull request.
   over Overkiz alone*.
 - **Overkiz is reopened, reading first** (maintainer, 2026-12-10, undoing
   the 2026-12-03 refusal) : a dump of a PassAPC account carries the Overkiz
-  setup, nothing is written yet. `overkiz/` and the Magellan modules do not
+  setup, nothing is written yet. An account can list no Magellan device at
+  all (Alfea Extensa behind a Cozytouch V2) : it is added without one, for
+  its dump. `overkiz/` and the Magellan modules do not
   import each other. `docs/decisions.md`, *The Overkiz setup in the dump*.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across

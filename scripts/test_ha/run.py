@@ -296,6 +296,13 @@ def add_account():
             {"create_unknown": False, "dump_json": False},
             token=token,
         )
+    if step.get("type") == "form" and step.get("step_id") == "empty":
+        step = request(
+            "POST",
+            f"/api/config/config_entries/flow/{flow['flow_id']}",
+            {},
+            token=token,
+        )
     if step.get("type") != "create_entry":
         raise SystemExit(f"The config flow stopped at {step}")
 

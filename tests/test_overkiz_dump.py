@@ -4,7 +4,13 @@ A heat pump or a boiler of the PassAPC family (`productId` 1, 2 or 3) shows
 in the setup view, and the vendor's app drives it over Overkiz alone. A dump
 of such an account logs into the Overkiz server once, reads its setup and
 logs out, so a report says what that side names : devices, commands, states.
-Nothing is written, and an account without such a device is never asked.
+Nothing is written, and an account whose devices are all of another kind is
+never asked.
+
+An account can also list no device at all : the first tester's did, an
+Alfea Extensa behind a Cozytouch V2 that only Overkiz knows. The setup flow
+used to stop there, so no dump could be taken ; it now adds the account
+without a device, and its dump asks Overkiz too.
 
 The setup below is made up in the shape #229's reporter attached, taken
 with the official `overkiz` integration : a gateway component, a heat pump
@@ -21,7 +27,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch import account as account_module, diagnostics
+from custom_components.cozytouch import (
+    account as account_module,
+    config_flow as cf,
+    diagnostics,
+)
 from custom_components.cozytouch.account import CozytouchAccount
 from custom_components.cozytouch.model import driven_over_overkiz
 from custom_components.cozytouch.overkiz import client, dump
@@ -316,6 +326,50 @@ def test_an_account_with_a_pass_apc_device_gets_its_overkiz_setup(monkeypatch):
     assert taken["overkizSetup"]["devices"][1]["deviceURL"] == "io://**REDACTED**/2#1"
     assert taken["overkiz"][7]["url"] == "io://**REDACTED**/2#1"
     assert session.detached
+
+
+def test_an_account_listing_no_device_asks_too(monkeypatch):
+    entry, _ = make_entry([])
+    session = FakeSession(setup=FakeResponse(body=SETUP))
+
+    taken = take_dump(monkeypatch, entry, session)
+
+    assert taken["overkizSetup"]["login"] == 200
+    assert len(taken["overkizSetup"]["devices"]) == 3
+
+
+def make_flow(devices):
+    flow = cf.ConfigFlow()
+    flow._credentials = {"username": "someone@example.test", "password": "pw"}
+    flow._devices = devices
+    flow.async_show_form = lambda **kwargs: {"type": "form", **kwargs}
+    flow.async_create_entry = lambda **kwargs: {"type": "create_entry", **kwargs}
+    return flow
+
+
+def test_an_account_listing_no_device_can_still_be_added():
+    """One step that says why, then an entry without a device : what a dump
+    needs, and nothing that would make entities.
+    """
+    flow = make_flow([])
+
+    shown = asyncio.run(flow.async_step_devices())
+    assert (shown["type"], shown["step_id"]) == ("form", "empty")
+
+    created = asyncio.run(flow.async_step_empty({}))
+    assert created == {
+        "type": "create_entry",
+        "title": "someone@example.test",
+        "data": {"username": "someone@example.test", "password": "pw"},
+    }
+
+
+def test_an_account_with_a_device_is_still_asked_which_to_add():
+    flow = make_flow([{"deviceId": 7, "name": "Hub", "model": "HUB Navizone"}])
+
+    shown = asyncio.run(flow.async_step_devices())
+
+    assert shown["step_id"] == "devices"
 
 
 def test_an_account_without_one_never_asks(monkeypatch):

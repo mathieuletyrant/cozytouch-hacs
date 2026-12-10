@@ -23,12 +23,15 @@
                     "create_unknown": "Crear entidades para las capacidades desconocidas",
                     "dump_json": "Generar un archivo JSON con los datos recibidos"
                 }
+            },
+            "empty": {
+                "title": "Ningún dispositivo en esta cuenta",
+                "description": "Esta cuenta no declara ningún dispositivo en el protocolo que habla esta integración. Atlantic usa dos, y los suyos pueden estar en el otro, Overkiz. Envíe para añadir la cuenta de todos modos, sin entidades: su archivo de diagnóstico indica entonces lo que el servidor Overkiz de Atlantic declara para ella, que es lo que necesita un informe."
             }
         },
         "abort": {
             "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-            "reauth_successful": "La reautenticación se ha realizado correctamente",
-            "no_devices": "Esta cuenta Cozytouch no declara ningún dispositivo"
+            "reauth_successful": "La reautenticación se ha realizado correctamente"
         },
         "error": {
             "cannot_connect": "No se puede conectar con los servidores Atlantic Cozytouch",

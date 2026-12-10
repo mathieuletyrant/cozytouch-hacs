@@ -23,12 +23,15 @@
                     "create_unknown": "Create entities for unknown capabilities",
                     "dump_json": "Dump a JSON file with received data"
                 }
+            },
+            "empty": {
+                "title": "No device on this account",
+                "description": "This account lists no device on the protocol this integration speaks. Atlantic runs two, and yours may be on the other one, Overkiz. Submit to add the account anyway, without entities: its diagnostics file then says what Atlantic's Overkiz server lists for it, which is what a report needs."
             }
         },
         "abort": {
             "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-            "reauth_successful": "Re-authentication was successful",
-            "no_devices": "This Cozytouch account reports no device"
+            "reauth_successful": "Re-authentication was successful"
         },
         "error": {
             "cannot_connect": "Cannot connect to Atlantic Cozytouch servers",

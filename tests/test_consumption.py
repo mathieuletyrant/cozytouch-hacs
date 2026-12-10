@@ -253,7 +253,8 @@ def test_the_dump_carries_the_answer_without_the_serial_numbers():
         consumptions_status=200,
         consumption_declared=lambda: True,
         fetch_capability_catalogue=lambda: asyncio.sleep(0, {}),
-        devices=[],
+        # A tank, so the dump has no reason to ask the Overkiz server.
+        devices=[{"deviceId": 1, "productId": 47}],
     )
     entry = SimpleNamespace(
         runtime_data=SimpleNamespace(account=account, hubs={}),

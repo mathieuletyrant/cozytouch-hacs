@@ -3337,9 +3337,10 @@ The dumps agree : #252's Naema reports `productId` 1, #229's Alfea 2. So
 `model.driven_over_overkiz` answers from the `productId`, which every setup
 view carries, where the series' `deviceUrl` needs a meter.
 
-Limits : one version of the app, and the three PassAPC types only. Whether
-a water heater or a radiator driven over Overkiz shows in the setup view at
-all is not known. The repair above still goes by the series, and the
+Limits : one version of the app, and the three PassAPC types only. A device
+driven over Overkiz need not show in the setup view at all : the first
+tester's account, an Alfea Extensa behind a Cozytouch V2 (2026-12-10),
+lists no device there. The repair above still goes by the series, and the
 Magellan entities of these devices stay : #252's reporter writes his
 comfort and absence setpoints through them, and they go only once the
 Overkiz side covers what they do.
@@ -3358,9 +3359,17 @@ account holds, `POST login` on `ha110-1.overkiz.com` with that JWT, `GET
 setup`, `POST logout`. No password is sent, so a refusal cannot count
 toward a lock ; nothing is retried, and nothing runs on the poll. Each
 step's status is in the dump under `overkizSetup`, with the server's error
-code and not its sentence. An account without such a device reads `null`
-there and is never asked : the maintainer's Navizone gets a 401 from that server
+code and not its sentence. An account whose devices are all of another kind
+reads `null` there and is never asked : the maintainer's Navizone gets a 401 from that server
 (`docs/api-surface.md`).
+
+**An account listing no device is added all the same.** The first tester's
+setup view came back with a setup and no device, and the flow ended on
+"this account reports no device" : no entry, so no dump, for exactly the
+account the read was written for. The flow now shows one step saying the
+devices may be on Overkiz, and adds the account without a device ; its dump
+asks Overkiz as a PassAPC account's does. Such an entry polls an empty
+setup view and makes no entity.
 
 **A session of its own.** The login answers with a cookie and the read
 needs it. Home Assistant's shared session keeps one jar for every
