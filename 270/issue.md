@@ -27,3 +27,26 @@ On it
 mathieuletyrant :
 
 Fix in the next release, I did the same fix as #248.
+
+---
+
+minimicro34 :
+
+Thanks for the quick fix!
+
+I also took the opportunity to test the migration from 2026.12.4 to 2027.1.2b240 using Home Assistant Marketplace.
+
+Everything went smoothly:
+
+* Enabling pre-releases immediately triggered the migration repair.
+* Both migration steps worked as documented.
+* All four devices retained their original device IDs.
+* All 213 enabled entities are present, including my customized entity IDs, diagnostic sensors and Eco switches.
+* My existing climate dashboard remains functional without any changes.
+* No new errors after restarting Home Assistant.
+
+The three Overkiz deprecation warnings reported in this issue are still present in 2027.1.2b240, as expected.
+
+I’ll now wait for the next stable release.
+
+Great work on the migration process, and thanks again for your responsiveness!
