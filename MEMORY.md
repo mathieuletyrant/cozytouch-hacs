@@ -110,6 +110,14 @@ overturn one, edit the line here in the same pull request.
   all (Alfea Extensa behind a Cozytouch V2) : it is added without one, for
   its dump. `overkiz/` and the Magellan modules do not
   import each other. `docs/decisions.md`, *The Overkiz setup in the dump*.
+- **A series' `deviceUrl` is the Overkiz device's own** : on the first
+  PassAPC account read (Alfea Extensa R32, Cozytouch V2, 2026-12-10) it is
+  `io://…#1`, the heat pump's main component, for a device the setup view
+  does not list. Magellan accounts' series are setup-wide, both ids null.
+  The Overkiz login by JWT answers 200 there ; one address carries main
+  component, zone, temperatures and three energy meters. A repair still
+  points a marked device at the official integration ; controls stay
+  writable. `docs/decisions.md`, *The Overkiz setup in the dump*.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across
   a domain change and an uninstall while an entry exists, so a release in
@@ -136,14 +144,6 @@ overturn one, edit the line here in the same pull request.
 - Whether the cloud turns a programmed absence (152 = 2) to 1 at its start.
   The 2026-09-25 dump fits, but that absence was touched from Home Assistant
   first. Needs a dump taken after the start of one programmed from the app.
-- A consumption series with a `deviceId` and a `deviceUrl` marks a device
-  driven over Overkiz : the four seen (Alfea #229/#231/#236, Naema #252) do,
-  Magellan accounts' series are setup-wide with both null. A repair points
-  such a device at the official integration (maintainer's call,
-  2026-12-07) ; controls stay writable. Whether that URL is the Overkiz
-  device's own needs one dump of a PassAPC account taken since `overkizSetup`
-  exists : both sides carry the same numbered address there.
-  `docs/decisions.md`, *The dump marks a device driven over Overkiz*.
 - A room slot (557-561) is a room index behind a gateway, not a product ; read
   the gateway's model via `masterDeviceId` before touching `model.py`.
 

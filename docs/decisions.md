@@ -3317,7 +3317,9 @@ it. The planes and the mirror are for this file, not for the notice. That is wha
 here settles it. It is raised and cleared on the same sweep as the
 faults, so it goes by itself if the mark does. A device the setup view
 does not list gets none : nobody added it here. The controls stay as they
-are ; making them read-only waits for a report showing the scheme.
+are ; making them read-only waits for a report showing the scheme. The
+first one came on 2026-12-10 : `io`, and the URL is the Overkiz device's
+own (*The Overkiz setup in the dump*).
 
 ### The app drives the PassAPC products over Overkiz alone
 
@@ -3389,8 +3391,29 @@ gateway is a serial and the address names the hardware, but the part is
 what says the zone from the tank, and the address what says they are one
 appliance. So the gateway is redacted and each address is numbered in the
 order the setup lists it. The series under `overkiz` take the same numbers,
-which is what will say whether a Magellan device and an Overkiz one can be
-matched by that URL -- the rule nobody has measured.
+which is what says whether a Magellan device and an Overkiz one can be
+matched by that URL.
+
+**What the first account answered** (2026-12-10, an Alfea Extensa R32 behind
+a Cozytouch V2, build `2000.1.2b260`). Login and setup both 200, on an
+account whose setup view lists no device. The series' URL is the heat pump's
+own : device 791139, which the setup view does not list, reads
+`io://…/3#1`, and `#1` of address 3 is
+`io:AtlanticPassAPCHeatPumpMainComponent`. So the match holds on one account
+and the scheme is `io`, the two limits the mark's entry left open.
+
+One address carries the whole appliance : the main component (`#1`), the
+outside temperature (`#3`), three energy meters in Wh -- total, heating,
+cooling (`#4`, `#6`, `#7`) --, one zone
+(`io:AtlanticPassAPCHeatingAndCoolingZoneComponent`, `#8`) and its
+temperature (`#9`). No hot-water part : `io:DHWAvailabilityState` reads
+`unavailable`. The four `core:TimeProgram<n>State` are a week in 103's own
+shape, a list of days each holding three `start`/`end` periods, and the zone
+names the one it follows per season (`core:ActiveHeatingTimeProgramState`).
+The absence is dated on the main component, the override and the comfort
+and eco setpoints are on the zone.
+
+Limits : one account, one zone, no tank. Nothing was written.
 
 **Two halves that do not import each other.** `overkiz/` names its devices
 itself and reads none of the Magellan tables ; the Magellan half reaches in
