@@ -3698,6 +3698,12 @@ went unavailable at once on build 2000.1.3b260, where a refused session
 stopped the beat for good ; whether the dump's own login is what ended the
 session is not known, and one login fewer costs nothing.
 
+It happened again on 2000.1.4b260 : values at 13:35:12, everything
+unavailable at 13:45:12, ten minutes to the second after the entry loaded.
+That build retries a refused session hourly, so a refusal would look just
+like this ; the cause is still unread. The `poll` block is there to say it,
+and the Home Assistant log carries the same sentence once.
+
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
 main component's controllable name or widget, the app's own test. Read in
