@@ -78,7 +78,7 @@ Assistant shows in French.
 
 ## The emoji
 
-Three section headings and the two flags, nothing else : ✨ what is new, 🔧
+Three section headings, the two flags and that 📣, nothing else : ✨ what is new, 🔧
 what is fixed, ⚠️ what will change under the reader's feet. None inside a
 bullet. A page where every line has a sticker reads as marketing, and this
 is a page people check before letting something touch their heating.
@@ -102,8 +102,9 @@ If a thing is still broken and somebody will hit it, say so under ⚠️.
 Otherwise leave the limits out.
 
 Never thank anybody for their patience, never call a release exciting, and
-never end on a line about what is coming next, unless the next release is
-one the reader has to prepare for : that goes under ⚠️.
+never end on a line about what is coming next. The one exception is a
+release the reader has to prepare for : that is a 📣 line at the top of each
+language, above `In short`.
 
 ## Length
 
