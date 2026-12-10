@@ -15,7 +15,10 @@ from _harness import TRANSLATIONS
 import pytest
 from test_snapshot import MODEL_ID_RANGE
 
-from custom_components.cozytouch_cloud.capability_table import CAPABILITIES, CapabilityType
+from custom_components.cozytouch_cloud.capability_table import (
+    CAPABILITIES,
+    CapabilityType,
+)
 from custom_components.cozytouch_cloud.model_catalogue import MODEL_CATALOGUE
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
