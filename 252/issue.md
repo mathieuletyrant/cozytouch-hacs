@@ -152,7 +152,8 @@ Ce que j'ai constaté par contre: Si j'éteint le chauffage via la carte climate
 <img width="611" height="735" alt="Capture d’écran 2026-12-10 à 20 12 56" src="https://github.com/user-attachments/assets/e5daf6a4-b609-4918-b08e-0e87b696b5c3" />
 <img width="602" height="633" alt="Capture d’écran 2026-12-10 à 20 13 04" src="https://github.com/user-attachments/assets/094107ae-83b8-4ce5-b125-a7e128928943" />
 
-Seconde chose: J'ai passé la consigne température confort à 20°C (12°C auparavant) et après passé le preset en mode programmation. Dans l'application, la consigne est bien prise en compte dans les paramètres, le thermostat est bien en mode programmation, mais la consigne actuelle ne s'actualise pas (c'est peut-être un délais)
+Seconde chose: J'ai passé la consigne température confort à 20°C (12°C auparavant) et après passé le preset en mode programmation. Dans l'application, la consigne est bien prise en compte dans les paramètres, le thermostat est bien en mode programmation, mais la consigne actuelle ne s'actualise pas (ni dans l'application, ni dans la carte climate) (c'est peut-être un délais)
 
 <img width="583" height="606" alt="Capture d’écran 2026-12-10 à 20 11 18" src="https://github.com/user-attachments/assets/1a808efa-8dc7-49c9-aaef-88a608b705fe" />
 <img width="404" height="385" alt="Capture d’écran 2026-12-10 à 20 11 25" src="https://github.com/user-attachments/assets/8900691b-1ac9-4d79-a9d5-c56008462cd2" />
+<img width="603" height="1311" alt="IMG_7054" src="https://github.com/user-attachments/assets/130fa290-b073-45fd-b2e7-817c815ce267" />
