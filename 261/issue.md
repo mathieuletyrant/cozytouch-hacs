@@ -23,7 +23,6 @@ What the app does (Android 3.35.0, read, not captured) : it sends the whole week
 - [ ] `setHeatingCoolingAutoSwitch` (main component) : the app's AUTO mode ; not seen on the two dumps we have.
 - [ ] Zone-control products (`…ZoneControl…`) : the app uses other commands there (`setHeatingTargetTemperature`, `setCoolingTargetTemperature`, mode `manu`, a 30 s refresh delay). No dump yet.
 - [ ] `setAbsenceMode` and `numberOfDaysScheduling` absences : only dated absences are written.
-- [ ] `setName`, `identify` / `wink` : not user features so far ; decide whether a rename or an identify button is wanted.
 
 ## Reading gaps
 
