@@ -4,7 +4,8 @@ Two ways in. The bridge release (2026.12) hands the entry over itself and
 leaves `legacy_entry_id` on it ; the registries are already moved, and this
 only finishes. An install that skipped the bridge still holds a cozytouch
 entry : the config flow offers to take it over, and this moves its devices
-and entities. See docs/decisions.md, *A domain of its own*.
+and entities. That entry may also be gduteil/cozytouch's, which can keep
+running beside this one. See docs/decisions.md, *A domain of its own*.
 """
 
 from __future__ import annotations
@@ -14,17 +15,36 @@ import logging
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.loader import async_get_custom_components
 
 from .const import DOMAIN, LEGACY_DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
 LEGACY_KEY = "legacy_entry_id"
+TAKEN_OVER_VERSION = 2
 
 
 def legacy_entries(hass: HomeAssistant) -> list[ConfigEntry]:
-    """Entries the old domain still holds."""
-    return hass.config_entries.async_entries(LEGACY_DOMAIN)
+    """Entries the old domain holds in a shape this can take over."""
+    return [
+        entry
+        for entry in hass.config_entries.async_entries(LEGACY_DOMAIN)
+        if entry.version == TAKEN_OVER_VERSION
+    ]
+
+
+async def async_legacy_runs(hass: HomeAssistant) -> bool:
+    """Code installed under the old domain still sets up an entry of its own.
+
+    Then the old service names and the card's old URL are its to answer.
+    """
+    if LEGACY_DOMAIN not in await async_get_custom_components(hass):
+        return False
+    return any(
+        entry.disabled_by is None
+        for entry in hass.config_entries.async_entries(LEGACY_DOMAIN)
+    )
 
 
 def legacy_is_running(entry: ConfigEntry) -> bool:

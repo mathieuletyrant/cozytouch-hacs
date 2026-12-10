@@ -5388,14 +5388,16 @@ themselves are *A beta is a prerelease named after its issue*.
 The directory, the domain and the manifest name change ; nothing keyed on
 them by a user does. Every unique id keeps its `cozytouch_` prefix
 (`UNIQUE_ID_PREFIX`), so the snapshots did not move and a moved entity is
-found under the same id. The schedule card keeps its URL,
+found under the same id. The schedule card is served at
+`/cozytouch_cloud/cozytouch-schedule-card.js`, and still at
 `/cozytouch/cozytouch-schedule-card.js`, which dashboards hold as a
-resource.
+resource, unless other code answers there (below).
 
 `migration.py` finishes either way in. After the bridge, the entry carries
 `legacy_entry_id` and the registries are already moved : it removes the key.
-Without the bridge, a cozytouch entry is still there ; the config flow opens
-on a take-over step, disables the old entry if its code still runs, creates
+Without the bridge, a cozytouch entry is still there ; the config flow asks
+whether to take it over or to add an account alongside. Taking over
+disables the old entry if its code still runs, creates
 the same account with the same subentry ids, and setup moves the devices and
 entities. Both were run on the test HA (navizone.json, 282 entities,
 customised first) : the same entity and device ids, no difference in any
@@ -5409,6 +5411,35 @@ their names.
 
 The schedule card calls `cozytouch_cloud.*` : through the old names it
 would raise the moved-service repair at every use.
+
+### Beside gduteil/cozytouch
+
+The upstream stopped at 2026.10.0, and its users are the ones a beta of
+this release is offered to, with "run it beside yours" as the pitch. Its
+code installs under `cozytouch` and its entries have this one's shape
+(version 2.5, a subentry per device), so the take-over reads them as it
+reads ours : on the test HA (2026.11.1, navizone.json, gduteil's main
+fetched 2026-12-10), 282 entities and 4 devices moved, a renamed entity
+kept its name and its history.
+
+Running both is what #240 got wrong, three ways :
+
+- adding Cozytouch Cloud went straight to the take-over, which disables the
+  old entry : there was no way to run both. Hence the menu ;
+- the `cozytouch.*` aliases took the names gduteil's services answer to.
+  Its registration stops when `cozytouch.set_schedule` exists, and Home
+  Assistant replaces a handler registered twice, so either way its own
+  `cozytouch.get_schedule` answered "provided by cozytouch, not by
+  Cozytouch" on its own entity -- seen on the test HA ;
+- both served the card at `/cozytouch/...`. Home Assistant's router keeps
+  the first route and does not fail, so this broke nothing on the test HA,
+  but which card a dashboard gets depended on the setup order.
+
+So `async_legacy_runs` asks whether code installed under `cozytouch` still
+has an enabled entry, and while it does this integration leaves the old
+names and the old URL to it. Once that entry is taken over or removed, the
+next start takes both back. An entry of another shape (version 1, one per
+device) is not offered for take-over : it has no subentries to carry.
 
 ### Left alone
 

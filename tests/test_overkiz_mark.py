@@ -18,7 +18,10 @@ from types import SimpleNamespace
 
 from custom_components.cozytouch_cloud import diagnostics
 from custom_components.cozytouch_cloud.account import device_urls
-from custom_components.cozytouch_cloud.diagnostics import driven_over_overkiz, scheme_only
+from custom_components.cozytouch_cloud.diagnostics import (
+    driven_over_overkiz,
+    scheme_only,
+)
 
 # #252's three series, with made-up URLs in the Overkiz shape.
 NAEMA = [

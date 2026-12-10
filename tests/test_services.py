@@ -500,6 +500,25 @@ def test_the_services_are_registered_once_for_every_config_entry(monkeypatch):
     )
 
 
+def test_the_old_names_are_left_to_code_still_running_under_them(monkeypatch):
+    """gduteil/cozytouch registers nothing once set_schedule exists."""
+    hass = make_hass(monkeypatch, FakeHub())
+
+    services.async_register_services(hass, old_names=False)
+
+    assert {domain for domain, _ in hass.services.registered} == {"cozytouch_cloud"}
+
+
+def test_an_old_name_already_registered_is_not_taken(monkeypatch):
+    hass = make_hass(monkeypatch, FakeHub())
+    theirs = object()
+    hass.services.registered[("cozytouch", "set_schedule")] = (theirs, None)
+
+    services.async_register_services(hass)
+
+    assert hass.services.registered[("cozytouch", "set_schedule")][0] is theirs
+
+
 def test_the_old_service_names_still_answer_and_say_they_moved(monkeypatch):
     """A script written before the move keeps working, and is told so."""
     hass = make_hass(monkeypatch, FakeHub(days(196)))
