@@ -400,6 +400,7 @@ def overkiz_hass(monkeypatch, coordinator, extra=()):
         SimpleNamespace(
             services=FakeServices(),
             config_entries=SimpleNamespace(async_get_entry=lambda entry_id: entry),
+            data={},
         )
     )
 
