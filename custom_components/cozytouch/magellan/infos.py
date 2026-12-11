@@ -144,6 +144,7 @@ class ModelInfos(AttributeDict):
     ecoModeAvailable: bool
     presenceModeAvailable: bool
     boostModeAvailable: bool
+    anticipationAvailable: bool
     overrideModeAvailable: bool
     winkable: bool
 

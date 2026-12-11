@@ -4932,6 +4932,33 @@ evidence. The boost's companions (103114 to 103119, 104047) are diagnostics
 a split's room does not report in any capture, and are left alone. The old
 switch stays in the registry, as above.
 
+### A room anticipates its schedule when 217 says so (issue #273)
+
+`schedule_anticipation` (100450) was made a switch on the Navizone rooms,
+where the app's toggle was seen writing it (*Capability 100450
+`activationProgAnticipation` is a switch*). Every room behind a CozyBox
+reports the id too, and got the switch.
+
+| capture | 217 | bit 8, heating anticipation | 100450 |
+| ------- | -- | -- | -- |
+| Navizone rooms (`navizone.json`) | 3083 | yes | 1, toggled from the app |
+| Takao M2 (#246, #273) | 3331, 1283 | no | 0 |
+| Murao (#224) | 3075 | no | 0 |
+| Radiators and towel dryers (#237), ten rooms | 3127, 3079 | no | 0 |
+
+217 is the set the app reads as available (the eco entry above), and the
+split is clean : the bit and a value of 1 on the one installation whose app
+shows the toggle, neither anywhere else, rooms on or off. Any room now gets
+`anticipationAvailable` from bit 8, radiators included, since nothing in
+#237 varies as its bit 16 does ; a room reporting no 217 keeps the switch.
+
+Limits. Maintainer's call on the masks alone (2026-12-11) : no app screen
+of a Takao's or a radiator's program has been seen without the toggle, and
+100450 at 0 would also be a feature nobody turned on. 217 moves with state
+-- the #246 room that was off drops scheduled absence -- so the bit is
+trusted here because every room lacks it, not because one does. The old
+switch stays in the registry, as above. The Navizone rooms are unchanged.
+
 ### The third one, not taken
 
 103034 `room_controls_capabilities` is a mask whose only named bit is

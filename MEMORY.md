@@ -57,6 +57,10 @@ overturn one, edit the line here in the same pull request.
 - **104044 is a heater's boost, never a split's** : a room naming a split
   and no electric heater (103026) gets no `boost_mode` ; its own is the
   powerful mode, as #246's Options tab shows. `docs/decisions.md`.
+- **A room has schedule anticipation (100450) when 217 carries bit 8** :
+  only the Navizone rooms do, and read 1 ; Takao, Murao and #237's
+  radiators lack it and read 0. Maintainer's call on the masks, no app
+  screen seen (2026-12-11). `docs/decisions.md`.
 - **Absence timestamps are plain unix time** ; 315 is not
   added. 2026-09-25 dump, `docs/decisions.md`.
 - **A model the catalogue drops keeps its name** and its productId, listed in

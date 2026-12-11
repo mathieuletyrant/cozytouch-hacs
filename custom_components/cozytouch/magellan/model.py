@@ -26,6 +26,8 @@ Optional :
     * awayModeTemperatureAvailable : enable the absence setpoint (default : True)
     * ecoModeAvailable : enable eco mode availability (default : True)
     * boostModeAvailable : enable a heater's boost switch (default : True)
+    * anticipationAvailable : enable the schedule anticipation switch
+      (default : True)
     * presenceModeAvailable : enable the presence switch and the activity
       preset (default : True)
 
@@ -502,6 +504,9 @@ ENERGY_SAVING_MODE = 256
 # docs/decisions.md (#273).
 UNEXPECTED_EVENTS_MODE = 16
 
+# The heating anticipation member of 217. See docs/decisions.md (#273).
+HEATING_ANTICIPATION_MODE = 8
+
 
 def read_mask(value: str | None) -> int | None:
     """A bitmask capability as an int, None where it is absent or unreadable."""
@@ -615,6 +620,10 @@ def apply_capabilities(
         if controlModes is not None and not heated_only(capabilities.get(103026)):
             modelInfos.presenceModeAvailable = bool(
                 controlModes & UNEXPECTED_EVENTS_MODE
+            )
+        if controlModes is not None:
+            modelInfos.anticipationAvailable = bool(
+                controlModes & HEATING_ANTICIPATION_MODE
             )
 
     for key, capabilityId in _SPEED_SET_IDS.items():

@@ -20,6 +20,11 @@ is a room reporting no 217, which has nothing to decide on.
 The same rooms report 104044, a heater's boost, and got its switch beside
 the powerful mode that is the split's own. A room naming a split and no
 electric heater (103026) loses it ; a room naming nothing keeps it.
+
+And they report 100450, the schedule anticipation switch, at 0 on every
+room whose 217 lacks bit 8, heating anticipation : Takao, Murao and #237's
+radiators alike. Only the Navizone rooms carry the bit (3083), read 1 and
+show the toggle in the app. Any room is given the switch on that bit.
 """
 
 import pytest
@@ -155,3 +160,37 @@ def test_a_room_that_names_no_generator_keeps_its_boost():
     del capabilities[103026]
 
     assert boost(capabilities).name == "boost_mode"
+
+
+def anticipation(capabilities):
+    capabilities = capabilities | {100450: "0"}
+    infos = room(capabilities)
+    return get_capability_infos(infos, 100450, "0", set(capabilities))
+
+
+@pytest.mark.parametrize(
+    ("controlModes", "generators"),
+    [
+        pytest.param("3331", "8", id="#246 Takao"),
+        pytest.param("3075", "8", id="#224 Murao"),
+        pytest.param("3127", "128", id="#237 radiator"),
+        pytest.param("3079", "256", id="#237 towel dryer"),
+    ],
+)
+def test_a_room_without_heating_anticipation_gets_no_switch(controlModes, generators):
+    capabilities = TAKAO_ROOM | {217: controlModes, 103026: generators}
+
+    assert not anticipation(capabilities)
+
+
+def test_the_navizone_rooms_keep_the_switch():
+    capabilities = TAKAO_ROOM | {217: "3083", 100023: "3083"}
+
+    assert anticipation(capabilities).name == "schedule_anticipation"
+
+
+def test_a_room_that_reports_no_217_keeps_the_switch():
+    capabilities = dict(TAKAO_ROOM)
+    del capabilities[217]
+
+    assert anticipation(capabilities).name == "schedule_anticipation"

@@ -2871,6 +2871,7 @@ CAPABILITIES: dict[int, Entity] = {
         type=CapabilityType.SWITCH,
         enabled_by_default=True,
         icon="mdi:clock-fast",
+        needs_flag="anticipationAvailable",
     ),
     100503: Entity(
         name="wifi_fw",
