@@ -217,7 +217,7 @@ overturn one, edit the line here in the same pull request.
   The 2026-09-25 dump fits, but that absence was touched from Home Assistant
   first. Needs a dump taken after the start of one programmed from the app.
 - **Families still missing from `scripts/test_ha/families/`** : a gas
-  boiler over Magellan, a thermostat, a towel rack, the Lineo (1959), an
+  boiler over Magellan, a towel rack, the Lineo (1959), an
   OROSI behind a CozyBox (#190, dump pasted, not attached). Each needs one
   whole dump (setup, zones, every device) ; when a report brings one, add
   the family in the same pull request, without being asked (maintainer,
@@ -246,7 +246,7 @@ overturn one, edit the line here in the same pull request.
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
-  the integration** : eleven families photographed before and after, images
+  the integration** : twelve families photographed before and after, images
   in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
   unknown until then. In CI it runs only on a pull request labelled

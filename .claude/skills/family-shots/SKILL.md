@@ -32,6 +32,7 @@ kind of installation :
 | `naema` | a Naema 2 Duo boiler, tank and zone, and a towel dryer, over Overkiz (#252) |
 | `duralis` | an Atlantic Duralis ACI HYB water heater with consumption, synthetic |
 | `calypso` | a Calypso Split thermodynamic water heater beside a hub (#68) |
+| `thermostat` | a connected thermostat behind a CozyBox, its room holding an occupancy program (#278) |
 
 The three Overkiz families carry their account's own Overkiz setup, which
 the fake cloud serves in place of its made-up heat pump : real devices,
@@ -120,7 +121,7 @@ a local run is still where a surprise is cheap.
 A family is added when a report shows an installation none of these stands
 for, and its dump is whole (a setup, zones, every device). Do it
 without being asked, in the pull request that answers the report. Still
-wanted, as MEMORY.md lists them : a gas boiler over Magellan, a thermostat,
+wanted, as MEMORY.md lists them : a gas boiler over Magellan,
 a towel rack, the Lineo, an OROSI behind a CozyBox :
 
 ```bash
