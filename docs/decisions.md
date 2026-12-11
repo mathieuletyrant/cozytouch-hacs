@@ -6331,27 +6331,39 @@ fixture `scripts/test_ha/families.py` photographs on every change :
 | `navizone` | the maintainer's | ducted rooms behind a Navizone, the one set checked on hardware |
 | `takao` | #246 | split rooms with the eco bit of `system_setpoint_mode` (217) |
 | `murao` | #224 | split rooms without it, `heating_status` (153) at 0 |
-| `radiators` | #237 | rooms that are heaters (`thermal_generator`, 103026), ten of them |
+| `sauter_radiators` | #237 | rooms that are heaters (`thermal_generator`, 103026), ten of them |
 | `riva` | #233 | radiators with no gateway, extended programs |
 | `alfea_s` | #110 | a heat pump over Magellan, its water circuits (TESC) |
-| `passapc` | #229 | a PassAPC product : nothing on the Magellan side, the fake's Overkiz |
-| `water_heater` | synthetic | a tank whose setup reports consumption |
+| `alfea_duo` | #229 | a PassAPC heat pump over Overkiz : tank, heating and cooling zone |
+| `alfea_extensa` | a tester's | the same on an account that lists no Magellan device at all |
+| `naema` | #252 | a PassAPC boiler over Overkiz, and a towel dryer the setup lists |
+| `duralis` | synthetic | a tank whose setup reports consumption |
 | `calypso` | #68 | a thermodynamic tank behind its interface, beside a hub |
 
 Not there, for lack of a whole dump on this tracker : a gas boiler over
 Magellan, a thermostat, a towel rack, the Lineo, #190's OROSI (its dump was
-pasted, not attached). #252's Naema would show the pages `passapc` shows :
-the fake's Overkiz setup is the same whatever the dump.
+pasted, not attached).
+
+**The Overkiz families carry their own Overkiz setup.** The fake cloud
+answered every account with one made-up heat pump, so a boiler and a heat
+pump showed the same pages. A fixture may now hold `overkizSetup` in the
+API's own shape, and the fake serves it : rebuilt from this integration's
+dump (#252, the tester's) or taken from the official `overkiz`
+integration's diagnostics of the same account (#229), gateway and addresses
+replaced, every state that names or places the hardware set to `TEST`. The
+made-up setup stays for a dump that has none, which is what
+`verify-cozytouch` drives writes against ; the fake's command handling was
+written for it and is not claimed to fit a real setup's states.
 
 **Before against after, not against stored pictures.** A committed baseline
 would be megabytes of PNG rewritten by every Home Assistant bump, and its
 diff unreadable in a pull request. The base branch's integration is in git ;
-running it costs four minutes for the nine families (2026-12-11, four
+running it costs a few minutes for the eleven families (2026-12-11, four
 cores) and compares like with like : same Home Assistant, same fake, same
 fixtures, same browser.
 
 **What makes two runs of the same code equal**, each found by comparing
-`HEAD` with itself until 71 pages out of 71 matched :
+`HEAD` with itself until every page matched :
 
 - the device page's activity log and every relative time are hidden, in the
   page before it is measured and not only in the picture : the log is a row

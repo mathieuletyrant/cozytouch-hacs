@@ -54,7 +54,7 @@ npm install -g playwright && npx playwright install --with-deps chromium
    - `scripts/test_ha/water_heater.json` : a Duralis ACI HYB (393) whose
      setup reports consumption ;
    - a family's fixture under `scripts/test_ha/families/` (Takao, Murao,
-     radiators, Riva, Alfea, Calypso : `families.json` says what each is) ;
+     radiators, Riva, Alfea, Naema, Calypso : `families.json` says what each is) ;
    - a reporter's full diagnostics file, as it is, from the scratchpad ;
    - a reporter's **partial** dump (a hand-trimmed `devices` list, no setup
      or zones) : lay it over a fixture first --
@@ -190,8 +190,9 @@ are mirrored onto its rooms as 100261 and 100260, and a general stop sets
 every room to 7 = 0, 181 = 0, 166 = 1. The consumption endpoint serves the
 dump's `consumptions`, moved so the latest day is today. Its Overkiz side
 answers a login, an event listener (a command's state changes come back
-through it), one made-up setup (a heat pump, its sensors, a zone and
-a hot water tank, whatever the dump) and a logout, which a dump of a PassAPC account reads ;
+through it), the dump's own `overkizSetup` when a family's fixture carries
+one, and otherwise one made-up setup (a heat pump, its sensors, a zone and
+a hot water tank) and a logout, which a dump of a PassAPC account reads ;
 the same devices show as entities (`climate.zone_1`, `sensor.pompe_a_chaleur_*`)
 on a PassAPC account or one listing no device, and take the zone's and
 the heat pump's commands : the fake carries each out at once, writing the

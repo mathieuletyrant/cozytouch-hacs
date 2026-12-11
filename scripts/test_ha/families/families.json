@@ -15,9 +15,9 @@
   "what": "Hub IO Atlantic (2449) and two Murao Access split rooms, issue #224"
  },
  {
-  "name": "radiators",
-  "dump": "radiators.json",
-  "what": "Hub IO Sauter (2447) and ten rooms of electric radiators, issue #237"
+  "name": "sauter_radiators",
+  "dump": "sauter_radiators.json",
+  "what": "Hub IO Sauter (2447) and ten rooms of Sauter radiators (Malao, Ipala, Alutu), issue #237"
  },
  {
   "name": "riva",
@@ -30,14 +30,24 @@
   "what": "Alfea Excellia S heat pump (1691), water circuits and room, issue #110"
  },
  {
-  "name": "passapc",
-  "dump": "passapc.json",
-  "what": "Alfea Excellia Duo AI (73), a PassAPC heat pump read over the fake's Overkiz, issue #229"
+  "name": "alfea_duo",
+  "dump": "alfea_duo.json",
+  "what": "Alfea Excellia Duo AI (73) over Overkiz : heat pump, tank, heating and cooling zone, issue #229"
  },
  {
-  "name": "water_heater",
+  "name": "alfea_extensa",
+  "dump": "alfea_extensa.json",
+  "what": "PassAPC heat pump and zone over Overkiz, on an account with no Magellan device, a tester's dump"
+ },
+ {
+  "name": "naema",
+  "dump": "naema.json",
+  "what": "Naema 2 Duo 35 boiler (64), tank and zone, and a towel dryer, over Overkiz, issue #252"
+ },
+ {
+  "name": "duralis",
   "dump": "../water_heater.json",
-  "what": "Duralis ACI HYB water heater (393) with consumption, synthetic"
+  "what": "Atlantic Duralis ACI HYB water heater (393) with consumption, synthetic"
  },
  {
   "name": "calypso",

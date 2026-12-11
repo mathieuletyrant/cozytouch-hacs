@@ -1,7 +1,8 @@
 """The device families `scripts/test_ha/families.py` photographs.
 
 Pins the manifest against what it points at : every family names a dump the
-fake cloud can serve, no fixture sits beside the manifest unlisted, and the
+fake cloud can serve, Magellan devices or an Overkiz setup, no fixture
+sits beside the manifest unlisted, and the
 `family-shots` skill's table names the same families. It does not start a
 Home Assistant -- the harness does, on a pull request -- so a green run here
 says the set is whole, never that a page is right.
@@ -21,7 +22,11 @@ def test_every_family_names_a_whole_dump():
     for family in MANIFEST:
         data = json.loads((FAMILIES / family["dump"]).read_text())["data"]
         assert data["setup"]["id"], family["name"]
-        assert data["zones"], family["name"]
+        # An account all on the Overkiz side lists no Magellan device, and
+        # then has to bring the Overkiz setup the fake serves.
+        overkiz = data.get("overkizSetup", {}).get("devices", [])
+        assert data["devices"] or overkiz, family["name"]
+        assert all(device["deviceURL"] for device in overkiz), family["name"]
         zones = {zone["id"] for zone in data["zones"]}
         devices = {device["deviceId"] for device in data["devices"]}
         for device in data["devices"]:

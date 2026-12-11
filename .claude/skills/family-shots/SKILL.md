@@ -24,12 +24,18 @@ kind of installation :
 | `navizone` | the maintainer's own : HUB Navizone and ducted rooms |
 | `takao` | Takao M2 splits behind a Hub IO Atlantic (#246) |
 | `murao` | Murao Access splits behind a Hub IO Atlantic (#224) |
-| `radiators` | ten rooms of electric radiators behind a Hub IO Sauter (#237) |
+| `sauter_radiators` | ten rooms of Sauter radiators behind a Hub IO Sauter (#237) |
 | `riva` | two Thermor Riva 5 radiators with no gateway (#233) |
 | `alfea_s` | an Alfea Excellia S heat pump over Magellan, its water circuits (#110) |
-| `passapc` | an Alfea Excellia Duo AI, read over the fake's Overkiz (#229) |
-| `water_heater` | a Duralis ACI HYB with consumption, synthetic |
+| `alfea_duo` | an Alfea Excellia Duo AI over Overkiz : heat pump, tank, zone (#229) |
+| `alfea_extensa` | a PassAPC heat pump and zone over Overkiz, no Magellan device at all (a tester's dump) |
+| `naema` | a Naema 2 Duo boiler, tank and zone, and a towel dryer, over Overkiz (#252) |
+| `duralis` | an Atlantic Duralis ACI HYB water heater with consumption, synthetic |
 | `calypso` | a Calypso Split thermodynamic water heater beside a hub (#68) |
+
+The three Overkiz families carry their account's own Overkiz setup, which
+the fake cloud serves in place of its made-up heat pump : real devices,
+states and declared commands, addresses and names replaced.
 
 Only `navizone` matches hardware the maintainer can check ; the others say
 what the integration makes of a reporter's dump, not that the device obeys.
@@ -52,7 +58,7 @@ python3 scripts/test_ha/families.py compare # every family, about ten minutes
 - It needs Pillow and Playwright. Where the system Python has no Pillow, run
   it with `.venv-ha/bin/python` ; where `require('playwright')` fails,
   `export NODE_PATH=$(npm root -g)` after `npm install -g playwright`.
-- Ports 8200-8217 and 8700-8717 by default ; `FAMILIES_PORT_BASE` moves them.
+- Ports 8200-8221 and 8700-8721 by default ; `FAMILIES_PORT_BASE` moves them.
 
 It writes `.test-ha-families/` (ignored by git), and prints `report.md` :
 
@@ -121,7 +127,9 @@ python3 scripts/test_ha/fixture_from_dump.py <scratchpad>/dump.json \
 
 It renumbers every id, renames zones and devices, replaces the text
 capabilities, and refuses to write while an original is still readable in
-the result. Read the fixture's diff anyway before committing it. Then add
+the result. A PassAPC account brings its Overkiz setup with it : from the
+dump's own `overkizSetup`, or with `--overkiz FILE` from the official
+`overkiz` integration's diagnostics of the same account. Read the fixture's diff anyway before committing it. Then add
 its entry to `families.json` and its row to the table above, and run
 `compare --family <name> --base HEAD --check` twice : a family whose two
 series differ with no change between them is not ready.

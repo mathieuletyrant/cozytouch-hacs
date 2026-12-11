@@ -21,6 +21,13 @@ serial numbers), and every id and name --
   network) are replaced, a zone's name by its new one, and a unit's
   `zigbee_mac_address` (100044) by its rank.
 
+A PassAPC account's devices are on the Overkiz side. Its Overkiz setup comes
+from the dump's own `overkizSetup` when it has one, or from the official
+`overkiz` integration's diagnostics of the same account (`--overkiz FILE`) ;
+either way the gateway becomes `0000-0000-0001`, addresses are numbered, and
+every state that names or places the hardware reads `TEST`. The fake cloud
+serves it in place of its made-up heat pump.
+
 It then reads its own output back and refuses to write it if an original id
 or name is still in it. That check is the reason to use this rather than an
 editor ; read the diff anyway before committing, as for any reporter's data.
@@ -45,11 +52,14 @@ DEVICE_BASE, ZONE_BASE, SETUP_ID = 1000, 2000, 3000
 KEPT_ZONE_NAMES = {"Zone 1"}
 
 
-def clean(dump: dict, about: str) -> tuple[dict, set[str]]:
+def clean(dump: dict, about: str, overkiz: dict | None = None) -> tuple[dict, set[str]]:
     """The fixture, and every original string that must not survive in it."""
     data = dump["data"]
     secrets: set[str] = set()
 
+    # An account whose devices are all on the Overkiz side lists none here,
+    # and its dump leaves the three keys out : an empty setup stands in.
+    data = {"setup": {"rateLimit": 30}, "zones": [], "devices": [], **data}
     devices = data["devices"]
     deviceIds = {d["deviceId"]: DEVICE_BASE + i for i, d in enumerate(devices)}
     masters = {d.get("masterDeviceId") for d in devices}
@@ -131,17 +141,134 @@ def clean(dump: dict, about: str) -> tuple[dict, set[str]]:
     secrets.update(str(i) for i in zoneIds)
     secrets.update(n for n in zoneNames if n not in KEPT_ZONE_NAMES)
 
+    # A series can name a device the setup view does not list.
+    for series in (data.get("consumptions") or {}).get("answer") or []:
+        if series.get("deviceId") is not None:
+            deviceIds.setdefault(series["deviceId"], DEVICE_BASE + 900 + len(deviceIds))
+    secrets.update(str(i) for i in deviceIds)
+
     fixture = {
         "_about": about,
         "data": {"setup": setup, "zones": zones, "devices": cleaned},
     }
+    tariffIds: dict[int, int] = {}
+    for route in (data.get("tariffs") or {}).values():
+        for tariff in (route or {}).get("answer") or []:
+            if tariff.get("id"):
+                tariffIds.setdefault(tariff["id"], 5000 + len(tariffIds))
+    secrets.update(str(i) for i in tariffIds)
+    maps = {
+        "consumptions": {
+            "deviceId": deviceIds,
+            "zoneId": zoneIds,
+            "zoneLabel": zoneNames,
+        },
+        "tariffs": {"id": tariffIds, "setupId": {setup.get("id"): SETUP_ID}},
+    }
     for key in ("consumptions", "tariffs"):
         if data.get(key):
-            fixture["data"][key] = renumbered(
-                data[key],
-                {"deviceId": deviceIds, "zoneId": zoneIds, "zoneLabel": zoneNames},
-            )
+            fixture["data"][key] = renumbered(data[key], maps[key])
+    overkiz = overkiz or data.get("overkizSetup") or {}
+    if overkiz.get("devices"):
+        cleaned_overkiz = overkiz_setup(overkiz, secrets)
+        fixture["data"]["overkizSetup"] = cleaned_overkiz
+        # A model's reference is the product's, not its owner's : the same
+        # text masked in a Magellan capability may stay here.
+        secrets -= {
+            row["value"]
+            for device in cleaned_overkiz["devices"]
+            for row in device["states"] + device["attributes"]
+            if row["name"] in ("core:ProductModelNameState", "io:ModelState")
+        }
     return fixture, {s for s in secrets if s and s != "None"}
+
+
+GATEWAY = "0000-0000-0001"
+
+# The states that name or place hardware : overkiz/dump.py's list.
+PRIVATE_STATE = re.compile(
+    r"^core:NameState$|Serial|Address|IPv[46]|Infra|SSID|Mac|Location|Owner"
+    r"|Pin|Key|Token|Password|Credential"
+)
+
+
+def overkiz_setup(setup: dict, secrets: set[str]) -> dict:
+    """An Overkiz setup as its API gives it, without what identifies it.
+
+    Reads both shapes : the API's own, which the official integration's
+    diagnostics keep (`definition`, rows of states), and this
+    integration's dump, which folds them into mappings.
+    """
+    addresses: dict[str, int] = {}
+
+    def url(original: str) -> str:
+        scheme, _, rest = original.partition("://")
+        gateway, _, path = rest.partition("/")
+        if set(gateway) - set("*-REDACTED"):
+            secrets.add(gateway)
+        address, hash_, part = path.partition("#")
+        if scheme == "internal":
+            return f"internal://{GATEWAY}/{address}{hash_}{part}"
+        if address.isdigit() and len(address) > 3:
+            secrets.add(address)
+        number = addresses.setdefault(address, len(addresses) + 1)
+        return f"{scheme}://{GATEWAY}/{number}{hash_}{part}"
+
+    def rows(values: object) -> list[dict]:
+        if isinstance(values, dict):
+            values = [{"name": name, "value": value} for name, value in values.items()]
+        cleaned = []
+        for row in values or []:
+            value = row.get("value")
+            masked = isinstance(value, str) and (
+                "REDACTED" in value or not value.strip(" *")
+            )
+            if PRIVATE_STATE.search(row["name"]) or masked:
+                if (
+                    isinstance(value, str)
+                    and value.strip(" *")
+                    and "REDACTED" not in value
+                ):
+                    secrets.add(value)
+                value = "TEST"
+            cleaned.append({"name": row["name"], "value": value})
+        return cleaned
+
+    devices = []
+    for device in setup.get("devices") or []:
+        definition = device.get("definition") or {
+            "commands": [
+                {"commandName": name, "nparams": nparams}
+                for name, nparams in (device.get("commands") or {}).items()
+            ],
+            "states": [
+                {"qualifiedName": name, **declared}
+                for name, declared in (device.get("declaredStates") or {}).items()
+            ],
+        }
+        devices.append(
+            {
+                "deviceURL": url(device["deviceURL"]),
+                "label": device.get("widget"),
+                "controllableName": device.get("controllableName"),
+                "widget": device.get("widget"),
+                "uiClass": device.get("uiClass"),
+                "type": device.get("type"),
+                "available": device.get("available", True),
+                "enabled": device.get("enabled", True),
+                "definition": {
+                    "commands": definition.get("commands") or [],
+                    "states": definition.get("states") or [],
+                },
+                "states": rows(device.get("states")),
+                "attributes": rows(device.get("attributes")),
+            }
+        )
+    gateways = [
+        {"gatewayId": GATEWAY, "type": gateway.get("type"), "alive": True}
+        for gateway in setup.get("gateways") or [{}]
+    ]
+    return {"gateways": gateways, "devices": devices}
 
 
 def renumbered(answer: object, maps: dict[str, dict]) -> object:
@@ -172,9 +299,19 @@ def main() -> None:
     parser.add_argument("dump", type=pathlib.Path)
     parser.add_argument("out", type=pathlib.Path)
     parser.add_argument("--about", required=True, help="what was captured, and where")
+    parser.add_argument(
+        "--overkiz",
+        type=pathlib.Path,
+        help="the official overkiz integration's diagnostics of the same account",
+    )
     args = parser.parse_args()
 
-    fixture, secrets = clean(json.loads(args.dump.read_text()), args.about)
+    official = json.loads(args.overkiz.read_text()) if args.overkiz else {}
+    fixture, secrets = clean(
+        json.loads(args.dump.read_text()),
+        args.about,
+        official.get("data", {}).get("setup"),
+    )
     text = json.dumps(fixture, indent=1, ensure_ascii=False) + "\n"
     # The new names and ids are allowed to collide with nothing : they are
     # ours. An original that equals one of them is no leak.
