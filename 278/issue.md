@@ -54,3 +54,11 @@ Et à côté du fichier, pour pouvoir lire ce programme correctement :
 
 Sans ça je peux afficher des créneaux, mais pas dire quelle température ils demandent.
 
+
+---
+
+mathieuletyrant :
+
+Je t'ai préparé une version bêta que tu peux installer `2000.1.1b278`.
+Hésite pas à tester, et revenir vers moi. il me faudra après les tests le fichier de diagnostic qui contient les erreurs, capabilities, etc. nécessaires pour confirmer que tout marche. Sinon je peux pas release.
+Merci
