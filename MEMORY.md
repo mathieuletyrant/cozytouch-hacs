@@ -241,8 +241,9 @@ overturn one, edit the line here in the same pull request.
   the integration** : eleven families photographed before and after, images
   in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
-  unknown until then. `docs/decisions.md`, *The families are compared
-  before and after*.
+  unknown until then. In CI it runs only on a pull request labelled
+  `family-shots` (maintainer, 2026-12-11 : not at every push).
+  `docs/decisions.md`, *The families are compared before and after*.
 - **A beta is `YEAR.MONTH.<n>b<issue>`**, n counting that issue's betas
   from 1 : the first for #246 is `2026.12.1b246`, whatever other issues'
   betas reached. A build meant for one tester, not for everybody on betas,

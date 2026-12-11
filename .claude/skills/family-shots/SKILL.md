@@ -42,8 +42,8 @@ what the integration makes of a reporter's dump, not that the device obeys.
 
 ## Run it
 
-When : before every push that touches `custom_components/` or
-`scripts/test_ha/`, after `scripts/check.sh`. From the repository root :
+When : before pushing a change that can show on a page -- anything under
+`custom_components/`, the fake cloud, a fixture -- after `scripts/check.sh`. From the repository root :
 
 ```bash
 python3 scripts/test_ha/run.py setup        # once : the Home Assistant venv
@@ -107,11 +107,13 @@ is folded. A later run rewrites that same comment.
   pushed. A shot taken by hand from a reporter's own dump cannot : the
   repository is public.
 
-The `Families` workflow runs the same comparison on every pull request that
-touches the integration or the harness, writes the report to the job
-summary, keeps the images as the `family-shots` artifact and writes the
-same comment. A local run is still worth it before pushing : it is where a
-surprise is cheap.
+The `Families` workflow does the same on a pull request that carries the
+`family-shots` label : the comparison, the report in the job summary, the
+images as the `family-shots` artifact, the same comment. It runs when the
+label is put on and at each push after that, and not at all without it --
+six minutes a run is too much for every push. Put the label on when a
+change can show on a page, or when the maintainer asks for the pictures ;
+a local run is still where a surprise is cheap.
 
 ## Add a family
 

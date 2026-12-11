@@ -6402,3 +6402,9 @@ picture and its pull request.
 
 The job is green on a difference : most pull requests mean to show
 somewhere. `--check` is for the ones that must not.
+
+**In CI it runs on a label, `family-shots`, not on every push.** The first
+day it ran on each push that touched the integration or the harness : six
+minutes a run, seven runs cancelled by the push after them before one
+finished. Labelled, a pull request gets the pictures when somebody wants
+them and at each push after that, as the `ai-review` label works.
