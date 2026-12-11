@@ -98,3 +98,15 @@ Do you think these two errors can be addressed within Cozytouch Cloud, or should
 Happy to perform additional tests if useful.
 
 Thanks again! :)
+
+---
+
+mathieuletyrant :
+
+Thanks for the careful report — both of your hypotheses were right.
+
+**Error 1 (services.yaml):** ours. The old `cozytouch.*` service names are kept for existing scripts, and Home Assistant looks for their description in its own `cozytouch` integration, which has none. Fixed in #277, in the next beta. Harmless until then.
+
+**Error 2 (Marketplace):** not ours. On refresh, the Marketplace compares the installed domain with the newest *stable* release, 2026.12.4, still under `cozytouch`. Harmless as well: updates are still offered, and it stops with the first stable release under `cozytouch_cloud`. Nothing to uninstall or change.
+
+I'll leave this open until the beta is out so you can confirm.
