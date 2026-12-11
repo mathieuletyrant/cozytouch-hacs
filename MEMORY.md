@@ -126,7 +126,9 @@ overturn one, edit the line here in the same pull request.
   min step, 60 min apart there), the app's constants where undeclared.
   Android 3.35.0, 2026-12-11 ; on #278's room (557 behind a CozyBox) two
   days written from the card ended Done and showed in the app (dump of
-  2000.1.1b278). A program is one of three classes in `program.py`
+  2000.1.1b278). #237's Sauter radiator rooms and #68's rooms beside the
+  Calypso hold the same week (217 bit 4 on all, on no split room) and got
+  the calendar too, unwritten. A program is one of three classes in `program.py`
   (`held_program`). `docs/decisions.md`, *A week of occupancy states*.
 
 - **Readable but never writable : suspect Overkiz first.** A device the app
