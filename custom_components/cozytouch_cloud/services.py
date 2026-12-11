@@ -22,6 +22,7 @@ from homeassistant.helpers import (
     entity_registry as er,
     issue_registry as ir,
 )
+from homeassistant.helpers.service import async_set_service_schema
 from homeassistant.util import dt as dt_util
 
 from .magellan.const import (
@@ -476,4 +477,11 @@ def async_register_services(hass: HomeAssistant, *, old_names: bool = True) -> N
             _legacy(hass, name, handler),
             schema=schema,
             **extra,
+        )
+        # see docs/decisions.md, *The old names carry their own description*
+        async_set_service_schema(
+            hass,
+            LEGACY_DOMAIN,
+            name,
+            {"description": f"Moved to {DOMAIN}.{name}."},
         )

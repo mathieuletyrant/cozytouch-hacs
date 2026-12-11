@@ -26,6 +26,7 @@ from custom_components.cozytouch_cloud.magellan.const import PROGRAM_DAYS
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers.service import SERVICE_DESCRIPTION_CACHE
 
 SUBENTRY_ID = "sub-1"
 
@@ -67,6 +68,10 @@ class FakeServices:
     def async_register(self, domain, service, func, schema=None, **kwargs):
         self.registered[(domain, service)] = (func, schema, kwargs)
 
+    def supports_response(self, domain, service):
+        kwargs = self.registered[(domain, service)][2]
+        return kwargs.get("supports_response", SupportsResponse.NONE)
+
 
 def make_hass(monkeypatch, hub, platform="cozytouch_cloud", domain="cozytouch_cloud",
               state=ConfigEntryState.LOADED, registry_entry=...):
@@ -104,6 +109,7 @@ def make_hass(monkeypatch, hub, platform="cozytouch_cloud", domain="cozytouch_cl
     return SimpleNamespace(
         services=FakeServices(),
         config_entries=SimpleNamespace(async_get_entry=lambda entry_id: entry),
+        data={},
     )
 
 
@@ -499,6 +505,29 @@ def test_the_services_are_registered_once_for_every_config_entry(monkeypatch):
         [("cozytouch_cloud", name) for name in names]
         + [("cozytouch", name) for name in names]
     )
+
+
+def test_the_old_names_carry_a_description_of_their_own(monkeypatch):
+    """Home Assistant's own `cozytouch` has no services.yaml to describe them.
+
+    Without an entry in the cache it looks for that file at every start and
+    logs "Failed to load services.yaml for integration: cozytouch" (#276).
+    """
+    hass = make_hass(monkeypatch, FakeHub())
+
+    services.async_register_services(hass)
+
+    described = hass.data[SERVICE_DESCRIPTION_CACHE]
+    assert sorted(described) == [
+        ("cozytouch", name)
+        for name in ("clear_away_mode", "get_schedule", "set_away_mode", "set_schedule")
+    ]
+    assert described[("cozytouch", "get_schedule")] == {
+        "name": "",
+        "description": "Moved to cozytouch_cloud.get_schedule.",
+        "fields": {},
+        "response": {"optional": False},
+    }
 
 
 def test_the_old_names_are_left_to_code_still_running_under_them(monkeypatch):

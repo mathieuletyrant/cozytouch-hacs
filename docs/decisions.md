@@ -6172,6 +6172,38 @@ names and the old URL to it. Once that entry is taken over or removed, the
 next start takes both back. An entry of another shape (version 1, one per
 device) is not offered for take-over : it has no subentries to carry.
 
+### The old names carry their own description
+
+Reported on #276 (HA 2026.12.2, 2027.1.2b240), at every start :
+`Failed to load services.yaml for integration: cozytouch`. For each domain
+with a service it has no description of, `async_get_all_descriptions`
+reads the `services.yaml` of the integration of that name, and logs that
+error when the integration has none. Once the move is done, `cozytouch` is
+Home Assistant's virtual integration, which has no such file ; the
+services registered under it are ours.
+
+So each old name is given a description as it is registered
+(`async_set_service_schema`), one sentence naming the new service, and the
+loader no longer looks for a file. It has no fields : the old names are
+for scripts already written, and the developer tools show the new ones in
+full. Seen on the test HA (2026.11.1, navizone.json) : the error with the
+entry on the new domain and no code under `cozytouch`, none after.
+
+### What the Marketplace logs until the release
+
+Also #276 : `mathieuletyrant/cozytouch-hacs changed its domain from
+cozytouch_cloud to cozytouch, uninstall it and install it again`, at every
+start, on an install that runs the beta. Read in the Marketplace shipped
+with HA 2026.11.1 (`repositories/base.py`, `version_to_install` ;
+`repositories/integration.py`, `_use_integration_manifest`) : a refresh
+reads the manifest of the newest release that is not a prerelease unless
+another version was selected, beta versions shown or not, and compares its
+domain with the installed one. That release is 2026.12.4, still
+`cozytouch`. The reporter's stored selection was not read, and 2026.12.2's
+Marketplace was not either. Nothing here can answer it ; it stops with the
+first release under `cozytouch_cloud`. The refresh has already read the
+releases when it raises, so the update is still offered.
+
 ### Left alone
 
 A device trigger saved in an automation carries `domain: cozytouch`, which
