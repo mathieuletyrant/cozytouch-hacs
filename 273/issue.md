@@ -28,3 +28,19 @@ mathieuletyrant :
 Hi! 352–357 have never been tested in write: they're the defaults the app's scheduling assistant pre-fills, not setpoints the unit regulates on, so they stay read-only.
 
 For 100506, your rooms don't declare occupancy as available (217 has no bit 16, 100024 = 0) and the app shows no presence switch, so the write does nothing on a Takao without a sensor.
+
+---
+
+minimicro34 :
+
+Thanks for the clarification!
+
+That perfectly explains the behaviour observed during my tests: the write succeeds and the HA preset changes to activity, but the unit’s behaviour remains unchanged.
+
+Would it make sense to hide the presence switch and the activity preset on models that do not declare occupancy as available, based on capabilities 217 and 100024?
+
+Regarding 352–357, I understand why they should remain read-only.
+
+By the way, the migration to cozytouch_cloud with 2027.1.2b240 went smoothly on my installation. All four devices, existing entities and dashboard controls were preserved.
+
+Thanks again!
