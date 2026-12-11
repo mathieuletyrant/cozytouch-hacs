@@ -226,7 +226,8 @@ overturn one, edit the line here in the same pull request.
   refuses every native way to attach an image (GraphQL, Git Data writes,
   any pushed ref but a branch ; tested 2026-10-05, #179), so screenshots
   are pushed on a branch : `families.py publish --pr <n>` puts them on
-  `family-shots/pr-<n>`, an orphan commit never merged, and shows them in
+  `family-shots/pr-<n>`, an orphan commit never merged and kept after the
+  merge (the comment's images live on it ; maintainer, 2026-12-11), in
   one comment on <n> (`family-shots` skill). No second pull request : one
   was tried and found too much. uploads.sh is gone (maintainer,
   2026-12-11) : do not bring it back.
@@ -240,8 +241,9 @@ overturn one, edit the line here in the same pull request.
   the integration** : eleven families photographed before and after, images
   in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
-  unknown until then. `docs/decisions.md`, *The families are compared
-  before and after*.
+  unknown until then. In CI it runs only on a pull request labelled
+  `family-shots` (maintainer, 2026-12-11 : not at every push).
+  `docs/decisions.md`, *The families are compared before and after*.
 - **A beta is `YEAR.MONTH.<n>b<issue>`**, n counting that issue's betas
   from 1 : the first for #246 is `2026.12.1b246`, whatever other issues'
   betas reached. A build meant for one tester, not for everybody on betas,
