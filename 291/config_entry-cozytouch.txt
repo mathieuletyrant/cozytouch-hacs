@@ -21,7 +21,7 @@
   "custom_components": {
     "cozytouch": {
       "documentation": "https://github.com/mathieuletyrant/cozytouch-hacs",
-      "version": "2026.12.4",
+      "version": "2000.1.1b284",
       "requirements": []
     },
     "cover_time_based": {
@@ -40,6 +40,11 @@
   "integration_manifest": {
     "domain": "cozytouch",
     "name": "Atlantic Cozytouch",
+    "categories": [
+      "climate.heat_pumps_air_conditioning",
+      "climate.water_heaters",
+      "climate.thermostats_heating"
+    ],
     "codeowners": [
       "mathieuletyrant"
     ],
@@ -52,7 +57,7 @@
     "iot_class": "cloud_polling",
     "issue_tracker": "https://github.com/mathieuletyrant/cozytouch-hacs/issues",
     "requirements": [],
-    "version": "2026.12.4",
+    "version": "2000.1.1b284",
     "is_built_in": false,
     "overwrites_built_in": true
   },
@@ -65,9 +70,9 @@
       },
       "data": {},
       "devices": {
-        "01M9K3YMQ6DGDQJW750FS6FHFJ": 28349315,
-        "01M9K3YMQ6FD377MJ3S19M0SKX": 28349334,
-        "01M9K3YMQ6Z5MEC6XKRYH6FM1S": 28349354
+        "01M9KN1N9YA7KTPBRX6N0F7YM8": 28349315,
+        "01M9KN1N9YNV45NN745AD28247": 28349334,
+        "01M9KN1N9YBSG7S8F2GS314NGA": 28349354
       }
     },
     "online": true,
@@ -793,7 +798,13 @@
             "AirCirculationSpeeds": "{1: 'low', 2: 'medium', 3: 'high'}",
             "swingModeAvailable": "False",
             "coolingAvailable": "False",
-            "powerfulModeAvailable": "False"
+            "powerfulModeAvailable": "False",
+            "openWindowDetectionAvailable": "True",
+            "adaptivePlanningAvailable": "True",
+            "unexpectedEventsAvailable": "True",
+            "presenceModeAvailable": "False",
+            "anticipationAvailable": "True",
+            "lifestyleProgAvailable": "True"
           }
         },
         "capabilities": {
@@ -846,9 +857,9 @@
             "100100": "requested_thermal_comfort",
             "100102": "adaptive_planning",
             "100103": "unexpected_events",
-            "100196": "absence_programming_state",
-            "100197": "night_programming_state",
-            "100198": "presence_programming_state",
+            "100196": "absence_setpoint",
+            "100197": "night_setpoint",
+            "100198": "presence_setpoint",
             "100260": "away_mode",
             "100261": "away_mode",
             "100300": "schedule_start_day",
@@ -861,7 +872,6 @@
             "100339": "lifestyle_prog_saturday",
             "100341": "lifestyle_prog_sunday",
             "100450": "schedule_anticipation",
-            "100506": "presence_mode",
             "100800": "available_fan_speeds",
             "100801": "fan_speed",
             "100803": "louver_position",
@@ -875,6 +885,7 @@
             172,
             177,
             100505,
+            100506,
             100507,
             100802,
             100804
@@ -882,9 +893,9 @@
           "unmapped": [],
           "values": {
             "7": "4",
-            "40": "19",
+            "40": "17",
             "73": "2",
-            "117": "18.47",
+            "117": "18.97",
             "153": "0",
             "154": "Cuisine",
             "157": "0",
@@ -962,9 +973,9 @@
           },
           "modificationDates": {
             "7": 1793113451,
-            "40": 1796994906,
+            "40": 1797027307,
             "73": 1793113449,
-            "117": 1796996992,
+            "117": 1797029302,
             "153": 1796999826,
             "154": 1793113449,
             "157": 1797001976,
@@ -1037,7 +1048,7 @@
             "103014": 1793113449,
             "103026": 1793113451,
             "103034": 1793113451,
-            "103150": 1796996992,
+            "103150": 1797029302,
             "104050": 1793113449
           }
         }
@@ -1129,7 +1140,13 @@
             "AirCirculationSpeeds": "{1: 'low', 2: 'medium', 3: 'high'}",
             "swingModeAvailable": "False",
             "coolingAvailable": "False",
-            "powerfulModeAvailable": "False"
+            "powerfulModeAvailable": "False",
+            "openWindowDetectionAvailable": "True",
+            "adaptivePlanningAvailable": "True",
+            "unexpectedEventsAvailable": "True",
+            "presenceModeAvailable": "False",
+            "anticipationAvailable": "True",
+            "lifestyleProgAvailable": "True"
           }
         },
         "capabilities": {
@@ -1182,9 +1199,9 @@
             "100100": "requested_thermal_comfort",
             "100102": "adaptive_planning",
             "100103": "unexpected_events",
-            "100196": "absence_programming_state",
-            "100197": "night_programming_state",
-            "100198": "presence_programming_state",
+            "100196": "absence_setpoint",
+            "100197": "night_setpoint",
+            "100198": "presence_setpoint",
             "100260": "away_mode",
             "100261": "away_mode",
             "100300": "schedule_start_day",
@@ -1197,7 +1214,6 @@
             "100339": "lifestyle_prog_saturday",
             "100341": "lifestyle_prog_sunday",
             "100450": "schedule_anticipation",
-            "100506": "presence_mode",
             "100800": "available_fan_speeds",
             "100801": "fan_speed",
             "100803": "louver_position",
@@ -1211,6 +1227,7 @@
             172,
             177,
             100505,
+            100506,
             100507,
             100802,
             100804
@@ -1218,9 +1235,9 @@
           "unmapped": [],
           "values": {
             "7": "4",
-            "40": "19",
+            "40": "17",
             "73": "2",
-            "117": "19.05",
+            "117": "18.55",
             "153": "0",
             "154": "Salle \u00e0 manger",
             "157": "0",
@@ -1298,9 +1315,9 @@
           },
           "modificationDates": {
             "7": 1793113559,
-            "40": 1796968817,
+            "40": 1797027309,
             "73": 1793113553,
-            "117": 1796977380,
+            "117": 1797029027,
             "153": 1796971410,
             "154": 1793113553,
             "157": 1793113560,
@@ -1373,7 +1390,7 @@
             "103014": 1793113553,
             "103026": 1793113559,
             "103034": 1793113559,
-            "103150": 1796977380,
+            "103150": 1797029027,
             "104050": 1793113553
           }
         }

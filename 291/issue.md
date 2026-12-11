@@ -27,3 +27,15 @@ After the restart, each room should show:
 The "presence mode" switch disappears, since your app does not have it.
 
 Could you restart, check that these match your app, and attach a new diagnostics file? If you try changing one of the three temperatures from Home Assistant, tell me whether the app follows: that part has never been tested on a real device.
+
+---
+
+domopb :
+
+Here are the new diagnostic file + a pdf with screenshots (in ha).
+I tried to set the temperatures : it works 👍 
+
+[config_entry-cozytouch.txt](https://github.com/user-attachments/files/36246527/config_entry-cozytouch.txt)
+[scsh.pdf](https://github.com/user-attachments/files/36246528/scsh.pdf)
+
+
