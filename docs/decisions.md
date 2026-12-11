@@ -6306,3 +6306,14 @@ contributor.
 
 `brands` is no longer ignored either : the check accepts the integration's
 own `brand/icon.png`.
+
+### The manifest's categories
+
+The HACS action warned that the manifest named no category. Three, the
+most the key takes, all under `climate`, first one primary :
+`heat_pumps_air_conditioning`, `water_heaters`, `thermostats_heating`.
+They describe the products (air conditioners and heat pumps, tanks,
+radiators and towel rails), not the entities. Not `hubs_protocols`, which
+core's `overkiz` uses : that one brings in blinds, alarms and lights, this
+one only heating and hot water. Values read in the manifests of HA
+2026.11.1 ; the floor's loader ignores a key it does not know.
