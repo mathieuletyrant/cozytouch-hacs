@@ -225,9 +225,10 @@ overturn one, edit the line here in the same pull request.
   through the GitHub MCP tools, scoped to this repository. Its proxy
   refuses every native way to attach an image (GraphQL, Git Data writes,
   any pushed ref but a branch ; tested 2026-10-05, #179), so screenshots
-  are pushed on a branch : `families.py publish --pr <n>` puts them in a
-  pull request of their own, `family-shots/pr-<n>` against the head of <n>,
-  never merged (`family-shots` skill). uploads.sh is gone (maintainer,
+  are pushed on a branch : `families.py publish --pr <n>` puts them on
+  `family-shots/pr-<n>`, an orphan commit never merged, and shows them in
+  one comment on <n> (`family-shots` skill). No second pull request : one
+  was tried and found too much. uploads.sh is gone (maintainer,
   2026-12-11) : do not bring it back.
 - **Issue attachments are on the `issue-attachments` branch**, `<n>/`,
   copied by the `Issue attachments` workflow : the session proxy refuses
@@ -237,7 +238,7 @@ overturn one, edit the line here in the same pull request.
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
   the integration** : nine families photographed before and after, images
-  in a pull request of their own (`family-shots` skill). A series is read only after
+  in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
   unknown until then. `docs/decisions.md`, *The families are compared
   before and after*.

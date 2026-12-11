@@ -152,7 +152,7 @@ Proof standards :
 
 Evidence lives in `<scratchpad>/shots/`, never in the repository, and
 survives cleanup. It reaches the maintainer by `SendUserFile` in the
-conversation, or in the pictures' own pull request (below).
+conversation, or in the pictures' comment on the pull request (below).
 
 ### Before and after, on a pull request
 
@@ -164,14 +164,14 @@ against the reporter's dump and HA version when there is one :
 2. `git checkout <branch> -- custom_components/` (or check the branch out),
    `R restart`, the same shots as "after".
 3. `git checkout main -- custom_components/` to put the tree back.
-4. Show them in the pictures' pull request, with the families' :
+4. Show them in the pull request's pictures comment, with the families' :
 
    ```bash
    python3 scripts/test_ha/families.py compare
    python3 scripts/test_ha/families.py publish --pr <n> --also <scratchpad>/shots
    ```
 
-   `family-shots`, *On the pull request*, says what that pull request is.
+   `family-shots`, *On the pull request*, says what that comment is.
    Name the files for what they show (`room-eco-before.png`,
    `room-eco-after.png`) : the name is the caption.
 

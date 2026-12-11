@@ -128,8 +128,8 @@ states from every device family -- the Navizone, Takao and Murao splits,
 radiators behind a hub, a heat pump, the water heaters -- with the base
 branch's integration and with the working tree's, and says which pages
 differ. Run it before every push that touches `custom_components/` or
-`scripts/test_ha/`, read each difference, and publish the images in the pull
-request of their own : the `family-shots` skill is the walk-through. The `Families`
+`scripts/test_ha/`, read each difference, and publish the images in a comment
+on the pull request : the `family-shots` skill is the walk-through. The `Families`
 workflow does the same on the pull request, artifact included. A family is a fixture under `scripts/test_ha/families/`, made from
 a reporter's dump by `fixture_from_dump.py`, which strips names and ids.
 

@@ -1,6 +1,6 @@
 ---
 name: family-shots
-description: Photograph every device family in a test Home Assistant before and after a change, compare the two series, and show the images in a pull request of their own. Use before pushing any change under custom_components/ or scripts/test_ha/, when asked whether "rien n'a changé", for "les familles", "le jeu de test par famille", or for image proof on a pull request.
+description: Photograph every device family in a test Home Assistant before and after a change, compare the two series, and show the images in a comment on the pull request. Use before pushing any change under custom_components/ or scripts/test_ha/, when asked whether "rien n'a changé", for "les familles", "le jeu de test par famille", or for image proof on a pull request.
 ---
 
 # family-shots
@@ -85,28 +85,25 @@ It writes `.test-ha-families/` (ignored by git), and prints `report.md` :
 python3 scripts/test_ha/families.py publish --pr <n>
 ```
 
-The pictures get a pull request of their own : a branch
-`family-shots/pr-<n>`, the head of <n> and one commit on top that adds
-`family-shots/` -- the report, each family's sheets, each changed page, the
-state diffs. It targets the head branch of <n>, so its diff is the pictures
-alone and GitHub draws every one in *Files changed* ; its body carries the
-report, the changed pages inline and a link to each sheet, and names #<n>,
-which puts a link to it on <n> itself. Say so in <n>'s body in one line.
+One comment on <n> carries the report and, family by family, the changed
+pages (before left, after right) and the sheet ; a family that did not move
+is folded. A later run rewrites that same comment.
 
-- It is rewritten by force at every run and **never merged** ; close it when
-  <n> merges or closes, and delete its branch.
+- The images are served from a branch, `family-shots/pr-<n>` : one commit
+  with no parent, holding the pictures and nothing else. It has no pull
+  request and is never merged ; delete it once <n> is merged or closed.
 - `--also DIR` adds the PNGs of a folder under *Taken by hand* : the shots
   `verify-cozytouch` produced for the same pull request.
-- It needs `gh` able to push a branch and open a pull request here, nothing
-  else : no token, no third party.
+- It needs `gh` able to push a branch and comment here, nothing else : no
+  token, no third party.
 - The fixtures carry no reporter's name or id, so their pictures can be
   pushed. A shot taken by hand from a reporter's own dump cannot : the
   repository is public.
 
 The `Families` workflow runs the same comparison on every pull request that
 touches the integration or the harness, writes the report to the job
-summary, keeps the images as the `family-shots` artifact and publishes them
-the same way. A local run is still worth it before pushing : it is where a
+summary, keeps the images as the `family-shots` artifact and writes the
+same comment. A local run is still worth it before pushing : it is where a
 surprise is cheap.
 
 ## Add a family

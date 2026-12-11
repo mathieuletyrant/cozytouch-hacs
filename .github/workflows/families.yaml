@@ -28,7 +28,7 @@ jobs:
     runs-on: "ubuntu-24.04"
     permissions:
       contents: write        # the pictures are pushed to family-shots/pr-<n>
-      pull-requests: write   # and shown in a pull request of their own
+      pull-requests: write   # and shown in a comment on the pull request
     steps:
       - uses: "actions/checkout@v4"
         with:
@@ -62,22 +62,17 @@ jobs:
             .test-ha-families/*/sheet-*.png
             .test-ha-families/*/changed/
             .test-ha-families/*/states.diff
-      # A pull request of their own, against this one's branch : its diff is
-      # the pictures and nothing else. Not from a fork, whose token is
-      # read-only ; and a refusal to open it (the repository setting that
-      # lets Actions create pull requests) leaves the artifact as the proof.
-      - name: Show the pictures in a pull request of their own
+      # One comment on the pull request, its images served from the branch
+      # family-shots/pr-<n>. Not from a fork, whose token is read-only.
+      - name: Show the pictures in a comment on the pull request
         if: >-
           github.event_name == 'pull_request' &&
           github.event.pull_request.head.repo.full_name == github.repository
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           PULL: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          .venv-ha/bin/python scripts/test_ha/families.py publish \
-            --pr "$PULL" --head "$HEAD_SHA"
+          .venv-ha/bin/python scripts/test_ha/families.py publish --pr "$PULL"
       - name: Fail when a family could not be photographed
         run: |
           ! grep -q '\*\*failed\*\*' .test-ha-families/report.md
