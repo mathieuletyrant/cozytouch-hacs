@@ -25,6 +25,7 @@ Optional :
       (default : True)
     * awayModeTemperatureAvailable : enable the absence setpoint (default : True)
     * ecoModeAvailable : enable eco mode availability (default : True)
+    * boostModeAvailable : enable a heater's boost switch (default : True)
     * presenceModeAvailable : enable the presence switch and the activity
       preset (default : True)
 
@@ -598,6 +599,8 @@ def apply_capabilities(
         generators = read_mask(capabilities.get(103026)) or 0
         if generators & SPLIT_GENERATOR and not generators & ELECTRIC_GENERATORS:
             modelInfos.heatingStatusAvailable = False
+            # See docs/decisions.md (#273).
+            modelInfos.boostModeAvailable = False
         options = read_mask(capabilities.get(100024))
         if options is not None and not options & TEMPERATURE_OPTION:
             modelInfos.currentTemperatureAvailable = False

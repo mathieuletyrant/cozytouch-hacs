@@ -54,6 +54,9 @@ overturn one, edit the line here in the same pull request.
   follows, and the app shows no control. Corpus rule (#224, #246 without the
   bit ; #237's radiators with and without), not read in the app ; rooms
   heated by radiators alone are left alone. `docs/decisions.md`.
+- **104044 is a heater's boost, never a split's** : a room naming a split
+  and no electric heater (103026) gets no `boost_mode` ; its own is the
+  powerful mode, as #246's Options tab shows. `docs/decisions.md`.
 - **Absence timestamps are plain unix time** ; 315 is not
   added. 2026-09-25 dump, `docs/decisions.md`.
 - **A model the catalogue drops keeps its name** and its productId, listed in

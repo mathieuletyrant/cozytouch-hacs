@@ -4911,6 +4911,27 @@ read when the device is set up. An existing install keeps the old switch in
 its registry, unavailable, until it is deleted by hand. Nothing checked on
 hardware : the Navizone rooms report no 100506.
 
+### A split's room has no heater boost (issue #273)
+
+The same rooms report 104044 (`ROOM_BoostMode`), and so do #224's Murao :
+each got a `boost_mode` switch, on by default, beside `powerful_mode`.
+104044 is the boost of a room's electric heater (*The powerful mode goes
+too, and the room's boost is 104044*) ; a split's own is the powerful
+mode, and #246's Options tab shows that and eco, no boost. The Navizone
+rooms do not report the id at all.
+
+A room whose 103026 names a split and no electric heater now carries
+`boostModeAvailable` False, set where the same test already turns 153 off,
+and the row needs the flag. A room naming both keeps the switch, and so
+does a room naming nothing, the 2024 Takao captures among them : there is
+nothing to decide on.
+
+Limits. Nobody wrote 104044 on a split to see that nothing follows, as was
+done for 100506 ; the app's screen and what the id is on a radiator are the
+evidence. The boost's companions (103114 to 103119, 104047) are diagnostics
+a split's room does not report in any capture, and are left alone. The old
+switch stays in the registry, as above.
+
 ### The third one, not taken
 
 103034 `room_controls_capabilities` is a mask whose only named bit is

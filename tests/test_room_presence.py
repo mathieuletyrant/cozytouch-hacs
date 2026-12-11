@@ -16,6 +16,10 @@ is not heated by electric heaters alone gets the switch and the preset when
 A room heated by radiators alone is left as it was, bit or no bit : those
 are sold on presence detection and nobody has put the app beside a dump. So
 is a room reporting no 217, which has nothing to decide on.
+
+The same rooms report 104044, a heater's boost, and got its switch beside
+the powerful mode that is the split's own. A room naming a split and no
+electric heater (103026) loses it ; a room naming nothing keeps it.
 """
 
 import pytest
@@ -123,3 +127,31 @@ def test_a_room_with_no_readable_217_keeps_both(controlModes):
 
     assert switch(capabilities).name == "presence_mode"
     assert preset(capabilities)
+
+
+def boost(capabilities):
+    capabilities = capabilities | {104044: "0"}
+    infos = room(capabilities)
+    return get_capability_infos(infos, 104044, "0", set(capabilities))
+
+
+def test_a_split_room_gets_no_heater_boost():
+    assert not boost(TAKAO_ROOM)
+
+
+@pytest.mark.parametrize(
+    "generators",
+    [
+        pytest.param("128", id="a radiator"),
+        pytest.param("136", id="a split and a radiator"),
+    ],
+)
+def test_a_room_with_an_electric_heater_keeps_its_boost(generators):
+    assert boost(TAKAO_ROOM | {103026: generators}).name == "boost_mode"
+
+
+def test_a_room_that_names_no_generator_keeps_its_boost():
+    capabilities = dict(TAKAO_ROOM)
+    del capabilities[103026]
+
+    assert boost(capabilities).name == "boost_mode"

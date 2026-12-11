@@ -3212,6 +3212,7 @@ CAPABILITIES: dict[int, Entity] = {
         type=CapabilityType.SWITCH,
         enabled_by_default=True,
         icon="mdi:heat-wave",
+        needs_flag="boostModeAvailable",
     ),
     104047: Entity(
         name="boost_timeout_max",
