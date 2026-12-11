@@ -273,7 +273,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     account.set_dump_json(_setting(entry, "dump_json"))
     client = Client(account)
 
-    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
     legacy_runs = await async_legacy_runs(hass)
     async_register_services(hass, old_names=not legacy_runs)
     await _async_serve_card(hass, old_url=not legacy_runs)
