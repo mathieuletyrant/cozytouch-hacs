@@ -44,3 +44,13 @@ Regarding 352–357, I understand why they should remain read-only.
 By the way, the migration to cozytouch_cloud with 2027.1.2b240 went smoothly on my installation. All four devices, existing entities and dashboard controls were preserved.
 
 Thanks again!
+
+---
+
+mathieuletyrant :
+
+Good idea :)
+
+> By the way, the migration to cozytouch_cloud with 2027.1.2b240 went smoothly on my installation. All four devices, existing entities and dashboard controls were preserved.
+
+Nice, thanks for the test 🙏 
