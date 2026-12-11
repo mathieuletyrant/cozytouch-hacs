@@ -22,8 +22,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from ..account.const import COZYTOUCH_ATLANTIC_API, COZYTOUCH_CLIENT_ID
 from .capability_table import CAPABILITIES
-from .const import COZYTOUCH_ATLANTIC_API, COZYTOUCH_CLIENT_ID
 from .model import CozytouchDeviceType, driven_over_overkiz, get_device_model_infos
 
 _LOGGER = logging.getLogger(__name__)

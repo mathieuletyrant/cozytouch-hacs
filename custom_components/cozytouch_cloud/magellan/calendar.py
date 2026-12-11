@@ -17,14 +17,15 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from ..account.const import UNIQUE_ID_PREFIX
+from ..account.entry import CozytouchConfigEntry
 from .const import (
     PROGRAM_BLOCKS,
     PROGRAM_DAYS,
-    UNIQUE_ID_PREFIX,
     WRITABLE_PROGRAM_BLOCKS,
     period_programs,
 )
-from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub
+from .hub import CozytouchDeviceEntity, Hub
 from .program import (
     build_matrix,
     in_charge_at,

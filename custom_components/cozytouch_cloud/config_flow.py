@@ -24,11 +24,12 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 
+from .account.const import DOMAIN
+
 # Both come from account.py, which is where they are raised. Declaring them
 # here again would put two different classes under one name, either of which
 # could shadow the other depending on import order.
 from .magellan.account import CannotConnect, CozytouchAccount, InvalidAuth
-from .magellan.const import DOMAIN
 from .migration import import_data, legacy_entries, legacy_is_running
 
 _LOGGER = logging.getLogger(__name__)

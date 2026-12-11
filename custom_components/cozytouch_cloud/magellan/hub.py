@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 from types import SimpleNamespace
@@ -22,6 +21,8 @@ from homeassistant.helpers.update_coordinator import (
 )
 from homeassistant.util import dt as dt_util
 
+from ..account.const import DOMAIN
+from ..account.entry import CozytouchConfigEntry
 from . import faults
 from .account import (
     API_DECLARED_FIELDS,
@@ -31,7 +32,6 @@ from .account import (
 )
 from .capability import get_capability_infos
 from .capability_table import CAPABILITIES
-from .const import DOMAIN
 from .infos import CapabilityCategory, CapabilityInfos, CapabilityType
 from .issues import async_check_faults
 from .model import get_device_model_infos, get_model_infos
@@ -69,24 +69,9 @@ ROOM_ABSENCE_CAPABILITY_ID = 100261
 AIR_CONDITIONING_FAMILY = "Air_Conditioning"
 
 
-@dataclass
-class CozytouchRuntimeData:
-    """One account, and one hub per device, keyed by the device's subentry."""
-
-    account: CozytouchAccount
-    hubs: dict[str, Hub]
-    coordinator: AccountCoordinator
-    # An `overkiz.coordinator.OverkizCoordinator`, None where that server has
-    # nothing for the account. Not typed : the two halves do not import each
-    # other.
-    overkiz: Any = None
-
 # The firmware version, which the device registry wants as a string on the
 # device rather than as an entity somewhere in the list.
 SOFTWARE_VERSION_CAPABILITY_ID = 121
-
-type CozytouchConfigEntry = ConfigEntry[CozytouchRuntimeData]
-
 
 def poll_interval(rate_limit: int | None) -> timedelta:
     """How often to poll : a minute, or longer where the account allows less.

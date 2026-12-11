@@ -47,7 +47,8 @@ from homeassistant.helpers.llm import LLM_API_ASSIST, LLMContext, Tool, ToolInpu
 from homeassistant.util import dt as dt_util
 from homeassistant.util.json import JsonObjectType
 
-from .magellan.const import DOMAIN, PROGRAM_DAYS, WRITABLE_PROGRAM_BLOCKS
+from .account.const import DOMAIN
+from .magellan.const import PROGRAM_DAYS, WRITABLE_PROGRAM_BLOCKS
 from .magellan.program import apply_period
 from .overkiz import absence as overkiz_absence
 from .overkiz.program import PERIODS_A_DAY

@@ -11,8 +11,9 @@ from typing import Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
+from .account.entry import CozytouchConfigEntry
 from .magellan.account import CozytouchAccount, device_urls
-from .magellan.hub import CozytouchConfigEntry, describe_account
+from .magellan.hub import describe_account
 from .overkiz.dump import Addresses, async_setup_dump, describe_writes
 
 # The catalogue's own encoding of what a value is. Numbers in the payload,

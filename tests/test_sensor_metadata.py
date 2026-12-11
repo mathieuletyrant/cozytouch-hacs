@@ -26,9 +26,9 @@ from types import SimpleNamespace
 from _harness import declared, entry_over, set_up
 import pytest
 
+from custom_components.cozytouch_cloud.account.const import DOMAIN
 from custom_components.cozytouch_cloud.magellan import sensor as sensor_platform
 from custom_components.cozytouch_cloud.magellan.binary_sensor import CloudConnectivity
-from custom_components.cozytouch_cloud.magellan.const import DOMAIN
 from custom_components.cozytouch_cloud.magellan.hub import (
     SOFTWARE_VERSION_CAPABILITY_ID,
     Hub,

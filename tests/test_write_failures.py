@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch_cloud.magellan.const import DOMAIN
+from custom_components.cozytouch_cloud.account.const import DOMAIN
 from custom_components.cozytouch_cloud.magellan.hub import Hub
 from homeassistant.exceptions import HomeAssistantError
 
