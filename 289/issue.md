@@ -25,3 +25,10 @@ The Riva 5 family fixture (#233) reports the same two ids: started with `scripts
 
 With the duplicate restored on `away_mode` (100260) in a local copy of 2026.12.4, the four errors are gone. I have a fix with a test ready, and can open the pull request.
 
+
+---
+
+mathieuletyrant :
+
+Thanks!
+Will be available in the next release :)
