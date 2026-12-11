@@ -400,32 +400,40 @@ def derive(
         )
 
 
+# What a model gets wrong about itself, or cannot say : the fields put back
+# after everything the device declared, `None` removing one. Keyed by model
+# id, each named as the vendor's catalogue names it. See docs/decisions.md.
+_ALFEA_EXTENSA_DUO_R32 = {
+    "HVACModesCapabilityId": {1, 2},
+    "HVACModes": {0: HVACMode.OFF, 1: HVACMode.HEAT, 2: HVACMode.AUTO},
+    "HeatingModes": MANUAL_ONLY,
+    "currentTemperatureAvailableZ1": True,
+    "currentTemperatureAvailableZ2": True,
+    "exhaustTemperatureAvailable": False,
+}
+_GAS_BOILER = {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER}
+_SPLIT_WATER_HEATER = {
+    "HVACModes": OFF_HEAT,
+    "HeatingModes": MANUAL_ECO_PROG,
+    "type": CozytouchDeviceType.WATER_HEATER,
+}
+_NO_PROGRAM_TANK = {"HeatingModes": {0: "manual", 3: "eco_plus"}}
+
 OVERRIDES: dict[int, dict] = {
-    76: {
+    # Heat pumps : manual only, and which zones read a temperature.
+    76: {  # Alfea Extensa Duo AI
         "HeatingModes": MANUAL_ONLY,
         "currentTemperatureAvailableZ1": False,
         "currentTemperatureAvailableZ2": True,
         "exhaustTemperatureAvailable": False,
     },
-    211: {
-        "HVACModesCapabilityId": {1, 2},
-        "HVACModes": {0: HVACMode.OFF, 1: HVACMode.HEAT, 2: HVACMode.AUTO},
-        "HeatingModes": MANUAL_ONLY,
-        "currentTemperatureAvailableZ1": True,
-        "currentTemperatureAvailableZ2": True,
-        "exhaustTemperatureAvailable": False,
+    211: {  # Alfea Extensa Duo A.I. 3 R32
+        **_ALFEA_EXTENSA_DUO_R32,
         "type": CozytouchDeviceType.HEAT_PUMP,
     },
-    219: {
-        "HVACModesCapabilityId": {1, 2},
-        "HVACModes": {0: HVACMode.OFF, 1: HVACMode.HEAT, 2: HVACMode.AUTO},
-        "HeatingModes": MANUAL_ONLY,
-        "currentTemperatureAvailableZ1": True,
-        "currentTemperatureAvailableZ2": True,
-        "exhaustTemperatureAvailable": False,
-    },
-    227: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    418: {
+    219: _ALFEA_EXTENSA_DUO_R32,  # Alfea Extensa Duo A.I. 3 R32 Thermor
+    # A thermostat, where the derivation says otherwise.
+    418: {  # LORIA 3 DUO R32
         "HVACModes": OFF_HEAT,
         "currentTemperatureAvailableZ1": True,
         "currentTemperatureAvailableZ2": False,
@@ -436,7 +444,7 @@ OVERRIDES: dict[int, dict] = {
     # The catalogue calls the Naviclim box an air conditioner, and the app
     # agrees -- it is what makes a room behind it a clim. It drives one rather
     # than being one, so nothing of the room tables belongs on it.
-    556: {
+    556: {  # Naviclim Hub
         "AirCirculationSpeeds": None,
         "HVACModes": OFF_ONLY,
         "ecoModeAvailable": None,
@@ -445,35 +453,23 @@ OVERRIDES: dict[int, dict] = {
         "swingModes": None,
         "type": CozytouchDeviceType.HUB,
     },
-    664: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    754: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    957: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    1010: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    1444: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1445: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1446: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1447: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1448: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1954: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
-    1955: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
-    1956: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
-    1957: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
+    # Gas boilers : off and heat.
+    227: _GAS_BOILER,  # Naema 2 30
+    1444: _GAS_BOILER,  # NAEMA 3 MICRO 25
+    1445: _GAS_BOILER,  # NAEMA 3 MICRO 30
+    1446: _GAS_BOILER,  # NAEMA 3 MICRO 35
+    1447: _GAS_BOILER,  # NAEMA 3 DUO 25
+    1448: _GAS_BOILER,  # NAEMA 3 DUO 35
+    # Thermodynamic water heaters : manual, eco and program.
+    664: _SPLIT_WATER_HEATER,  # CALYPSO SPLIT VS 270L
+    754: _SPLIT_WATER_HEATER,  # CALYPSO SPLIT VM 200L
+    957: _SPLIT_WATER_HEATER,  # EGEO VS 200L
+    1010: _SPLIT_WATER_HEATER,  # EGEO VS 250L
+    # Tanks with no program : manual and eco+.
+    1954: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 040L 2250W
+    1955: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 065L 2250W
+    1956: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 080L 2250W
+    1957: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 100L 2250W
 }
 
 # The only names the vendor's catalogue does not carry. Everything else is

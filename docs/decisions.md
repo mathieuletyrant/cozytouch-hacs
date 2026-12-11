@@ -6510,3 +6510,8 @@ mask, bit), the rules that are more than one bit beside it, and
 
 A move, not a change : neither snapshot moved (2026-12-11). pyright
 covers the new file.
+
+The masks' members are named, an `IntFlag` per mask, after what the
+vendor's catalogue calls them ; and `OVERRIDES`, nineteen bare ids until
+then, names each model as the catalogue does and says once what a group of
+them corrects. The table compares equal to the one it replaces.
