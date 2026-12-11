@@ -183,6 +183,11 @@ overturn one, edit the line here in the same pull request.
   replaced pair leaves the list (#262). `docs/decisions.md`, *The setup's tariffs
   are read and written*.
 
+- **The licence is MIT**, the maintainer's call (2026-12-11), without
+  asking gduteil : 1 744 of 19 500 Python lines were still theirs that day.
+  The catalogue (hacs/default) wants an OSI licence and no ignored check.
+  `docs/decisions.md`, *The licence is MIT*.
+
 ## Rejected — do not re-propose
 
 - Turning the capability branches into a `SIMPLE_CAPABILITIES` dict (#86).
@@ -203,6 +208,12 @@ overturn one, edit the line here in the same pull request.
 - Whether the cloud turns a programmed absence (152 = 2) to 1 at its start.
   The 2026-09-25 dump fits, but that absence was touched from Home Assistant
   first. Needs a dump taken after the start of one programmed from the app.
+- **Families still missing from `scripts/test_ha/families/`** : a gas
+  boiler over Magellan, a thermostat, a towel rack, the Lineo (1959), an
+  OROSI behind a CozyBox (#190, dump pasted, not attached). Each needs one
+  whole dump (setup, zones, every device) ; when a report brings one, add
+  the family in the same pull request, without being asked (maintainer,
+  2026-12-11) : `family-shots`, *Add a family*.
 - A room slot (557-561) is a room index behind a gateway, not a product ; read
   the gateway's model via `masterDeviceId` before touching `model.py`.
 

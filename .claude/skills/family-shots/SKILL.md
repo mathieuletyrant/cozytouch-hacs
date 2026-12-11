@@ -112,7 +112,10 @@ surprise is cheap.
 ## Add a family
 
 A family is added when a report shows an installation none of these stands
-for, and its dump is whole (a setup, zones, every device) :
+for, and its dump is whole (a setup, zones, every device). Do it
+without being asked, in the pull request that answers the report. Still
+wanted, as MEMORY.md lists them : a gas boiler over Magellan, a thermostat,
+a towel rack, the Lineo, an OROSI behind a CozyBox :
 
 ```bash
 python3 scripts/test_ha/fixture_from_dump.py <scratchpad>/dump.json \
