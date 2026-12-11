@@ -109,7 +109,10 @@ def _wire_presets(
     modelInfos: ModelInfos,
     availableCapabilityIds: set[int],
 ) -> None:
-    if 100506 in availableCapabilityIds:
+    if (
+        modelInfos.get("presenceModeAvailable", True)
+        and 100506 in availableCapabilityIds
+    ):
         capability.activityCapabilityId = 100506
     if (
         modelInfos.get("ecoModeAvailable", True)

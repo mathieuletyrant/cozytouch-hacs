@@ -4869,6 +4869,48 @@ Takao is untested : the app's call is the same as ours, and the reporter
 has offered to try. Nothing checked on hardware beyond the Navizone rooms,
 which are unchanged.
 
+### A split's room has presence detection when 217 says so (issue #273)
+
+The same three Takao M2 as #246, which have no presence detector. Each room
+reports 100506 (`ROOM_stUnoccupancyStrategyMode`), so Home Assistant built
+a presence switch and an `activity` preset on the climate entity. The
+reporter wrote both : the write completes, 100506 reads back at 1, the
+preset shows `activity`, and the unit behaves exactly as before. The app
+shows no presence control there -- #246's Options tab is powerful and eco,
+nothing else.
+
+Reporting 100506 is therefore no sign the room has the feature. What
+separates the rooms in the corpus is bit 16 of 217, the control modes a
+room has available, which the app's enum calls unexpected events :
+
+| capture | 103026 | 217 | bit 16 |
+| ------- | -- | -- | -- |
+| Takao M2 behind a CozyBox (#246, #273) | 8 | 3331, 1283 on the room that was off | no |
+| Murao behind a CozyBox (#224) | 8 | 3075 | no |
+| Radiators behind a CozyBox (#237), five rooms | 128 | 3127 | yes |
+| Radiators and towel dryers (#237), five rooms | 128, 256 | 3079 | no |
+
+Every one of them reads 100023 at 3391, bit 16 included, so the supported
+set promises it everywhere, as it did for eco. A room that is not heated by
+electric heaters alone now gets `presenceModeAvailable` from that bit, read
+in `apply_capabilities` beside eco, and the flag gates both doors onto
+100506 : the switch (`needs_flag` on its row) and the preset
+(`_wire_presets`).
+
+Limits. That the app gates its presence control on this bit has not been
+read in the app : the rule is the corpus's, three installations of splits
+that all lack the bit and show no control, and no split has been seen with
+it. 100024's `presence_detection` bit (4) was not used : no capture sets
+it, the radiators of #237 read 9. Rooms heated by radiators alone are left
+as they were, bit or no bit. #237's split of 3127 against 3079 fits
+radiators with a detector against towel dryers without one, but nobody has
+put the app beside that dump, and a radiator losing a detection it is sold
+on costs more than a towel dryer keeping a switch that does nothing. A room
+reporting no 217 keeps both, having nothing to decide on. Like eco, 217 is
+read when the device is set up. An existing install keeps the old switch in
+its registry, unavailable, until it is deleted by hand. Nothing checked on
+hardware : the Navizone rooms report no 100506.
+
 ### The third one, not taken
 
 103034 `room_controls_capabilities` is a mask whose only named bit is

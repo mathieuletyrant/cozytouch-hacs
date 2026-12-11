@@ -49,6 +49,11 @@ overturn one, edit the line here in the same pull request.
   rooms carry it and show the switch, #224's Murao carry it in 100023 only
   and show none, the Navizone in neither. Read in the Android app's options
   list (3.35.0) ; 100507 is the state and the write. `docs/decisions.md`.
+- **A split's room has presence detection when 217 carries bit 16**, not
+  when it reports 100506 : #273's Takao write it, read it back and nothing
+  follows, and the app shows no control. Corpus rule (#224, #246 without the
+  bit ; #237's radiators with and without), not read in the app ; rooms
+  heated by radiators alone are left alone. `docs/decisions.md`.
 - **Absence timestamps are plain unix time** ; 315 is not
   added. 2026-09-25 dump, `docs/decisions.md`.
 - **A model the catalogue drops keeps its name** and its productId, listed in
