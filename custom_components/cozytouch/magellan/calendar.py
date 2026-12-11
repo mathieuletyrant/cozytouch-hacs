@@ -26,8 +26,13 @@ from .const import (
 )
 from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub
 from .program import (
+    OCCUPANCY_DAYS,
+    OccupancyWeek,
     build_matrix,
+    held_program,
     in_charge_at,
+    occupancy_levels,
+    parse_occupancy,
     parse_periods,
     parse_slots,
     slot_limit,
@@ -84,6 +89,11 @@ async def async_setup_entry(
             )
             if not (zone == 1 and program in held)
         ]
+
+        if isinstance(held_program(hub, "heating"), OccupancyWeek):
+            calendars.append(
+                CozytouchOccupancyCalendar(coordinator=hub, config_uniq_id=subentry_id)
+            )
 
         if calendars:
             async_add_entities(calendars, True, config_subentry_id=subentry_id)
@@ -199,7 +209,7 @@ class CozytouchProgramCalendar(CozytouchDeviceEntity, CalendarEntity):
                         CalendarEvent(
                             start=start,
                             end=end,
-                            summary=f"{slot['temperature']:g} °C",
+                            summary=self._summary(slot),
                             uid=self._uid(day.weekday(), slot["time"]),
                         )
                     )
@@ -207,6 +217,10 @@ class CozytouchProgramCalendar(CozytouchDeviceEntity, CalendarEntity):
             day += timedelta(days=1)
 
         return events
+
+    def _summary(self, slot: dict) -> str:
+        """What an event is called, which is what its slot asks for."""
+        return f"{slot['temperature']:g} °C"
 
     def _slots_for(self, weekday: int) -> list[dict]:
         """One day's slots, in time order, as times rather than strings."""
@@ -342,6 +356,35 @@ class CozytouchProgramCalendar(CozytouchDeviceEntity, CalendarEntity):
     def _handle_coordinator_update(self) -> None:
         """Publish the program the poll just brought back."""
         self.async_write_ha_state()
+
+
+class CozytouchOccupancyCalendar(CozytouchProgramCalendar):
+    """A week of occupancy states, each drawn with the setpoint it stands for.
+
+    Read-only : an event's title is a state and a temperature, and only the
+    state is the program's. set_schedule and the card write it. See
+    docs/decisions.md, *issue #278*.
+    """
+
+    def __init__(self, coordinator: Hub, config_uniq_id: str) -> None:
+        """Initialize an occupancy calendar."""
+        super().__init__(coordinator, config_uniq_id, "heating", OCCUPANCY_DAYS[0])
+        self._attr_supported_features = CalendarEntityFeature(0)
+
+    def _summary(self, slot: dict) -> str:
+        state = slot["state"].replace("_", " ").capitalize()
+        if slot["temperature"] is None:
+            return state
+
+        return f"{state} · {slot['temperature']:g} °C"
+
+    def _slots_for(self, weekday: int) -> list[dict]:
+        stored = self.coordinator.get_capability_value(OCCUPANCY_DAYS[weekday], None)
+        slots = [
+            {**slot, "time": time.fromisoformat(slot["time"])}
+            for slot in parse_occupancy(stored, occupancy_levels(self.coordinator))
+        ]
+        return sorted(slots, key=lambda slot: slot["time"])
 
 
 class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):

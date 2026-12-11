@@ -565,6 +565,11 @@ the days are seven consecutive capability ids — 196 for heating Monday, 203
 for cooling Monday. A day need not start at 00:00 : before its first slot the
 previous day's last setpoint holds, as the Cozytouch app writes it (#210).
 
+That is one shape of three. `program.py` has a class per shape --
+`SetpointWeek`, `PeriodWeek` for a week of comfort periods, `OccupancyWeek`
+for a week of states -- and `held_program` says which one a device keeps ;
+the services ask the class, and `get_schedule` answers its `kind`.
+
 The padding is the one thing to get right in both directions: `[0, 0]` ends
 the day, but a genuine midnight slot carries a setpoint, so a pair of zeroes
 is padding and `[0, 17]` is not. The prog sensors already read it that way,

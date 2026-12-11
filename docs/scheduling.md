@@ -74,6 +74,38 @@ do not cover these zones yet. One tester's heat pump took a week written
 through the action ; the card and the voice tool were checked against a test
 server only.
 
+## A thermostat that holds occupancy states
+
+Some thermostats keep no temperature in their program : each slot is a
+state (presence, absence or night) and the thermostat holds one setpoint per
+state. `get_schedule` answers `kind: occupancy` there, the three setpoints
+under `levels`, and each slot with its `state` and the temperature that state
+asks for. `set_schedule` takes a `state` per slot in place of the
+temperature :
+
+```yaml
+- action: cozytouch.set_schedule
+  target:
+    entity_id: climate.salon
+  data:
+    program: heating
+    days: [weekdays]
+    slots:
+      - time: "06:00"
+        state: presence
+      - time: "08:00"
+        state: absence
+      - time: "18:00"
+        state: presence
+      - time: "22:00"
+        state: night
+```
+
+A day holds eight slots, an hour apart at least, on the quarter hour. The
+card shows a choice of state on each slot ; the calendar is read-only. This
+was built from the Cozytouch app, and one tester's thermostat took two days
+written from the card.
+
 ## Triggering on the program
 
 Five device triggers, offered per device and only when the device reports what
