@@ -6282,3 +6282,38 @@ Checked on 2026.12.0 (tests and a running instance, no deprecation logged),
 2026.11.1 (the pin, tests : the water heater's warning gone too) and 2025.12.0 (the floor, tests and a running instance).
 Nothing of this is device-specific ; the water heater path ran on the
 Duralis fixture, not on hardware.
+
+## The licence is MIT (2026-12-11)
+
+The Marketplace catalogue (hacs/default) takes a repository only with a
+licence GitHub identifies and OSI approves, and with the HACS action passing
+with no check ignored. This repository had none : it started as a fork of
+`gduteil/cozytouch`, which ships no licence, and the validation ignored
+`license` for that reason.
+
+Maintainer's call, 2026-12-11 : the code has been rewritten since, so MIT,
+without asking upstream. Measured the same day with `git blame -w -M -C` over
+the Python under `custom_components/` : 17 556 lines by the maintainer,
+1 744 still by gduteil (mostly `magellan/sensor.py`, `climate.py`, `hub.py`,
+`account.py`, `switch.py` and `config_flow.py`), about 200 by everyone else.
+Translations and `strings.json` were not measured. The notice reads "and
+contributors" for those lines ; nobody was asked.
+
+MIT rather than Apache-2.0 (Home Assistant's own, with a patent clause
+nothing here needs) or GPL-3.0 (copyleft over lines whose author was not
+asked) : it is what most of the catalogue uses and asks nothing of a
+contributor.
+
+`brands` is no longer ignored either : the check accepts the integration's
+own `brand/icon.png`.
+
+### The manifest's categories
+
+The HACS action warned that the manifest named no category. Three, the
+most the key takes, all under `climate`, first one primary :
+`heat_pumps_air_conditioning`, `water_heaters`, `thermostats_heating`.
+They describe the products (air conditioners and heat pumps, tanks,
+radiators and towel rails), not the entities. Not `hubs_protocols`, which
+core's `overkiz` uses : that one brings in blinds, alarms and lights, this
+one only heating and hot water. Values read in the manifests of HA
+2026.11.1 ; the floor's loader ignores a key it does not know.
