@@ -8,12 +8,15 @@ that nothing ever sends, and read as a control that silently does nothing.
 
 These drive the datetime platform the way `tests/test_sensor_metadata.py`
 drives the sensor one : a hub stand-in, a plain list for `async_add_entities`.
+A Kelud and a Riva 5 report both pairs ; the last tests hold that the hub
+keeps one, whatever the order of the payload.
 """
 
 from functools import partial
 from types import SimpleNamespace
 
 from _harness import entry_over, set_up
+import pytest
 
 from custom_components.cozytouch.magellan import datetime as datetime_platform
 from custom_components.cozytouch.magellan.capability_table import CAPABILITIES
@@ -62,3 +65,52 @@ def test_the_room_pair_is_mapped_as_timestamps():
     row = CAPABILITIES[ROOM_TIMESTAMPS]
     assert row.type is CapabilityType.AWAY_MODE_TIMESTAMPS
     assert row.name == "away_mode"
+
+
+def timestamps_reported(modelId, capabilityIds):
+    """The timestamp pairs the hub turns into entities for one device."""
+    hub = object.__new__(Hub)
+    hub._account = SimpleNamespace(
+        devices=[
+            {
+                "deviceId": 1,
+                "modelId": modelId,
+                "capabilities": [
+                    {"capabilityId": capabilityId, "value": "[0,0]"}
+                    for capabilityId in capabilityIds
+                ],
+            }
+        ]
+    )
+    hub._deviceId = 1
+    hub._create_unknown = False
+    return [
+        capability.capabilityId
+        for capability in Hub.get_capabilities_for_device(hub)
+        if capability.type is CapabilityType.AWAY_MODE_TIMESTAMPS
+    ]
+
+
+@pytest.mark.parametrize("modelId", [1381, 1385, 1560])
+@pytest.mark.parametrize(
+    "reported",
+    [[GATEWAY_TIMESTAMPS, ROOM_TIMESTAMPS], [ROOM_TIMESTAMPS, GATEWAY_TIMESTAMPS]],
+)
+def test_a_heater_reporting_both_pairs_keeps_one(modelId, reported):
+    """A Kelud or a Riva 5 : two pairs built the same `_0` and `_1` unique ids,
+    four errors at every start, whichever id the payload lists first.
+    """
+    assert timestamps_reported(modelId, reported) == [GATEWAY_TIMESTAMPS]
+
+
+def test_a_room_reporting_its_pair_alone_keeps_it():
+    """100260 yields to 222 only where 222 is there to yield to."""
+    assert timestamps_reported(557, [ROOM_TIMESTAMPS]) == [ROOM_TIMESTAMPS]
+
+
+@pytest.mark.parametrize(
+    "reported", [[GATEWAY_TIMESTAMPS, 226], [226, GATEWAY_TIMESTAMPS]]
+)
+def test_a_pair_that_names_each_other_keeps_the_first(reported):
+    """222 and 226 still keep whichever the payload lists first."""
+    assert timestamps_reported(1381, reported) == reported[:1]
