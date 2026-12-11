@@ -6387,6 +6387,21 @@ pairs it is stored in.
 One room, one firmware. State 4 and a setpoint with `offState` at 1 are
 still unseen.
 
+### Which other rooms it reaches
+
+The families compared before and after (2026-12-11) show the same week on
+rooms nobody reported it for : the ten rooms of Sauter radiators behind a
+Hub IO Sauter (#237) and the four rooms beside the Calypso (#68) report
+100334-100339 and 100341, no setpoint run, and `system_setpoint_mode` (217)
+with bit 4 ; the Takao and Murao rooms report the run at 100320, no
+occupancy day, and lack the bit. So each of those fourteen rooms gained a
+heating calendar, `get_schedule` and the card, read from their dumps and
+written to none of them. Across the fixtures the days and bit 4 go
+together, both ways ; nothing reads the bit, the days being what is needed.
+
+Three other pages differed by an icon not yet drawn (Takao, Alfea S, Naema),
+with no state behind them : the harness, not the change.
+
 ## The licence is MIT (2026-12-11)
 
 The Marketplace catalogue (hacs/default) takes a repository only with a
