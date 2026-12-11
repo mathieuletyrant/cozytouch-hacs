@@ -3950,6 +3950,26 @@ unnamed id and only appeared with "create entities for unknown capabilities"
 switched on. It is mapped now, with the same `AWAY_MODE_TIMESTAMPS` reading as
 222 and 226.
 
+A Kelud (1381, 1382, 1385) and a Thermor Riva 5 (1560) report both 222
+and 100260, each the same pair, beside the switch 152. Both built the start
+and end entities under the same two unique ids -- `{subentry}_0` and
+`{subentry}_1`, which carry no capability id -- so Home Assistant logged
+four errors at every start and dropped one pair. 100260 names 222 as its
+duplicate the way 226 does : a device reporting 222 keeps 222's pair, and a
+room behind a gateway, which reports 100260 alone, keeps its own.
+
+The row was first written on gduteil/cozytouch (fc73518, 2026-10-07, from
+two Kelud captures, 1381 and 1382) and did not come across with the rest of
+that commit in #202 ; a Kelud Etroit 500 W (1385) logged the four errors
+again on 2026.12.4. The Riva 5 is the family fixture from #233.
+
+222 and 226 name each other, so the hub keeps whichever the payload lists
+first. 100260 yields one way, and 222 cannot name it back : a capability
+has one duplicate, and 222's is 226. `without_one_way_duplicates` therefore
+drops 100260 wherever it sits, rather than only when 222 came before it.
+Every capture in `scripts/test_ha/families/` lists its ids in ascending
+order, so 222 does come first there ; nothing in the API promises it.
+
 What the room does not report is a switch: neither 152 nor 227, only 100261,
 which reads whether the absence is on and is a binary sensor. That matters
 because a datetime entity sends nothing while the absence is off — it keeps
@@ -6287,6 +6307,90 @@ Checked on 2026.12.0 (tests and a running instance, no deprecation logged),
 Nothing of this is device-specific ; the water heater path ran on the
 Duralis fixture, not on hardware.
 
+## A week of occupancy states is a program too (issue #278)
+
+### What the thermostat holds
+
+#278's connected Atlantic thermostat (model 1505, room slot 557, CozyBox
+2449) reports no heating run at 196 or at 100320, so `get_schedule` refused
+it. Its program is the one the app calls lifestyle : a state per slot at
+`lifestyle_prog_monday` (100334) to `lifestyle_prog_saturday` (100339) and
+`lifestyle_prog_sunday` (100341), and a setpoint per state at
+`absence_programming_state` (100196), `night_programming_state` (100197)
+and `presence_programming_state` (100198). The reporter's Monday reads
+`[[240,1],[480,2],[1080,1],[1320,3],[0,0],...]`, ten pairs.
+
+Read in the Android app (3.35.0, 2026-12-11), not on hardware :
+
+- a day is ten `[minutes, state]` pairs, sorted, padded with `[0,0]` ; the
+  app reads Sunday at 100341 and never reads
+  `occupancy_schedule_sunday` (100340) ;
+- the states are 0 undefined, 1 occupied, 2 unoccupied, 3 forced occupied,
+  4 forced unoccupied ; the app draws 1 at the presence setpoint, 2 at the
+  absence one and 3 at the night one, and gives 4 no temperature ;
+- a setpoint is a JSON `[temperature, offState]` ;
+- eight slots a day, sixty minutes apart at least, on a fifteen minute
+  step ; before a day's first slot the previous day's last one holds ;
+- it writes one day per `writecapability`, on the day's own id.
+
+So the states are named after the setpoint they ask for : `presence`,
+`absence`, `night`, and `forced_absence` for 4, which is read and written
+back but has no level. `offState` is passed on as `off` and nothing reads
+it : its name is all that is known of it.
+
+### Three shapes, one class each
+
+A program now comes in three shapes, and `program.py` has a class for each :
+`SetpointWeek` (the runs at 196, 203, 100320 and 100327), `PeriodWeek` (the
+Alfea's comfort periods) and `OccupancyWeek`. `held_program` says which one
+a device keeps, setpoints first as every reader assumed before, and the
+services ask the class for what they used to work out themselves : the
+capability of a day, the slots a day may hold, what `get_schedule` answers
+and the value a day is written as. An occupancy week is looked for under
+`heating` only, which is what the app's own names say it is.
+
+`get_schedule` answers `kind` and `writable` for every program, `limit` for
+those made of slots, and `levels` for an occupancy week. The card reads
+those and nothing else about the device : it draws a slot carrying a
+`state` as a choice among the levels, and has no rule of its own about
+occupancy. A slot read back carries both its state and the temperature of
+its level, and `set_schedule` takes it as it is, so the answer of one is
+still the input of the other.
+
+### What was left alone
+
+- The calendar is read-only : an event's title is a state and a
+  temperature, and only the state is the program's.
+- The three setpoints stay raw diagnostic strings. Writing one is the same
+  `[temperature, "0"]` the app sends ; no entity does it yet.
+- The Assist tool lays a temperature over a day, which an occupancy week
+  refuses by name.
+- A device reporting both a setpoint run and an occupancy week keeps the
+  setpoint run. None has been seen ; which one runs would be a mode, and
+  `system_setpoint_mode` (217) has a bit for each.
+
+### What the reporter's thermostat did with it
+
+On 2000.1.1b278 (dump of 2026-12-11, HA 2026.12.2), the program is on the
+room slot (557, product 26) behind the CozyBox, not on the thermostat
+device (1505). The card wrote two days, `lifestyle_prog_monday` (100334)
+unchanged and `lifestyle_prog_saturday` (100339) with its first slot moved
+from 06:00 to 06:15 : both executions ended Done, the dump lists no refused
+write, and the reporter saw the change in the Cozytouch app once reopened.
+Moving it back from the app showed in Home Assistant at the next poll.
+
+The setpoints read `[18,0]`, `[18,0]` and `[20,0]` (absence, night,
+presence) : numbers both, where the app writes the second as a string. The
+room declares the app's limits itself : 306 reads 8, 295 reads 15 and 296
+reads 60, and `system_setpoint_mode` (217) reads 3079, bit 4 set, which
+Atlantic's catalogue names `OccupancySchedule`. So the limits are read
+from those three capabilities, and the app's constants are what is assumed
+where a room does not declare one ; a day never holds more than the ten
+pairs it is stored in.
+
+One room, one firmware. State 4 and a setpoint with `offState` at 1 are
+still unseen.
+
 ## The licence is MIT (2026-12-11)
 
 The Marketplace catalogue (hacs/default) takes a repository only with a
@@ -6489,6 +6593,22 @@ Anticipation and energy saving were already on these bits. Three change :
   reporting no 217 keeps both.
 - Powerful is left on what it was : 100004's bit is not what decides it
   here today, and no report asks.
+
+### The reporter's own app (issue #291)
+
+The reporter's screenshots, 2026-12-11, are the first app screens seen for
+these rooms, and they agree with the reading on every point. The Options
+tab lists open window detection (on), unexpected events, heating
+anticipation and adaptive planning, and neither presence detection nor an
+eco mode : 217 reads 3103 there, bits 8 and 16 set and 256 not, and 100024
+reads 47. The program's legend gives presence 19.0, absence 15.5 and night
+17.0, which are 100198, 100196 and 100197 ; the week drawn has its absence
+on Wednesday and Thursday from 9:00 to 11:30, the `[540,2],[690,1]` of
+100336 and 100337.
+
+The diagnostics attached with them came from 2026.12.4, not from the build
+made for this : its manifest says so and the three levels carry their old
+names. So nothing here was written to that hardware yet.
 
 ### Left alone
 

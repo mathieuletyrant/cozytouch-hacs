@@ -1014,7 +1014,16 @@
         "schedule_slot": {
             "fields": {
                 "time":        "Commence à",
-                "temperature": "Température"
+                "temperature": "Température",
+                "state":       "État"
+            }
+        },
+        "occupancy_state": {
+            "options": {
+                "presence": "Présence",
+                "night": "Nuit",
+                "absence": "Absence",
+                "forced_absence": "Absence forcée"
             }
         }
     },
@@ -1045,7 +1054,7 @@
             "fields": {
                 "program":  { "name": "Programme", "description": "Chauffage ou refroidissement." },
                 "days":     { "name": "Jours", "description": "Les jours qui recevront ce programme. Tous les jours, Jours de semaine et Week-end désignent les jours qu'ils nomment." },
-                "slots":    { "name": "Créneaux", "description": "Liste de paires heure/température. Jusqu'au premier créneau, le dernier de la veille s'applique. Dix au maximum." },
+                "slots":    { "name": "Créneaux", "description": "Liste de paires heure/température. Jusqu'au premier créneau, le dernier de la veille s'applique. Dix au maximum. Un thermostat qui tient des états d'occupation prend un état à la place de la température, huit par jour." },
                 "periods":  { "name": "Périodes", "description": "Périodes de confort pour une zone qui tient son programme ainsi, un début et une fin chacune. Trois par jour au maximum ; une liste vide est un jour sans période." }
             }
         }

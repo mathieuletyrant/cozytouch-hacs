@@ -171,6 +171,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 1381,
@@ -3444,6 +3445,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 1457,
@@ -6698,6 +6700,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 1505,
@@ -9966,6 +9969,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 1641,
@@ -13250,6 +13254,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 1734,
@@ -16543,6 +16548,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 211,
@@ -19796,6 +19802,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 2374,
@@ -23080,6 +23087,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 418,
@@ -26356,6 +26364,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 557,
@@ -29632,6 +29641,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 56,
@@ -32899,6 +32909,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 562,
@@ -36175,6 +36186,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 76,
@@ -39445,6 +39457,7 @@
     "type": "level_setpoint_number"
    },
    "100260": {
+    "capabilityDuplicate": 222,
     "capabilityId": 100260,
     "category": "sensor",
     "modelId": 999999,
