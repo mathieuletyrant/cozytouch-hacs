@@ -245,11 +245,11 @@
             "air_circulation":  { "name": "Air Circulation" }
         },
         "number": {
-            "absence_setpoint": { "name": "Program absence setpoint" },
+            "absence_setpoint": { "name": "Absence setpoint" },
             "away_mode_temperature":         { "name": "Away Mode Temperature" },
             "boost_timeout_max":             { "name": "Boost Timeout Max." },
-            "night_setpoint": { "name": "Program night setpoint" },
-            "presence_setpoint": { "name": "Program presence setpoint" },
+            "night_setpoint": { "name": "Night setpoint" },
+            "presence_setpoint": { "name": "Presence setpoint" },
             "target_cool_temperature":       { "name": "Target Cool Temperature" },
             "target_temperature":            { "name": "Target Temperature" },
             "target_temperature_comfort_z1": { "name": "Target Temperature Comfort Z1" },
