@@ -460,9 +460,6 @@ class CozytouchScheduleCard extends CardBase {
         return_response: true,
       });
       const answer = result.response[this._config.entity];
-      // Everything the card needs to know about the program is in the
-      // answer : its shape, whether it can be written, how many slots a day
-      // holds and, for a program of states, what each state asks for.
       this._periods = answer.kind === "periods";
       this._readOnly = answer.writable !== true;
       this._limit = answer.limit || MAX_SLOTS;

@@ -279,9 +279,26 @@ def where_stored(hub, program: str) -> int | None:
 OCCUPANCY_DAYS = (100334, 100335, 100336, 100337, 100338, 100339, 100341)
 OCCUPANCY_STATES = {1: "presence", 2: "absence", 3: "night", 4: "forced_absence"}
 OCCUPANCY_SETPOINTS = {"presence": 100198, "night": 100197, "absence": 100196}
-OCCUPANCY_MAX_SLOTS = 8
-OCCUPANCY_STEP_MINUTES = 15
-OCCUPANCY_GAP_MINUTES = 60
+# What the room declares, and what the vendor app assumes where it does not.
+OCCUPANCY_LIMITS = {
+    "slots": (SLOTS_PER_DAY_CAPABILITY, 8),
+    "step": (295, 15),
+    "gap": (296, 60),
+}
+
+
+def occupancy_limit(hub, name: str) -> int:
+    """One limit of an occupancy day, the device's own where it declares one."""
+    capabilityId, assumed = OCCUPANCY_LIMITS[name]
+    try:
+        declared = int(float(hub.get_capability_value(capabilityId, None)))
+    except (TypeError, ValueError):
+        return assumed
+
+    if declared < 1:
+        return assumed
+
+    return min(declared, MAX_SLOTS) if name == "slots" else declared
 
 
 def occupancy_levels(hub) -> list[dict]:
@@ -346,11 +363,14 @@ def parse_occupancy(value: str | None, levels: list[dict]) -> list[dict]:
     return slots
 
 
-def build_occupancy(slots: list[dict]) -> str:
+def build_occupancy(slots: list[dict], hub) -> str:
     """Turn slots into the [[minutes,state],...] string the device stores.
 
-    The limits are the vendor app's own. See docs/decisions.md.
+    The limits are the ones the device declares. See docs/decisions.md.
     """
+    limit, step, gap = (
+        occupancy_limit(hub, name) for name in ("slots", "step", "gap")
+    )
     numbers = {state: number for number, state in OCCUPANCY_STATES.items()}
 
     entries = []
@@ -369,24 +389,20 @@ def build_occupancy(slots: list[dict]) -> str:
     if not minutes:
         raise ServiceValidationError("A day program needs at least one slot")
 
-    if len(minutes) > OCCUPANCY_MAX_SLOTS:
+    if len(minutes) > limit:
         raise ServiceValidationError(
-            f"A day of occupancy holds {OCCUPANCY_MAX_SLOTS} slots at most, "
+            f"A day of occupancy holds {limit} slots at most, "
             f"{len(minutes)} were given"
         )
 
-    if any(minute % OCCUPANCY_STEP_MINUTES for minute in minutes):
+    if any(minute % step for minute in minutes):
         raise ServiceValidationError(
-            f"An occupancy slot starts on a {OCCUPANCY_STEP_MINUTES} minute step"
+            f"An occupancy slot starts on a {step} minute step"
         )
 
-    if any(
-        later - earlier < OCCUPANCY_GAP_MINUTES
-        for earlier, later in pairwise(minutes)
-    ):
+    if any(later - earlier < gap for earlier, later in pairwise(minutes)):
         raise ServiceValidationError(
-            f"Two occupancy slots are {OCCUPANCY_GAP_MINUTES} minutes apart at "
-            "least"
+            f"Two occupancy slots are {gap} minutes apart at least"
         )
 
     matrix = [list(entry) for entry in entries]
@@ -425,7 +441,7 @@ class SetpointWeek:
 
         return {"limit": self.limit(hub), "days": days}
 
-    def encode(self, slots: list[dict]) -> str:
+    def encode(self, hub, slots: list[dict]) -> str:
         """The value one day is written as, refusing what it cannot hold."""
         if any(slot.get("temperature") is None for slot in slots):
             raise ServiceValidationError(
@@ -448,7 +464,7 @@ class OccupancyWeek:
 
     def limit(self, hub) -> int:
         """How many slots a day may hold."""
-        return OCCUPANCY_MAX_SLOTS
+        return occupancy_limit(hub, "slots")
 
     def read(self, hub) -> dict[str, Any]:
         """What get_schedule answers for this program, its kind aside."""
@@ -464,9 +480,9 @@ class OccupancyWeek:
             },
         }
 
-    def encode(self, slots: list[dict]) -> str:
+    def encode(self, hub, slots: list[dict]) -> str:
         """The value one day is written as, refusing what it cannot hold."""
-        return build_occupancy(slots)
+        return build_occupancy(slots, hub)
 
 
 @dataclass(frozen=True)
