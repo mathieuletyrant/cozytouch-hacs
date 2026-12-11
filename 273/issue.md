@@ -54,3 +54,17 @@ Good idea :)
 > By the way, the migration to cozytouch_cloud with 2027.1.2b240 went smoothly on my installation. All four devices, existing entities and dashboard controls were preserved.
 
 Nice, thanks for the test 🙏 
+
+---
+
+mathieuletyrant :
+
+https://github.com/mathieuletyrant/cozytouch-hacs/pull/275
+
+I did what you suggested, and applied the same logic to two other buttons:
+
+- Presence Mode and the activity preset are hidden on rooms without occupancy detection
+- Boost Mode is hidden on air conditioners (it belongs to radiators; yours is Powerful Mode)
+- Schedule Anticipation is hidden on rooms that do not declare it
+
+After updating, the three old switches will show as unavailable: you can delete them by hand.
