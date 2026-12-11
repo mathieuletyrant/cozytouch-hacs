@@ -6388,7 +6388,9 @@ zone labels inside #237's consumption series and the device id inside
 
 **The pictures are one comment on the pull request**, served from a branch
 of their own : `family-shots/pr-<n>`, one commit with no parent and nothing
-but images, rewritten at each run, never merged. A pushed branch is the one
+but images, rewritten at each run, never merged, and kept once the pull
+request is merged : the comment's images are served from that commit, and
+a deleted branch takes them with it. A pushed branch is the one
 thing the web session's proxy lets through, and the comment addresses the
 images by commit, so it never shows a stale copy. A pull request for the
 pictures, against the code's branch, was tried first and dropped the same

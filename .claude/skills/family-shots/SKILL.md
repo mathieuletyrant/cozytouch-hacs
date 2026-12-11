@@ -97,7 +97,8 @@ is folded. A later run rewrites that same comment.
 
 - The images are served from a branch, `family-shots/pr-<n>` : one commit
   with no parent, holding the pictures and nothing else. It has no pull
-  request and is never merged ; delete it once <n> is merged or closed.
+  request and is never merged. **Keep it after <n> merges** : the comment's
+  images are served from its commit, and go with it.
 - `--also DIR` adds the PNGs of a folder under *Taken by hand* : the shots
   `verify-cozytouch` produced for the same pull request.
 - It needs `gh` able to push a branch and comment here, nothing else : no

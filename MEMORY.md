@@ -226,7 +226,8 @@ overturn one, edit the line here in the same pull request.
   refuses every native way to attach an image (GraphQL, Git Data writes,
   any pushed ref but a branch ; tested 2026-10-05, #179), so screenshots
   are pushed on a branch : `families.py publish --pr <n>` puts them on
-  `family-shots/pr-<n>`, an orphan commit never merged, and shows them in
+  `family-shots/pr-<n>`, an orphan commit never merged and kept after the
+  merge (the comment's images live on it ; maintainer, 2026-12-11), in
   one comment on <n> (`family-shots` skill). No second pull request : one
   was tried and found too much. uploads.sh is gone (maintainer,
   2026-12-11) : do not bring it back.
