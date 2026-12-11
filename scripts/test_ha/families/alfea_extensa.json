@@ -1,0 +1,3146 @@
+{
+ "_about": "A PassAPC heat pump behind a Cozytouch bridge, its heating and cooling zone and its energy meters, on an account that lists no Magellan device : everything is on the Overkiz side. From a tester's dump of 2000.1.2b262 handed over by the maintainer, ids and addresses replaced.",
+ "data": {
+  "setup": {
+   "rateLimit": 30,
+   "id": 3000,
+   "name": "setup1",
+   "absence": {}
+  },
+  "zones": [],
+  "devices": [],
+  "consumptions": {
+   "declared": null,
+   "status": 200,
+   "answer": [
+    {
+     "serialNumber": "**REDACTED**",
+     "deviceId": 1900,
+     "category": 2,
+     "type": 1,
+     "unit": 0,
+     "currency": 101,
+     "deviceUrl": "**REDACTED**",
+     "zoneId": null,
+     "zoneLabel": null,
+     "consumptionPeriods": []
+    },
+    {
+     "serialNumber": "**REDACTED**",
+     "deviceId": 1900,
+     "category": 3,
+     "type": 1,
+     "unit": 0,
+     "currency": 101,
+     "deviceUrl": "**REDACTED**",
+     "zoneId": null,
+     "zoneLabel": null,
+     "consumptionPeriods": [
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795046400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795132800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795219200,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795305600,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795392000,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795478400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795564800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795651200,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795737600,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795824000,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795910400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795996800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796083200,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796169600,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796256000,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796342400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796428800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796515200,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796601600,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796688000,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796774400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796860800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      }
+     ]
+    },
+    {
+     "serialNumber": "**REDACTED**",
+     "deviceId": 1900,
+     "category": 1,
+     "type": 1,
+     "unit": 1,
+     "currency": 101,
+     "deviceUrl": "**REDACTED**",
+     "zoneId": null,
+     "zoneLabel": null,
+     "consumptionPeriods": [
+      {
+       "consumedQuantity": 1,
+       "cost": 0.204,
+       "date": 1794268800,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794268800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794268800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.204,
+       "date": 1794355200,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1794355200,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794355200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.204,
+       "date": 1794441600,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794441600,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794441600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.408,
+       "date": 1794528000,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1794528000,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794528000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5,
+       "cost": 1.02,
+       "date": 1794614400,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.801,
+       "date": 1794614400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794614400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.408,
+       "date": 1794700800,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.801,
+       "date": 1794700800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794700800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.204,
+       "date": 1794787200,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 1.068,
+       "date": 1794787200,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794787200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.408,
+       "date": 1794873600,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.801,
+       "date": 1794873600,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794873600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.204,
+       "date": 1794960000,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1794960000,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794960000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.408,
+       "date": 1795046400,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1795046400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795046400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.816,
+       "date": 1795132800,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795132800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795132800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.612,
+       "date": 1795219200,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1795219200,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795219200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.204,
+       "date": 1795305600,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.534,
+       "date": 1795305600,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795305600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.612,
+       "date": 1795392000,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795392000,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795392000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5,
+       "cost": 1.02,
+       "date": 1795478400,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5,
+       "cost": 1.33499992,
+       "date": 1795478400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795478400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.204,
+       "date": 1795564800,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 1.068,
+       "date": 1795564800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795564800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.816,
+       "date": 1795651200,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795651200,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795651200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.816,
+       "date": 1795737600,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1795737600,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795737600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5,
+       "cost": 1.02,
+       "date": 1795824000,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1795824000,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795824000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5,
+       "cost": 1.02,
+       "date": 1795910400,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1795910400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795910400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.816,
+       "date": 1795996800,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1795996800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1795996800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5,
+       "cost": 1.02,
+       "date": 1796083200,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5,
+       "cost": 1.33499992,
+       "date": 1796083200,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796083200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5,
+       "cost": 1.02,
+       "date": 1796169600,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1796169600,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796169600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 7,
+       "cost": 1.428,
+       "date": 1796256000,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 6,
+       "cost": 1.602,
+       "date": 1796256000,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796256000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.612,
+       "date": 1796342400,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1796342400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796342400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 8,
+       "cost": 1.632,
+       "date": 1796428800,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 8,
+       "cost": 2.136,
+       "date": 1796428800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796428800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 12,
+       "cost": 2.448,
+       "date": 1796515200,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1796515200,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796515200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 22,
+       "cost": 4.488,
+       "date": 1796601600,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.801,
+       "date": 1796601600,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796601600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 8,
+       "cost": 1.632,
+       "date": 1796688000,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 12,
+       "cost": 3.204,
+       "date": 1796688000,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796688000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 18,
+       "cost": 3.672,
+       "date": 1796774400,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.267,
+       "date": 1796774400,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796774400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.408,
+       "date": 1796860800,
+       "mode": 2,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.534,
+       "date": 1796860800,
+       "mode": 1,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1796860800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      }
+     ]
+    }
+   ]
+  },
+  "tariffs": {
+   "setup": {
+    "status": 200,
+    "answer": [
+     {
+      "id": 5000,
+      "mode": 0,
+      "consumptionType": 1,
+      "active": false,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.2016,
+        "name": "",
+        "energyTariffSchedules": [
+         {
+          "day": 7,
+          "energyTariffTimeSlots": [
+           {
+            "startTime": "0"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 5001,
+      "mode": 2,
+      "consumptionType": 1,
+      "active": true,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.2034,
+        "name": "",
+        "energyTariffSchedules": [
+         {
+          "day": 7,
+          "energyTariffTimeSlots": [
+           {
+            "startTime": "3840"
+           },
+           {
+            "startTime": "45240"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 5002,
+      "mode": 1,
+      "consumptionType": 1,
+      "active": true,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.2671,
+        "name": "",
+        "energyTariffSchedules": [
+         {
+          "day": 7,
+          "energyTariffTimeSlots": [
+           {
+            "startTime": "0"
+           },
+           {
+            "startTime": "27240"
+           },
+           {
+            "startTime": "50640"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "defaults": {
+    "status": 200,
+    "answer": [
+     {
+      "id": 0,
+      "mode": 0,
+      "consumptionType": 1,
+      "active": true,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.2016,
+        "name": null,
+        "energyTariffSchedules": []
+       }
+      ]
+     },
+     {
+      "id": 0,
+      "mode": 1,
+      "consumptionType": 1,
+      "active": false,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.2146,
+        "name": null,
+        "energyTariffSchedules": []
+       }
+      ]
+     },
+     {
+      "id": 0,
+      "mode": 2,
+      "consumptionType": 1,
+      "active": false,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.1696,
+        "name": null,
+        "energyTariffSchedules": []
+       }
+      ]
+     },
+     {
+      "id": 0,
+      "mode": 0,
+      "consumptionType": 2,
+      "active": true,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.0791,
+        "name": null,
+        "energyTariffSchedules": []
+       }
+      ]
+     },
+     {
+      "id": 0,
+      "mode": 0,
+      "consumptionType": 3,
+      "active": true,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.884,
+        "name": null,
+        "energyTariffSchedules": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "overkizSetup": {
+   "gateways": [
+    {
+     "gatewayId": "0000-0000-0001",
+     "type": 32,
+     "alive": true
+    }
+   ],
+   "devices": [
+    {
+     "deviceURL": "internal://0000-0000-0001/1",
+     "label": "Pod",
+     "controllableName": "internal:PodMiniComponent",
+     "widget": "Pod",
+     "uiClass": "Pod",
+     "type": 1,
+     "available": true,
+     "enabled": true,
+     "definition": {
+      "commands": [
+       {
+        "commandName": "getName",
+        "nparams": 0
+       },
+       {
+        "commandName": "update",
+        "nparams": 0
+       },
+       {
+        "commandName": "setCountryCode",
+        "nparams": 1
+       },
+       {
+        "commandName": "activateCalendar",
+        "nparams": 0
+       },
+       {
+        "commandName": "deactivateCalendar",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshPodMode",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshUpdateStatus",
+        "nparams": 0
+       },
+       {
+        "commandName": "setCalendar",
+        "nparams": 1
+       },
+       {
+        "commandName": "setLightingLedPodMode",
+        "nparams": 1
+       },
+       {
+        "commandName": "setPodLedOff",
+        "nparams": 0
+       },
+       {
+        "commandName": "setPodLedOn",
+        "nparams": 0
+       }
+      ],
+      "states": [
+       {
+        "qualifiedName": "core:ConnectivityState",
+        "type": "DiscreteState",
+        "values": [
+         "offline",
+         "online"
+        ]
+       },
+       {
+        "qualifiedName": "core:CountryCodeState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:LocalAccessProofState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:LocalIPv4AddressState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:NameState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "internal:LastActionConfigButtonState",
+        "type": "DiscreteState",
+        "values": [
+         "doublePress",
+         "longPress",
+         "simplePress",
+         "triplePress",
+         "veryLongPress"
+        ]
+       },
+       {
+        "qualifiedName": "internal:LightingLedPodModeState",
+        "type": "ContinuousState"
+       }
+      ]
+     },
+     "states": [
+      {
+       "name": "core:NameState",
+       "value": "TEST"
+      },
+      {
+       "name": "internal:LightingLedPodModeState",
+       "value": "TEST"
+      },
+      {
+       "name": "core:CountryCodeState",
+       "value": "TEST"
+      },
+      {
+       "name": "core:LocalIPv4AddressState",
+       "value": "TEST"
+      }
+     ],
+     "attributes": []
+    },
+    {
+     "deviceURL": "io://0000-0000-0001/1",
+     "label": "IOStack",
+     "controllableName": "io:StackComponent",
+     "widget": "IOStack",
+     "uiClass": "ProtocolGateway",
+     "type": 5,
+     "available": true,
+     "enabled": true,
+     "definition": {
+      "commands": [
+       {
+        "commandName": "advancedSomfyDiscover",
+        "nparams": 1
+       },
+       {
+        "commandName": "discover1WayController",
+        "nparams": 2
+       },
+       {
+        "commandName": "discoverActuators",
+        "nparams": 1
+       },
+       {
+        "commandName": "discoverSensors",
+        "nparams": 1
+       },
+       {
+        "commandName": "discoverSomfyUnsetActuators",
+        "nparams": 0
+       },
+       {
+        "commandName": "joinNetwork",
+        "nparams": 0
+       },
+       {
+        "commandName": "resetNetworkSecurity",
+        "nparams": 0
+       },
+       {
+        "commandName": "shareNetwork",
+        "nparams": 0
+       }
+      ],
+      "states": []
+     },
+     "states": [],
+     "attributes": []
+    },
+    {
+     "deviceURL": "io://0000-0000-0001/2#1",
+     "label": "AtlanticPassAPCHeatPump",
+     "controllableName": "io:AtlanticPassAPCHeatPumpMainComponent",
+     "widget": "AtlanticPassAPCHeatPump",
+     "uiClass": "HeatingSystem",
+     "type": 1,
+     "available": true,
+     "enabled": true,
+     "definition": {
+      "commands": [
+       {
+        "commandName": "addLockLevel",
+        "nparams": 2
+       },
+       {
+        "commandName": "advancedRefresh",
+        "nparams": 2
+       },
+       {
+        "commandName": "cancelAbsence",
+        "nparams": 0
+       },
+       {
+        "commandName": "delayedStopIdentify",
+        "nparams": 1
+       },
+       {
+        "commandName": "getName",
+        "nparams": 0
+       },
+       {
+        "commandName": "identify",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshDeviceSerialNumber",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshElectricEnergyConsumption",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshErrorCode",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshHeatingDerogationAvailability",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshOperatingMode",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshOutsideTemperature",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshTimeProgramById",
+        "nparams": 1
+       },
+       {
+        "commandName": "refreshZonesNumber",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshZonesTargetTemperature",
+        "nparams": 0
+       },
+       {
+        "commandName": "removeLockLevel",
+        "nparams": 1
+       },
+       {
+        "commandName": "resetLockLevels",
+        "nparams": 0
+       },
+       {
+        "commandName": "setAbsenceCoolingTargetTemperature",
+        "nparams": 1
+       },
+       {
+        "commandName": "setAbsenceEndDateTime",
+        "nparams": 1
+       },
+       {
+        "commandName": "setAbsenceHeatingTargetTemperature",
+        "nparams": 1
+       },
+       {
+        "commandName": "setAbsenceStartDateTime",
+        "nparams": 1
+       },
+       {
+        "commandName": "setName",
+        "nparams": 1
+       },
+       {
+        "commandName": "setTimeProgramById",
+        "nparams": 2
+       },
+       {
+        "commandName": "startIdentify",
+        "nparams": 0
+       },
+       {
+        "commandName": "stopIdentify",
+        "nparams": 0
+       },
+       {
+        "commandName": "wink",
+        "nparams": 1
+       },
+       {
+        "commandName": "pairOneWayController",
+        "nparams": 2
+       },
+       {
+        "commandName": "refreshAbsenceSchedulingAvailability",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshDHWAvailability",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshEnergyConsumptionAvailability",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshOutsideTemperatureSensorAvailability",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshProductType",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshThermalSchedulingAvailability",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshZonesPassAPCCoolingProfile",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshZonesPassAPCHeatingProfile",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshZonesTemperature",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshZonesTemperatureSensorAvailability",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshZonesThermalConfiguration",
+        "nparams": 0
+       },
+       {
+        "commandName": "setPassAPCOperatingMode",
+        "nparams": 1
+       },
+       {
+        "commandName": "unpairAllOneWayControllers",
+        "nparams": 0
+       },
+       {
+        "commandName": "unpairOneWayController",
+        "nparams": 2
+       }
+      ],
+      "states": [
+       {
+        "qualifiedName": "core:AbsenceCoolingTargetTemperatureState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:AbsenceEndDateTimeState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:AbsenceHeatingTargetTemperatureState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:AbsenceStartDateTimeState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:CommandLockLevelsState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:DeviceSerialNumberState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:DiscreteRSSILevelState",
+        "type": "DiscreteState",
+        "values": [
+         "good",
+         "low",
+         "normal",
+         "verylow"
+        ]
+       },
+       {
+        "qualifiedName": "core:ECSPowerConsumptionExtra1State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ECSPowerConsumptionExtra2State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ECSPowerConsumptionExtra3State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ECSPowerConsumptionState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ErrorCodeState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:HeatingDerogationAvailabilityState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "core:HeatingPowerConsumptionExtra1State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:HeatingPowerConsumptionExtra2State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:HeatingPowerConsumptionExtra3State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:HeatingPowerConsumptionState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:NameState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:PriorityLockTimerState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ProductModelNameState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:RSSILevelState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:StatusState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "core:TimeProgram1State",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:TimeProgram2State",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:TimeProgram3State",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:TimeProgram4State",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:VersionState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ZonesNumberState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "io:AbsenceSchedulingAvailabilityState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "io:AbsenceSchedulingModeState",
+        "type": "DiscreteState",
+        "values": [
+         "dateScheduling",
+         "numberOfDaysScheduling"
+        ]
+       },
+       {
+        "qualifiedName": "io:DHWAvailabilityState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "io:EnergyConsumptionAvailabilityState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "io:LastPassAPCOperatingModeState",
+        "type": "DiscreteState",
+        "values": [
+         "cooling",
+         "drying",
+         "heating",
+         "stop"
+        ]
+       },
+       {
+        "qualifiedName": "io:PassAPCOperatingModeState",
+        "type": "DiscreteState",
+        "values": [
+         "cooling",
+         "drying",
+         "heating",
+         "stop"
+        ]
+       },
+       {
+        "qualifiedName": "io:PassAPCProductTypeState",
+        "type": "DiscreteState",
+        "values": [
+         "accumulationDomesticHotWater",
+         "airConditioning",
+         "boiler",
+         "convector",
+         "doubleFlowControlledMechanicalVentilation",
+         "heatPump",
+         "heater",
+         "hybrid",
+         "singleFlowControlledMechanicalVentilation",
+         "thermodynamicDomesticHotWater",
+         "zoneController"
+        ]
+       },
+       {
+        "qualifiedName": "io:PriorityLockLevelState",
+        "type": "DiscreteState",
+        "values": [
+         "comfortLevel1",
+         "comfortLevel2",
+         "comfortLevel3",
+         "comfortLevel4",
+         "environmentProtection",
+         "humanProtection",
+         "userLevel1",
+         "userLevel2"
+        ]
+       },
+       {
+        "qualifiedName": "io:PriorityLockOriginatorState",
+        "type": "DiscreteState",
+        "values": [
+         "LSC",
+         "SAAC",
+         "SFC",
+         "UPS",
+         "externalGateway",
+         "localUser",
+         "myself",
+         "rain",
+         "security",
+         "temperature",
+         "timer",
+         "user",
+         "wind"
+        ]
+       },
+       {
+        "qualifiedName": "io:ThermalSchedulingAvailabilityState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "io:ThermalSchedulingModeState",
+        "type": "DiscreteState",
+        "values": [
+         "heatingAndCoolingCommonScheduling",
+         "heatingAndCoolingSeparatedScheduling"
+        ]
+       }
+      ]
+     },
+     "states": [
+      {
+       "name": "core:NameState",
+       "value": "TEST"
+      },
+      {
+       "name": "core:VersionState",
+       "value": "43363637323130202020"
+      },
+      {
+       "name": "core:CommandLockLevelsState",
+       "value": "[]"
+      },
+      {
+       "name": "core:StatusState",
+       "value": "available"
+      },
+      {
+       "name": "core:DiscreteRSSILevelState",
+       "value": "good"
+      },
+      {
+       "name": "core:RSSILevelState",
+       "value": 100.0
+      },
+      {
+       "name": "core:ProductModelNameState",
+       "value": "R002430200"
+      },
+      {
+       "name": "core:DeviceSerialNumberState",
+       "value": "TEST"
+      },
+      {
+       "name": "io:PassAPCProductTypeState",
+       "value": "heatPump"
+      },
+      {
+       "name": "core:ZonesNumberState",
+       "value": 1
+      },
+      {
+       "name": "io:DHWAvailabilityState",
+       "value": "unavailable"
+      },
+      {
+       "name": "core:HeatingPowerConsumptionState",
+       "value": 6
+      },
+      {
+       "name": "core:HeatingPowerConsumptionExtra1State",
+       "value": 3
+      },
+      {
+       "name": "core:HeatingPowerConsumptionExtra2State",
+       "value": 3
+      },
+      {
+       "name": "core:HeatingPowerConsumptionExtra3State",
+       "value": 0
+      },
+      {
+       "name": "core:ECSPowerConsumptionState",
+       "value": 6
+      },
+      {
+       "name": "core:ECSPowerConsumptionExtra1State",
+       "value": 1
+      },
+      {
+       "name": "core:ECSPowerConsumptionExtra2State",
+       "value": 0
+      },
+      {
+       "name": "core:ECSPowerConsumptionExtra3State",
+       "value": 0
+      },
+      {
+       "name": "io:EnergyConsumptionAvailabilityState",
+       "value": "available"
+      },
+      {
+       "name": "io:PassAPCOperatingModeState",
+       "value": "heating"
+      },
+      {
+       "name": "core:HeatingDerogationAvailabilityState",
+       "value": "available"
+      },
+      {
+       "name": "io:ThermalSchedulingAvailabilityState",
+       "value": "available"
+      },
+      {
+       "name": "io:ThermalSchedulingModeState",
+       "value": "heatingAndCoolingSeparatedScheduling"
+      },
+      {
+       "name": "core:TimeProgram1State",
+       "value": [
+        {
+         "monday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "tuesday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "wednesday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "thursday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "friday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "saturday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "sunday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "core:TimeProgram2State",
+       "value": [
+        {
+         "monday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "tuesday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "wednesday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "thursday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "friday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "saturday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "sunday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "core:TimeProgram3State",
+       "value": [
+        {
+         "monday": [
+          {
+           "start": "07:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "tuesday": [
+          {
+           "start": "07:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "wednesday": [
+          {
+           "start": "07:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "thursday": [
+          {
+           "start": "07:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "friday": [
+          {
+           "start": "07:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "saturday": [
+          {
+           "start": "07:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "sunday": [
+          {
+           "start": "07:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "core:TimeProgram4State",
+       "value": [
+        {
+         "monday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "tuesday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "wednesday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "thursday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "friday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "saturday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        },
+        {
+         "sunday": [
+          {
+           "start": "06:00",
+           "end": "22:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          },
+          {
+           "start": "00:00",
+           "end": "00:00"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "io:AbsenceSchedulingAvailabilityState",
+       "value": "available"
+      },
+      {
+       "name": "io:AbsenceSchedulingModeState",
+       "value": "dateScheduling"
+      },
+      {
+       "name": "core:AbsenceHeatingTargetTemperatureState",
+       "value": 8.0
+      },
+      {
+       "name": "core:AbsenceCoolingTargetTemperatureState",
+       "value": 35.0
+      },
+      {
+       "name": "core:ErrorCodeState",
+       "value": 0
+      },
+      {
+       "name": "io:LastPassAPCOperatingModeState",
+       "value": "cooling"
+      }
+     ],
+     "attributes": [
+      {
+       "name": "core:FirmwareRevision",
+       "value": "C667210"
+      },
+      {
+       "name": "core:Manufacturer",
+       "value": "Atlantic Group"
+      },
+      {
+       "name": "core:ElectricPowerConsumptionStateMeasuredValueType",
+       "value": "core:ElectricalPowerInkW"
+      }
+     ]
+    },
+    {
+     "deviceURL": "io://0000-0000-0001/2#3",
+     "label": "TemperatureSensor",
+     "controllableName": "io:AtlanticPassAPCOutsideTemperatureSensor",
+     "widget": "TemperatureSensor",
+     "uiClass": "TemperatureSensor",
+     "type": 2,
+     "available": true,
+     "enabled": true,
+     "definition": {
+      "commands": [],
+      "states": [
+       {
+        "qualifiedName": "core:StatusState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "core:TemperatureState",
+        "type": "ContinuousState"
+       }
+      ]
+     },
+     "states": [
+      {
+       "name": "core:StatusState",
+       "value": "available"
+      },
+      {
+       "name": "core:TemperatureState",
+       "value": 13.5
+      }
+     ],
+     "attributes": [
+      {
+       "name": "core:FirmwareRevision",
+       "value": "C667210"
+      },
+      {
+       "name": "core:Manufacturer",
+       "value": "Atlantic Group"
+      },
+      {
+       "name": "core:MeasuredValueType",
+       "value": "core:TemperatureInCelcius"
+      },
+      {
+       "name": "core:PowerSourceType",
+       "value": "mainSupply"
+      },
+      {
+       "name": "core:MaxSensedValue",
+       "value": 45.0
+      },
+      {
+       "name": "core:MinSensedValue",
+       "value": -20.0
+      }
+     ]
+    },
+    {
+     "deviceURL": "io://0000-0000-0001/2#4",
+     "label": "CumulativeElectricPowerConsumptionSensor",
+     "controllableName": "io:TotalElectricalEnergyConsumptionSensor",
+     "widget": "CumulativeElectricPowerConsumptionSensor",
+     "uiClass": "ElectricitySensor",
+     "type": 2,
+     "available": true,
+     "enabled": true,
+     "definition": {
+      "commands": [],
+      "states": [
+       {
+        "qualifiedName": "core:ConsumptionTariff0State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff1State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff2State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff3State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff4State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff5State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff6State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff7State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff8State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff9State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ElectricEnergyConsumptionState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:StatusState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       }
+      ]
+     },
+     "states": [
+      {
+       "name": "core:StatusState",
+       "value": "available"
+      },
+      {
+       "name": "core:ElectricEnergyConsumptionState",
+       "value": 8093000
+      },
+      {
+       "name": "core:ConsumptionTariff1State",
+       "value": 3430000
+      },
+      {
+       "name": "core:ConsumptionTariff2State",
+       "value": 4663000
+      }
+     ],
+     "attributes": [
+      {
+       "name": "core:FirmwareRevision",
+       "value": "C667210"
+      },
+      {
+       "name": "core:Manufacturer",
+       "value": "Atlantic Group"
+      },
+      {
+       "name": "core:PowerSourceType",
+       "value": "mainSupply"
+      },
+      {
+       "name": "core:MeasuredValueType",
+       "value": "core:ElectricalEnergyInWh"
+      }
+     ]
+    },
+    {
+     "deviceURL": "io://0000-0000-0001/2#6",
+     "label": "CumulativeElectricPowerConsumptionSensor",
+     "controllableName": "io:HeatingRelatedElectricalEnergyConsumptionSensor",
+     "widget": "CumulativeElectricPowerConsumptionSensor",
+     "uiClass": "ElectricitySensor",
+     "type": 2,
+     "available": true,
+     "enabled": true,
+     "definition": {
+      "commands": [],
+      "states": [
+       {
+        "qualifiedName": "core:ConsumptionTariff0State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff1State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff2State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff3State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff4State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff5State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff6State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff7State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff8State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff9State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ElectricEnergyConsumptionState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:StatusState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       }
+      ]
+     },
+     "states": [
+      {
+       "name": "core:StatusState",
+       "value": "available"
+      },
+      {
+       "name": "core:ElectricEnergyConsumptionState",
+       "value": 5990000
+      },
+      {
+       "name": "core:ConsumptionTariff1State",
+       "value": 3286000
+      },
+      {
+       "name": "core:ConsumptionTariff2State",
+       "value": 2704000
+      }
+     ],
+     "attributes": [
+      {
+       "name": "core:FirmwareRevision",
+       "value": "C667210"
+      },
+      {
+       "name": "core:Manufacturer",
+       "value": "Atlantic Group"
+      },
+      {
+       "name": "core:PowerSourceType",
+       "value": "mainSupply"
+      },
+      {
+       "name": "core:MeasuredValueType",
+       "value": "core:ElectricalEnergyInWh"
+      }
+     ]
+    },
+    {
+     "deviceURL": "io://0000-0000-0001/2#7",
+     "label": "CumulativeElectricPowerConsumptionSensor",
+     "controllableName": "io:CoolingRelatedElectricalEnergyConsumptionSensor",
+     "widget": "CumulativeElectricPowerConsumptionSensor",
+     "uiClass": "ElectricitySensor",
+     "type": 2,
+     "available": true,
+     "enabled": true,
+     "definition": {
+      "commands": [],
+      "states": [
+       {
+        "qualifiedName": "core:ConsumptionTariff0State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff1State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff2State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff3State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff4State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff5State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff6State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff7State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff8State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ConsumptionTariff9State",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ElectricEnergyConsumptionState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:StatusState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       }
+      ]
+     },
+     "states": [
+      {
+       "name": "core:StatusState",
+       "value": "available"
+      },
+      {
+       "name": "core:ElectricEnergyConsumptionState",
+       "value": 2103000
+      },
+      {
+       "name": "core:ConsumptionTariff1State",
+       "value": 134000
+      },
+      {
+       "name": "core:ConsumptionTariff2State",
+       "value": 1969000
+      }
+     ],
+     "attributes": [
+      {
+       "name": "core:FirmwareRevision",
+       "value": "C667210"
+      },
+      {
+       "name": "core:Manufacturer",
+       "value": "Atlantic Group"
+      },
+      {
+       "name": "core:PowerSourceType",
+       "value": "mainSupply"
+      },
+      {
+       "name": "core:MeasuredValueType",
+       "value": "core:ElectricalEnergyInWh"
+      }
+     ]
+    },
+    {
+     "deviceURL": "io://0000-0000-0001/2#8",
+     "label": "AtlanticPassAPCHeatingAndCoolingZone",
+     "controllableName": "io:AtlanticPassAPCHeatingAndCoolingZoneComponent",
+     "widget": "AtlanticPassAPCHeatingAndCoolingZone",
+     "uiClass": "HeatingSystem",
+     "type": 1,
+     "available": true,
+     "enabled": true,
+     "definition": {
+      "commands": [
+       {
+        "commandName": "addLockLevel",
+        "nparams": 2
+       },
+       {
+        "commandName": "advancedRefresh",
+        "nparams": 2
+       },
+       {
+        "commandName": "refreshComfortCoolingTargetTemperature",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshComfortHeatingTargetTemperature",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshEcoCoolingTargetTemperature",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshEcoHeatingTargetTemperature",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshTargetTemperature",
+        "nparams": 0
+       },
+       {
+        "commandName": "removeLockLevel",
+        "nparams": 1
+       },
+       {
+        "commandName": "resetLockLevels",
+        "nparams": 0
+       },
+       {
+        "commandName": "setActiveCoolingTimeProgram",
+        "nparams": 1
+       },
+       {
+        "commandName": "setActiveHeatingTimeProgram",
+        "nparams": 1
+       },
+       {
+        "commandName": "setComfortCoolingTargetTemperature",
+        "nparams": 1
+       },
+       {
+        "commandName": "setComfortHeatingTargetTemperature",
+        "nparams": 1
+       },
+       {
+        "commandName": "setCoolingOnOffState",
+        "nparams": 1
+       },
+       {
+        "commandName": "setDerogatedTargetTemperature",
+        "nparams": 1
+       },
+       {
+        "commandName": "setDerogationOnOffState",
+        "nparams": 1
+       },
+       {
+        "commandName": "setDerogationTime",
+        "nparams": 1
+       },
+       {
+        "commandName": "setEcoCoolingTargetTemperature",
+        "nparams": 1
+       },
+       {
+        "commandName": "setEcoHeatingTargetTemperature",
+        "nparams": 1
+       },
+       {
+        "commandName": "setHeatingOnOffState",
+        "nparams": 1
+       },
+       {
+        "commandName": "setName",
+        "nparams": 1
+       },
+       {
+        "commandName": "refreshDerogationRemainingTime",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshPassAPCCoolingMode",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshPassAPCCoolingProfile",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshPassAPCHeatingMode",
+        "nparams": 0
+       },
+       {
+        "commandName": "refreshPassAPCHeatingProfile",
+        "nparams": 0
+       },
+       {
+        "commandName": "setPassAPCCoolingMode",
+        "nparams": 1
+       },
+       {
+        "commandName": "setPassAPCHeatingMode",
+        "nparams": 1
+       }
+      ],
+      "states": [
+       {
+        "qualifiedName": "core:ActiveCoolingTimeProgramState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:ActiveHeatingTimeProgramState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:ComfortCoolingTargetTemperatureState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ComfortHeatingTargetTemperatureState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:CommandLockLevelsState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:CoolingOnOffState",
+        "type": "DiscreteState",
+        "values": [
+         "off",
+         "on"
+        ]
+       },
+       {
+        "qualifiedName": "core:DerogatedTargetTemperatureState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:DerogationOnOffState",
+        "type": "DiscreteState",
+        "values": [
+         "off",
+         "on"
+        ]
+       },
+       {
+        "qualifiedName": "core:EcoCoolingTargetTemperatureState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:EcoHeatingTargetTemperatureState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:HeatingOnOffState",
+        "type": "DiscreteState",
+        "values": [
+         "off",
+         "on"
+        ]
+       },
+       {
+        "qualifiedName": "core:NameState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "core:StatusState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "core:TargetTemperatureState",
+        "type": "ContinuousState"
+       },
+       {
+        "qualifiedName": "core:ThermalConfigurationState",
+        "type": "DiscreteState",
+        "values": [
+         "cooling",
+         "heating",
+         "heatingAndCooling"
+        ]
+       },
+       {
+        "qualifiedName": "io:CoolingInternalSchedulingAvailabilityState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "io:DerogationRemainingTimeState",
+        "type": "DataState"
+       },
+       {
+        "qualifiedName": "io:HeatingInternalSchedulingAvailabilityState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "io:PassAPCCoolingModeState",
+        "type": "DiscreteState",
+        "values": [
+         "absence",
+         "auto",
+         "comfort",
+         "eco",
+         "externalScheduling",
+         "internalScheduling",
+         "manu",
+         "stop"
+        ]
+       },
+       {
+        "qualifiedName": "io:PassAPCCoolingProfileState",
+        "type": "DiscreteState",
+        "values": [
+         "absence",
+         "comfort",
+         "derogation",
+         "eco",
+         "externalSetpoint",
+         "frostprotection",
+         "manu",
+         "stop"
+        ]
+       },
+       {
+        "qualifiedName": "io:PassAPCHeatingModeState",
+        "type": "DiscreteState",
+        "values": [
+         "absence",
+         "auto",
+         "comfort",
+         "eco",
+         "externalScheduling",
+         "internalScheduling",
+         "manu",
+         "stop"
+        ]
+       },
+       {
+        "qualifiedName": "io:PassAPCHeatingProfileState",
+        "type": "DiscreteState",
+        "values": [
+         "absence",
+         "comfort",
+         "derogation",
+         "eco",
+         "externalSetpoint",
+         "frostprotection",
+         "manu",
+         "stop"
+        ]
+       }
+      ]
+     },
+     "states": [
+      {
+       "name": "core:CommandLockLevelsState",
+       "value": "[]"
+      },
+      {
+       "name": "core:StatusState",
+       "value": "available"
+      },
+      {
+       "name": "core:ThermalConfigurationState",
+       "value": "heatingAndCooling"
+      },
+      {
+       "name": "io:HeatingInternalSchedulingAvailabilityState",
+       "value": "available"
+      },
+      {
+       "name": "io:PassAPCHeatingModeState",
+       "value": "internalScheduling"
+      },
+      {
+       "name": "io:CoolingInternalSchedulingAvailabilityState",
+       "value": "available"
+      },
+      {
+       "name": "io:PassAPCCoolingModeState",
+       "value": "stop"
+      },
+      {
+       "name": "io:PassAPCHeatingProfileState",
+       "value": "comfort"
+      },
+      {
+       "name": "io:PassAPCCoolingProfileState",
+       "value": "stop"
+      },
+      {
+       "name": "core:ComfortHeatingTargetTemperatureState",
+       "value": 20.0
+      },
+      {
+       "name": "core:EcoHeatingTargetTemperatureState",
+       "value": 19.0
+      },
+      {
+       "name": "core:ComfortCoolingTargetTemperatureState",
+       "value": 24.0
+      },
+      {
+       "name": "core:EcoCoolingTargetTemperatureState",
+       "value": 26.0
+      },
+      {
+       "name": "core:TargetTemperatureState",
+       "value": 20.0
+      },
+      {
+       "name": "core:DerogatedTargetTemperatureState",
+       "value": 20.5
+      },
+      {
+       "name": "io:DerogationRemainingTimeState",
+       "value": 0
+      },
+      {
+       "name": "core:ActiveHeatingTimeProgramState",
+       "value": "1"
+      },
+      {
+       "name": "core:ActiveCoolingTimeProgramState",
+       "value": "3"
+      },
+      {
+       "name": "core:NameState",
+       "value": "TEST"
+      },
+      {
+       "name": "core:HeatingOnOffState",
+       "value": "on"
+      },
+      {
+       "name": "core:CoolingOnOffState",
+       "value": "off"
+      },
+      {
+       "name": "core:DerogationOnOffState",
+       "value": "off"
+      }
+     ],
+     "attributes": []
+    },
+    {
+     "deviceURL": "io://0000-0000-0001/2#9",
+     "label": "TemperatureSensor",
+     "controllableName": "io:AtlanticPassAPCZoneTemperatureSensor",
+     "widget": "TemperatureSensor",
+     "uiClass": "TemperatureSensor",
+     "type": 2,
+     "available": true,
+     "enabled": true,
+     "definition": {
+      "commands": [],
+      "states": [
+       {
+        "qualifiedName": "core:StatusState",
+        "type": "DiscreteState",
+        "values": [
+         "available",
+         "unavailable"
+        ]
+       },
+       {
+        "qualifiedName": "core:TemperatureState",
+        "type": "ContinuousState"
+       }
+      ]
+     },
+     "states": [
+      {
+       "name": "core:StatusState",
+       "value": "available"
+      },
+      {
+       "name": "core:TemperatureState",
+       "value": 22.4
+      }
+     ],
+     "attributes": [
+      {
+       "name": "core:FirmwareRevision",
+       "value": "C667210"
+      },
+      {
+       "name": "core:Manufacturer",
+       "value": "Atlantic Group"
+      },
+      {
+       "name": "core:MeasuredValueType",
+       "value": "core:TemperatureInCelcius"
+      },
+      {
+       "name": "core:PowerSourceType",
+       "value": "mainSupply"
+      },
+      {
+       "name": "core:MaxSensedValue",
+       "value": 30.0
+      },
+      {
+       "name": "core:MinSensedValue",
+       "value": 5.0
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

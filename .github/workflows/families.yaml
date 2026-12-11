@@ -1,0 +1,78 @@
+# Every device family photographed before and after the pull request, in a
+# throwaway Home Assistant against the fake cloud : the `family-shots` skill
+# says what a family is and how to read the result. A difference is not a
+# failure here -- most changes mean to show somewhere -- so the job reports
+# and stays green ; it is red only when a Home Assistant did not start.
+name: Families
+
+on:
+  pull_request:
+    # The base branch, as in tests.yaml : stacked pull requests count.
+    branches:
+      - "main"
+      - "claude/**"
+    paths:
+      - "custom_components/**"
+      - "scripts/test_ha/**"
+      - "requirements_test.txt"
+      - ".github/workflows/families.yaml"
+  workflow_dispatch:
+
+concurrency:
+  group: families-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: before and after
+    runs-on: "ubuntu-24.04"
+    permissions:
+      contents: write        # the pictures are pushed to family-shots/pr-<n>
+      pull-requests: write   # and shown in a comment on the pull request
+    steps:
+      - uses: "actions/checkout@v4"
+        with:
+          fetch-depth: 0  # the base commit's integration is read from git
+      - uses: "actions/setup-python@v5"
+        with:
+          python-version: "3.14.2"
+      - uses: "actions/setup-node@v4"
+        with:
+          node-version: "22"
+      - name: Install Home Assistant and the browser
+        run: |
+          pip install uv==0.12.6
+          python scripts/test_ha/run.py setup
+          npm install -g -s playwright
+          npx playwright install --with-deps chromium
+      - name: Photograph every family, before and after
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          .venv-ha/bin/python scripts/test_ha/families.py compare --base "$BASE"
+          cat .test-ha-families/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: "actions/upload-artifact@v4"
+        if: always()
+        with:
+          name: family-shots
+          path: |
+            .test-ha-families/report.md
+            .test-ha-families/report.json
+            .test-ha-families/*/sheet-*.png
+            .test-ha-families/*/changed/
+            .test-ha-families/*/states.diff
+      # One comment on the pull request, its images served from the branch
+      # family-shots/pr-<n>. Not from a fork, whose token is read-only.
+      - name: Show the pictures in a comment on the pull request
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: |
+          .venv-ha/bin/python scripts/test_ha/families.py publish --pr "$PULL"
+      - name: Fail when a family could not be photographed
+        run: |
+          ! grep -q '\*\*failed\*\*' .test-ha-families/report.md

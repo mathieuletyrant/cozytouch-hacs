@@ -1,0 +1,57 @@
+[
+ {
+  "name": "navizone",
+  "dump": "../navizone.json",
+  "what": "HUB Navizone (1758) and three ducted rooms (557-559), the maintainer's own"
+ },
+ {
+  "name": "takao",
+  "dump": "takao.json",
+  "what": "Hub IO Atlantic (2449) and three Takao M2 split rooms, issue #246"
+ },
+ {
+  "name": "murao",
+  "dump": "murao.json",
+  "what": "Hub IO Atlantic (2449) and two Murao Access split rooms, issue #224"
+ },
+ {
+  "name": "sauter_radiators",
+  "dump": "sauter_radiators.json",
+  "what": "Hub IO Sauter (2447) and ten rooms of Sauter radiators (Malao, Ipala, Alutu), issue #237"
+ },
+ {
+  "name": "riva",
+  "dump": "riva.json",
+  "what": "Two Thermor Riva 5 radiators (1560) on their own, issue #233"
+ },
+ {
+  "name": "alfea_s",
+  "dump": "alfea_s.json",
+  "what": "Alfea Excellia S heat pump (1691), water circuits and room, issue #110"
+ },
+ {
+  "name": "alfea_duo",
+  "dump": "alfea_duo.json",
+  "what": "Alfea Excellia Duo AI (73) over Overkiz : heat pump, tank, heating and cooling zone, issue #229"
+ },
+ {
+  "name": "alfea_extensa",
+  "dump": "alfea_extensa.json",
+  "what": "PassAPC heat pump and zone over Overkiz, on an account with no Magellan device, a tester's dump"
+ },
+ {
+  "name": "naema",
+  "dump": "naema.json",
+  "what": "Naema 2 Duo 35 boiler (64), tank and zone, and a towel dryer, over Overkiz, issue #252"
+ },
+ {
+  "name": "duralis",
+  "dump": "../water_heater.json",
+  "what": "Atlantic Duralis ACI HYB water heater (393) with consumption, synthetic"
+ },
+ {
+  "name": "calypso",
+  "dump": "calypso.json",
+  "what": "Calypso Split thermodynamic water heater (1369) beside a Hub IO Sauter, issue #68"
+ }
+]

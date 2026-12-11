@@ -6317,3 +6317,86 @@ radiators and towel rails), not the entities. Not `hubs_protocols`, which
 core's `overkiz` uses : that one brings in blinds, alarms and lights, this
 one only heating and hot water. Values read in the manifests of HA
 2026.11.1 ; the floor's loader ignores a key it does not know.
+
+## The families are compared before and after (2026-12-11)
+
+The tests pin the tables ; `verify-cozytouch` shows one page of one dump, by
+hand. Neither says what a change did to an installation it was not about,
+which is how a Takao fix reaches a room of radiators. So the corpus was
+sorted into the installations it holds whole dumps of, and each became a
+fixture `scripts/test_ha/families.py` photographs on every change :
+
+| Family | Dump | What only it carries |
+| ------ | ---- | -------------------- |
+| `navizone` | the maintainer's | ducted rooms behind a Navizone, the one set checked on hardware |
+| `takao` | #246 | split rooms with the eco bit of `system_setpoint_mode` (217) |
+| `murao` | #224 | split rooms without it, `heating_status` (153) at 0 |
+| `sauter_radiators` | #237 | rooms that are heaters (`thermal_generator`, 103026), ten of them |
+| `riva` | #233 | radiators with no gateway, extended programs |
+| `alfea_s` | #110 | a heat pump over Magellan, its water circuits (TESC) |
+| `alfea_duo` | #229 | a PassAPC heat pump over Overkiz : tank, heating and cooling zone |
+| `alfea_extensa` | a tester's | the same on an account that lists no Magellan device at all |
+| `naema` | #252 | a PassAPC boiler over Overkiz, and a towel dryer the setup lists |
+| `duralis` | synthetic | a tank whose setup reports consumption |
+| `calypso` | #68 | a thermodynamic tank behind its interface, beside a hub |
+
+Not there, for lack of a whole dump on this tracker : a gas boiler over
+Magellan, a thermostat, a towel rack, the Lineo, #190's OROSI (its dump was
+pasted, not attached).
+
+**The Overkiz families carry their own Overkiz setup.** The fake cloud
+answered every account with one made-up heat pump, so a boiler and a heat
+pump showed the same pages. A fixture may now hold `overkizSetup` in the
+API's own shape, and the fake serves it : rebuilt from this integration's
+dump (#252, the tester's) or taken from the official `overkiz`
+integration's diagnostics of the same account (#229), gateway and addresses
+replaced, every state that names or places the hardware set to `TEST`. The
+made-up setup stays for a dump that has none, which is what
+`verify-cozytouch` drives writes against ; the fake's command handling was
+written for it and is not claimed to fit a real setup's states.
+
+**Before against after, not against stored pictures.** A committed baseline
+would be megabytes of PNG rewritten by every Home Assistant bump, and its
+diff unreadable in a pull request. The base branch's integration is in git ;
+running it costs a few minutes for the eleven families (2026-12-11, four
+cores) and compares like with like : same Home Assistant, same fake, same
+fixtures, same browser.
+
+**What makes two runs of the same code equal**, each found by comparing
+`HEAD` with itself until every page matched :
+
+- the device page's activity log and every relative time are hidden, in the
+  page before it is measured and not only in the picture : the log is a row
+  taller or shorter from a run to the next ;
+- a series is read after the first poll, seen in a timestamp sensor moving.
+  The `Cozytouch` connectivity sensor has no state until then, a minute
+  after setup ; that is how the integration behaves and was left alone ;
+- devices are ordered by name, and a fixture numbers two devices that would
+  read the same (the two Rivas), since the `_2` of an entity id follows the
+  order Home Assistant registered them in.
+
+A calendar entity still follows the clock, so a run across a program's slot
+boundary can differ on `calendar.*` ; running that family again settles it.
+
+**The seven new fixtures are reporters' dumps with the people taken
+out** (the Navizone's was cleaned by hand, the Duralis is synthetic) :
+`fixture_from_dump.py` renumbers ids, renames zones and devices, replaces
+the text capabilities and the units' `zigbee_mac_address` (100044), and
+reads its output back for every original before writing it. It caught the
+zone labels inside #237's consumption series and the device id inside
+#229's, which an edit by hand would have left.
+
+**The pictures are one comment on the pull request**, served from a branch
+of their own : `family-shots/pr-<n>`, one commit with no parent and nothing
+but images, rewritten at each run, never merged. A pushed branch is the one
+thing the web session's proxy lets through, and the comment addresses the
+images by commit, so it never shows a stale copy. A pull request for the
+pictures, against the code's branch, was tried first and dropped the same
+hour : two pull requests for one change, one of them never to be merged,
+was more to hold than the pictures are worth. uploads.sh, which carried
+screenshots until then, was removed the same day at the maintainer's
+word : a token to hold in every environment, and a third party between a
+picture and its pull request.
+
+The job is green on a difference : most pull requests mean to show
+somewhere. `--check` is for the ones that must not.
