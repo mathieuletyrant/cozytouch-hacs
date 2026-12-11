@@ -183,6 +183,11 @@ overturn one, edit the line here in the same pull request.
   replaced pair leaves the list (#262). `docs/decisions.md`, *The setup's tariffs
   are read and written*.
 
+- **The licence is MIT**, the maintainer's call (2026-12-11), without
+  asking gduteil : 1 744 of 19 500 Python lines were still theirs that day.
+  The catalogue (hacs/default) wants an OSI licence and no ignored check.
+  `docs/decisions.md`, *The licence is MIT*.
+
 ## Rejected — do not re-propose
 
 - Turning the capability branches into a `SIMPLE_CAPABILITIES` dict (#86).
