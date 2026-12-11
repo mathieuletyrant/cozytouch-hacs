@@ -53,6 +53,8 @@ npm install -g playwright && npx playwright install --with-deps chromium
      its three rooms (557-559), no absence set ;
    - `scripts/test_ha/water_heater.json` : a Duralis ACI HYB (393) whose
      setup reports consumption ;
+   - a family's fixture under `scripts/test_ha/families/` (Takao, Murao,
+     radiators, Riva, Alfea, Calypso : `families.json` says what each is) ;
    - a reporter's full diagnostics file, as it is, from the scratchpad ;
    - a reporter's **partial** dump (a hand-trimmed `devices` list, no setup
      or zones) : lay it over a fixture first --
@@ -128,6 +130,10 @@ node scripts/test_ha/screenshot.cjs "$PAGE" OUT.png --full            # a device
 node scripts/test_ha/screenshot.cjs "$PAGE" OUT.png --click "Pièce"   # its climate dialog
 ```
 
+- `--full` stops at the viewport on a device page, which scrolls inside
+  itself : `--whole` grows the viewport until the whole page shows.
+  `--steady` hides what moves on its own (activity log, history graphs,
+  relative times), for two shots meant to be compared.
 - `--click TEXT` clicks the first element showing exactly TEXT, repeatable ;
   an entity's name on its device page opens its more-info dialog. Leave
   `--full` off with a dialog open.
@@ -245,9 +251,10 @@ R stop
 It stops the two processes this instance started, by the pids in
 `.test-ha/`, never by name. `.test-ha/` itself is wiped by the next
 `start`. The scratchpad shots and venvs stay. Never commit a reporter's
-dump : it names their rooms and their ids. A fixture worth keeping gets
-the treatment `navizone.json` got -- names and ids replaced -- and is
-checked for the originals before it is added.
+dump : it names their rooms and their ids. A fixture worth keeping goes
+through `scripts/test_ha/fixture_from_dump.py`, which replaces names and
+ids as `navizone.json`'s were and refuses to write while an original is
+still readable ; `family-shots`, *Add a family*.
 
 ## Helpers
 
@@ -255,5 +262,7 @@ checked for the originals before it is added.
 | ------ | ------------ |
 | `scripts/test_ha/run.py` | `setup`, `start [DUMP]`, `restart`, `stop`, `doctor`, `states [TEXT]`, `call DOMAIN.SERVICE [JSON]`, `device ENTITY_ID`, `journal`, `token` |
 | `scripts/test_ha/overlay_dump.py` | `PARTIAL.json OUT.json [--base FIXTURE]` : a partial dump made servable |
-| `scripts/test_ha/screenshot.cjs` | `PATH OUT.png [--click TEXT]... [--full] [--width N] [--height N]` |
+| `scripts/test_ha/screenshot.cjs` | `PATH OUT.png [--click TEXT]... [--full] [--whole] [--steady] [--width N] [--height N]`, or `--batch PLAN.json` |
+| `scripts/test_ha/families.py` | every family before and after a change : the `family-shots` skill |
+| `scripts/test_ha/fixture_from_dump.py` | `DUMP.json OUT.json --about TEXT` : a reporter's dump with names and ids replaced, fit to commit |
 | `scripts/test_ha/fake_atlantic.py` | the fake cloud ; `run.py` starts it, nothing else should |

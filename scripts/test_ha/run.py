@@ -17,8 +17,10 @@ is the walk-through.
     python scripts/test_ha/run.py journal          # what the fake received
     python scripts/test_ha/run.py doctor           # is this instance ours, up
 
-`start` keeps the ports (TEST_HA_PORT, TEST_FAKE_PORT) and the interpreter
-(HA_PYTHON) in TEST_HA_DIR/instance.json for every later command.
+`start` keeps the ports (TEST_HA_PORT, TEST_FAKE_PORT), the interpreter
+(HA_PYTHON) and the integration's folder (TEST_HA_SOURCE, the working tree's
+unless another checkout's is named) in TEST_HA_DIR/instance.json for every
+later command.
     python scripts/test_ha/run.py token            # a fresh access token
 
 DUMP defaults to `navizone.json` beside this file : a HUB Navizone and its
@@ -57,6 +59,10 @@ SAVED = json.loads(INSTANCE.read_text()) if INSTANCE.exists() else {}
 PYTHON = os.environ.get("HA_PYTHON") or SAVED.get(
     "python", str(VENV / "bin" / "python")
 )
+SOURCE = pathlib.Path(
+    os.environ.get("TEST_HA_SOURCE")
+    or SAVED.get("source", ROOT / "custom_components" / "cozytouch")
+).resolve()
 HA_PORT = int(os.environ.get("TEST_HA_PORT") or SAVED.get("ha_port", 8123))
 HA_URL = f"http://127.0.0.1:{HA_PORT}"
 FAKE_PORT = int(os.environ.get("TEST_FAKE_PORT") or SAVED.get("fake_port", 8765))
@@ -190,11 +196,11 @@ def kill(name):
 
 
 def copy_integration():
-    """The working tree's integration, talking to the fake instead of Atlantic."""
+    """The integration from SOURCE, talking to the fake instead of Atlantic."""
     target = CONFIG / "custom_components" / "cozytouch"
     shutil.rmtree(target, ignore_errors=True)
     shutil.copytree(
-        ROOT / "custom_components" / "cozytouch",
+        SOURCE,
         target,
         ignore=shutil.ignore_patterns("__pycache__"),
     )
@@ -345,6 +351,7 @@ def start(dump):
                 "fake_port": FAKE_PORT,
                 "dump": str(pathlib.Path(dump).resolve()),
                 "python": PYTHON,
+                "source": str(SOURCE),
             }
         )
     )

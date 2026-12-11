@@ -1,0 +1,688 @@
+{
+ "_about": "Alfea Excellia Duo AI (73), a PassAPC heat pump the app drives over Overkiz, from the dump of issue #229, names and ids replaced. The Overkiz devices are the fake's own.",
+ "data": {
+  "setup": {
+   "absence": {},
+   "address": "1 rue de Test",
+   "area": 270,
+   "currency": "EUR",
+   "id": 3000,
+   "mainDHWEnergy": 1,
+   "mainHeatingEnergy": 1,
+   "name": "setup1",
+   "numberOfPersons": 0,
+   "numberOfRooms": 8,
+   "rateLimit": 30,
+   "setupBuildingDate": 4,
+   "type": 2
+  },
+  "zones": [
+   {
+    "id": 2000,
+    "name": "Pièce 1",
+    "zoneType": 2,
+    "numberOfDevices": 1
+   }
+  ],
+  "devices": [
+   {
+    "deviceId": 1000,
+    "name": "Alfea Excellia Duo AI UE: 11kW1Phi, 14kW1Phi App: 6kW",
+    "modelId": 73,
+    "productId": 2,
+    "zoneId": 2000,
+    "tags": [],
+    "customName": "Alfea Excellia Duo AI UE: 11kW1Phi, 14kW1Phi App: 6kW",
+    "longName": "Alfea Excellia Duo AI UE: 11kW1Phi, 14kW1Phi App: 6kW",
+    "modelFamily": "Heat_Pump",
+    "productRange": null,
+    "masterDeviceId": null,
+    "isAvailable": false,
+    "capabilities": {
+     "values": {
+      "1": "1",
+      "3": "2",
+      "4": "0",
+      "6": "0",
+      "7": "4",
+      "8": "3",
+      "9": "0",
+      "11": "1",
+      "15": "2",
+      "17": "19.5",
+      "22": "46",
+      "23": "46",
+      "39": "45",
+      "41": "19.0",
+      "57": "7620000",
+      "59": "2603000",
+      "60": "10225000",
+      "73": "2",
+      "86": null,
+      "87": null,
+      "88": "TEST",
+      "93": "1",
+      "94": "TEST",
+      "96": "24.0",
+      "97": "26.0",
+      "101": "[{\"monday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"tuesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"wednesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"thursday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"friday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"saturday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"sunday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]}]",
+      "102": "[{\"monday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"tuesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"wednesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"thursday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"friday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"saturday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"sunday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]}]",
+      "103": "[{\"monday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"tuesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"wednesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"thursday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"friday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"saturday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"sunday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]}]",
+      "104": "[{\"monday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"tuesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"wednesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"thursday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"friday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"saturday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"sunday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]}]",
+      "106": "14",
+      "107": "14",
+      "117": "19.2",
+      "119": "7.8",
+      "120": "5",
+      "148": "{\"month\": 10,\"hour\": 12,\"year\": 2025,\"day\": 18,\"minute\": 48}",
+      "149": "{\"month\": 10,\"hour\": 0,\"year\": 0,\"day\": 24,\"minute\": 0}",
+      "152": "2",
+      "154": "Pièce 1",
+      "159": "0",
+      "165": null,
+      "169": "100.0",
+      "170": "0",
+      "171": "35.0",
+      "172": "8.0",
+      "176": "1",
+      "184": "1",
+      "185": null,
+      "188": "3",
+      "190": "0",
+      "218": "5",
+      "335": "TEST",
+      "58773": "19.5",
+      "107106": null
+     },
+     "modificationDates": {
+      "1": 1795447458,
+      "3": 1795539197,
+      "4": 1756900830,
+      "6": 1756900826,
+      "7": 1795022286,
+      "8": 1756900825,
+      "9": 1756900825,
+      "11": 1756900825,
+      "15": 1756900827,
+      "17": 1795490176,
+      "22": 1795513993,
+      "23": 1792600705,
+      "39": 1756900827,
+      "41": 1789077045,
+      "57": 1795542858,
+      "59": 1795546462,
+      "60": 1795549781,
+      "73": 1756900829,
+      "86": 1795072763,
+      "87": 1795175529,
+      "88": 1756900824,
+      "93": 1756900824,
+      "94": 1756900824,
+      "96": 1756900830,
+      "97": 1756900830,
+      "101": 1772204263,
+      "102": 1774175528,
+      "103": 1795528994,
+      "104": 1772204263,
+      "106": 1756900824,
+      "107": 1756900825,
+      "117": 1795537790,
+      "119": 1795546407,
+      "120": 1756900824,
+      "148": 1760784541,
+      "149": 1760784560,
+      "152": 1760784560,
+      "154": 1756900832,
+      "159": 1795449236,
+      "165": 1795549767,
+      "169": 1795459688,
+      "170": 1795361026,
+      "171": 1756900826,
+      "172": 1756900826,
+      "176": 1756900829,
+      "184": 1795022286,
+      "185": 1795549765,
+      "188": 1756900824,
+      "190": 1756900830,
+      "218": 1773120007,
+      "335": 1756900824,
+      "58773": 1795474534,
+      "107106": 1795175529
+     }
+    }
+   }
+  ],
+  "consumptions": {
+   "declared": null,
+   "status": 200,
+   "answer": [
+    {
+     "serialNumber": "**REDACTED**",
+     "deviceId": 1000,
+     "category": 3,
+     "type": 1,
+     "unit": 0,
+     "currency": 101,
+     "deviceUrl": "**REDACTED**",
+     "zoneId": null,
+     "zoneLabel": null,
+     "consumptionPeriods": []
+    },
+    {
+     "serialNumber": "**REDACTED**",
+     "deviceId": 1000,
+     "category": 1,
+     "type": 1,
+     "unit": 0,
+     "currency": 101,
+     "deviceUrl": "**REDACTED**",
+     "zoneId": null,
+     "zoneLabel": null,
+     "consumptionPeriods": [
+      {
+       "consumedQuantity": 1,
+       "cost": 0.2016,
+       "date": 1792972800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1793059200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1793145600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.2016,
+       "date": 1793232000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1793318400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1793404800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1793491200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.2016,
+       "date": 1793577600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1793664000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1793750400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.2016,
+       "date": 1793836800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1793923200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794009600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794096000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.2016,
+       "date": 1794182400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794268800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794355200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794441600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.2016,
+       "date": 1794528000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794614400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794700800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.2016,
+       "date": 1794787200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794873600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1794960000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5,
+       "cost": 1.008,
+       "date": 1795046400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 11,
+       "cost": 2.2176,
+       "date": 1795132800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 6,
+       "cost": 1.2096,
+       "date": 1795219200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 18,
+       "cost": 3.6288,
+       "date": 1795305600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 23,
+       "cost": 4.6368,
+       "date": 1795392000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 29,
+       "cost": 5.8464,
+       "date": 1795478400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      }
+     ]
+    },
+    {
+     "serialNumber": "**REDACTED**",
+     "deviceId": 1000,
+     "category": 2,
+     "type": 1,
+     "unit": 1,
+     "currency": 101,
+     "deviceUrl": "**REDACTED**",
+     "zoneId": null,
+     "zoneLabel": null,
+     "consumptionPeriods": [
+      {
+       "consumedQuantity": 2,
+       "cost": 0.4032,
+       "date": 1792886400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5,
+       "cost": 1.008,
+       "date": 1792972800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.2016,
+       "date": 1793059200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0,
+       "cost": 0,
+       "date": 1793145600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.4032,
+       "date": 1793232000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.2016,
+       "date": 1793318400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1793404800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.6048,
+       "date": 1793491200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.6048,
+       "date": 1793577600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1793664000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1793750400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1793836800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.6048,
+       "date": 1793923200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.6048,
+       "date": 1794009600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1794096000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.4032,
+       "date": 1794182400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.6048,
+       "date": 1794268800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.4032,
+       "date": 1794355200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.6048,
+       "date": 1794441600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1794528000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 6,
+       "cost": 1.2096,
+       "date": 1794614400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1794700800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1794787200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1,
+       "cost": 0.2016,
+       "date": 1794873600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1794960000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1795046400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1795132800,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3,
+       "cost": 0.6048,
+       "date": 1795219200,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4,
+       "cost": 0.8064,
+       "date": 1795305600,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 6,
+       "cost": 1.2096,
+       "date": 1795392000,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2,
+       "cost": 0.4032,
+       "date": 1795478400,
+       "mode": 0,
+       "producedQuantity": 0,
+       "profil": 0
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -228,6 +228,12 @@ overturn one, edit the line here in the same pull request.
   dump as a download (2026-11-23, #224).
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
+- **`scripts/test_ha/families.py compare` before every push that touches
+  the integration** : nine families photographed before and after, images
+  on the pull request (`family-shots` skill). A series is read only after
+  the first poll, a minute in : the `Cozytouch` connectivity sensor is
+  unknown until then. `docs/decisions.md`, *The families are compared
+  before and after*.
 - **A beta is `YEAR.MONTH.<n>b<issue>`**, n counting that issue's betas
   from 1 : the first for #246 is `2026.12.1b246`, whatever other issues'
   betas reached. A build meant for one tester, not for everybody on betas,

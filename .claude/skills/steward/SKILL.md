@@ -13,6 +13,10 @@ here. CLAUDE.md still wins on anything it covers.
 `scripts/check.sh`. CI runs the same three checks ; a push that has not passed
 them locally is a guess.
 
+When the push touches `custom_components/` or `scripts/test_ha/`, the
+`family-shots` skill after it : every device family photographed before and
+after, each difference explained in the PR body, the images uploaded.
+
 ## Branches
 
 - A `claude/**` branch Claude created : bring `main` in by merge, not rebase,

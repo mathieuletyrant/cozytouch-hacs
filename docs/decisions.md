@@ -6282,3 +6282,61 @@ Checked on 2026.12.0 (tests and a running instance, no deprecation logged),
 2026.11.1 (the pin, tests : the water heater's warning gone too) and 2025.12.0 (the floor, tests and a running instance).
 Nothing of this is device-specific ; the water heater path ran on the
 Duralis fixture, not on hardware.
+
+## The families are compared before and after (2026-12-11)
+
+The tests pin the tables ; `verify-cozytouch` shows one page of one dump, by
+hand. Neither says what a change did to an installation it was not about,
+which is how a Takao fix reaches a room of radiators. So the corpus was
+sorted into the installations it holds whole dumps of, and each became a
+fixture `scripts/test_ha/families.py` photographs on every change :
+
+| Family | Dump | What only it carries |
+| ------ | ---- | -------------------- |
+| `navizone` | the maintainer's | ducted rooms behind a Navizone, the one set checked on hardware |
+| `takao` | #246 | split rooms with the eco bit of `system_setpoint_mode` (217) |
+| `murao` | #224 | split rooms without it, `heating_status` (153) at 0 |
+| `radiators` | #237 | rooms that are heaters (`thermal_generator`, 103026), ten of them |
+| `riva` | #233 | radiators with no gateway, extended programs |
+| `alfea_s` | #110 | a heat pump over Magellan, its water circuits (TESC) |
+| `passapc` | #229 | a PassAPC product : nothing on the Magellan side, the fake's Overkiz |
+| `water_heater` | synthetic | a tank whose setup reports consumption |
+| `calypso` | #68 | a thermodynamic tank behind its interface, beside a hub |
+
+Not there, for lack of a whole dump on this tracker : a gas boiler over
+Magellan, a thermostat, a towel rack, the Lineo, #190's OROSI (its dump was
+pasted, not attached). #252's Naema would show the pages `passapc` shows :
+the fake's Overkiz setup is the same whatever the dump.
+
+**Before against after, not against stored pictures.** A committed baseline
+would be megabytes of PNG rewritten by every Home Assistant bump, and its
+diff unreadable in a pull request. The base branch's integration is in git ;
+running it costs four minutes for the nine families (2026-12-11, four
+cores) and compares like with like : same Home Assistant, same fake, same
+fixtures, same browser.
+
+**What makes two runs of the same code equal**, each found by comparing
+`HEAD` with itself until 71 pages out of 71 matched :
+
+- the device page's activity log and every relative time are hidden, in the
+  page before it is measured and not only in the picture : the log is a row
+  taller or shorter from a run to the next ;
+- a series is read after the first poll, seen in a timestamp sensor moving.
+  The `Cozytouch` connectivity sensor has no state until then, a minute
+  after setup ; that is how the integration behaves and was left alone ;
+- devices are ordered by name, and a fixture numbers two devices that would
+  read the same (the two Rivas), since the `_2` of an entity id follows the
+  order Home Assistant registered them in.
+
+A calendar entity still follows the clock, so a run across a program's slot
+boundary can differ on `calendar.*` ; running that family again settles it.
+
+**The fixtures are reporters' dumps with the people taken out** :
+`fixture_from_dump.py` renumbers ids, renames zones and devices, replaces
+the text capabilities and the units' `zigbee_mac_address` (100044), and
+reads its output back for every original before writing it. It caught the
+zone labels inside #237's consumption series and the device id inside
+#229's, which an edit by hand would have left.
+
+The job is green on a difference : most pull requests mean to show
+somewhere. `--check` is for the ones that must not.
