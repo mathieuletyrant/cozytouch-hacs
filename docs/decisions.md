@@ -292,8 +292,9 @@ of the toggle, `"1"` untouched on the other two -- and 100450 was the *only*
 capability whose date moved, so the app writes this id directly rather than
 through a sibling.
 
-Limits: verified on models 557-559, which are also the only models in the
-capture corpus that report the id at all, always as 0/1. The companion
+Limits: verified on models 557-559 behind the Navizone, always as 0/1.
+Rooms behind a CozyBox report the id too and no longer get the switch : *A
+room anticipates its schedule when 217 says so*. The companion
 103450 (`progMilestoneAnticipationState`, presumably "currently
 anticipating") appears on no captured hardware and stays self-describing.
 
