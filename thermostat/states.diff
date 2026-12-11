@@ -1,0 +1,28 @@
+--- before
++++ after
+@@ -213,4 +213,12 @@
+    "state": "OK"
+   },
++  "sensor.room_piece_1_cout_de_l_energie_aujourd_hui": {
++   "@device_class": "monetary",
++   "@friendly_name": "ROOM_0 Coût de l'énergie aujourd'hui",
++   "@last_reset": "2026-12-11T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "EUR",
++   "state": "2.28"
++  },
+   "sensor.room_piece_1_dernier_changement_rapporte": {
+    "@device_class": "timestamp",
+@@ -238,4 +246,12 @@
+    "@friendly_name": "ROOM_0 Détection fenêtre ouverte",
+    "state": "on"
++  },
++  "sensor.room_piece_1_energie_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_0 Énergie aujourd'hui",
++   "@last_reset": "2026-12-11T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "11.32"
+   },
+   "sensor.room_piece_1_mode_boost": {
