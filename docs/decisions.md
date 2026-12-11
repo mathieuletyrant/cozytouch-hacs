@@ -4872,6 +4872,10 @@ which are unchanged.
 
 ### A split's room has presence detection when 217 says so (issue #273)
 
+Overturned on 2026-12-11 by the app's own rule : see *A room's options and
+lifestyle setpoints follow the app*. What follows is how the corpus rule
+was reached.
+
 The same three Takao M2 as #246, which have no presence detector. Each room
 reports 100506 (`ROOM_stUnoccupancyStrategyMode`), so Home Assistant built
 a presence switch and an `activity` preset on the climate entity. The
@@ -6410,44 +6414,86 @@ minutes a run, seven runs cancelled by the push after them before one
 finished. Labelled, a pull request gets the pictures when somebody wants
 them and at each push after that, as the `ai-review` label works.
 
-## A lifestyle room's three setpoints are temperatures (gduteil/cozytouch#228)
+## A room's options and lifestyle setpoints follow the app (gduteil/cozytouch#228)
 
 Two Divali Neo radiators (THZONE 1505 and 1506) behind a HUB Cozytouch
 (1457), rooms 557 and 558, from a setup view the reporter anonymised by hand
 (2026-12-10). The rooms run on their own week : `prog_mode` (184) at 1,
-`system_setpoint_mode` (217) at 3103 with the lifestyle program (bit 4),
-seven days of `[minute, level]` in `lifestyle_prog_*` (100334-100339,
-100341), and a setpoint per level in `absence_setpoint` (100196),
-`night_setpoint` (100197) and `presence_setpoint` (100198), each a
-`[temperature, state]` pair : `[15.5,0]`, `[17,0]`, `[19,0]`. The three were
-raw strings under Diagnostic, off by default, and the reporter asked where
-the comfort and eco setpoints were.
+`system_setpoint_mode` (217) at 3103, seven days of `[minute, level]` in
+`lifestyle_prog_*` (100334-100339, 100341), and a setpoint per level in
+`absence_setpoint` (100196), `night_setpoint` (100197) and
+`presence_setpoint` (100198), each a pair : `[15.5,0]`, `[17,0]`, `[19,0]`.
+The three were raw strings under Diagnostic, off by default ; the reporter
+asked where the comfort and eco setpoints, the open window detection and
+the current mode were. The same three ids are on #237's Sauter rooms and on
+the four radiator rooms of #68's dump, and on nothing else in the fixtures.
 
-**Which level is which is measured for one.** Both rooms' `target_temperature`
-(40) last moved to 19 at 1796898607, a Thursday at 11:30 in Paris, and
-Thursday's week (100337) reads `[[390,1],[540,2],[690,1],[1380,3]]` : minute
-690 is 11:30, level 1, and 19 is 100198's. So level 1 is the presence
-setpoint, and 100337 is Thursday. Level 2 as absence and 3 as night rest on
-the catalogue's names (`ROOM_AbsenceDayXtd`, `ROOM_PresenceNightXtd`) and on
-the order of the values ; #237's rooms were not on the program (184 at 0)
-and settle nothing.
+Everything below was read in the Android app 3.35.0 (2026-12-11), in the
+class behind every hub's room (`GacomaTransverseRoom`) and the features it
+implements. None of it was written to a device.
 
-**What changed.** The three rows are temperatures in the main section, on by
-default, where 217 carries bit 4 (`lifestyleProgAvailable`) ; a room
-reporting no 217 keeps them. That is these rooms and #237's Sauter radiators
-(3127 and 3079, both with the bit) ; no split's room in the corpus reports
-the three ids. The sensor reads the pair's first member. The second is 0 on
-every reading of the corpus, and what a 1 does to the level is unseen.
+### The lifestyle program
 
-**Left alone, for lack of the app beside the dump.** The three are sensors,
-not numbers : the catalogue's `accessType` 7 is no proof the app writes them
-(*`accessType` answers a different question*). `open_window_detection`
-(104050) reads 1 here and stays a diagnostic : `comfort functions of this
-device` (100024) carries the window bit here (47) and not on #237's rooms
-(9), which read 104050 at 1 all the same, so the mask does not say where the
-function is. The week itself stays seven raw sensors : a calendar over it
-would write levels, not temperatures, and no write has been seen. Nothing
-reports the level a room is on ; it could only be computed from the week and
-the clock. The reporter was asked for the app's screens.
+It is offered when both 100023 (supported) and 217 (available) carry the
+lifestyle program, bit 4 ; `lifestyleProgAvailable` is that, and a room
+reporting no 217 keeps the entities.
 
-Not checked on hardware : only the Navizone can be.
+A level's setpoint is `[temperature, off]`. The app reads the second member
+as "off" when it is 1, and writes the pair whole, the temperature a number
+and the flag a string : `[20.5,"0"]`. Its picker offers half degrees between
+the room's heating bounds (160, 161) ; absence stops at the lower of 19 and
+presence less one. Absence and night can be off, presence cannot.
+`LevelSetpointNumber` reads and writes that, keeps the off flag the level
+reports, and offers no way to set it : how the device takes an off level is
+unseen.
+
+A day of the week is ten `[minute, state]`, padded with `[0,0]`. The states
+are 1 occupied, 2 unoccupied, 3 forced occupied, 4 forced unoccupied ; the
+app shows 1 as presence, 2 as absence, 3 as night and anything else as
+presence. At most 8 a day and 56 a week, an hour apart, on quarter hours.
+The dump agrees for 1 : both rooms' `target_temperature` (40) last moved to
+19 at 1796898607, a Thursday at 11:30 in Paris, and Thursday (100337) reads
+`[[390,1],[540,2],[690,1],[1380,3]]`. The week stays seven raw sensors
+here : a calendar over it is its own change.
+
+### A room's options
+
+The app lists seven, each shown on a bit the room itself reports :
+
+| Option | Capability | Shown when |
+| ------ | ---------- | ---------- |
+| open window detection | `open_window_detection` (104050) | 100024 carries bit 2 |
+| unexpected events | `unexpected_events` (100103) | 217 carries bit 16 |
+| heating anticipation | `schedule_anticipation` (100450) | 217 carries bit 8 |
+| adaptive planning | `adaptive_planning` (100102) | 100024 carries bit 32 |
+| powerful | `powerful_mode` (100505) | 100004 carries bit 8 |
+| presence detection | `presence_mode` (100506) | 100024 carries bit 4, and 217 not bit 16 |
+| energy saving | `eco_mode` (100507) | 217 carries bit 256 |
+
+It also greys unexpected events off the program, and anticipation and
+adaptive planning in manual ; Home Assistant keeps the switch.
+
+Anticipation and energy saving were already on these bits. Three change :
+
+- 100102, 100103 and 104050 are switches where the bit is, and the
+  diagnostics they were elsewhere (`ROOM_OPTIONS` in `capability.py`). #237's
+  rooms read 104050 at 1 with 100024 at 9 : no bit, no option in the app,
+  no switch here.
+- **Presence detection takes the app's rule, which overturns #273's.** That
+  one was a corpus rule, the switch on bit 16 of 217, and left rooms heated
+  by radiators alone. The app has it the other way : bit 16 is unexpected
+  events, which *replaces* presence detection. No room in the corpus passes
+  the app's test (100024 is 0 on the splits, 9 on #237, 47 with bit 16
+  here), so #237's radiator rooms lose the `presence_mode` switch and the
+  `activity` preset, and read `basic` where they read `none`. A room
+  reporting no 217 keeps both.
+- Powerful is left on what it was : 100004's bit is not what decides it
+  here today, and no report asks.
+
+### Left alone
+
+Nothing reports the level a room is on ; it could only be computed from the
+week and the clock. `open_window_state` (104051) is on none of these rooms.
+
+Not checked on hardware : only the Navizone can be, and its rooms carry
+anticipation alone, as before.

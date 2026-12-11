@@ -2646,21 +2646,24 @@ CAPABILITIES: dict[int, Entity] = {
     ),
     100196: Entity(
         name="absence_setpoint",
-        type=CapabilityType.TEMPERATURE,
+        type=CapabilityType.LEVEL_SETPOINT_NUMBER,
         enabled_by_default=True,
         needs_flag="lifestyleProgAvailable",
+        extra={"lowestValueCapabilityId": 160, "highestValueCapabilityId": 161},
     ),
     100197: Entity(
         name="night_setpoint",
-        type=CapabilityType.TEMPERATURE,
+        type=CapabilityType.LEVEL_SETPOINT_NUMBER,
         enabled_by_default=True,
         needs_flag="lifestyleProgAvailable",
+        extra={"lowestValueCapabilityId": 160, "highestValueCapabilityId": 161},
     ),
     100198: Entity(
         name="presence_setpoint",
-        type=CapabilityType.TEMPERATURE,
+        type=CapabilityType.LEVEL_SETPOINT_NUMBER,
         enabled_by_default=True,
         needs_flag="lifestyleProgAvailable",
+        extra={"lowestValueCapabilityId": 160, "highestValueCapabilityId": 161},
     ),
     100260: Entity(
         name="away_mode",

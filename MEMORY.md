@@ -49,11 +49,6 @@ overturn one, edit the line here in the same pull request.
   rooms carry it and show the switch, #224's Murao carry it in 100023 only
   and show none, the Navizone in neither. Read in the Android app's options
   list (3.35.0) ; 100507 is the state and the write. `docs/decisions.md`.
-- **A split's room has presence detection when 217 carries bit 16**, not
-  when it reports 100506 : #273's Takao write it, read it back and nothing
-  follows, and the app shows no control. Corpus rule (#224, #246 without the
-  bit ; #237's radiators with and without), not read in the app ; rooms
-  heated by radiators alone are left alone. `docs/decisions.md`.
 - **104044 is a heater's boost, never a split's** : a room naming a split
   and no electric heater (103026) gets no `boost_mode` ; its own is the
   powerful mode, as #246's Options tab shows. `docs/decisions.md`.
@@ -103,12 +98,18 @@ overturn one, edit the line here in the same pull request.
   execution polls 2 s apart. Android 3.35.0, 2026-12-04, room override.
   Its Kotlin override order (158, 157, setpoint) differs from the dump's ;
   the room screens are Flutter. `docs/decisions.md`.
-- **A lifestyle room's levels are 1 presence (100198), 2 absence (100196),
-  3 night (100197)**, each a `[temperature, state]` pair : level 1 is read
-  off a dump (40 moved to 19 at a `[690,1]` slot, Divali Neo behind a HUB
-  Cozytouch, gduteil#228), 2 and 3 off the catalogue's names. Shown as
-  temperature sensors where 217 carries bit 4 ; read-only, no app screen
-  seen. `docs/decisions.md`, *A lifestyle room's three setpoints*.
+- **A room's options are the app's, bit by bit** (Android 3.35.0,
+  `GacomaTransverseRoom`, 2026-12-11, gduteil#228) : open window 100024
+  bit 2, adaptive planning 100024 bit 32, unexpected events 217 bit 16,
+  anticipation 217 bit 8, eco 217 bit 256, presence detection 100024 bit 4
+  *without* 217 bit 16. Per room, never per hub. This overturns #273's
+  presence rule : #237's radiators lose the switch and the `activity`
+  preset. `docs/decisions.md`, *A room's options and lifestyle setpoints*.
+- **A lifestyle level is `[temperature, off]`, written `[20.5,"0"]`** :
+  100198 presence (week state 1), 100196 absence (2), 100197 night (3) ;
+  half degrees within 160-161, absence at most 19 and presence less one.
+  Numbers where 217 and 100023 carry bit 4. Read in the app, written to no
+  device ; the week (100334-100341) is still raw sensors.
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
 
 - **Readable but never writable : suspect Overkiz first.** A device the app

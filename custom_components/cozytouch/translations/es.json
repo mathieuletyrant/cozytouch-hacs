@@ -245,8 +245,11 @@
             "air_circulation":  { "name": "Circulación de aire" }
         },
         "number": {
+            "absence_setpoint": { "name": "Consigna de ausencia del programa" },
             "away_mode_temperature":         { "name": "Temperatura del modo ausencia" },
             "boost_timeout_max":             { "name": "Duración máx. del Boost" },
+            "night_setpoint": { "name": "Consigna de noche del programa" },
+            "presence_setpoint": { "name": "Consigna de presencia del programa" },
             "target_cool_temperature":       { "name": "Temperatura de consigna en frío" },
             "target_temperature":            { "name": "Temperatura de consigna" },
             "target_temperature_comfort_z1": { "name": "Consigna de confort Z1" },
@@ -724,7 +727,6 @@
             "presence_day_cooling_temperature": { "name": "Temperatura de frío de día en presencia" },
             "presence_night_cooling_temperature": { "name": "Temperatura de frío de noche en presencia" },
             "thermal_zones_count":           { "name": "Número de zonas térmicas" },
-            "absence_setpoint":     { "name": "Consigna de ausencia del programa" },
             "air_circulation_available_modes": { "name": "Modos de circulación de aire disponibles" },
             "dhw_comfort_mode":              { "name": "Modo confort ACS" },
             "main_cursor_information":  { "name": "Información del cursor principal" },
@@ -733,7 +735,6 @@
             "max_target_temperature_derogation": { "name": "Máx. derogación de la temperatura de consigna" },
             "min_schedule_ranges_per_day": { "name": "Mín. intervalos de programación por día" },
             "max_schedule_ranges_per_day": { "name": "Máx. intervalos de programación por día" },
-            "night_setpoint":  { "name": "Consigna de noche del programa" },
             "lifestyle_prog_monday":    { "name": "Programa Lifestyle (Lun)" },
             "lifestyle_prog_tuesday":   { "name": "Programa Lifestyle (Mar)" },
             "lifestyle_prog_wednesday": { "name": "Programa Lifestyle (Mié)" },
@@ -777,7 +778,6 @@
             "power_consumption":        { "name": "Consumo eléctrico" },
             "powerful_mode":            { "name": "Modo Powerful" },
             "presence_mode":            { "name": "Modo presencia" },
-            "presence_setpoint":  { "name": "Consigna de presencia del programa" },
             "product_number":           { "name": "Número de producto" },
             "prog_01":                  { "name": "Prog 01 (lun)" },
             "prog_01_z1":               { "name": "Prog 01 (lun Z1)" },
@@ -886,6 +886,7 @@
             "zones_count":              { "name": "Número de zonas" }
         },
         "switch": {
+            "adaptive_planning": { "name": "Planificación adaptativa" },
             "air_circulation":    { "name": "Circulación de aire" },
             "away_mode":          { "name": "Modo ausencia" },
             "boost_mode":         { "name": "Modo Boost" },
@@ -893,6 +894,7 @@
             "domestic_hot_water_boost": { "name": "Boost de agua caliente sanitaria" },
             "eco_mode":           { "name": "Modo Eco" },
             "identify_request":   { "name": "Solicitud de identificación" },
+            "open_window_detection": { "name": "Detección de ventana abierta" },
             "overkiz_absence": { "name": "Ausencia" },
             "overkiz_boost": { "name": "Boost de agua caliente" },
             "overkiz_derogation": { "name": "Anulación" },
@@ -902,7 +904,8 @@
             "prog_mode":          { "name": "Modo programa" },
             "quiet_mode":         { "name": "Modo silencioso" },
             "schedule_anticipation": { "name": "Anticipación de la programación" },
-            "swing_mode":         { "name": "Oscilación" }
+            "swing_mode":         { "name": "Oscilación" },
+            "unexpected_events": { "name": "Eventos inesperados" }
         },
         "water_heater": {
             "hot_water": {
