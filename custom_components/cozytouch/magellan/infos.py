@@ -142,6 +142,9 @@ class ModelInfos(AttributeDict):
     heatingStatusAvailable: bool
     awayModeTemperatureAvailable: bool
     ecoModeAvailable: bool
+    presenceModeAvailable: bool
+    boostModeAvailable: bool
+    anticipationAvailable: bool
     overrideModeAvailable: bool
     winkable: bool
 

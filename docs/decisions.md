@@ -292,8 +292,9 @@ of the toggle, `"1"` untouched on the other two -- and 100450 was the *only*
 capability whose date moved, so the app writes this id directly rather than
 through a sibling.
 
-Limits: verified on models 557-559, which are also the only models in the
-capture corpus that report the id at all, always as 0/1. The companion
+Limits: verified on models 557-559 behind the Navizone, always as 0/1.
+Rooms behind a CozyBox report the id too and no longer get the switch : *A
+room anticipates its schedule when 217 says so*. The companion
 103450 (`progMilestoneAnticipationState`, presumably "currently
 anticipating") appears on no captured hardware and stays self-describing.
 
@@ -4868,6 +4869,96 @@ reporter said the app showed none. Writing 100507 from Home Assistant on a
 Takao is untested : the app's call is the same as ours, and the reporter
 has offered to try. Nothing checked on hardware beyond the Navizone rooms,
 which are unchanged.
+
+### A split's room has presence detection when 217 says so (issue #273)
+
+The same three Takao M2 as #246, which have no presence detector. Each room
+reports 100506 (`ROOM_stUnoccupancyStrategyMode`), so Home Assistant built
+a presence switch and an `activity` preset on the climate entity. The
+reporter wrote both : the write completes, 100506 reads back at 1, the
+preset shows `activity`, and the unit behaves exactly as before. The app
+shows no presence control there -- #246's Options tab is powerful and eco,
+nothing else.
+
+Reporting 100506 is therefore no sign the room has the feature. What
+separates the rooms in the corpus is bit 16 of 217, the control modes a
+room has available, which the app's enum calls unexpected events :
+
+| capture | 103026 | 217 | bit 16 |
+| ------- | -- | -- | -- |
+| Takao M2 behind a CozyBox (#246, #273) | 8 | 3331, 1283 on the room that was off | no |
+| Murao behind a CozyBox (#224) | 8 | 3075 | no |
+| Radiators behind a CozyBox (#237), five rooms | 128 | 3127 | yes |
+| Radiators and towel dryers (#237), five rooms | 128, 256 | 3079 | no |
+
+Every one of them reads 100023 at 3391, bit 16 included, so the supported
+set promises it everywhere, as it did for eco. A room that is not heated by
+electric heaters alone now gets `presenceModeAvailable` from that bit, read
+in `apply_capabilities` beside eco, and the flag gates both doors onto
+100506 : the switch (`needs_flag` on its row) and the preset
+(`_wire_presets`).
+
+Limits. That the app gates its presence control on this bit has not been
+read in the app : the rule is the corpus's, three installations of splits
+that all lack the bit and show no control, and no split has been seen with
+it. 100024's `presence_detection` bit (4) was not used : no capture sets
+it, the radiators of #237 read 9. Rooms heated by radiators alone are left
+as they were, bit or no bit. #237's split of 3127 against 3079 fits
+radiators with a detector against towel dryers without one, but nobody has
+put the app beside that dump, and a radiator losing a detection it is sold
+on costs more than a towel dryer keeping a switch that does nothing. A room
+reporting no 217 keeps both, having nothing to decide on. Like eco, 217 is
+read when the device is set up. An existing install keeps the old switch in
+its registry, unavailable, until it is deleted by hand. Nothing checked on
+hardware : the Navizone rooms report no 100506.
+
+### A split's room has no heater boost (issue #273)
+
+The same rooms report 104044 (`ROOM_BoostMode`), and so do #224's Murao :
+each got a `boost_mode` switch, on by default, beside `powerful_mode`.
+104044 is the boost of a room's electric heater (*The powerful mode goes
+too, and the room's boost is 104044*) ; a split's own is the powerful
+mode, and #246's Options tab shows that and eco, no boost. The Navizone
+rooms do not report the id at all.
+
+A room whose 103026 names a split and no electric heater now carries
+`boostModeAvailable` False, set where the same test already turns 153 off,
+and the row needs the flag. A room naming both keeps the switch, and so
+does a room naming nothing, the 2024 Takao captures among them : there is
+nothing to decide on.
+
+Limits. Nobody wrote 104044 on a split to see that nothing follows, as was
+done for 100506 ; the app's screen and what the id is on a radiator are the
+evidence. The boost's companions (103114 to 103119, 104047) are diagnostics
+a split's room does not report in any capture, and are left alone. The old
+switch stays in the registry, as above.
+
+### A room anticipates its schedule when 217 says so (issue #273)
+
+`schedule_anticipation` (100450) was made a switch on the Navizone rooms,
+where the app's toggle was seen writing it (*Capability 100450
+`activationProgAnticipation` is a switch*). Every room behind a CozyBox
+reports the id too, and got the switch.
+
+| capture | 217 | bit 8, heating anticipation | 100450 |
+| ------- | -- | -- | -- |
+| Navizone rooms (`navizone.json`) | 3083 | yes | 1, toggled from the app |
+| Takao M2 (#246, #273) | 3331, 1283 | no | 0 |
+| Murao (#224) | 3075 | no | 0 |
+| Radiators and towel dryers (#237), ten rooms | 3127, 3079 | no | 0 |
+
+217 is the set the app reads as available (the eco entry above), and the
+split is clean : the bit and a value of 1 on the one installation whose app
+shows the toggle, neither anywhere else, rooms on or off. Any room now gets
+`anticipationAvailable` from bit 8, radiators included, since nothing in
+#237 varies as its bit 16 does ; a room reporting no 217 keeps the switch.
+
+Limits. Maintainer's call on the masks alone (2026-12-11) : no app screen
+of a Takao's or a radiator's program has been seen without the toggle, and
+100450 at 0 would also be a feature nobody turned on. 217 moves with state
+-- the #246 room that was off drops scheduled absence -- so the bit is
+trusted here because every room lacks it, not because one does. The old
+switch stays in the registry, as above. The Navizone rooms are unchanged.
 
 ### The third one, not taken
 

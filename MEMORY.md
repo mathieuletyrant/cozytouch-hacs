@@ -49,6 +49,18 @@ overturn one, edit the line here in the same pull request.
   rooms carry it and show the switch, #224's Murao carry it in 100023 only
   and show none, the Navizone in neither. Read in the Android app's options
   list (3.35.0) ; 100507 is the state and the write. `docs/decisions.md`.
+- **A split's room has presence detection when 217 carries bit 16**, not
+  when it reports 100506 : #273's Takao write it, read it back and nothing
+  follows, and the app shows no control. Corpus rule (#224, #246 without the
+  bit ; #237's radiators with and without), not read in the app ; rooms
+  heated by radiators alone are left alone. `docs/decisions.md`.
+- **104044 is a heater's boost, never a split's** : a room naming a split
+  and no electric heater (103026) gets no `boost_mode` ; its own is the
+  powerful mode, as #246's Options tab shows. `docs/decisions.md`.
+- **A room has schedule anticipation (100450) when 217 carries bit 8** :
+  only the Navizone rooms do, and read 1 ; Takao, Murao and #237's
+  radiators lack it and read 0. Maintainer's call on the masks, no app
+  screen seen (2026-12-11). `docs/decisions.md`.
 - **Absence timestamps are plain unix time** ; 315 is not
   added. 2026-09-25 dump, `docs/decisions.md`.
 - **A model the catalogue drops keeps its name** and its productId, listed in

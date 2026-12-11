@@ -25,6 +25,11 @@ Optional :
       (default : True)
     * awayModeTemperatureAvailable : enable the absence setpoint (default : True)
     * ecoModeAvailable : enable eco mode availability (default : True)
+    * boostModeAvailable : enable a heater's boost switch (default : True)
+    * anticipationAvailable : enable the schedule anticipation switch
+      (default : True)
+    * presenceModeAvailable : enable the presence switch and the activity
+      preset (default : True)
 
 """
 
@@ -495,6 +500,13 @@ TEMPERATURE_OPTION = 1
 # The energy saving member of 217's control modes. See docs/decisions.md.
 ENERGY_SAVING_MODE = 256
 
+# The member of 217 a room's presence detection goes with. See
+# docs/decisions.md (#273).
+UNEXPECTED_EVENTS_MODE = 16
+
+# The heating anticipation member of 217. See docs/decisions.md (#273).
+HEATING_ANTICIPATION_MODE = 8
+
 
 def read_mask(value: str | None) -> int | None:
     """A bitmask capability as an int, None where it is absent or unreadable."""
@@ -592,6 +604,8 @@ def apply_capabilities(
         generators = read_mask(capabilities.get(103026)) or 0
         if generators & SPLIT_GENERATOR and not generators & ELECTRIC_GENERATORS:
             modelInfos.heatingStatusAvailable = False
+            # See docs/decisions.md (#273).
+            modelInfos.boostModeAvailable = False
         options = read_mask(capabilities.get(100024))
         if options is not None and not options & TEMPERATURE_OPTION:
             modelInfos.currentTemperatureAvailable = False
@@ -601,6 +615,16 @@ def apply_capabilities(
         ):
             controlModes = read_mask(capabilities.get(217)) or 0
             modelInfos.ecoModeAvailable = bool(controlModes & ENERGY_SAVING_MODE)
+        # See docs/decisions.md (#273).
+        controlModes = read_mask(capabilities.get(217))
+        if controlModes is not None and not heated_only(capabilities.get(103026)):
+            modelInfos.presenceModeAvailable = bool(
+                controlModes & UNEXPECTED_EVENTS_MODE
+            )
+        if controlModes is not None:
+            modelInfos.anticipationAvailable = bool(
+                controlModes & HEATING_ANTICIPATION_MODE
+            )
 
     for key, capabilityId in _SPEED_SET_IDS.items():
         if key not in modelInfos:

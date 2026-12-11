@@ -2871,6 +2871,7 @@ CAPABILITIES: dict[int, Entity] = {
         type=CapabilityType.SWITCH,
         enabled_by_default=True,
         icon="mdi:clock-fast",
+        needs_flag="anticipationAvailable",
     ),
     100503: Entity(
         name="wifi_fw",
@@ -2888,12 +2889,13 @@ CAPABILITIES: dict[int, Entity] = {
     100506: Entity(
         # Towel dryers only: no capture has one reporting it, and the branch
         # predates the room radiators, which do report it and are sold on the
-        # presence detection.
+        # presence detection. See docs/decisions.md (#273).
         name="presence_mode",
         type=CapabilityType.SWITCH,
         enabled_by_default=True,
         icon="mdi:account",
         absent_on=(CozytouchDeviceType.TOWEL_RACK,),
+        needs_flag="presenceModeAvailable",
     ),
     100507: Entity(
         # See docs/decisions.md (#246).
@@ -3211,6 +3213,7 @@ CAPABILITIES: dict[int, Entity] = {
         type=CapabilityType.SWITCH,
         enabled_by_default=True,
         icon="mdi:heat-wave",
+        needs_flag="boostModeAvailable",
     ),
     104047: Entity(
         name="boost_timeout_max",
