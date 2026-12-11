@@ -18,11 +18,9 @@ import asyncio
 from types import SimpleNamespace
 
 from custom_components.cozytouch_cloud import diagnostics
+from custom_components.cozytouch_cloud.account.account import device_urls
 from custom_components.cozytouch_cloud.diagnostics import series_urls
-from custom_components.cozytouch_cloud.magellan.account import (
-    CozytouchAccount,
-    device_urls,
-)
+from custom_components.cozytouch_cloud.magellan.client import Client
 from custom_components.cozytouch_cloud.overkiz.dump import Addresses
 
 # #252's three series, with made-up URLs in the Overkiz shape.
@@ -71,7 +69,7 @@ def test_the_gateway_is_redacted_and_the_address_numbered():
 def test_a_device_the_setup_view_does_not_list_says_so():
     account = SimpleNamespace(devices=[{"deviceId": 503755}], consumptions=NAEMA)
 
-    assert series_urls(account, Addresses()) == {
+    assert series_urls(account.devices, account.consumptions, Addresses()) == {
         503755: {"url": "io://**REDACTED**/1#1", "listed": True},
         27400878: {"url": "io://**REDACTED**/2#1", "listed": False},
     }
@@ -96,9 +94,11 @@ def test_the_dump_keeps_the_stand_in_and_redacts_the_series(monkeypatch):
         tariff_writes=[],
         devices=[{"deviceId": 503755}],
     )
-    account.may_be_on_overkiz = lambda: CozytouchAccount.may_be_on_overkiz(account)
+    account.may_be_on_overkiz = lambda: Client.may_be_on_overkiz(account)
     entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(account=account, hubs={}, overkiz=None),
+        runtime_data=SimpleNamespace(
+            account=account, magellan=account, hubs={}, overkiz=None
+        ),
         options={},
         data={},
         subentries={},

@@ -28,8 +28,9 @@ from types import SimpleNamespace
 import pytest
 
 from custom_components.cozytouch_cloud import config_flow as cf, diagnostics
-from custom_components.cozytouch_cloud.magellan import account as account_module
-from custom_components.cozytouch_cloud.magellan.account import CozytouchAccount
+from custom_components.cozytouch_cloud.account import account as account_module
+from custom_components.cozytouch_cloud.account.account import CozytouchAccount
+from custom_components.cozytouch_cloud.magellan.client import Client
 from custom_components.cozytouch_cloud.magellan.model import driven_over_overkiz
 from custom_components.cozytouch_cloud.overkiz import client, dump
 from custom_components.cozytouch_cloud.overkiz.client import ENDPOINT, read_setup
@@ -307,9 +308,11 @@ def make_entry(devices, jwt="a-jwt"):
         fetch_overkiz_jwt=fetch_overkiz_jwt,
         devices=devices,
     )
-    account.may_be_on_overkiz = lambda: CozytouchAccount.may_be_on_overkiz(account)
+    account.may_be_on_overkiz = lambda: Client.may_be_on_overkiz(account)
     entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(account=account, hubs={}, overkiz=None),
+        runtime_data=SimpleNamespace(
+            account=account, magellan=account, hubs={}, overkiz=None
+        ),
         options={},
         data={},
         subentries={},

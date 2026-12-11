@@ -173,7 +173,7 @@ def hub_reporting(capabilities):
     """
     hub = SimpleNamespace(
         _deviceId=DEVICE_ID,
-        _account=SimpleNamespace(
+        _client=SimpleNamespace(
             devices=[{"deviceId": DEVICE_ID, "capabilities": capabilities}]
         ),
     )

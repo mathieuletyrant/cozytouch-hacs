@@ -61,7 +61,7 @@ def make_hub(capabilities, deviceId=DEVICE_ID):
     """A stand-in exposing only what the two readers touch."""
     return SimpleNamespace(
         _deviceId=deviceId,
-        _account=SimpleNamespace(devices=[
+        _client=SimpleNamespace(devices=[
             {"deviceId": DEVICE_ID, "capabilities": capabilities},
             # A sibling on the same account, whose dates must not leak into
             # this device's answer: one hub drives one device.
@@ -353,6 +353,7 @@ def diagnostics(capabilities):
     )
     hub = SimpleNamespace(
         _account=account,
+        _client=account,
         _deviceId=DEVICE_ID,
         _entry=SimpleNamespace(
             subentries={"sub-1": SimpleNamespace(data={"deviceId": DEVICE_ID})}

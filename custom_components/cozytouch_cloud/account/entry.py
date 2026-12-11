@@ -23,6 +23,9 @@ class CozytouchRuntimeData:
     # An `overkiz.coordinator.OverkizCoordinator`, None where that server has
     # nothing for the account.
     overkiz: Any = None
+    # The `magellan.client.Client` : the devices the setup view lists, and
+    # the writes to them.
+    magellan: Any = None
 
 
 type CozytouchConfigEntry = ConfigEntry[CozytouchRuntimeData]

@@ -10,8 +10,8 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 
+from ..account.account import device_urls
 from ..account.const import DOMAIN
-from .account import device_urls
 
 ISSUE_TRACKER = "https://github.com/mathieuletyrant/cozytouch-hacs/issues"
 

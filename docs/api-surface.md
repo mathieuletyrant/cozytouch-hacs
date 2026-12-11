@@ -334,7 +334,7 @@ describes under *Consumption*.
 limit. The units are still unknown -- nothing decodes them, and no capture has
 ever produced a 429 that would. It is carried into the dump, and read as
 requests per minute in one place only: as a *ceiling* on the poll interval
-(`poll_interval` in `hub.py`). Per-minute is the strictest reading that a
+(`poll_interval` in `account/coordinator.py`). Per-minute is the strictest reading that a
 60-second-per-device poll working for years does not already disprove, and a
 ceiling wants the strictest. At 30 it never bites.
 

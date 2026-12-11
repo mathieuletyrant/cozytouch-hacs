@@ -31,10 +31,10 @@ from types import SimpleNamespace
 import pytest
 
 from custom_components.cozytouch_cloud import _retire_overkiz_devices
-from custom_components.cozytouch_cloud.magellan.account import CozytouchAccount
-from custom_components.cozytouch_cloud.magellan.hub import (
+from custom_components.cozytouch_cloud.account.coordinator import (
     POLL_INTERVAL as MAGELLAN_POLL,
 )
+from custom_components.cozytouch_cloud.magellan.client import Client
 from custom_components.cozytouch_cloud.overkiz import devices as od
 from custom_components.cozytouch_cloud.overkiz.client import (
     ENDPOINT,
@@ -807,7 +807,7 @@ def test_the_picker_does_not_offer_a_device_overkiz_shows():
         ]
     )
 
-    offered = CozytouchAccount.device_summaries(account)
+    offered = Client.device_summaries(account)
 
     assert [device["deviceId"] for device in offered] == [7]
 

@@ -35,7 +35,7 @@ ROOM_ID = 1001
 def make_hub(devices, deviceId, added=()):
     """A stand-in exposing only what get_via_device reads."""
     return SimpleNamespace(
-        _account=SimpleNamespace(devices=devices),
+        _client=SimpleNamespace(devices=devices),
         _deviceId=deviceId,
         _entry=SimpleNamespace(
             subentries={
@@ -287,6 +287,7 @@ def zone_hub():
 
     hub = object.__new__(Hub)
     hub._account = account
+    hub._client = account
     hub._deviceId = 1004
     hub._zoneId = 1030104
 

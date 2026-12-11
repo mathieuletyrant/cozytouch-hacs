@@ -31,15 +31,20 @@ Everything else is plumbing around those two.
 
 ## Where the code is
 
-Three layers. `magellan/` is the Cozytouch API : the account, the hub, the
-capability tables, the model, and each platform's entities. `overkiz/` is
-Atlantic's other protocol, with its own client, coordinator and entities.
+Four places. `account/` is what belongs to no protocol : the login, the
+token, the session, the setup view, the poll, consumption and the tariffs.
+`magellan/` is the Cozytouch API on top of it : the client that holds the
+device list and writes to it, the hub, the capability tables, the model, and
+each platform's entities. `overkiz/` is Atlantic's other protocol, with its
+own client, coordinator and entities.
 The package root is what Home Assistant loads from there -- `__init__`, the
 config flow, the services, diagnostics, the take-over of an old entry, the
 triggers, the voice tools -- and one small file per platform that adds the Magellan entities,
-then the Overkiz ones. A half imports its own folder and nothing else ; the
-linter and `tests/test_repo_rules.py` both hold it. A file named below
-without a folder is under `magellan/`.
+then the Overkiz ones and the setup's. A protocol imports its own folder and
+`account/`, never the other protocol ; `account/` imports itself alone.
+`tests/test_repo_rules.py` holds it, the linter most of it. A file named
+below without a folder is under `magellan/`, but for `account.py` and
+`coordinator.py`, which are under `account/`.
 
 ## The shape of a running install
 
@@ -64,8 +69,9 @@ config entry (the account) ──> CozytouchAccount
                                 │
                                 ├─ setup     address, zones count, rateLimit…
                                 ├─ zones     zone id → name, refreshed on every setup view
-                                └─ devices   every device on the account, each with the
-                                             capability list the setup view gave for it
+                                └─ Client (magellan/client.py), handed every setup view
+                                     └─ devices   every device on the account, each with
+                                                  the capability list the view gave for it
                                 │
                        AccountCoordinator ── the only thing on a clock
                                 │  refresh_setup(), then tells every hub
@@ -177,9 +183,11 @@ reason to swallow it.
 
 ## The account and the hub
 
-`account.py` is the HTTP client and everything the account declares.
-`hub.py` is the account coordinator, a `DataUpdateCoordinator` per device, and
-the mapping accessors the platforms call. Worth knowing before changing either:
+`account/account.py` is the session and everything the account declares ;
+`account/coordinator.py` is the poll. `client.py` is the Magellan routes on
+that session : the device list, the capability reads and the writes.
+`hub.py` is a `DataUpdateCoordinator` per device and the mapping accessors
+the platforms call. Worth knowing before changing either:
 
 **Reconnect is driven by `account.online`.** Almost every failure path clears
 it and raises `UpdateFailed`; the next poll sees it False and calls

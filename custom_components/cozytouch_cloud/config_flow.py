@@ -24,12 +24,12 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 
-from .account.const import DOMAIN
-
 # Both come from account.py, which is where they are raised. Declaring them
 # here again would put two different classes under one name, either of which
 # could shadow the other depending on import order.
-from .magellan.account import CannotConnect, CozytouchAccount, InvalidAuth
+from .account.account import CannotConnect, CozytouchAccount, InvalidAuth
+from .account.const import DOMAIN
+from .magellan.client import Client
 from .migration import import_data, legacy_entries, legacy_is_running
 
 _LOGGER = logging.getLogger(__name__)
@@ -40,17 +40,17 @@ _LOGGER = logging.getLogger(__name__)
 SUBENTRY_TYPE = "device"
 
 
-async def validate_input(hass: HomeAssistant, data: dict) -> CozytouchAccount:
+async def validate_input(hass: HomeAssistant, data: dict) -> Client:
     """Validate the user input allows us to connect.
 
     InvalidAuth for a refused password, CannotConnect for an account that could
     not be asked ; the caller says something different for each.
     """
-    account = CozytouchAccount(hass, data["username"], data["password"])
-    if not await account.connect():
+    client = Client(CozytouchAccount(hass, data["username"], data["password"]))
+    if not await client.account.connect():
         raise CannotConnect
 
-    return account
+    return client
 
 
 def _device_options(
@@ -134,7 +134,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             try:
-                account = await validate_input(self.hass, user_input)
+                client = await validate_input(self.hass, user_input)
             except InvalidAuth:
                 errors["base"] = "invalid_auth"
             except CannotConnect:
@@ -156,7 +156,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
                     "username": user_input["username"],
                     "password": user_input["password"],
                 }
-                self._devices = account.device_summaries()
+                self._devices = client.device_summaries()
 
                 return await self.async_step_devices()
 
@@ -324,7 +324,7 @@ class DeviceSubentryFlowHandler(ConfigSubentryFlow):
         # Read once and kept across the submit. See docs/decisions.md.
         if self._devices is None:
             try:
-                account = await validate_input(self.hass, dict(entry.data))
+                client = await validate_input(self.hass, dict(entry.data))
             except InvalidAuth:
                 # The stored password has gone stale. Saying so beats an empty
                 # device list, and the reauth dialog is one poll away.
@@ -332,7 +332,7 @@ class DeviceSubentryFlowHandler(ConfigSubentryFlow):
             except CannotConnect:
                 return self.async_abort(reason="cannot_connect")
 
-            self._devices = account.device_summaries()
+            self._devices = client.device_summaries()
 
         options = _device_options(self._devices, taken=_devices_taken(entry))
         if not options:

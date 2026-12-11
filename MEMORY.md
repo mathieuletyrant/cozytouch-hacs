@@ -115,8 +115,9 @@ overturn one, edit the line here in the same pull request.
   added without one. A PassAPC device added on the Magellan side is removed
   once Overkiz shows the account's devices, and the picker no longer
   offers one : one device, one protocol, no transition (maintainer,
-  2026-12-10). `magellan/` and `overkiz/` each import their own folder
-  only ; the root, which Home Assistant loads, names both (#263).
+  2026-12-10). `magellan/` and `overkiz/` import their own folder and
+  `account/` (login, poll, consumption, tariffs ; 2026-12-11), never each
+  other ; the root, which Home Assistant loads, names all three (#263).
   `docs/decisions.md`, *The Overkiz devices show as entities*.
 - **Overkiz writes follow the app ; setpoints, zone mode, heat pump mode
   and the weekly program are read back on hardware** (Alfea Extensa, dump
@@ -232,7 +233,7 @@ overturn one, edit the line here in the same pull request.
 - Releases are the maintainer's call : never run the release workflow, tag or
   `gh release create`.
 - Anything that logs into the real account is run by the maintainer, not by an
-  agent. A refused login is what can lock the account ; match `account.py`'s
+  agent. A refused login is what can lock the account ; match `account/account.py`'s
   token request byte for byte before pointing a script at it.
 - Research findings live under `docs/research/` (how the apps were read,
   the corpus) ; the local `research/` folder is gone. Never commit the APK,
