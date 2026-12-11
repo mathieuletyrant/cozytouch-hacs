@@ -17,8 +17,8 @@ from types import SimpleNamespace
 
 from hypothesis import assume, given, strategies as st
 
+from custom_components.cozytouch_cloud.account.coordinator import poll_interval
 from custom_components.cozytouch_cloud.magellan import faults
-from custom_components.cozytouch_cloud.magellan.account import CozytouchAccount
 from custom_components.cozytouch_cloud.magellan.calendar import CozytouchProgramCalendar
 from custom_components.cozytouch_cloud.magellan.capability import (
     THERMOSTAT_PROG_IDS,
@@ -26,8 +26,9 @@ from custom_components.cozytouch_cloud.magellan.capability import (
     read_setpoint,
 )
 from custom_components.cozytouch_cloud.magellan.capability_table import CAPABILITIES
+from custom_components.cozytouch_cloud.magellan.client import Client
 from custom_components.cozytouch_cloud.magellan.const import PROGRAM_DAYS
-from custom_components.cozytouch_cloud.magellan.hub import as_epoch, poll_interval
+from custom_components.cozytouch_cloud.magellan.hub import as_epoch
 from custom_components.cozytouch_cloud.magellan.model import (
     SPEED_SETS,
     declared_speeds,
@@ -236,14 +237,10 @@ def test_the_poll_is_a_minute_or_more_and_inside_the_rate_limit(rate_limit):
 @given(st.text(max_size=3), st.lists(st.text(max_size=3), max_size=5))
 def test_a_confirmed_write_holds_until_the_cloud_agrees(written, polls):
     account = SimpleNamespace(
-        _dump_json=False,
-        zones=[],
         devices=[],
         _pending_writes={(1, 40): (written, float("inf"))},
     )
-    account._apply_pending_writes = lambda: CozytouchAccount._apply_pending_writes(
-        account
-    )
+    account._apply_pending_writes = lambda: Client._apply_pending_writes(account)
 
     agreed = False
     for value in polls:
@@ -263,7 +260,7 @@ def test_a_confirmed_write_holds_until_the_cloud_agrees(written, polls):
             }
         ]
         sent = json.dumps(payload)
-        CozytouchAccount.update_devices_from_json_data(account, payload)
+        Client.read_setup_view(account, payload)
         agreed = agreed or value == written
 
         assert json.dumps(payload) == sent

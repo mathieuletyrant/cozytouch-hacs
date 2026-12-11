@@ -25,21 +25,23 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch_cloud.magellan import (
+from custom_components.cozytouch_cloud.account import (
     account as account_module,
-    hub as hub_module,
+    coordinator as coordinator_module,
 )
-from custom_components.cozytouch_cloud.magellan.account import (
+from custom_components.cozytouch_cloud.account.account import (
     RATE_LIMIT_BACKOFF,
     CozytouchAccount,
     CozytouchRateLimited,
 )
-from custom_components.cozytouch_cloud.magellan.hub import (
+from custom_components.cozytouch_cloud.account.coordinator import (
     POLL_INTERVAL,
     AccountCoordinator,
-    Hub,
     poll_interval,
 )
+from custom_components.cozytouch_cloud.magellan import client as client_module
+from custom_components.cozytouch_cloud.magellan.client import Client
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
@@ -149,6 +151,9 @@ def make_account(monkeypatch, answers):
     session = FakeSession(answers)
     monkeypatch.setattr(account_module, "async_get_clientsession", lambda hass: session)
     account = CozytouchAccount(SimpleNamespace(), "someone@example.test", "pw")
+    # Kept on the account for the tests' convenience : nothing outside them
+    # reaches the client that way.
+    account.client = Client(account)
 
     return account, session
 
@@ -196,6 +201,7 @@ def coordinator_over(account, hubs):
     coordinator.hass = None
     # No entry, so the poll publishes without looking for faults to report.
     coordinator._entry = None
+    coordinator._published = None
 
     return coordinator
 
@@ -244,7 +250,7 @@ def test_a_poll_brings_new_values_to_every_device(monkeypatch):
 
     asyncio.run(coordinator_over(account, {"a": FakeHub()})._async_update_data())
 
-    assert [dev["capabilities"][0]["value"] for dev in account.devices] == [
+    assert [dev["capabilities"][0]["value"] for dev in account.client.devices] == [
         "21",
         "21",
         "21",
@@ -442,11 +448,11 @@ def test_a_targeted_refresh_is_throttled_too(monkeypatch):
     session._answers["/magellan/capabilities/"] = FakeResponse(None, status=429)
 
     with pytest.raises(CozytouchRateLimited):
-        asyncio.run(account.fetch_capabilities(1))
+        asyncio.run(account.client.fetch_capabilities(1))
 
     session.requests.clear()
     with pytest.raises(CozytouchRateLimited):
-        asyncio.run(account.fetch_capabilities(1))
+        asyncio.run(account.client.fetch_capabilities(1))
 
     assert session.requests == []
     assert account.online is True
@@ -467,7 +473,7 @@ def test_a_write_is_still_attempted_while_throttled(monkeypatch):
     session._answers["/magellan/executions/"] = FakeResponse({"state": 3})
     session.requests.clear()
 
-    assert asyncio.run(account.write_capability(1, 100, "21")) is True
+    assert asyncio.run(account.client.write_capability(1, 100, "21")) is True
     assert any("writecapability" in url for url in session.requests)
 
 
@@ -491,9 +497,9 @@ def test_a_refused_write_is_logged_and_kept_for_the_dump(
     account, session = connected(monkeypatch)
     session._answers.update(answers)
 
-    assert asyncio.run(account.write_capability(1, 100, "21")) is False
+    assert asyncio.run(account.client.write_capability(1, 100, "21")) is False
 
-    [refusal] = account.write_refusals
+    [refusal] = account.client.write_refusals
     assert {key: refusal[key] for key in ("deviceId", "capabilityId", "value")} == {
         "deviceId": 1,
         "capabilityId": 100,
@@ -514,11 +520,11 @@ def test_a_refusal_keeps_every_answer_the_execution_gave(monkeypatch):
         }
     )
 
-    asyncio.run(account.write_capability(1, 103, "[]"))
+    asyncio.run(account.client.write_capability(1, 103, "[]"))
 
-    [refusal] = account.write_refusals
+    [refusal] = account.client.write_refusals
     assert refusal["answer"] == [answer]
-    assert account.writes[-1] == {**refusal, "landed": False}
+    assert account.client.writes[-1] == {**refusal, "landed": False}
 
 
 def test_a_refused_request_keeps_its_body(monkeypatch):
@@ -527,9 +533,9 @@ def test_a_refused_request_keeps_its_body(monkeypatch):
         {"error": "forbidden"}, status=403
     )
 
-    asyncio.run(account.write_capability(1, 152, "0"))
+    asyncio.run(account.client.write_capability(1, 152, "0"))
 
-    [refusal] = account.write_refusals
+    [refusal] = account.client.write_refusals
     assert refusal["reason"] == "HTTP 403"
     assert json.loads(refusal["answer"]) == {"error": "forbidden"}
 
@@ -544,10 +550,10 @@ def test_a_landed_write_is_kept_too(monkeypatch):
         }
     )
 
-    assert asyncio.run(account.write_capability(1, 184, "0")) is True
+    assert asyncio.run(account.client.write_capability(1, 184, "0")) is True
 
-    assert list(account.write_refusals) == []
-    [write] = account.writes
+    assert list(account.client.write_refusals) == []
+    [write] = account.client.writes
     assert write["landed"] is True
     assert write["answer"] == [{"state": 3}]
     assert {key: write[key] for key in ("deviceId", "capabilityId", "value")} == {
@@ -570,12 +576,12 @@ def test_an_execution_is_given_two_minutes_to_complete(monkeypatch):
     async def sleep(seconds):
         slept.append(seconds)
 
-    monkeypatch.setattr(account_module.asyncio, "sleep", sleep)
+    monkeypatch.setattr(client_module.asyncio, "sleep", sleep)
 
-    assert asyncio.run(account.write_capability(1, 100, "21")) is False
+    assert asyncio.run(account.client.write_capability(1, 100, "21")) is False
 
     assert slept == [2] * 59
-    assert account.write_refusals[-1]["reason"] == (
+    assert account.client.write_refusals[-1]["reason"] == (
         "execution not completed after 60 polls"
     )
 
@@ -584,12 +590,12 @@ def test_only_the_last_refusals_are_kept(monkeypatch):
     account, session = connected(monkeypatch)
     session._answers["writecapability"] = FakeResponse(None, status=500)
 
-    for value in range(account_module.WRITE_REFUSALS_KEPT + 5):
-        asyncio.run(account.write_capability(1, 100, str(value)))
+    for value in range(client_module.WRITE_REFUSALS_KEPT + 5):
+        asyncio.run(account.client.write_capability(1, 100, str(value)))
 
-    assert len(account.write_refusals) == account_module.WRITE_REFUSALS_KEPT
-    assert account.write_refusals[-1]["value"] == str(
-        account_module.WRITE_REFUSALS_KEPT + 4
+    assert len(account.client.write_refusals) == client_module.WRITE_REFUSALS_KEPT
+    assert account.client.write_refusals[-1]["value"] == str(
+        client_module.WRITE_REFUSALS_KEPT + 4
     )
 
 
@@ -692,7 +698,7 @@ def test_a_setup_that_declares_no_consumption_is_never_asked(monkeypatch, declar
         asyncio.run(coordinator_over(account, {"a": FakeHub()})._async_update_data())
 
     assert consumption_reads(session) == []
-    assert account.consumption_declared() is False
+    assert account.client.consumption_declared() is False
 
 
 def test_what_counts_as_a_meter_is_read_off_164s_own_row():
@@ -701,7 +707,7 @@ def test_what_counts_as_a_meter_is_read_off_164s_own_row():
     Pinned as a number so a bit added to the row shows up here, where
     somebody has to say whether it is a meter.
     """
-    assert account_module.CONSUMPTION_BITS == 1 | 2 | 4 | 8 | 16 | 32 | 64
+    assert client_module.CONSUMPTION_BITS == 1 | 2 | 4 | 8 | 16 | 32 | 64
 
 
 def test_a_setup_that_declares_a_consumption_is_asked(monkeypatch):
@@ -713,7 +719,7 @@ def test_a_setup_that_declares_a_consumption_is_asked(monkeypatch):
     asyncio.run(account.refresh_consumptions())
 
     assert len(consumption_reads(session)) == 1
-    assert account.consumption_declared() is True
+    assert account.client.consumption_declared() is True
 
 
 def test_a_setup_that_says_nothing_in_164_is_left_to_the_endpoint(monkeypatch):
@@ -721,7 +727,7 @@ def test_a_setup_that_says_nothing_in_164_is_left_to_the_endpoint(monkeypatch):
 
     asyncio.run(account.refresh_consumptions())
 
-    assert account.consumption_declared() is None
+    assert account.client.consumption_declared() is None
     assert len(consumption_reads(session)) == 1
 
 
@@ -855,6 +861,7 @@ def test_a_built_coordinator_has_its_next_poll_booked(monkeypatch):
 def hub_over(account, deviceId=1):
     """A hub with nothing but what the update paths read."""
     hub = object.__new__(Hub)
+    hub._client = account.client
     hub._account = account
     hub._deviceId = deviceId
     hub._entry = None
@@ -879,7 +886,9 @@ def test_a_targeted_refresh_asks_for_one_device(monkeypatch):
 
     assert len(session.capability_polls()) == 1
     assert session.setup_views() == []
-    assert account.devices[0]["capabilities"] == [{"capabilityId": 100, "value": "23"}]
+    assert account.client.devices[0]["capabilities"] == [
+        {"capabilityId": 100, "value": "23"}
+    ]
 
 
 def test_a_throttled_targeted_refresh_keeps_the_device_available(monkeypatch):
@@ -923,12 +932,12 @@ def write_and_poll(monkeypatch, account, session, *, value="1", polls=1):
     """Write one capability, then poll a setup view that still says "18"."""
     session._answers["writecapability"] = FakeResponse(42, status=201)
     session._answers["/magellan/executions/"] = FakeResponse({"state": 3})
-    assert asyncio.run(account.write_capability(1, 100, value)) is True
+    assert asyncio.run(account.client.write_capability(1, 100, value)) is True
 
     for _ in range(polls):
         asyncio.run(coordinator_over(account, {"a": FakeHub()})._async_update_data())
 
-    return account.devices[0]["capabilities"][0]["value"]
+    return account.client.devices[0]["capabilities"][0]["value"]
 
 
 def test_a_poll_right_after_a_write_does_not_undo_it(monkeypatch):
@@ -950,7 +959,7 @@ def test_the_setup_view_takes_over_once_it_agrees(monkeypatch):
     session._answers["setupviewv2"] = FakeResponse(setup_view(value="25"))
     asyncio.run(coordinator_over(account, {"a": FakeHub()})._async_update_data())
 
-    assert account.devices[0]["capabilities"][0]["value"] == "25"
+    assert account.client.devices[0]["capabilities"][0]["value"] == "25"
 
 
 def test_the_refresh_a_write_asks_for_does_not_undo_it(monkeypatch):
@@ -963,17 +972,17 @@ def test_the_refresh_a_write_asks_for_does_not_undo_it(monkeypatch):
     account, session = connected(monkeypatch)
     session._answers["writecapability"] = FakeResponse(42, status=201)
     session._answers["/magellan/executions/"] = FakeResponse({"state": 3})
-    assert asyncio.run(account.write_capability(1, 100, "1")) is True
+    assert asyncio.run(account.client.write_capability(1, 100, "1")) is True
 
-    account.store_capabilities(1, [{"capabilityId": 100, "value": "18"}])
+    account.client.store_capabilities(1, [{"capabilityId": 100, "value": "18"}])
 
-    assert account.devices[0]["capabilities"][0]["value"] == "1"
+    assert account.client.devices[0]["capabilities"][0]["value"] == "1"
 
 
 def test_a_write_nothing_ever_reports_stops_being_held(monkeypatch):
     """A value the cloud accepted and then ignored must not be held forever."""
     account, session = connected(monkeypatch)
-    monkeypatch.setattr(account_module, "PENDING_WRITE_GRACE", -1.0)
+    monkeypatch.setattr(client_module, "PENDING_WRITE_GRACE", -1.0)
 
     assert write_and_poll(monkeypatch, account, session) == "18"
 
@@ -991,7 +1000,7 @@ def scheduled(monkeypatch):
         calls.append((delay, action))
         return lambda: cancelled.append(index)
 
-    monkeypatch.setattr(hub_module, "async_call_later", fake_call_later)
+    monkeypatch.setattr(coordinator_module, "async_call_later", fake_call_later)
 
     return calls, cancelled
 
@@ -1018,7 +1027,7 @@ def test_a_write_reads_the_account_at_once_and_again_once_it_settles(monkeypatch
     asyncio.run(coordinator.async_after_write())
 
     assert refreshed == [True]
-    assert [delay for delay, _ in calls] == [hub_module.WRITE_SETTLE_DELAY]
+    assert [delay for delay, _ in calls] == [coordinator_module.WRITE_SETTLE_DELAY]
 
 
 async def _noop(recorded):

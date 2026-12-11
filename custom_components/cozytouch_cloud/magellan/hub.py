@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 import logging
 from types import SimpleNamespace
 from typing import Any
@@ -14,7 +13,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
     DataUpdateCoordinator,
@@ -22,31 +20,17 @@ from homeassistant.helpers.update_coordinator import (
 )
 from homeassistant.util import dt as dt_util
 
+from ..account.account import CozytouchAccount, CozytouchApiError, CozytouchRateLimited
+from ..account.const import DOMAIN
+from ..account.entry import CozytouchConfigEntry
 from . import faults
-from .account import (
-    API_DECLARED_FIELDS,
-    CozytouchAccount,
-    CozytouchApiError,
-    CozytouchRateLimited,
-)
 from .capability import get_capability_infos
 from .capability_table import CAPABILITIES
-from .const import DOMAIN
+from .client import API_DECLARED_FIELDS, Client
 from .infos import CapabilityCategory, CapabilityInfos, CapabilityType
-from .issues import async_check_faults
 from .model import get_device_model_infos, get_model_infos
 
 _LOGGER = logging.getLogger(__name__)
-
-# How often the account asks Atlantic for the setup view, in seconds. See
-# docs/decisions.md.
-POLL_INTERVAL = 60
-
-# How long after a write the account is read a second time, in seconds. The
-# first read is immediate : both planes carry the new value the moment the
-# execution completes, measured. See docs/decisions.md.
-WRITE_SETTLE_DELAY = 15
-
 
 # What each away switch writes, read off the table so that a switch mapped
 # later is written with the others.
@@ -69,145 +53,9 @@ ROOM_ABSENCE_CAPABILITY_ID = 100261
 AIR_CONDITIONING_FAMILY = "Air_Conditioning"
 
 
-@dataclass
-class CozytouchRuntimeData:
-    """One account, and one hub per device, keyed by the device's subentry."""
-
-    account: CozytouchAccount
-    hubs: dict[str, Hub]
-    coordinator: AccountCoordinator
-    # An `overkiz.coordinator.OverkizCoordinator`, None where that server has
-    # nothing for the account. Not typed : the two halves do not import each
-    # other.
-    overkiz: Any = None
-
 # The firmware version, which the device registry wants as a string on the
 # device rather than as an entity somewhere in the list.
 SOFTWARE_VERSION_CAPABILITY_ID = 121
-
-type CozytouchConfigEntry = ConfigEntry[CozytouchRuntimeData]
-
-
-def poll_interval(rate_limit: int | None) -> timedelta:
-    """How often to poll : a minute, or longer where the account allows less.
-
-    The ceiling is `rateLimit` read as requests per minute. See
-    docs/decisions.md.
-    """
-    seconds = POLL_INTERVAL
-
-    if rate_limit and rate_limit > 0:
-        # One request per interval is the whole steady-state cost, so the
-        # budget is spent when the interval drops below 60 / rateLimit.
-        allowed = 60 / rate_limit
-        if seconds < allowed:
-            seconds = int(allowed) + 1
-
-    return timedelta(seconds=seconds)
-
-
-class AccountCoordinator(DataUpdateCoordinator):
-    """The one thing on a beat : re-read the setup view, tell every hub.
-
-    The hubs stay coordinators with no schedule of their own, and are pushed to
-    from here. See docs/decisions.md.
-    """
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        account: CozytouchAccount,
-        config_entry: ConfigEntry,
-        hubs: dict[str, Hub],
-    ) -> None:
-        """Init the account coordinator."""
-        super().__init__(
-            hass,
-            _LOGGER,
-            # Not the username : this name reaches every debug line written.
-            config_entry=config_entry,
-            name="Cozytouch_" + config_entry.entry_id,
-            update_interval=poll_interval(account.rate_limit),
-        )
-        self._account = account
-        self._hubs = hubs
-        self._entry = config_entry
-        self._settle_unsubs: list[Callable[[], None]] = []
-        config_entry.async_on_unload(self.async_cancel_settle)
-
-        # Without a listener of its own, this coordinator never reschedules
-        # and no poll follows setup's first one. See docs/decisions.md.
-        self.async_add_listener(lambda: None)
-
-    async def async_after_write(self) -> None:
-        """Re-read the account after somebody wrote something.
-
-        The device written to refreshes itself; this is what its siblings get,
-        since a capability can be the whole home's. Immediately, because the
-        cloud already holds the value, and once more later for what the device
-        derives from it afterwards. See docs/decisions.md.
-        """
-        self.async_cancel_settle()
-        self._settle_unsubs = [
-            async_call_later(self.hass, WRITE_SETTLE_DELAY, self._settle_tick)
-        ]
-        await self.async_request_refresh()
-
-    def async_cancel_settle(self) -> None:
-        """Drop whatever a previous write scheduled."""
-        for unsub in self._settle_unsubs:
-            unsub()
-        self._settle_unsubs = []
-
-    async def _settle_tick(self, _now) -> None:
-        """The settling read, for the values a write leads to rather than sets."""
-        await self.async_refresh()
-
-    async def _async_update_data(self) -> None:
-        """Read the setup view once, and hand it to every device."""
-        self._account.check_token()
-
-        if not self._account.online:
-            if not await self._account.connect_or_auth_failed():
-                self._publish_error(UpdateFailed("Cannot connect to Atlantic"))
-                raise UpdateFailed("Cannot connect to Atlantic Cozytouch API")
-
-            # connect() reads the setup view itself, so this round is done.
-            await self._account.refresh_consumptions()
-            await self._account.refresh_tariffs()
-            await self._publish()
-            return
-
-        try:
-            await self._account.refresh_setup()
-        except CozytouchRateLimited as err:
-            # Not an UpdateFailed : see docs/decisions.md.
-            _LOGGER.debug("Poll skipped, backing off : %s", err)
-            return
-        except CozytouchApiError as err:
-            self._publish_error(UpdateFailed(str(err)))
-            raise UpdateFailed(str(err)) from err
-
-        # On its own, slower clock ; a no-op on most polls. See
-        # docs/decisions.md.
-        await self._account.refresh_consumptions()
-        await self._account.refresh_tariffs()
-        await self._publish()
-
-    async def _publish(self) -> None:
-        """Tell every hub its device has a fresh capability list."""
-        for hub in self._hubs.values():
-            await hub.async_account_updated()
-
-        # Once the hubs have read the poll, not once per hub: the check looks
-        # at the whole account, and only once it has one to look at.
-        if getattr(self._entry, "runtime_data", None) is not None:
-            async_check_faults(self.hass, self._entry)
-
-    def _publish_error(self, err: Exception) -> None:
-        """Mark every device unavailable, since the account they share failed."""
-        for hub in self._hubs.values():
-            hub.async_set_update_error(err)
 
 def as_epoch(value) -> int | None:
     """A modificationDate as an int, or None when it says nothing.
@@ -231,18 +79,20 @@ def device_of(hub, deviceId: int | None = None) -> dict | None:
     """
     deviceId = deviceId or hub._deviceId
     return next(
-        (dev for dev in hub._account.devices if dev["deviceId"] == deviceId),
+        (dev for dev in hub._client.devices if dev["deviceId"] == deviceId),
         None,
     )
 
 
-def describe_account(account: CozytouchAccount, entry: ConfigEntry) -> dict:
+def describe_account(client: Client, entry: ConfigEntry) -> dict:
     """`Hub.get_diagnostics` for an account, whether or not it has a hub.
 
     An account driven over Overkiz alone has none. See docs/decisions.md.
     """
-    asked = SimpleNamespace(_account=account, _entry=entry, _deviceId=None)
-    asked.get_zone_name = account.get_zone_name
+    asked = SimpleNamespace(
+        _client=client, _account=client.account, _entry=entry, _deviceId=None
+    )
+    asked.get_zone_name = client.account.get_zone_name
     asked.get_capability_names = lambda deviceId=None: Hub.get_capability_names(
         asked, deviceId
     )
@@ -253,10 +103,11 @@ class Hub(DataUpdateCoordinator):
     """One device of an Atlantic Cozytouch account.
 
     The session, the token, the setup view and the poll are the account's and
-    live in `account.py`. What is left here is per device : which capability
-    ids it reports, what its model makes of them, and the away-mode window
-    its pickers show. A coordinator with `update_interval=None`,
-    pushed to by `AccountCoordinator`. See docs/decisions.md.
+    live in `account/` ; the device list and the writes are the client's.
+    What is left here is per device : which capability ids it reports, what
+    its model makes of them, and the away-mode window its pickers show. A
+    coordinator with `update_interval=None`, pushed to by
+    `AccountCoordinator`. See docs/decisions.md.
     """
 
     manufacturer = "Atlantic Group"
@@ -264,7 +115,7 @@ class Hub(DataUpdateCoordinator):
     def __init__(
         self,
         hass: HomeAssistant,
-        account: CozytouchAccount,
+        client: Client,
         deviceId: int | None = None,
         config_entry: ConfigEntry | None = None,
         subentry_id: str | None = None,
@@ -277,7 +128,8 @@ class Hub(DataUpdateCoordinator):
             name="Cozytouch_" + str(deviceId),
             update_interval=None,
         )
-        self._account = account
+        self._client = client
+        self._account = client.account
         self._hass = hass
         self._entry = config_entry
         self._subentry_id = subentry_id
@@ -315,7 +167,7 @@ class Hub(DataUpdateCoordinator):
     async def async_account_updated(self) -> None:
         """The account has a fresh setup view; publish it as this device's data.
 
-        Nothing left to fetch : the values are already on `account.devices`.
+        Nothing left to fetch : the values are already on `client.devices`.
         """
         self._follow_reported_away_window()
         await self._refresh_faults()
@@ -343,7 +195,7 @@ class Hub(DataUpdateCoordinator):
 
         modelId = self.get_model_id()
         table = (
-            await self._account.fetch_fault_table(modelId)
+            await self._client.fetch_fault_table(modelId)
             if modelId is not None
             else []
         )
@@ -383,14 +235,14 @@ class Hub(DataUpdateCoordinator):
             return
 
         try:
-            capabilities = await self._account.fetch_capabilities(self._deviceId)
+            capabilities = await self._client.fetch_capabilities(self._deviceId)
         except CozytouchRateLimited:
             # Throttled, not broken : keep the values and stay available.
             return
         except CozytouchApiError as err:
             raise UpdateFailed(str(err)) from err
 
-        self._account.store_capabilities(self._deviceId, capabilities)
+        self._client.store_capabilities(self._deviceId, capabilities)
         self._follow_reported_away_window()
         await self._refresh_faults()
 
@@ -412,7 +264,7 @@ class Hub(DataUpdateCoordinator):
         zoneId = dev["zoneId"]
 
         # Special case for sub-devices, use master zone Id
-        for masterDev in self._account.devices:
+        for masterDev in self._client.devices:
             if "tags" in masterDev:
                 for tag in masterDev["tags"]:
                     if (
@@ -425,7 +277,7 @@ class Hub(DataUpdateCoordinator):
                         break
 
         return get_device_model_infos(
-            self._account.devices, dev, self.get_zone_name(zoneId)
+            self._client.devices, dev, self.get_zone_name(zoneId)
         )
 
     def get_model_id(self, deviceId: int | None = None) -> int | None:
@@ -470,7 +322,7 @@ class Hub(DataUpdateCoordinator):
         if dev is None:
             return []
 
-        modelInfos = get_device_model_infos(self._account.devices, dev)
+        modelInfos = get_device_model_infos(self._client.devices, dev)
         availableCapabilityIds = {cap["capabilityId"] for cap in dev["capabilities"]}
 
         capabilities = []
@@ -525,7 +377,7 @@ class Hub(DataUpdateCoordinator):
         if dev is None:
             return {}, [], []
 
-        modelInfos = get_device_model_infos(self._account.devices, dev)
+        modelInfos = get_device_model_infos(self._client.devices, dev)
         availableCapabilityIds = {cap["capabilityId"] for cap in dev["capabilities"]}
 
         mapped: dict[int, str] = {}
@@ -560,8 +412,8 @@ class Hub(DataUpdateCoordinator):
         }
 
         devices = []
-        for dev in self._account.devices:
-            modelInfos = get_device_model_infos(self._account.devices, dev)
+        for dev in self._client.devices:
+            modelInfos = get_device_model_infos(self._client.devices, dev)
 
             mapped, suppressed, unmapped = self.get_capability_names(
                 dev["deviceId"]
@@ -741,7 +593,7 @@ class Hub(DataUpdateCoordinator):
                 continue
 
             # Only on a completed execution. See docs/decisions.md.
-            if not await self._account.write_capability(
+            if not await self._client.write_capability(
                 self._deviceId, capabilityId, value
             ):
                 raise HomeAssistantError(

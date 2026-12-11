@@ -2940,7 +2940,7 @@ reads which key came back ; reading `days` blind, it threw on an Alfea
 before this. The four raw sensors are named and go diagnostic, off by
 default, as the per-day sensors did once a calendar covered them.
 
-## `custom_components/cozytouch_cloud/magellan/account.py`
+## `custom_components/cozytouch_cloud/account/account.py`
 
 ### The account owns the session, the token and the setup view
 
@@ -3831,6 +3831,34 @@ did not move. A logger set on `custom_components.cozytouch_cloud.hub` is now
 is left at the root with Magellan in it : `services.py` (the schedule and
 absence actions resolve a hub), `llm.py`, `device_trigger.py`,
 `config_flow.py` and `diagnostics.py`. They can come down one at a time.
+
+**Three folders, and what seals them.** `magellan/` held what belongs to no
+protocol : the domain and API address, the login and token, the poll,
+consumption, the tariffs, the entry's runtime data. An account driven over
+Overkiz alone uses all of it and no capability. It is now `account/`
+(maintainer, 2026-12-11), and the rule is : a protocol imports its own
+folder and `account/`, `account/` imports itself, the root names all three.
+
+The account was cut in two. `account/account.py` keeps the session, the
+token, the setup view, zones, consumption, tariffs, the absence and the
+Overkiz JWT. `magellan/client.py` is the device list, the capability reads,
+the writes and their trail, the fault tables and the catalogue, on the
+account's session. The account knows no client : it hands each setup view
+to whoever asked through `on_setup_view`, and asks `consumption_declared`,
+which answers None until the client replaces it. The poll moved with it
+(`account/coordinator.py`) ; the fault check it ran after publishing is a
+callable the root passes in. The runtime data names the client `magellan`.
+The setup's entities (consumption, tariffs) are added by the root's
+platform files, after both protocols'.
+
+ruff has no rule for "the parent, but only this sibling", so `TID252` is
+lifted for `magellan/` alone and `tests/test_repo_rules.py`'s `MAY_IMPORT`
+is what holds the whole rule. `overkiz/` reaches nothing of `account/` yet
+and keeps `TID252` ; the domain and the JWT are still passed in.
+
+No logic changed and the snapshots did not move ; nothing was run on
+hardware. Loggers move with the modules (`…account.account`,
+`…magellan.client`).
 
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
@@ -5688,7 +5716,7 @@ difference was never in the capability.
 
 `PENDING_WRITE_GRACE` holds a confirmed write for sixty seconds, so the value
 a user set does not flicker back while the cloud catches up. It was applied
-in `_apply_pending_writes`, called only from `update_devices_from_json_data`
+in `_apply_pending_writes`, called only from `read_setup_view`
 -- the account-wide setup view. The targeted refresh a write triggers goes
 `fetch_capabilities` -> `store_capabilities`, which replaced the device's
 capabilities wholesale and never replayed the hold.

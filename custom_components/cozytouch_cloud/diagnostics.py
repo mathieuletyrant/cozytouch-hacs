@@ -11,8 +11,9 @@ from typing import Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
-from .magellan.account import CozytouchAccount, device_urls
-from .magellan.hub import CozytouchConfigEntry, describe_account
+from .account.account import device_urls
+from .account.entry import CozytouchConfigEntry
+from .magellan.hub import describe_account
 from .overkiz.dump import Addresses, async_setup_dump, describe_writes
 
 # The catalogue's own encoding of what a value is. Numbers in the payload,
@@ -77,37 +78,36 @@ def describe(row: dict) -> dict:
     return described
 
 
-def series_urls(account, addresses: Addresses) -> dict[int, dict]:
+def series_urls(devices, consumptions, addresses: Addresses) -> dict[int, dict]:
     """The devices a consumption series gives a `deviceUrl`.
 
     The URL is the Overkiz one, with the stand-in the Overkiz setup of the
     same dump gives it. `listed` is false for a device the setup view does
     not carry at all. See docs/decisions.md.
     """
-    listed = {device.get("deviceId") for device in account.devices}
+    listed = {device.get("deviceId") for device in devices}
     return {
         deviceId: {"url": addresses.stand_in(url), "listed": deviceId in listed}
-        for deviceId, url in device_urls(account.consumptions).items()
+        for deviceId, url in device_urls(consumptions).items()
     }
 
 
 async def overkiz_setup(
     hass: HomeAssistant,
-    account: CozytouchAccount,
+    runtime: Any,
     addresses: Addresses,
-    coordinator: Any = None,
 ) -> dict[str, Any] | None:
     """What Atlantic's Overkiz server says of this account, or None unasked.
 
     See docs/decisions.md.
     """
-    if coordinator is not None:
-        return await coordinator.async_setup_dump(addresses)
+    if runtime.overkiz is not None:
+        return await runtime.overkiz.async_setup_dump(addresses)
 
-    if not account.may_be_on_overkiz():
+    if not runtime.magellan.may_be_on_overkiz():
         return None
 
-    jwt = await account.fetch_overkiz_jwt()
+    jwt = await runtime.account.fetch_overkiz_jwt()
     if jwt is None:
         return {"error": "no token"}
 
@@ -161,7 +161,7 @@ async def async_get_config_entry_diagnostics(
 
     # One request per dump, never on the poll, and an empty answer is not an
     # error: the dump is still the dump. See docs/decisions.md.
-    catalogue = await runtime.account.fetch_capability_catalogue()
+    catalogue = await runtime.magellan.fetch_capability_catalogue()
 
     # Read for the dump alone, as the catalogue is. See docs/decisions.md.
     tariffs = await runtime.account.fetch_tariffs()
@@ -169,9 +169,7 @@ async def async_get_config_entry_diagnostics(
     # The setup first : its devices are numbered in its own order, and the
     # series below then point at them by the same numbers.
     addresses = Addresses()
-    overkiz = await overkiz_setup(
-        hass, runtime.account, addresses, runtime.overkiz
-    )
+    overkiz = await overkiz_setup(hass, runtime, addresses)
 
     return async_redact_data(
         {
@@ -191,29 +189,31 @@ async def async_get_config_entry_diagnostics(
             "online": runtime.account.online,
             # Oldest first, so a report carries what the log would have said.
             # See docs/decisions.md.
-            "writeRefusals": list(runtime.account.write_refusals),
+            "writeRefusals": list(runtime.magellan.write_refusals),
             # Every recent write, landed or not, with Atlantic's answers.
             # See docs/decisions.md.
-            "writes": list(runtime.account.writes),
+            "writes": list(runtime.magellan.writes),
             # As the endpoint answered, so a report shows what a meter sends
             # -- or that this setup has none. See docs/decisions.md.
             "consumptions": {
                 # What 164 says ; False means the endpoint was never asked.
-                "declared": runtime.account.consumption_declared(),
+                "declared": runtime.magellan.consumption_declared(),
                 "status": runtime.account.consumptions_status,
                 "answer": runtime.account.consumptions,
             },
             "tariffs": tariffs,
             # What was sent to change them, and Atlantic's answers.
             "tariffWrites": list(runtime.account.tariff_writes),
-            "overkiz": series_urls(runtime.account, addresses),
+            "overkiz": series_urls(
+                runtime.magellan.devices, runtime.account.consumptions, addresses
+            ),
             "overkizSetup": overkiz,
             # What was sent there and how it ended. See docs/decisions.md.
             "overkizWrites": describe_writes(
                 runtime.overkiz.writes if runtime.overkiz else [], addresses
             ),
             **_with_what_atlantic_says(
-                describe_account(runtime.account, entry), catalogue
+                describe_account(runtime.magellan, entry), catalogue
             ),
         },
         TO_REDACT,

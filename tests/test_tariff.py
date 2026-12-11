@@ -7,7 +7,7 @@ ids changed. See docs/decisions.md.
 
 import pytest
 
-from custom_components.cozytouch_cloud.magellan import tariff
+from custom_components.cozytouch_cloud.account import tariff
 
 
 def one(tariffId, mode, active, price, starts):

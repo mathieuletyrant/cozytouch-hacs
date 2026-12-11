@@ -18,7 +18,7 @@ import pytest
 
 from custom_components.cozytouch_cloud import diagnostics
 from custom_components.cozytouch_cloud.diagnostics import describe
-from custom_components.cozytouch_cloud.magellan.account import CozytouchAccount
+from custom_components.cozytouch_cloud.magellan.client import Client
 from custom_components.cozytouch_cloud.magellan.hub import Hub, describe_account
 
 
@@ -31,6 +31,7 @@ def make_hub(devices, deviceId, zones=None):
     )
     hub = SimpleNamespace(
         _account=account,
+        _client=account,
         _deviceId=deviceId,
         # the devices somebody added, which is what isConfiguredHere reports
         _entry=SimpleNamespace(
@@ -86,7 +87,7 @@ def test_a_zone_is_not_offered_when_adding_the_integration():
         ]
     )
 
-    summaries = CozytouchAccount.device_summaries(account)
+    summaries = Client.device_summaries(account)
 
     assert [dev["name"] for dev in summaries] == ["ROOM_0"]
 
@@ -390,7 +391,9 @@ def test_an_account_with_no_device_added_still_describes_itself():
     )
     entry = SimpleNamespace(subentries={})
 
-    described = describe_account(account, entry)
+    client = SimpleNamespace(account=account, devices=account.devices)
+
+    described = describe_account(client, entry)
 
     assert described["setup"] == {"id": 1532156, "name": "setup1"}
     assert described["zones"] == []

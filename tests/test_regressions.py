@@ -12,8 +12,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch_cloud.magellan import account as account_module
-from custom_components.cozytouch_cloud.magellan.account import CozytouchAccount
+from custom_components.cozytouch_cloud.account import account as account_module
+from custom_components.cozytouch_cloud.account.account import CozytouchAccount
+from custom_components.cozytouch_cloud.magellan.client import Client
 from custom_components.cozytouch_cloud.magellan.hub import Hub
 
 
@@ -22,15 +23,15 @@ def setup_payload(zones, devices=()):
     return [{"zones": list(zones), "devices": list(devices)}]
 
 
-def stub_account(zones=(), devices=()):
-    """A stand-in exposing only what update_devices_from_json_data writes."""
-    stub = SimpleNamespace(
-        _dump_json=False,
-        zones=list(zones),
-        devices=list(devices),
-        _pending_writes={},
-    )
-    stub._apply_pending_writes = lambda: CozytouchAccount._apply_pending_writes(stub)
+def stub_account(zones=()):
+    """A stand-in exposing only what the account keeps of a setup view."""
+    return SimpleNamespace(_dump_json=False, zones=list(zones), _view_readers=[])
+
+
+def stub_client():
+    """A stand-in exposing only what the client keeps of a setup view."""
+    stub = SimpleNamespace(devices=[], _pending_writes={})
+    stub._apply_pending_writes = lambda: Client._apply_pending_writes(stub)
     return stub
 
 
@@ -87,7 +88,7 @@ def test_two_accounts_hold_their_own_setup(monkeypatch):
 
     assert second.setup == {}
     assert first.zones is not second.zones
-    assert first.devices is not second.devices
+    assert Client(first).devices is not Client(second).devices
 
 
 def test_the_hubs_of_one_account_read_the_same_devices(monkeypatch):
@@ -96,15 +97,15 @@ def test_the_hubs_of_one_account_read_the_same_devices(monkeypatch):
     Two entries on one account used to mean two logins and two copies of the
     same setup view, drifting apart between polls. They now read one list.
     """
-    account = make_account(monkeypatch)
+    client = Client(make_account(monkeypatch))
     first = Hub.__new__(Hub)
     second = Hub.__new__(Hub)
-    first._account = second._account = account
+    first._client = second._client = client
 
-    account.devices.append({"deviceId": 1})
+    client.devices.append({"deviceId": 1})
 
-    assert first._account.devices is second._account.devices
-    assert second._account.devices == [{"deviceId": 1}]
+    assert first._client.devices is second._client.devices
+    assert second._client.devices == [{"deviceId": 1}]
 
 
 def test_ten_hubs_dropping_offline_together_cost_one_login(monkeypatch):
@@ -163,7 +164,7 @@ def test_zones_are_refreshed_and_not_only_read_once():
     """
     account = stub_account(zones=[{"id": 991904, "name": "Mezzanine"}])
 
-    CozytouchAccount.update_devices_from_json_data(
+    CozytouchAccount._read_view(
         account, setup_payload([{"id": 991904, "name": "Chambre 2"}])
     )
 
@@ -174,7 +175,7 @@ def test_a_setup_view_without_zones_leaves_the_known_ones_alone():
     """Absent is not the same as empty; a partial payload must not wipe them."""
     account = stub_account(zones=[{"id": 991904, "name": "Mezzanine"}])
 
-    CozytouchAccount.update_devices_from_json_data(account, [{"devices": []}])
+    CozytouchAccount._read_view(account, [{"devices": []}])
 
     assert account.zones == [{"id": 991904, "name": "Mezzanine"}]
 
@@ -184,7 +185,7 @@ def test_the_stored_zones_are_a_copy_of_the_payload():
     payload = setup_payload([{"id": 991904, "name": "Mezzanine"}])
     account = stub_account()
 
-    CozytouchAccount.update_devices_from_json_data(account, payload)
+    CozytouchAccount._read_view(account, payload)
     payload[0]["zones"][0]["name"] = "muté après coup"
 
     assert account.zones[0]["name"] == "Mezzanine"
@@ -199,10 +200,10 @@ def test_the_setup_view_fills_in_every_device_not_only_one():
     the capability ids the mapping is written from -- and what made an entry's
     entities wait for a poll of their own before they could be built.
     """
-    account = stub_account()
+    client = stub_client()
 
-    CozytouchAccount.update_devices_from_json_data(
-        account,
+    Client.read_setup_view(
+        client,
         setup_payload(
             [],
             [
@@ -212,7 +213,7 @@ def test_the_setup_view_fills_in_every_device_not_only_one():
         ),
     )
 
-    assert [dev["capabilities"] for dev in account.devices] == [
+    assert [dev["capabilities"] for dev in client.devices] == [
         [{"capabilityId": 100, "value": "1"}],
         [{"capabilityId": 303, "value": "0"}],
     ]
@@ -220,16 +221,16 @@ def test_the_setup_view_fills_in_every_device_not_only_one():
 
 def test_a_device_the_setup_view_stops_listing_is_dropped():
     """Somebody removes a unit in the app; it must not linger here."""
-    account = stub_account()
+    client = stub_client()
 
-    CozytouchAccount.update_devices_from_json_data(
-        account, setup_payload([], [remote_device(1), remote_device(2)])
+    Client.read_setup_view(
+        client, setup_payload([], [remote_device(1), remote_device(2)])
     )
-    CozytouchAccount.update_devices_from_json_data(
-        account, setup_payload([], [remote_device(2)])
+    Client.read_setup_view(
+        client, setup_payload([], [remote_device(2)])
     )
 
-    assert [dev["deviceId"] for dev in account.devices] == [2]
+    assert [dev["deviceId"] for dev in client.devices] == [2]
 
 
 def remote_device(deviceId, capabilities=None):

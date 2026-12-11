@@ -434,7 +434,7 @@ def test_when_an_absence_is_under_way(reported, under_way):
 
 def devices_hub(devices, deviceId):
     return SimpleNamespace(
-        _deviceId=deviceId, _account=SimpleNamespace(devices=devices)
+        _deviceId=deviceId, _client=SimpleNamespace(devices=devices)
     )
 
 
