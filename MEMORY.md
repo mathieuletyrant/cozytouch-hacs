@@ -109,10 +109,9 @@ overturn one, edit the line here in the same pull request.
   preset. #291's app shows the Divali Neo's four options and no other, as
   the bits say. `docs/decisions.md`, *A room's options and lifestyle
   setpoints*.
-- **A dump can name a build it does not run** : #291's reads 2000.1.1b284
-  under `integration_manifest` and 2026.12.4 under `custom_components`,
-  with 2026.12.4's mapping, Home Assistant not restarted. Compare the two
-  versions before reading a beta's dump as a test of it.
+- **Read a dump's version before the issue's** : #291 says 2000.1.1b284
+  was tried, its dump reads 2026.12.4 throughout, with 2026.12.4's mapping.
+  Not installed or not restarted, unknown ; not a test of the beta.
 - **A lifestyle level is `[temperature, off]`, written `[20.5,"0"]`** :
   100198 presence (week state 1), 100196 absence (2), 100197 night (3) ;
   half degrees within 160-161, absence at most 19 and presence less one.

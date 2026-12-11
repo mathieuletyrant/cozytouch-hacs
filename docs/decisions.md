@@ -6549,9 +6549,11 @@ from 11:30 and night from 23:00, which is 100336's
 and night 17.0, the three levels. So the reading of the app's code holds on
 a device for what it shows ; a write is still unseen.
 
-That dump is not a test of the build it names : its manifest reads
-2000.1.1b284 and the loaded integration 2026.12.4, the rooms still mapped
-with `presence_mode` (100506) and the three levels as strings. Home
-Assistant had not been restarted after the update. The fixture
+That dump is not a test of the build the issue names. The reporter wrote
+of trying 2000.1.1b284 ; the dump reads 2026.12.4 for the manifest and for
+the loaded integration, the rooms still mapped with `presence_mode`
+(100506) and the three levels as strings. Either the beta was not
+installed, or Home Assistant was not restarted after it : the dump does
+not say which. The fixture
 `divali_neo` is now made from it by `fixture_from_dump.py` ; the values are
 those of the hand-cleaned one but the two temperatures.

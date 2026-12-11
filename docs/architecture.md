@@ -97,7 +97,9 @@ they read `GET /magellan/setups/{id}/consumptions` through the account, every
 15 minutes, are entities of `AccountCoordinator` rather than of a hub, and
 sit on a device of their own named after the setup -- asked for only when
 no device declares an empty 164, and built only when the first answer
-carries a series (`docs/decisions.md`, *Consumption*).
+carries a series (`docs/decisions.md`, *Consumption*). A series that names
+a room's zone is also read on its own, as the same sensors on that room's
+device, under its subentry.
 The other three are per device.
 
 `binary_sensor` builds exactly one per subentry, a connectivity sensor
