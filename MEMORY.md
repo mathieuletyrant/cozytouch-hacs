@@ -103,6 +103,12 @@ overturn one, edit the line here in the same pull request.
   execution polls 2 s apart. Android 3.35.0, 2026-12-04, room override.
   Its Kotlin override order (158, 157, setpoint) differs from the dump's ;
   the room screens are Flutter. `docs/decisions.md`.
+- **A lifestyle room's levels are 1 presence (100198), 2 absence (100196),
+  3 night (100197)**, each a `[temperature, state]` pair : level 1 is read
+  off a dump (40 moved to 19 at a `[690,1]` slot, Divali Neo behind a HUB
+  Cozytouch, gduteil#228), 2 and 3 off the catalogue's names. Shown as
+  temperature sensors where 217 carries bit 4 ; read-only, no app screen
+  seen. `docs/decisions.md`, *A lifestyle room's three setpoints*.
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
 
 - **Readable but never writable : suspect Overkiz first.** A device the app
@@ -238,7 +244,7 @@ overturn one, edit the line here in the same pull request.
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
-  the integration** : eleven families photographed before and after, images
+  the integration** : twelve families photographed before and after, images
   in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
   unknown until then. In CI it runs only on a pull request labelled

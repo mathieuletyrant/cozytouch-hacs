@@ -334,6 +334,19 @@ class CozytouchAwayModeSensor(CozytouchSensor):
         }.get(value)
 
 
+def _first_of_pair(value):
+    """The quantity of a `[quantity, state]` pair, anything else as it came.
+
+    A lifestyle level stores its setpoint that way. See docs/decisions.md.
+    """
+    if isinstance(value, str) and value.startswith("["):
+        try:
+            return float(json.loads(value)[0])
+        except (ValueError, TypeError, IndexError):
+            return None
+    return value
+
+
 class CozytouchUnitSensor(CozytouchSensor):
     """Class for unit sensor."""
 
@@ -373,7 +386,7 @@ class CozytouchUnitSensor(CozytouchSensor):
 
     def get_value(self):
         """Retrieve value from hub and convert it if needed."""
-        value = super().get_value()
+        value = _first_of_pair(super().get_value())
         if value is not None and self._display_factor != 1.0:
             return float(value) * self._display_factor
 

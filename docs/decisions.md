@@ -6332,6 +6332,7 @@ fixture `scripts/test_ha/families.py` photographs on every change :
 | `takao` | #246 | split rooms with the eco bit of `system_setpoint_mode` (217) |
 | `murao` | #224 | split rooms without it, `heating_status` (153) at 0 |
 | `sauter_radiators` | #237 | rooms that are heaters (`thermal_generator`, 103026), ten of them |
+| `divali_neo` | gduteil/cozytouch#228 | heater rooms behind a HUB Cozytouch (1457), on the lifestyle program (`prog_mode`, 184, at 1) |
 | `riva` | #233 | radiators with no gateway, extended programs |
 | `alfea_s` | #110 | a heat pump over Magellan, its water circuits (TESC) |
 | `alfea_duo` | #229 | a PassAPC heat pump over Overkiz : tank, heating and cooling zone |
@@ -6408,3 +6409,45 @@ day it ran on each push that touched the integration or the harness : six
 minutes a run, seven runs cancelled by the push after them before one
 finished. Labelled, a pull request gets the pictures when somebody wants
 them and at each push after that, as the `ai-review` label works.
+
+## A lifestyle room's three setpoints are temperatures (gduteil/cozytouch#228)
+
+Two Divali Neo radiators (THZONE 1505 and 1506) behind a HUB Cozytouch
+(1457), rooms 557 and 558, from a setup view the reporter anonymised by hand
+(2026-12-10). The rooms run on their own week : `prog_mode` (184) at 1,
+`system_setpoint_mode` (217) at 3103 with the lifestyle program (bit 4),
+seven days of `[minute, level]` in `lifestyle_prog_*` (100334-100339,
+100341), and a setpoint per level in `absence_setpoint` (100196),
+`night_setpoint` (100197) and `presence_setpoint` (100198), each a
+`[temperature, state]` pair : `[15.5,0]`, `[17,0]`, `[19,0]`. The three were
+raw strings under Diagnostic, off by default, and the reporter asked where
+the comfort and eco setpoints were.
+
+**Which level is which is measured for one.** Both rooms' `target_temperature`
+(40) last moved to 19 at 1796898607, a Thursday at 11:30 in Paris, and
+Thursday's week (100337) reads `[[390,1],[540,2],[690,1],[1380,3]]` : minute
+690 is 11:30, level 1, and 19 is 100198's. So level 1 is the presence
+setpoint, and 100337 is Thursday. Level 2 as absence and 3 as night rest on
+the catalogue's names (`ROOM_AbsenceDayXtd`, `ROOM_PresenceNightXtd`) and on
+the order of the values ; #237's rooms were not on the program (184 at 0)
+and settle nothing.
+
+**What changed.** The three rows are temperatures in the main section, on by
+default, where 217 carries bit 4 (`lifestyleProgAvailable`) ; a room
+reporting no 217 keeps them. That is these rooms and #237's Sauter radiators
+(3127 and 3079, both with the bit) ; no split's room in the corpus reports
+the three ids. The sensor reads the pair's first member. The second is 0 on
+every reading of the corpus, and what a 1 does to the level is unseen.
+
+**Left alone, for lack of the app beside the dump.** The three are sensors,
+not numbers : the catalogue's `accessType` 7 is no proof the app writes them
+(*`accessType` answers a different question*). `open_window_detection`
+(104050) reads 1 here and stays a diagnostic : `comfort functions of this
+device` (100024) carries the window bit here (47) and not on #237's rooms
+(9), which read 104050 at 1 all the same, so the mask does not say where the
+function is. The week itself stays seven raw sensors : a calendar over it
+would write levels, not temperatures, and no write has been seen. Nothing
+reports the level a room is on ; it could only be computed from the week and
+the clock. The reporter was asked for the app's screens.
+
+Not checked on hardware : only the Navizone can be.

@@ -30,6 +30,8 @@ Optional :
       (default : True)
     * presenceModeAvailable : enable the presence switch and the activity
       preset (default : True)
+    * lifestyleProgAvailable : show the setpoints of the presence, night and
+      absence levels (default : True)
 
 """
 
@@ -507,6 +509,9 @@ UNEXPECTED_EVENTS_MODE = 16
 # The heating anticipation member of 217. See docs/decisions.md (#273).
 HEATING_ANTICIPATION_MODE = 8
 
+# The lifestyle program member of 217. See docs/decisions.md.
+LIFESTYLE_PROG_MODE = 4
+
 
 def read_mask(value: str | None) -> int | None:
     """A bitmask capability as an int, None where it is absent or unreadable."""
@@ -624,6 +629,9 @@ def apply_capabilities(
         if controlModes is not None:
             modelInfos.anticipationAvailable = bool(
                 controlModes & HEATING_ANTICIPATION_MODE
+            )
+            modelInfos.lifestyleProgAvailable = bool(
+                controlModes & LIFESTYLE_PROG_MODE
             )
 
     for key, capabilityId in _SPEED_SET_IDS.items():

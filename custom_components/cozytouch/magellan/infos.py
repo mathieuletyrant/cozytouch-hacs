@@ -145,6 +145,7 @@ class ModelInfos(AttributeDict):
     presenceModeAvailable: bool
     boostModeAvailable: bool
     anticipationAvailable: bool
+    lifestyleProgAvailable: bool
     overrideModeAvailable: bool
     winkable: bool
 
