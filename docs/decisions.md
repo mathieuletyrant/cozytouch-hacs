@@ -6345,5 +6345,22 @@ still the input of the other.
   setpoint run. None has been seen ; which one runs would be a mode, and
   `system_setpoint_mode` (217) has a bit for each.
 
-Nothing here was sent to a real thermostat. The setpoints in the tests and
-in the test server are made up : #278's dump had not arrived.
+### What the reporter's thermostat did with it
+
+On 2000.1.1b278 (dump of 2026-12-11, HA 2026.12.2), the program is on the
+room slot (557, product 26) behind the CozyBox, not on the thermostat
+device (1505). The card wrote two days, `lifestyle_prog_monday` (100334)
+unchanged and `lifestyle_prog_saturday` (100339) with its first slot moved
+from 06:00 to 06:15 : both executions ended Done, the dump lists no refused
+write, and the reporter saw the change in the Cozytouch app once reopened.
+Moving it back from the app showed in Home Assistant at the next poll.
+
+The setpoints read `[18,0]`, `[18,0]` and `[20,0]` (absence, night,
+presence) : numbers both, where the app writes the second as a string. The
+room declares the app's limits itself : 306 reads 8, 295 reads 15 and 296
+reads 60, and `system_setpoint_mode` (217) reads 3079, bit 4 set, which
+Atlantic's catalogue names `OccupancySchedule`. The limits stay the
+constants read in the app ; the three agree on the one device seen.
+
+One room, one firmware. State 4 and a setpoint with `offState` at 1 are
+still unseen.

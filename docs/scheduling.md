@@ -103,8 +103,8 @@ temperature :
 
 A day holds eight slots, an hour apart at least, on the quarter hour. The
 card shows a choice of state on each slot ; the calendar is read-only. This
-was built from the Cozytouch app and one reported program, and has not been
-written to a real thermostat yet.
+was built from the Cozytouch app, and one tester's thermostat took two days
+written from the card.
 
 ## Triggering on the program
 

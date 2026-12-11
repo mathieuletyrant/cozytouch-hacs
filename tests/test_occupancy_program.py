@@ -3,14 +3,15 @@
 Issue #278's Atlantic connected thermostat (model 1505 behind a CozyBox)
 reports no setpoint run at 196 or 100320 : its heating program is the
 "lifestyle" one, a state per slot at 100334-100339 and 100341, and a setpoint
-per state at 100196-100198. The Monday below is the reporter's own value ;
-what each state stands for was read in the Android app (3.35.0), and the three
-setpoints are made up, no dump having shown them yet.
+per state at 100196-100198. The Monday and the three setpoints below are the
+reporter's own, from the dump taken on 2000.1.1b278 ; what each state stands
+for was read in the Android app (3.35.0).
 
 Pinned here : which state reads as which setpoint, that 100340 is not a day,
 that what is read back can be written again unchanged, and that the app's
-limits are refused before anything is sent. Nothing here has been written to
-a real device.
+limits are refused before anything is sent. The reporter's room took two
+days written this way (100334 and 100339, execution Done) and the app showed
+them.
 """
 
 import asyncio
@@ -32,7 +33,7 @@ REPORTED_MONDAY = (
     "[[240,1],[480,2],[1080,1],[1320,3],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]"
 )
 
-SETPOINTS = {100198: '[19.5,"0"]', 100197: '[17,"0"]', 100196: '[16,"0"]'}
+SETPOINTS = {100198: "[20,0]", 100197: "[18,0]", 100196: "[18,0]"}
 
 
 def thermostat(monday=REPORTED_MONDAY):
@@ -73,16 +74,16 @@ def test_the_reported_monday_reads_as_states_and_their_setpoints(monkeypatch):
     assert answer["writable"] is True
     assert answer["limit"] == 8
     assert answer["levels"] == [
-        {"state": "presence", "temperature": 19.5, "off": False},
-        {"state": "night", "temperature": 17.0, "off": False},
-        {"state": "absence", "temperature": 16.0, "off": False},
+        {"state": "presence", "temperature": 20.0, "off": False},
+        {"state": "night", "temperature": 18.0, "off": False},
+        {"state": "absence", "temperature": 18.0, "off": False},
     ]
     assert list(answer["days"]) == list(PROGRAM_DAYS)
     assert answer["days"]["monday"] == [
-        {"time": "04:00", "state": "presence", "temperature": 19.5},
-        {"time": "08:00", "state": "absence", "temperature": 16.0},
-        {"time": "18:00", "state": "presence", "temperature": 19.5},
-        {"time": "22:00", "state": "night", "temperature": 17.0},
+        {"time": "04:00", "state": "presence", "temperature": 20.0},
+        {"time": "08:00", "state": "absence", "temperature": 18.0},
+        {"time": "18:00", "state": "presence", "temperature": 20.0},
+        {"time": "22:00", "state": "night", "temperature": 18.0},
     ]
 
 
@@ -221,9 +222,9 @@ def test_an_event_names_the_state_and_what_it_asks_for():
     found = events(calendar, at(monday, 0), at(monday, 23, 59))
 
     assert [(event.start.hour, event.summary) for event in found] == [
-        (22, "Night · 17 °C"),
-        (4, "Presence · 19.5 °C"),
-        (8, "Absence · 16 °C"),
-        (18, "Presence · 19.5 °C"),
-        (22, "Night · 17 °C"),
+        (22, "Night · 18 °C"),
+        (4, "Presence · 20 °C"),
+        (8, "Absence · 18 °C"),
+        (18, "Presence · 20 °C"),
+        (22, "Night · 18 °C"),
     ]

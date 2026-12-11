@@ -108,8 +108,9 @@ overturn one, edit the line here in the same pull request.
   100341 (never 100340), ten `[minutes, state]` pairs ; 1 presence, 2
   absence, 3 night, drawn at the setpoints 100198, 100196 and 100197, each
   `[temperature, offState]`. Eight slots a day, 60 min apart, 15 min step.
-  Android 3.35.0, 2026-12-11 ; #278's thermostat (1505), written to no
-  device yet. A program is one of three classes in `program.py`
+  Android 3.35.0, 2026-12-11 ; on #278's room (557 behind a CozyBox) two
+  days written from the card ended Done and showed in the app (dump of
+  2000.1.1b278). A program is one of three classes in `program.py`
   (`held_program`). `docs/decisions.md`, *A week of occupancy states*.
 
 - **Readable but never writable : suspect Overkiz first.** A device the app
