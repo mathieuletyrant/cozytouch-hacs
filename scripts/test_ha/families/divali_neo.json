@@ -1,20 +1,20 @@
 {
- "_about": "HUB Atlantic Cozytouch (1457) and two rooms of Divali Neo radiators, gduteil/cozytouch#228, names and ids replaced",
+ "_about": "HUB Atlantic Cozytouch (1457) and two rooms of Divali Neo radiators on the lifestyle program, each with its own consumption series, issue #291",
  "data": {
   "setup": {
-   "id": 3000,
-   "name": "setup1",
+   "absence": {},
    "address": "1 rue de Test",
-   "numberOfRooms": 0,
-   "numberOfPersons": 0,
    "area": 100,
-   "type": 2,
-   "mainHeatingEnergy": 1,
-   "mainDHWEnergy": 1,
-   "setupBuildingDate": 4,
-   "rateLimit": 30,
    "currency": "EUR",
-   "absence": {}
+   "id": 3000,
+   "mainDHWEnergy": 1,
+   "mainHeatingEnergy": 1,
+   "name": "setup1",
+   "numberOfPersons": 0,
+   "numberOfRooms": 5,
+   "rateLimit": 30,
+   "setupBuildingDate": 4,
+   "type": 2
   },
   "zones": [
    {
@@ -72,11 +72,11 @@
      },
      "modificationDates": {
       "93": 1793113314,
-      "150": 1796774431,
+      "150": 1796962464,
       "152": 1793113314,
       "164": 1793113427,
       "172": 1793113314,
-      "179": 1796759219,
+      "179": 1797004476,
       "188": 1793113314,
       "218": 1796638537,
       "222": 1793113449,
@@ -114,9 +114,9 @@
       "7": "4",
       "40": "19",
       "73": "2",
-      "117": "18.12",
+      "117": "18.47",
       "153": "0",
-      "154": "TEST",
+      "154": "Pièce 1",
       "157": "0",
       "158": "120",
       "159": "0",
@@ -192,14 +192,14 @@
      },
      "modificationDates": {
       "7": 1793113451,
-      "40": 1796898607,
+      "40": 1796994906,
       "73": 1793113449,
-      "117": 1796900127,
-      "153": 1796917422,
+      "117": 1796996992,
+      "153": 1796999826,
       "154": 1793113449,
-      "157": 1793113452,
+      "157": 1797001976,
       "158": 1793113452,
-      "159": 1793113452,
+      "159": 1797001976,
       "160": 1793113449,
       "161": 1793113449,
       "162": 1793113451,
@@ -257,7 +257,7 @@
       "100341": 1795425266,
       "100450": 1793113452,
       "100505": 1793113452,
-      "100506": 1793113452,
+      "100506": 1796994920,
       "100507": 1793113452,
       "100800": 1793113452,
       "100801": 1793113452,
@@ -267,7 +267,7 @@
       "103014": 1793113449,
       "103026": 1793113451,
       "103034": 1793113451,
-      "103150": 1796900127,
+      "103150": 1796996992,
       "104050": 1793113449
      }
     }
@@ -327,9 +327,9 @@
       "7": "4",
       "40": "19",
       "73": "2",
-      "117": "19.08",
+      "117": "19.05",
       "153": "0",
-      "154": "TEST",
+      "154": "Pièce 2",
       "157": "0",
       "158": "120",
       "159": "0",
@@ -405,10 +405,10 @@
      },
      "modificationDates": {
       "7": 1793113559,
-      "40": 1796898608,
+      "40": 1796968817,
       "73": 1793113553,
-      "117": 1796902097,
-      "153": 1796899326,
+      "117": 1796977380,
+      "153": 1796971410,
       "154": 1793113553,
       "157": 1793113560,
       "158": 1793113560,
@@ -427,7 +427,7 @@
       "294": 1793113559,
       "295": 1793113560,
       "296": 1793113560,
-      "303": 1796774435,
+      "303": 1796962464,
       "306": 1793113560,
       "341": 1793113559,
       "347": 1793113555,
@@ -480,7 +480,7 @@
       "103014": 1793113553,
       "103026": 1793113559,
       "103034": 1793113559,
-      "103150": 1796902097,
+      "103150": 1796977380,
       "104050": 1793113553
      }
     }
@@ -517,6 +517,562 @@
      }
     }
    }
-  ]
+  ],
+  "consumptions": {
+   "declared": true,
+   "status": 200,
+   "answer": [
+    {
+     "serialNumber": "**REDACTED**",
+     "deviceId": null,
+     "category": 1,
+     "type": 1,
+     "unit": 1,
+     "currency": 101,
+     "deviceUrl": null,
+     "zoneId": 2002,
+     "zoneLabel": "Pièce 2",
+     "consumptionPeriods": [
+      {
+       "consumedQuantity": 0.86,
+       "cost": 0.18,
+       "date": 1796601600,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1.62,
+       "cost": 0.33,
+       "date": 1796688000,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 7.8,
+       "cost": 1.57,
+       "date": 1796774400,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3.4,
+       "cost": 0.68,
+       "date": 1796860800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0.85,
+       "cost": 0.17,
+       "date": 1794268800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0.94,
+       "cost": 0.19,
+       "date": 1794355200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2.78,
+       "cost": 0.56,
+       "date": 1794441600,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5.02,
+       "cost": 1.01,
+       "date": 1794528000,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 6.68,
+       "cost": 1.34,
+       "date": 1794614400,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5.46,
+       "cost": 1.1,
+       "date": 1794700800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4.18,
+       "cost": 0.84,
+       "date": 1794787200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2.95,
+       "cost": 0.59,
+       "date": 1794873600,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4.34,
+       "cost": 0.87,
+       "date": 1795046400,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3.09,
+       "cost": 0.62,
+       "date": 1795132800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1.21,
+       "cost": 0.25,
+       "date": 1795219200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3.84,
+       "cost": 0.77,
+       "date": 1795305600,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5.59,
+       "cost": 1.13,
+       "date": 1795392000,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 6.85,
+       "cost": 1.38,
+       "date": 1795478400,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 10.24,
+       "cost": 2.06,
+       "date": 1795564800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0.45,
+       "cost": 0.09,
+       "date": 1795651200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 11.44,
+       "cost": 2.31,
+       "date": 1795824000,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4.39,
+       "cost": 0.88,
+       "date": 1795910400,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5.82,
+       "cost": 1.17,
+       "date": 1795996800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5.94,
+       "cost": 1.19,
+       "date": 1796083200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3.66,
+       "cost": 0.74,
+       "date": 1796169600,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0.21,
+       "cost": 0.04,
+       "date": 1796256000,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 6.93,
+       "cost": 1.4,
+       "date": 1796428800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 7.15,
+       "cost": 1.44,
+       "date": 1796515200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      }
+     ]
+    },
+    {
+     "serialNumber": "**REDACTED**",
+     "deviceId": null,
+     "category": 1,
+     "type": 1,
+     "unit": 1,
+     "currency": 101,
+     "deviceUrl": null,
+     "zoneId": 2001,
+     "zoneLabel": "Pièce 1",
+     "consumptionPeriods": [
+      {
+       "consumedQuantity": 0.92,
+       "cost": 0.19,
+       "date": 1796688000,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 13.9,
+       "cost": 2.8,
+       "date": 1796774400,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 13.77,
+       "cost": 2.78,
+       "date": 1796860800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 1.39,
+       "cost": 0.28,
+       "date": 1794268800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2.28,
+       "cost": 0.46,
+       "date": 1794355200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4.54,
+       "cost": 0.92,
+       "date": 1794441600,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4.77,
+       "cost": 0.96,
+       "date": 1794528000,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5.7,
+       "cost": 1.15,
+       "date": 1794614400,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5.18,
+       "cost": 1.04,
+       "date": 1794700800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4.65,
+       "cost": 0.94,
+       "date": 1794787200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 3.66,
+       "cost": 0.74,
+       "date": 1794873600,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 10.47,
+       "cost": 2.11,
+       "date": 1795046400,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2.52,
+       "cost": 0.51,
+       "date": 1795132800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2.45,
+       "cost": 0.49,
+       "date": 1795219200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 2.68,
+       "cost": 0.54,
+       "date": 1795305600,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 4.49,
+       "cost": 0.9,
+       "date": 1795392000,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 5.38,
+       "cost": 1.08,
+       "date": 1795478400,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 19.81,
+       "cost": 3.99,
+       "date": 1795564800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0.44,
+       "cost": 0.09,
+       "date": 1795651200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 16.03,
+       "cost": 3.23,
+       "date": 1795824000,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 8.63,
+       "cost": 1.74,
+       "date": 1795910400,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 16.61,
+       "cost": 3.35,
+       "date": 1795996800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 16.72,
+       "cost": 3.37,
+       "date": 1796083200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 13.11,
+       "cost": 2.64,
+       "date": 1796169600,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0.21,
+       "cost": 0.04,
+       "date": 1796256000,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 11.7,
+       "cost": 2.36,
+       "date": 1796428800,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 13.55,
+       "cost": 2.73,
+       "date": 1796515200,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      },
+      {
+       "consumedQuantity": 0.87,
+       "cost": 0.17,
+       "date": 1796601600,
+       "mode": 0,
+       "producedQuantity": null,
+       "profil": 0
+      }
+     ]
+    }
+   ]
+  },
+  "tariffs": {
+   "setup": {
+    "status": 200,
+    "answer": []
+   },
+   "defaults": {
+    "status": 200,
+    "answer": [
+     {
+      "id": 0,
+      "mode": 0,
+      "consumptionType": 1,
+      "active": true,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.2016,
+        "name": null,
+        "energyTariffSchedules": []
+       }
+      ]
+     },
+     {
+      "id": 0,
+      "mode": 1,
+      "consumptionType": 1,
+      "active": false,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.2146,
+        "name": null,
+        "energyTariffSchedules": []
+       }
+      ]
+     },
+     {
+      "id": 0,
+      "mode": 2,
+      "consumptionType": 1,
+      "active": false,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.1696,
+        "name": null,
+        "energyTariffSchedules": []
+       }
+      ]
+     },
+     {
+      "id": 0,
+      "mode": 0,
+      "consumptionType": 2,
+      "active": true,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.0791,
+        "name": null,
+        "energyTariffSchedules": []
+       }
+      ]
+     },
+     {
+      "id": 0,
+      "mode": 0,
+      "consumptionType": 3,
+      "active": true,
+      "energyTariffLines": [
+       {
+        "energyPrice": 0.884,
+        "name": null,
+        "energyTariffSchedules": []
+       }
+      ]
+     }
+    ]
+   }
+  }
  }
 }
