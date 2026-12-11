@@ -88,3 +88,10 @@ Je te joins le fichier de diagnostic anonymisé après les tests.
 Merci pour ta réactivité et ton travail ! C'est exactement la fonctionnalité que je recherchais.
 
 [config_entry-cozytouch-01M9JB9H1ERT9YN4GNN5VT89QE (1).json](https://github.com/user-attachments/files/36236309/config_entry-cozytouch-01M9JB9H1ERT9YN4GNN5VT89QE.1.json)
+
+---
+
+mathieuletyrant :
+
+Thanks!
+Changes will be available on the next release :)
