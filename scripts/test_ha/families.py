@@ -375,7 +375,8 @@ def compare_images(family: pathlib.Path) -> tuple[list[str], list[str]]:
     for stale in family.glob("sheet*.png"):
         stale.unlink()
     pages = {
-        name: trimmed(Image.open(after[name]).convert("RGB")) for name in sorted(after)
+        name: trimmed(Image.open(after[name]).convert("RGB"))
+        for name in sorted(after, key=lambda n: n.removesuffix(".png"))
     }
     for part, image in enumerate(sheets(pages, family.name), 1):
         image.save(family / f"sheet-{part}.png", optimize=True)
@@ -398,70 +399,58 @@ def trimmed(image):
 
 
 SHEET_BACKGROUND, SHEET_FRAME, SHEET_INK = "#1f2933", "#f5a623", "#ffffff"
-SHEET_GAP, SHEET_LABEL, SHEET_HEIGHT = 28, 34, 15000
+SHEET_GAP, SHEET_LABEL, SHEET_WIDTH = 28, 34, 15000
 
 
 def sheets(pages: dict, family: str) -> list:
-    """A family's pages down one long image, a device a row, framed and named.
+    """A family's pages side by side on one wide image, framed and named.
 
-    A device's page stands on the left and its dialogs beside it. Past
-    SHEET_HEIGHT a new image starts, since a browser gives up on one much
-    taller than that.
+    In name order, so a device's page is followed by its dialogs. Past
+    SHEET_WIDTH a new image starts, since a browser gives up on one much
+    wider than that.
     """
     from PIL import Image, ImageDraw, ImageFont
 
     font = ImageFont.load_default(size=20)
-    rows: dict[str, list[str]] = {}
-    for name in pages:
-        rows.setdefault(name.removesuffix(".png").split("--")[0], []).append(name)
-
-    def row_size(names: list[str]) -> tuple[int, int]:
-        return (
-            sum(pages[n].width + SHEET_GAP for n in names) + SHEET_GAP,
-            max(pages[n].height for n in names) + SHEET_LABEL + SHEET_GAP,
-        )
-
-    parts, current, height = [], [], SHEET_GAP
-    for names in rows.values():
-        tall = row_size(names)[1]
-        if current and height + tall > SHEET_HEIGHT:
+    parts, current, width = [], [], SHEET_GAP
+    for name, page in pages.items():
+        if current and width + page.width + SHEET_GAP > SHEET_WIDTH:
             parts.append(current)
-            current, height = [], SHEET_GAP
-        current.append(names)
-        height += tall
+            current, width = [], SHEET_GAP
+        current.append(name)
+        width += page.width + SHEET_GAP
     if current:
         parts.append(current)
 
-    width = max(row_size(names)[0] for names in rows.values()) if rows else 0
     images = []
-    for part in parts:
+    for names in parts:
         image = Image.new(
             "RGB",
-            (width, sum(row_size(names)[1] for names in part) + SHEET_GAP),
+            (
+                sum(pages[n].width + SHEET_GAP for n in names) + SHEET_GAP,
+                max(pages[n].height for n in names) + SHEET_LABEL + 2 * SHEET_GAP,
+            ),
             SHEET_BACKGROUND,
         )
-        draw, top = ImageDraw.Draw(image), SHEET_GAP
-        for names in part:
-            left = SHEET_GAP
-            for name in names:
-                page = pages[name]
-                label = f"{family} / {name.removesuffix('.png').replace('--', ' / ')}"
-                while draw.textlength(label, font=font) > page.width and len(label) > 8:
-                    label = label[:-2]
-                draw.text((left, top), label, fill=SHEET_INK, font=font)
-                image.paste(page, (left, top + SHEET_LABEL))
-                draw.rectangle(
-                    (
-                        left - 3,
-                        top + SHEET_LABEL - 3,
-                        left + page.width + 2,
-                        top + SHEET_LABEL + page.height + 2,
-                    ),
-                    outline=SHEET_FRAME,
-                    width=3,
-                )
-                left += page.width + SHEET_GAP
-            top += row_size(names)[1]
+        draw, left, top = ImageDraw.Draw(image), SHEET_GAP, SHEET_GAP
+        for name in names:
+            page = pages[name]
+            label = f"{family} / {name.removesuffix('.png').replace('--', ' / ')}"
+            while draw.textlength(label, font=font) > page.width and len(label) > 8:
+                label = label[:-2]
+            draw.text((left, top), label, fill=SHEET_INK, font=font)
+            image.paste(page, (left, top + SHEET_LABEL))
+            draw.rectangle(
+                (
+                    left - 3,
+                    top + SHEET_LABEL - 3,
+                    left + page.width + 2,
+                    top + SHEET_LABEL + page.height + 2,
+                ),
+                outline=SHEET_FRAME,
+                width=3,
+            )
+            left += page.width + SHEET_GAP
         images.append(image)
     return images
 
