@@ -41,6 +41,8 @@ from .hub import (
     CozytouchDeviceEntity,
     Hub,
     add_capability_entities,
+    device_info_for,
+    device_of,
 )
 from .infos import CapabilityCategory, CapabilityType
 
@@ -97,6 +99,9 @@ async def async_setup_entry(
     # The setup's, not a device's, so under no subentry.
     if consumed := consumption_sensors(config_entry):
         async_add_entities(consumed, False)
+
+    for subentry_id, consumed in zone_consumption_sensors(config_entry).items():
+        async_add_entities(consumed, False, config_subentry_id=subentry_id)
 
 
 class CozytouchSensor(SensorEntity, CozytouchDeviceEntity):
@@ -637,14 +642,43 @@ CONSUMPTION_SENSORS = (
 )
 
 
-def consumption_sensors(config_entry: CozytouchConfigEntry) -> list:
+def zone_consumption_sensors(config_entry: CozytouchConfigEntry) -> dict[str, list]:
+    """A room's own readings, where the series name its zone : by subentry.
+
+    Only for a zone one added device stands in. See docs/decisions.md.
+    """
+    runtime = config_entry.runtime_data
+    metered = consumption.zones(runtime.account.consumptions)
+    if not metered:
+        return {}
+
+    subentries: dict[int, list[str]] = {}
+    for subentry_id in config_entry.subentries:
+        device = device_of(runtime.hubs[subentry_id])
+        if device is not None and device.get("zoneId") in metered:
+            subentries.setdefault(device["zoneId"], []).append(subentry_id)
+
+    return {
+        found[0]: sensors
+        for zoneId, found in subentries.items()
+        if len(found) == 1
+        and (sensors := consumption_sensors(config_entry, zoneId, found[0]))
+    }
+
+
+def consumption_sensors(
+    config_entry: CozytouchConfigEntry,
+    zoneId: int | None = None,
+    subentry_id: str | None = None,
+) -> list:
     """The daily readings the setup's first answer carries, and only those.
 
     A tariff split only where the series has used one, and a cost only in a
-    currency somebody has seen. See docs/decisions.md.
+    currency somebody has seen. The setup's, or one zone's for the device of
+    `subentry_id`. See docs/decisions.md.
     """
     runtime = config_entry.runtime_data
-    days = consumption.latest_days(runtime.account.consumptions)
+    days = consumption.latest_days(runtime.account.consumptions, zoneId)
 
     sensors = []
     for description in CONSUMPTION_SENSORS:
@@ -661,6 +695,20 @@ def consumption_sensors(config_entry: CozytouchConfigEntry) -> list:
             description = dataclasses.replace(
                 description, native_unit_of_measurement=day.currency
             )
+
+        if subentry_id is not None:
+            sensors.append(
+                CozytouchZoneConsumptionSensor(
+                    runtime.coordinator,
+                    runtime.account,
+                    config_entry,
+                    description,
+                    zoneId,
+                    runtime.hubs[subentry_id],
+                    subentry_id,
+                )
+            )
+            continue
 
         sensors.append(
             CozytouchConsumptionSensor(
@@ -705,8 +753,10 @@ class CozytouchConsumptionSensor(CoordinatorEntity, SensorEntity):
             model="Installation",
         )
 
+    _zoneId: int | None = None
+
     def _day(self) -> consumption.Day | None:
-        return consumption.latest_days(self._account.consumptions).get(
+        return consumption.latest_days(self._account.consumptions, self._zoneId).get(
             self.entity_description.series
         )
 
@@ -736,6 +786,32 @@ class CozytouchConsumptionSensor(CoordinatorEntity, SensorEntity):
             return None
 
         return datetime.datetime.fromtimestamp(day.date, tz=datetime.UTC)
+
+
+class CozytouchZoneConsumptionSensor(CozytouchConsumptionSensor):
+    """The day so far in one zone, on the device that stands in it."""
+
+    def __init__(
+        self,
+        coordinator,
+        account,
+        config_entry: CozytouchConfigEntry,
+        description: ConsumptionDescription,
+        zoneId: int | None,
+        hub: Hub,
+        subentry_id: str,
+    ) -> None:
+        """Initialize the zone's consumption sensor."""
+        super().__init__(coordinator, account, config_entry, description)
+        self._zoneId = zoneId
+        self._hub = hub
+        self._device_uniq_id = subentry_id
+        self._attr_unique_id = f"{DOMAIN}_{subentry_id}_consumption_{description.key}"
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """The device of the room, as its other entities declare it."""
+        return device_info_for(self._hub, self._device_uniq_id)
 
 
 def _unit(device_class, state_class, unit):
