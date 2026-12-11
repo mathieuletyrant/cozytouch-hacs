@@ -6379,8 +6379,10 @@ The setpoints read `[18,0]`, `[18,0]` and `[20,0]` (absence, night,
 presence) : numbers both, where the app writes the second as a string. The
 room declares the app's limits itself : 306 reads 8, 295 reads 15 and 296
 reads 60, and `system_setpoint_mode` (217) reads 3079, bit 4 set, which
-Atlantic's catalogue names `OccupancySchedule`. The limits stay the
-constants read in the app ; the three agree on the one device seen.
+Atlantic's catalogue names `OccupancySchedule`. So the limits are read
+from those three capabilities, and the app's constants are what is assumed
+where a room does not declare one ; a day never holds more than the ten
+pairs it is stored in.
 
 One room, one firmware. State 4 and a setpoint with `offState` at 1 are
 still unseen.

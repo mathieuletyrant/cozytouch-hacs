@@ -199,6 +199,35 @@ def test_the_apps_limits_are_refused_before_anything_is_sent(
     assert hub.written == []
 
 
+def test_the_limits_are_the_ones_the_room_declares(monkeypatch):
+    """#278's room reads 306 at 8, 295 at 15 and 296 at 60 ; another may not."""
+    hub = FakeHub(thermostat() | {306: "4", 295: "30", 296: "120"})
+
+    assert read(monkeypatch, hub.values)["limit"] == 4
+    with pytest.raises(ServiceValidationError, match="30 minute step"):
+        write(monkeypatch, hub, [{"time": "06:15", "state": "presence"}])
+    with pytest.raises(ServiceValidationError, match="120 minutes apart"):
+        write(
+            monkeypatch,
+            hub,
+            [
+                {"time": "06:00", "state": "presence"},
+                {"time": "07:00", "state": "night"},
+            ],
+        )
+
+    assert hub.written == []
+
+
+@pytest.mark.parametrize("declared", [None, "", "0", "many"])
+def test_a_limit_the_room_does_not_declare_is_the_apps(declared):
+    hub = FakeHub({} if declared is None else {306: declared, 295: declared})
+
+    assert program.occupancy_limit(hub, "slots") == 8
+    assert program.occupancy_limit(hub, "step") == 15
+    assert program.occupancy_limit(hub, "gap") == 60
+
+
 def test_the_thermostat_gets_one_read_only_heating_calendar():
     built = build(thermostat())
 

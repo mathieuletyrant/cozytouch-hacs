@@ -333,7 +333,7 @@ def async_register_services(hass: HomeAssistant) -> None:
                     f"{len(slots)} were given"
                 )
 
-            value = held.encode(slots)
+            value = held.encode(hub, slots)
             for day in call.data["days"]:
                 capabilityId = held.capability(day)
                 _LOGGER.debug(

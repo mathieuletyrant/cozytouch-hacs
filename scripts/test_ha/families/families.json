@@ -53,5 +53,10 @@
   "name": "calypso",
   "dump": "calypso.json",
   "what": "Calypso Split thermodynamic water heater (1369) beside a Hub IO Sauter, issue #68"
+ },
+ {
+  "name": "thermostat",
+  "dump": "thermostat.json",
+  "what": "CozyBox (2449), a room (557) holding an occupancy program and its connected thermostat (1505), issue #278"
  }
 ]
