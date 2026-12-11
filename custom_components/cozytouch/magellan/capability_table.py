@@ -25,6 +25,7 @@ from .infos import (
     TimestampInfos,
 )
 from .model import SPEED_SETS, CozytouchDeviceType
+from .room import Estimation, Generator, SetpointMode, bits_of
 
 # Both report the same ids and mean the same things by them, so the rows that
 # differ from the default differ together. See capability.py for why the API
@@ -48,17 +49,7 @@ _ROOM_PROGRAMME = {
 }
 
 
-_CONTROL_MODE_BITS = (
-    (1, "basic"),
-    (2, "prog"),
-    (4, "lifestyle_prog"),
-    (8, "heating_anticipation"),
-    (16, "unexpected_events"),
-    (32, "auto"),
-    (256, "energy_saving"),
-    (1024, "absence"),
-    (2048, "scheduled_absence"),
-)
+_CONTROL_MODE_BITS = bits_of(SetpointMode)
 
 _DHW_MODE_BITS = (
     (1, "manual"),
@@ -91,12 +82,7 @@ _AIR_CIRCULATION_MODE_BITS = (
     (256, "dry"),
 )
 
-_VENTILATION_OPTION_BITS = (
-    (1, "temperature"),
-    (2, "open_window_detection"),
-    (4, "presence_detection"),
-    (32, "adaptive_planning"),
-)
+_VENTILATION_OPTION_BITS = bits_of(Estimation)
 
 _VENTILATION_CONTROL_BITS = (
     (1, "temperature"),
@@ -259,16 +245,7 @@ _VALVE = {"0": "off", "1": "opening", "2": "closing", "3": "unknown"}
 # What a thermal generator can be, as a sum. 103026 answers it for a room and
 # 359 for a device, with the same members; the vendor's `Reserved` on bit 1 is
 # left out because naming a reserved bit promises it means something.
-_THERMAL_GENERATOR_BITS = (
-    (2, "air_to_water_heat_pump"),
-    (4, "boiler"),
-    (8, "air_to_air_split_heat_pump"),
-    (16, "electric_panel_heater"),
-    (32, "electric_towel_dryer"),
-    (64, "electric_floor_heater"),
-    (128, "electric_panel_heater_i2g"),
-    (256, "electric_towel_dryer_i2g"),
-)
+_THERMAL_GENERATOR_BITS = bits_of(Generator)
 
 _CIRCULATOR = {"0": "unknown", "1": "off", "2": "on"}
 

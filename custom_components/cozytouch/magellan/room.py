@@ -18,20 +18,22 @@ from .infos import ModelInfos
 class Generator(IntFlag):
     """What heats or cools the room : the members of `thermal_generator` (103026)."""
 
-    SPLIT = 8
-    PANEL_HEATER = 16
-    TOWEL_DRYER = 32
-    FLOOR_HEATER = 64
-    PANEL_HEATER_I2G = 128
-    TOWEL_DRYER_I2G = 256
+    AIR_TO_WATER_HEAT_PUMP = 2
+    BOILER = 4
+    AIR_TO_AIR_SPLIT_HEAT_PUMP = 8
+    ELECTRIC_PANEL_HEATER = 16
+    ELECTRIC_TOWEL_DRYER = 32
+    ELECTRIC_FLOOR_HEATER = 64
+    ELECTRIC_PANEL_HEATER_I2G = 128
+    ELECTRIC_TOWEL_DRYER_I2G = 256
 
 
 class Estimation(IntFlag):
     """What the room can sense : `ventilation_options_available` (100024)."""
 
     TEMPERATURE = 1
-    OPEN_WINDOW = 2
-    PRESENCE = 4
+    OPEN_WINDOW_DETECTION = 2
+    PRESENCE_DETECTION = 4
     ADAPTIVE_PLANNING = 32
 
 
@@ -42,19 +44,29 @@ class SetpointMode(IntFlag):
     firmware knows at all.
     """
 
-    LIFESTYLE_PROGRAM = 4
-    SCHEDULE_ANTICIPATION = 8
+    BASIC = 1
+    PROG = 2
+    LIFESTYLE_PROG = 4
+    HEATING_ANTICIPATION = 8
     UNEXPECTED_EVENTS = 16
+    AUTO = 32
     ENERGY_SAVING = 256
+    ABSENCE = 1024
+    SCHEDULED_ABSENCE = 2048
+
+
+def bits_of(mask: type[IntFlag]) -> tuple[tuple[int, str], ...]:
+    """A mask's members as the capability table lists them, bit then label."""
+    return tuple((member.value, (member.name or "").lower()) for member in mask)
 
 
 # A room naming only these has no compressor, fan or louver to drive.
 ELECTRIC_HEATERS = (
-    Generator.PANEL_HEATER
-    | Generator.TOWEL_DRYER
-    | Generator.FLOOR_HEATER
-    | Generator.PANEL_HEATER_I2G
-    | Generator.TOWEL_DRYER_I2G
+    Generator.ELECTRIC_PANEL_HEATER
+    | Generator.ELECTRIC_TOWEL_DRYER
+    | Generator.ELECTRIC_FLOOR_HEATER
+    | Generator.ELECTRIC_PANEL_HEATER_I2G
+    | Generator.ELECTRIC_TOWEL_DRYER_I2G
 )
 _HEATER_MODES = frozenset({HVACMode.OFF, HVACMode.HEAT})
 
@@ -68,10 +80,10 @@ SUPPORTED_SETPOINT_MODES = 100023
 # that carries the mask, the member. Left at its default where the room does
 # not report the mask.
 ONE_BIT_OPTIONS = (
-    ("openWindowDetectionAvailable", ESTIMATIONS, Estimation.OPEN_WINDOW),
+    ("openWindowDetectionAvailable", ESTIMATIONS, Estimation.OPEN_WINDOW_DETECTION),
     ("adaptivePlanningAvailable", ESTIMATIONS, Estimation.ADAPTIVE_PLANNING),
     ("unexpectedEventsAvailable", SETPOINT_MODES, SetpointMode.UNEXPECTED_EVENTS),
-    ("anticipationAvailable", SETPOINT_MODES, SetpointMode.SCHEDULE_ANTICIPATION),
+    ("anticipationAvailable", SETPOINT_MODES, SetpointMode.HEATING_ANTICIPATION),
 )
 
 # The diagnostics that are switches where the room has the option.
@@ -119,7 +131,8 @@ def apply_room(modelInfos: ModelInfos, capabilities: dict[int, str]) -> None:
         _as_a_heater(modelInfos)
 
     generators = read_mask(capabilities.get(THERMAL_GENERATOR)) or 0
-    if generators & Generator.SPLIT and not generators & ELECTRIC_HEATERS:
+    split = generators & Generator.AIR_TO_AIR_SPLIT_HEAT_PUMP
+    if split and not generators & ELECTRIC_HEATERS:
         modelInfos.heatingStatusAvailable = False
         modelInfos.boostModeAvailable = False
 
@@ -144,11 +157,11 @@ def apply_room(modelInfos: ModelInfos, capabilities: dict[int, str]) -> None:
 
     # Unexpected events take presence detection's place.
     modelInfos.presenceModeAvailable = bool(
-        (options or 0) & Estimation.PRESENCE
+        (options or 0) & Estimation.PRESENCE_DETECTION
         and not controlModes & SetpointMode.UNEXPECTED_EVENTS
     )
     supportedModes = read_mask(capabilities.get(SUPPORTED_SETPOINT_MODES))
     modelInfos.lifestyleProgAvailable = bool(
-        controlModes & SetpointMode.LIFESTYLE_PROGRAM
-        and (supportedModes is None or supportedModes & SetpointMode.LIFESTYLE_PROGRAM)
+        controlModes & SetpointMode.LIFESTYLE_PROG
+        and (supportedModes is None or supportedModes & SetpointMode.LIFESTYLE_PROG)
     )

@@ -6515,3 +6515,9 @@ The masks' members are named, an `IntFlag` per mask, after what the
 vendor's catalogue calls them ; and `OVERRIDES`, nineteen bare ids until
 then, names each model as the catalogue does and says once what a group of
 them corrects. The table compares equal to the one it replaces.
+
+Those enums are also where the capability table's labels for 217, 100023,
+100024 and 103026 come from (`bits_of`) : the members were listed twice,
+once to show a mask and once to read it, under two sets of names. The
+labels are the member names lower-cased, so the three tables compare equal
+to the tuples they replace and no state string moves.
