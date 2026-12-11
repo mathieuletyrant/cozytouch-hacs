@@ -1,19 +1,24 @@
 """The weekly program a Magellan device holds : its shapes, read and written.
 
 Slots are the ten `[minutes, temperature]` pairs or triplets a day stores ;
-periods are the comfort periods of the devices that keep those instead. See
-docs/decisions.md.
+periods are the comfort periods of the devices that keep those instead ; an
+occupancy week stores `[minutes, state]` and three setpoints beside it. Each
+shape is a class at the end of this file, and `held_program` says which one a
+device keeps. See docs/decisions.md.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import time
+from itertools import pairwise
 import json
+from typing import Any
 
 from homeassistant.exceptions import ServiceValidationError
 
 from .capability import read_setpoint
-from .const import PROGRAM_DAYS, period_programs, stored_in
+from .const import PROGRAM_DAYS, period_programs, program_block, stored_in
 
 # The device always stores ten slots, unused ones being [0,0].
 MAX_SLOTS = 10
@@ -266,3 +271,235 @@ def where_stored(hub, program: str) -> int | None:
         program,
         lambda capabilityId: hub.get_capability_value(capabilityId, None) is not None,
     )
+
+
+# The week of occupancy states a thermostat keeps in place of setpoints, and
+# the three setpoints its states stand for. See docs/decisions.md, *issue
+# #278*.
+OCCUPANCY_DAYS = (100334, 100335, 100336, 100337, 100338, 100339, 100341)
+OCCUPANCY_STATES = {1: "presence", 2: "absence", 3: "night", 4: "forced_absence"}
+OCCUPANCY_SETPOINTS = {"presence": 100198, "night": 100197, "absence": 100196}
+OCCUPANCY_MAX_SLOTS = 8
+OCCUPANCY_STEP_MINUTES = 15
+OCCUPANCY_GAP_MINUTES = 60
+
+
+def occupancy_levels(hub) -> list[dict]:
+    """The setpoint each occupancy state stands for, as the device holds it.
+
+    Each is stored as `[temperature, offState]` ; one that cannot be read
+    keeps its state and loses its temperature, so the state stays choosable.
+    """
+    levels = []
+    for state, capabilityId in OCCUPANCY_SETPOINTS.items():
+        temperature, off = None, False
+        try:
+            stored = json.loads(hub.get_capability_value(capabilityId, None))
+            temperature = float(stored[0])
+            off = str(stored[1]) not in ("0", "0.0", "False", "false")
+        except (TypeError, ValueError, IndexError, KeyError):
+            pass
+
+        levels.append({"state": state, "temperature": temperature, "off": off})
+
+    return levels
+
+
+def parse_occupancy(value: str | None, levels: list[dict]) -> list[dict]:
+    """Read a day of occupancy states back, each with the setpoint it asks for."""
+    try:
+        entries = json.loads(value)
+    except (TypeError, ValueError):
+        return []
+
+    if not isinstance(entries, list):
+        return []
+
+    temperatures = {level["state"]: level["temperature"] for level in levels}
+
+    slots: list[dict] = []
+    for entry in entries:
+        if not isinstance(entry, list) or len(entry) < 2:
+            continue
+
+        try:
+            minute, number = int(entry[0]), int(entry[1])
+        except (TypeError, ValueError):
+            continue
+
+        if minute == 0 and number == 0:
+            break
+
+        state = OCCUPANCY_STATES.get(number)
+        if state is None or not 0 <= minute < 24 * 60:
+            continue
+
+        hours, minutes = divmod(minute, 60)
+        slots.append(
+            {
+                "time": f"{hours:02d}:{minutes:02d}",
+                "state": state,
+                "temperature": temperatures.get(state),
+            }
+        )
+
+    return slots
+
+
+def build_occupancy(slots: list[dict]) -> str:
+    """Turn slots into the [[minutes,state],...] string the device stores.
+
+    The limits are the vendor app's own. See docs/decisions.md.
+    """
+    numbers = {state: number for number, state in OCCUPANCY_STATES.items()}
+
+    entries = []
+    for slot in slots:
+        if slot.get("state") not in numbers:
+            raise ServiceValidationError(
+                "This program holds occupancy states, not temperatures : give "
+                f"each slot a `state` among {', '.join(numbers)}"
+            )
+        moment = _as_time(slot["time"])
+        entries.append((moment.hour * 60 + moment.minute, numbers[slot["state"]]))
+
+    entries.sort()
+    minutes = [minute for minute, _ in entries]
+
+    if not minutes:
+        raise ServiceValidationError("A day program needs at least one slot")
+
+    if len(minutes) > OCCUPANCY_MAX_SLOTS:
+        raise ServiceValidationError(
+            f"A day of occupancy holds {OCCUPANCY_MAX_SLOTS} slots at most, "
+            f"{len(minutes)} were given"
+        )
+
+    if any(minute % OCCUPANCY_STEP_MINUTES for minute in minutes):
+        raise ServiceValidationError(
+            f"An occupancy slot starts on a {OCCUPANCY_STEP_MINUTES} minute step"
+        )
+
+    if any(
+        later - earlier < OCCUPANCY_GAP_MINUTES
+        for earlier, later in pairwise(minutes)
+    ):
+        raise ServiceValidationError(
+            f"Two occupancy slots are {OCCUPANCY_GAP_MINUTES} minutes apart at "
+            "least"
+        )
+
+    matrix = [list(entry) for entry in entries]
+    matrix += [[0, 0]] * (MAX_SLOTS - len(matrix))
+
+    return json.dumps(matrix, separators=(",", ":"))
+
+
+@dataclass(frozen=True)
+class SetpointWeek:
+    """Seven days of `[minutes, temperature]`, one capability a day."""
+
+    first: int
+    kind = "setpoints"
+    writable = True
+
+    def capability(self, day: str) -> int:
+        """The capability one day is stored in."""
+        return self.first + PROGRAM_DAYS.index(day)
+
+    def limit(self, hub) -> int:
+        """How many slots a day may hold."""
+        return slot_limit(hub)
+
+    def read(self, hub) -> dict[str, Any]:
+        """What get_schedule answers for this program, its kind aside."""
+        days = {}
+        for day, capabilityId in zip(
+            PROGRAM_DAYS, program_block(self.first), strict=True
+        ):
+            # None is what makes a device that does not have this day
+            # tellable from one whose day is empty.
+            value = hub.get_capability_value(capabilityId, None)
+            if value is not None:
+                days[day] = parse_slots(value, capabilityId)
+
+        return {"limit": self.limit(hub), "days": days}
+
+    def encode(self, slots: list[dict]) -> str:
+        """The value one day is written as, refusing what it cannot hold."""
+        if any(slot.get("temperature") is None for slot in slots):
+            raise ServiceValidationError(
+                "This program holds setpoints : give each slot a `temperature`"
+            )
+
+        return build_matrix(slots, stores_extended(self.first))
+
+
+@dataclass(frozen=True)
+class OccupancyWeek:
+    """Seven days of `[minutes, state]`, and a setpoint for each state."""
+
+    kind = "occupancy"
+    writable = True
+
+    def capability(self, day: str) -> int:
+        """The capability one day is stored in."""
+        return OCCUPANCY_DAYS[PROGRAM_DAYS.index(day)]
+
+    def limit(self, hub) -> int:
+        """How many slots a day may hold."""
+        return OCCUPANCY_MAX_SLOTS
+
+    def read(self, hub) -> dict[str, Any]:
+        """What get_schedule answers for this program, its kind aside."""
+        levels = occupancy_levels(hub)
+        return {
+            "limit": self.limit(hub),
+            "levels": levels,
+            "days": {
+                day: parse_occupancy(
+                    hub.get_capability_value(capabilityId, None), levels
+                )
+                for day, capabilityId in zip(PROGRAM_DAYS, OCCUPANCY_DAYS, strict=True)
+            },
+        }
+
+    def encode(self, slots: list[dict]) -> str:
+        """The value one day is written as, refusing what it cannot hold."""
+        return build_occupancy(slots)
+
+
+@dataclass(frozen=True)
+class PeriodWeek:
+    """A week of comfort periods in one capability, which nobody here writes."""
+
+    week: int
+    kind = "periods"
+    writable = False
+
+    def read(self, hub) -> dict[str, Any]:
+        """What get_schedule answers for this program, its kind aside."""
+        return {"periods": parse_periods(hub.get_capability_value(self.week, None))}
+
+
+def held_program(hub, program: str) -> SetpointWeek | PeriodWeek | OccupancyWeek | None:
+    """The shape a device keeps a program in, None when it keeps none.
+
+    Setpoints first, as every reader assumed before the other two existed ;
+    no device has been seen holding two shapes of one program.
+    """
+    first = where_stored(hub, program)
+    if first is not None:
+        return SetpointWeek(first)
+
+    week = period_week_of(hub, program)
+    if week is not None:
+        return PeriodWeek(week)
+
+    if program == "heating" and all(
+        hub.get_capability_value(capabilityId, None) is not None
+        for capabilityId in OCCUPANCY_DAYS
+    ):
+        return OccupancyWeek()
+
+    return None

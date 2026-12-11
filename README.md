@@ -95,6 +95,10 @@ three comfort periods a day, eco outside them. It shows as a calendar, the
 card edits its periods, and `cozytouch.set_schedule` takes `periods` there
 instead of `slots`.
 
+A thermostat that keeps occupancy states (presence, absence, night) in
+place of temperatures takes a `state` per slot, and the card offers the
+three as a choice.
+
 ![The schedule card, one program open and one closed.](docs/images/schedule-card.png)
 
 📖 Everything in [docs/scheduling.md](docs/scheduling.md).

@@ -6282,3 +6282,68 @@ Checked on 2026.12.0 (tests and a running instance, no deprecation logged),
 2026.11.1 (the pin, tests : the water heater's warning gone too) and 2025.12.0 (the floor, tests and a running instance).
 Nothing of this is device-specific ; the water heater path ran on the
 Duralis fixture, not on hardware.
+
+## A week of occupancy states is a program too (issue #278)
+
+### What the thermostat holds
+
+#278's connected Atlantic thermostat (model 1505, room slot 557, CozyBox
+2449) reports no heating run at 196 or at 100320, so `get_schedule` refused
+it. Its program is the one the app calls lifestyle : a state per slot at
+`lifestyle_prog_monday` (100334) to `lifestyle_prog_saturday` (100339) and
+`lifestyle_prog_sunday` (100341), and a setpoint per state at
+`absence_programming_state` (100196), `night_programming_state` (100197)
+and `presence_programming_state` (100198). The reporter's Monday reads
+`[[240,1],[480,2],[1080,1],[1320,3],[0,0],...]`, ten pairs.
+
+Read in the Android app (3.35.0, 2026-12-11), not on hardware :
+
+- a day is ten `[minutes, state]` pairs, sorted, padded with `[0,0]` ; the
+  app reads Sunday at 100341 and never reads
+  `occupancy_schedule_sunday` (100340) ;
+- the states are 0 undefined, 1 occupied, 2 unoccupied, 3 forced occupied,
+  4 forced unoccupied ; the app draws 1 at the presence setpoint, 2 at the
+  absence one and 3 at the night one, and gives 4 no temperature ;
+- a setpoint is a JSON `[temperature, offState]` ;
+- eight slots a day, sixty minutes apart at least, on a fifteen minute
+  step ; before a day's first slot the previous day's last one holds ;
+- it writes one day per `writecapability`, on the day's own id.
+
+So the states are named after the setpoint they ask for : `presence`,
+`absence`, `night`, and `forced_absence` for 4, which is read and written
+back but has no level. `offState` is passed on as `off` and nothing reads
+it : its name is all that is known of it.
+
+### Three shapes, one class each
+
+A program now comes in three shapes, and `program.py` has a class for each :
+`SetpointWeek` (the runs at 196, 203, 100320 and 100327), `PeriodWeek` (the
+Alfea's comfort periods) and `OccupancyWeek`. `held_program` says which one
+a device keeps, setpoints first as every reader assumed before, and the
+services ask the class for what they used to work out themselves : the
+capability of a day, the slots a day may hold, what `get_schedule` answers
+and the value a day is written as. An occupancy week is looked for under
+`heating` only, which is what the app's own names say it is.
+
+`get_schedule` answers `kind` and `writable` for every program, `limit` for
+those made of slots, and `levels` for an occupancy week. The card reads
+those and nothing else about the device : it draws a slot carrying a
+`state` as a choice among the levels, and has no rule of its own about
+occupancy. A slot read back carries both its state and the temperature of
+its level, and `set_schedule` takes it as it is, so the answer of one is
+still the input of the other.
+
+### What was left alone
+
+- The calendar is read-only : an event's title is a state and a
+  temperature, and only the state is the program's.
+- The three setpoints stay raw diagnostic strings. Writing one is the same
+  `[temperature, "0"]` the app sends ; no entity does it yet.
+- The Assist tool lays a temperature over a day, which an occupancy week
+  refuses by name.
+- A device reporting both a setpoint run and an occupancy week keeps the
+  setpoint run. None has been seen ; which one runs would be a mode, and
+  `system_setpoint_mode` (217) has a bit for each.
+
+Nothing here was sent to a real thermostat. The setpoints in the tests and
+in the test server are made up : #278's dump had not arrived.
