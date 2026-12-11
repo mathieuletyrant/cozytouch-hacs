@@ -424,7 +424,9 @@ It also runs the other way. A device can report two ids for the same thing —
 222 and 226 both carry the away-mode window — so the mapping names each as a
 `capabilityDuplicate` of the other, and `get_capabilities_for_device` drops
 whichever arrives second. One window, one pair of entities, whichever id the
-hardware happens to use.
+hardware happens to use. A duplicate can also go one way : 100260 names 222,
+222 does not name it back, and 100260 is dropped wherever it sits in the
+payload.
 
 The fourth argument, `availableCapabilityIds`, is what the device actually
 reports. It exists because a model id is reused across hardware that does not

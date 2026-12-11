@@ -236,6 +236,26 @@ def device_of(hub, deviceId: int | None = None) -> dict | None:
     )
 
 
+def without_one_way_duplicates(capabilities: list) -> list:
+    """Drop an id whose duplicate the device reports and does not name it back.
+
+    A pair that names each other keeps whichever arrived first ; an id that
+    yields one way yields wherever it sits in the payload. See
+    docs/decisions.md.
+    """
+    kept = {capability.capabilityId: capability for capability in capabilities}
+    return [
+        capability
+        for capability in capabilities
+        if not (
+            "capabilityDuplicate" in capability
+            and capability.capabilityDuplicate in kept
+            and kept[capability.capabilityDuplicate].get("capabilityDuplicate")
+            != capability.capabilityId
+        )
+    ]
+
+
 def describe_account(account: CozytouchAccount, entry: ConfigEntry) -> dict:
     """`Hub.get_diagnostics` for an account, whether or not it has a hub.
 
@@ -503,7 +523,7 @@ class Hub(DataUpdateCoordinator):
 
             capabilities.append(capability_infos)
 
-        return capabilities
+        return without_one_way_duplicates(capabilities)
 
     def get_capability_names(
         self, deviceId: int | None = None

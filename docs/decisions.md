@@ -3950,6 +3950,26 @@ unnamed id and only appeared with "create entities for unknown capabilities"
 switched on. It is mapped now, with the same `AWAY_MODE_TIMESTAMPS` reading as
 222 and 226.
 
+A Kelud (1381, 1382, 1385) and a Thermor Riva 5 (1560) report both 222
+and 100260, each the same pair, beside the switch 152. Both built the start
+and end entities under the same two unique ids -- `{subentry}_0` and
+`{subentry}_1`, which carry no capability id -- so Home Assistant logged
+four errors at every start and dropped one pair. 100260 names 222 as its
+duplicate the way 226 does : a device reporting 222 keeps 222's pair, and a
+room behind a gateway, which reports 100260 alone, keeps its own.
+
+The row was first written on gduteil/cozytouch (fc73518, 2026-10-07, from
+two Kelud captures, 1381 and 1382) and did not come across with the rest of
+that commit in #202 ; a Kelud Etroit 500 W (1385) logged the four errors
+again on 2026.12.4. The Riva 5 is the family fixture from #233.
+
+222 and 226 name each other, so the hub keeps whichever the payload lists
+first. 100260 yields one way, and 222 cannot name it back : a capability
+has one duplicate, and 222's is 226. `without_one_way_duplicates` therefore
+drops 100260 wherever it sits, rather than only when 222 came before it.
+Every capture in `scripts/test_ha/families/` lists its ids in ascending
+order, so 222 does come first there ; nothing in the API promises it.
+
 What the room does not report is a switch: neither 152 nor 227, only 100261,
 which reads whether the absence is on and is a binary sensor. That matters
 because a datetime entity sends nothing while the absence is off — it keeps
