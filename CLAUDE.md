@@ -245,6 +245,13 @@ because that one is about the line and nothing else.
 
 Comments never restate the code.
 
+A capability id never goes alone when writing to the maintainer or a
+reporter -- chat, pull request, issue : give its name beside it, the row's
+in `capability_table.py` (`presence_mode` (100506)), or Atlantic's from
+`scripts/capability_catalogue.jsonl` where no row names it. A mask's bit
+gets what it stands for the same way : `system_setpoint_mode` (217) bit 16,
+unexpected events.
+
 The older files predate this and still carry their reasoning inline :
 `pyproject.toml`, the requirements files, and the modules under
 `custom_components/`. Do not migrate them wholesale. A file moves to
