@@ -62,3 +62,29 @@ mathieuletyrant :
 Je t'ai préparé une version bêta que tu peux installer `2000.1.1b278`.
 Hésite pas à tester, et revenir vers moi. il me faudra après les tests le fichier de diagnostic qui contient les erreurs, capabilities, etc. nécessaires pour confirmer que tout marche. Sinon je peux pas release.
 Merci
+
+---
+
+Neno-13 :
+
+Merci Mathieu,
+
+Les tests avec la version 2000.1.1b278 sont entièrement concluants :
+
+Lecture de la programmation hebdomadaire : OK.
+
+Correspondance des horaires et températures : OK.
+
+Modification de l'horaire du samedi de 06h00 à 06h15 depuis HA : OK.
+
+Synchronisation HA vers Cozytouch : OK après fermeture et réouverture de l'application.
+
+Retour à 06h00 depuis l'application Cozytouch et synchronisation vers HA : OK.
+
+Le diagnostic confirme deux commandes d'écriture réussies, avec landed=true et execution Done, sans aucun refus d'écriture.
+
+Je te joins le fichier de diagnostic anonymisé après les tests.
+
+Merci pour ta réactivité et ton travail ! C'est exactement la fonctionnalité que je recherchais.
+
+[config_entry-cozytouch-01M9JB9H1ERT9YN4GNN5VT89QE (1).json](https://github.com/user-attachments/files/36236309/config_entry-cozytouch-01M9JB9H1ERT9YN4GNN5VT89QE.1.json)
