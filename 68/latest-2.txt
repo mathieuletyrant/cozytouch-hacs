@@ -1,0 +1,261 @@
+s6-rc: info: service s6rc-oneshot-runner: starting
+s6-rc: info: service s6rc-oneshot-runner successfully started
+s6-rc: info: service fix-attrs: starting
+s6-rc: info: service fix-attrs successfully started
+s6-rc: info: service legacy-cont-init: starting
+s6-rc: info: service legacy-cont-init successfully started
+s6-rc: info: service legacy-services: starting
+services-up: info: copying legacy longrun home-assistant (no readiness notification)
+s6-rc: info: service legacy-services successfully started
+2026-09-12 15:33:46.821 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration helios_forecast which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:33:46.826 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration cozytouch which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:33:46.829 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration liveboxtvuhd which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:33:46.831 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration livebox which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:33:46.834 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration tuya_radiators which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:33:46.837 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration tuya_local which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:33:46.839 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration vacances_scolaires which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:33:46.842 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration versatile_thermostat which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:33:46.845 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration hacs which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:33:46.847 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration pronote which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:33:46.850 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration nexecur which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-12 15:34:09.452 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/cozytouch/__init__.py, line 55: device_registry.async_get_or_create(. This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-09-12 15:34:11.802 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: EVENT[ready] -> {'event': 'ready', 'body': {}}
+2026-09-12 15:34:28.657 ERROR (MainThread) [custom_components.liveboxtvuhd.client] Livebox request failed: 
+2026-09-12 15:34:32.264 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/cozytouch/binary_sensor.py, line 35: async_add_entities(. This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-09-12 15:34:32.513 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/cozytouch/climate.py, line 79: async_add_entities(climates, True, config_subentry_id=subentry_id). This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-09-12 15:34:32.639 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/cozytouch/datetime.py, line 55: async_add_entities(datetimes, True, config_subentry_id=subentry_id). This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-09-12 15:34:32.737 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/cozytouch/number.py, line 78: async_add_entities(numbers, True, config_subentry_id=subentry_id). This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-09-12 15:34:33.372 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/cozytouch/select.py, line 75: async_add_entities(selects, True, config_subentry_id=subentry_id). This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-09-12 15:34:33.589 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/cozytouch/sensor.py, line 336: async_add_entities(sensors, True, config_subentry_id=subentry_id). This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-09-12 15:34:40.799 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'cozytouch' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/cozytouch/switch.py, line 58: async_add_entities(switches, True, config_subentry_id=subentry_id). This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/mathieuletyrant/cozytouch-hacs/issues
+2026-09-12 15:34:41.574 WARNING (MainThread) [homeassistant.components.todo] Setup of todo platform local_todo is taking over 10 seconds.
+2026-09-12 15:34:41.574 WARNING (MainThread) [homeassistant.components.todo] Setup of todo platform local_todo is taking over 10 seconds.
+2026-09-12 15:34:41.575 WARNING (MainThread) [homeassistant.components.todo] Setup of todo platform local_todo is taking over 10 seconds.
+2026-09-12 15:34:41.941 WARNING (MainThread) [homeassistant.components.sensor] Setup of sensor platform ipp is taking over 10 seconds.
+2026-09-12 15:34:42.043 ERROR (MainThread) [homeassistant.components.binary_sensor] Error adding entity None for domain binary_sensor with platform cozytouch
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 190, in report_usage
+    integration_frame = get_integration_frame(
+        exclude_integrations=exclude_integrations
+    )
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 128, in get_integration_frame
+    raise MissingIntegrationFrame
+homeassistant.helpers.frame.MissingIntegrationFrame
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/entity_platform.py", line 971, in _async_add_entity
+    device = dev_reg.async_get_or_create(
+        config_entry_id=self.config_entry.entry_id,
+    ...<8 lines>...
+        ),
+    )
+  File "/usr/src/homeassistant/homeassistant/helpers/device_registry.py", line 2317, in async_get_or_create
+    report_usage(
+    ~~~~~~~~~~~~^
+        "calls `device_registry.async_get_or_create` with a deprecated "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        breaks_in_ha_version=version,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 218, in report_usage
+    _report_usage_partial()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 254, in _report_usage
+    _report_usage_no_integration(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        what, core_behavior, breaks_in_ha_version, integration_frame_err
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 386, in _report_usage_no_integration
+    raise RuntimeError(msg) from err
+RuntimeError: Detected code that calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead. Please report this issue
+2026-09-12 15:34:42.082 ERROR (MainThread) [homeassistant.components.binary_sensor] Error adding entity None for domain binary_sensor with platform cozytouch
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 190, in report_usage
+    integration_frame = get_integration_frame(
+        exclude_integrations=exclude_integrations
+    )
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 128, in get_integration_frame
+    raise MissingIntegrationFrame
+homeassistant.helpers.frame.MissingIntegrationFrame
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/entity_platform.py", line 971, in _async_add_entity
+    device = dev_reg.async_get_or_create(
+        config_entry_id=self.config_entry.entry_id,
+    ...<8 lines>...
+        ),
+    )
+  File "/usr/src/homeassistant/homeassistant/helpers/device_registry.py", line 2317, in async_get_or_create
+    report_usage(
+    ~~~~~~~~~~~~^
+        "calls `device_registry.async_get_or_create` with a deprecated "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        breaks_in_ha_version=version,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 218, in report_usage
+    _report_usage_partial()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 254, in _report_usage
+    _report_usage_no_integration(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        what, core_behavior, breaks_in_ha_version, integration_frame_err
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 386, in _report_usage_no_integration
+    raise RuntimeError(msg) from err
+RuntimeError: Detected code that calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead. Please report this issue
+2026-09-12 15:34:42.101 ERROR (MainThread) [homeassistant.components.binary_sensor] Error adding entity None for domain binary_sensor with platform cozytouch
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 190, in report_usage
+    integration_frame = get_integration_frame(
+        exclude_integrations=exclude_integrations
+    )
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 128, in get_integration_frame
+    raise MissingIntegrationFrame
+homeassistant.helpers.frame.MissingIntegrationFrame
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/entity_platform.py", line 971, in _async_add_entity
+    device = dev_reg.async_get_or_create(
+        config_entry_id=self.config_entry.entry_id,
+    ...<8 lines>...
+        ),
+    )
+  File "/usr/src/homeassistant/homeassistant/helpers/device_registry.py", line 2317, in async_get_or_create
+    report_usage(
+    ~~~~~~~~~~~~^
+        "calls `device_registry.async_get_or_create` with a deprecated "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        breaks_in_ha_version=version,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 218, in report_usage
+    _report_usage_partial()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 254, in _report_usage
+    _report_usage_no_integration(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        what, core_behavior, breaks_in_ha_version, integration_frame_err
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 386, in _report_usage_no_integration
+    raise RuntimeError(msg) from err
+RuntimeError: Detected code that calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead. Please report this issue
+2026-09-12 15:34:42.226 WARNING (MainThread) [homeassistant.components.binary_sensor] Setup of binary_sensor platform cozytouch is taking over 10 seconds.
+2026-09-12 15:34:42.448 ERROR (MainThread) [homeassistant.components.binary_sensor] Error adding entity None for domain binary_sensor with platform cozytouch
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 190, in report_usage
+    integration_frame = get_integration_frame(
+        exclude_integrations=exclude_integrations
+    )
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 128, in get_integration_frame
+    raise MissingIntegrationFrame
+homeassistant.helpers.frame.MissingIntegrationFrame
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/entity_platform.py", line 971, in _async_add_entity
+    device = dev_reg.async_get_or_create(
+        config_entry_id=self.config_entry.entry_id,
+    ...<8 lines>...
+        ),
+    )
+  File "/usr/src/homeassistant/homeassistant/helpers/device_registry.py", line 2317, in async_get_or_create
+    report_usage(
+    ~~~~~~~~~~~~^
+        "calls `device_registry.async_get_or_create` with a deprecated "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        breaks_in_ha_version=version,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 218, in report_usage
+    _report_usage_partial()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 254, in _report_usage
+    _report_usage_no_integration(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        what, core_behavior, breaks_in_ha_version, integration_frame_err
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 386, in _report_usage_no_integration
+    raise RuntimeError(msg) from err
+RuntimeError: Detected code that calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead. Please report this issue
+2026-09-12 15:34:42.635 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'livebox' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/livebox/switch.py, line 103: async_add_entities(entities). This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/cyr-ius/hass-livebox-component/issues
+2026-09-12 15:34:42.920 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'livebox' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/livebox/device_tracker.py, line 137: async_add_entities(repeater_entities + client_entities). This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/cyr-ius/hass-livebox-component/issues
+2026-09-12 15:34:44.423 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-12 15:34:44.424 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-12 15:34:44.424 WARNING (MainThread) [homeassistant.components.sensor] Entity sensor.reveil_le_plus_tard (<class 'homeassistant.components.min_max.sensor.MinMaxSensor'>) is using state class 'measurement' which is impossible considering device class ('timestamp') it is using; expected None; Please update your configuration if your entity is manually configured, otherwise create a bug report at https://github.com/home-assistant/core/issues?q=is%3Aopen+is%3Aissue+label%3A%22integration%3A+min_max%22
+2026-09-12 15:34:44.592 ERROR (MainThread) [homeassistant.components.binary_sensor] Error adding entity None for domain binary_sensor with platform cozytouch
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 190, in report_usage
+    integration_frame = get_integration_frame(
+        exclude_integrations=exclude_integrations
+    )
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 128, in get_integration_frame
+    raise MissingIntegrationFrame
+homeassistant.helpers.frame.MissingIntegrationFrame
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/entity_platform.py", line 971, in _async_add_entity
+    device = dev_reg.async_get_or_create(
+        config_entry_id=self.config_entry.entry_id,
+    ...<8 lines>...
+        ),
+    )
+  File "/usr/src/homeassistant/homeassistant/helpers/device_registry.py", line 2317, in async_get_or_create
+    report_usage(
+    ~~~~~~~~~~~~^
+        "calls `device_registry.async_get_or_create` with a deprecated "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        breaks_in_ha_version=version,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 218, in report_usage
+    _report_usage_partial()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 254, in _report_usage
+    _report_usage_no_integration(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        what, core_behavior, breaks_in_ha_version, integration_frame_err
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/frame.py", line 386, in _report_usage_no_integration
+    raise RuntimeError(msg) from err
+RuntimeError: Detected code that calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead. Please report this issue
+2026-09-12 15:34:49.434 ERROR (MainThread) [custom_components.versatile_thermostat.vtherm_central_api] Error searching/initializing entity climate.ss_r_1: could not convert string to float: 'Ensoleillé'
+2026-09-12 15:34:54.043 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-12 15:34:59.778 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-12 15:49:46.481 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-12 16:04:47.534 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-12 16:19:48.405 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-12 16:34:49.388 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-12 16:49:50.454 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-12 17:04:51.431 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-12 17:19:52.465 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-12 17:34:53.478 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
