@@ -63,6 +63,7 @@ from .const import (
 from .infos import ModelInfos
 from .model_catalogue import MODEL_CATALOGUE
 from .model_product_ids import PRODUCT_IDS
+from .room import apply_room
 
 
 class CozytouchDeviceType(StrEnum):
@@ -489,52 +490,6 @@ MODEL_NAMES: dict[int, str] = {
 }
 
 
-# The generators of 103026 that are electric heaters, I2G variants included.
-# A room declaring nothing else has no compressor, fan or louver to drive.
-# See docs/decisions.md.
-ELECTRIC_GENERATORS = 16 | 32 | 64 | 128 | 256
-_HEATER_MODES = frozenset({HVACMode.OFF, HVACMode.HEAT})
-
-
-# The split among 103026's generators, and the TEMPERATURE bit of 100024 the
-# app's room tile needs before it shows 117. See docs/decisions.md.
-SPLIT_GENERATOR = 8
-TEMPERATURE_OPTION = 1
-
-# The energy saving member of 217's control modes. See docs/decisions.md.
-ENERGY_SAVING_MODE = 256
-
-# The unexpected events member of 217, which replaces a room's presence
-# detection in the app. See docs/decisions.md (gduteil#228).
-UNEXPECTED_EVENTS_MODE = 16
-
-# The heating anticipation member of 217. See docs/decisions.md (#273).
-HEATING_ANTICIPATION_MODE = 8
-
-# The lifestyle program member of 217 and 100023, and the options of 100024
-# the app's room screen reads. See docs/decisions.md (gduteil#228).
-LIFESTYLE_PROG_MODE = 4
-OPEN_WINDOW_OPTION = 2
-PRESENCE_OPTION = 4
-ADAPTIVE_PLANNING_OPTION = 32
-
-
-def read_mask(value: str | None) -> int | None:
-    """A bitmask capability as an int, None where it is absent or unreadable."""
-    if value is None:
-        return None
-    try:
-        return int(float(value))
-    except (ValueError, OverflowError):
-        return None
-
-
-def heated_only(thermalGenerator: str | None) -> bool:
-    """Whether a room's 103026 names electric heaters and nothing else."""
-    mask = read_mask(thermalGenerator)
-    return bool(mask) and not mask & ~ELECTRIC_GENERATORS
-
-
 # What 100800 and 350 declare : one value naming a whole set of speeds, the
 # same five sets on both. See docs/decisions.md.
 SPEED_SETS: dict[int, tuple[str, ...]] = {
@@ -594,65 +549,8 @@ def apply_capabilities(
         modelInfos.type = CozytouchDeviceType.THERMOSTAT
         return
 
-    if modelInfos.type is CozytouchDeviceType.ROOM and heated_only(
-        capabilities.get(103026)
-    ):
-        # A room is a room, until it says what heats it. See docs/decisions.md.
-        modelInfos.HVACModes = {
-            value: mode
-            for value, mode in modelInfos.HVACModes.items()
-            if mode in _HEATER_MODES
-        }
-        modelInfos.pop("fanModes", None)
-        modelInfos.pop("swingModes", None)
-        modelInfos.quietModeAvailable = False
-        modelInfos.swingModeAvailable = False
-        modelInfos.coolingAvailable = False
-        modelInfos.powerfulModeAvailable = False
-
     if modelInfos.type is CozytouchDeviceType.ROOM:
-        # What a split's room does not have. See docs/decisions.md (#224).
-        generators = read_mask(capabilities.get(103026)) or 0
-        if generators & SPLIT_GENERATOR and not generators & ELECTRIC_GENERATORS:
-            modelInfos.heatingStatusAvailable = False
-            # See docs/decisions.md (#273).
-            modelInfos.boostModeAvailable = False
-        options = read_mask(capabilities.get(100024))
-        if options is not None and not options & TEMPERATURE_OPTION:
-            modelInfos.currentTemperatureAvailable = False
-        if options is not None:
-            modelInfos.openWindowDetectionAvailable = bool(
-                options & OPEN_WINDOW_OPTION
-            )
-            modelInfos.adaptivePlanningAvailable = bool(
-                options & ADAPTIVE_PLANNING_OPTION
-            )
-        # See docs/decisions.md (#246).
-        if "ecoModeAvailable" in modelInfos and not heated_only(
-            capabilities.get(103026)
-        ):
-            controlModes = read_mask(capabilities.get(217)) or 0
-            modelInfos.ecoModeAvailable = bool(controlModes & ENERGY_SAVING_MODE)
-        # The app's rule for a room's options. See docs/decisions.md
-        # (gduteil#228).
-        controlModes = read_mask(capabilities.get(217))
-        if controlModes is not None:
-            modelInfos.unexpectedEventsAvailable = bool(
-                controlModes & UNEXPECTED_EVENTS_MODE
-            )
-            modelInfos.presenceModeAvailable = bool(
-                (options or 0) & PRESENCE_OPTION
-                and not controlModes & UNEXPECTED_EVENTS_MODE
-            )
-        if controlModes is not None:
-            modelInfos.anticipationAvailable = bool(
-                controlModes & HEATING_ANTICIPATION_MODE
-            )
-            supportedModes = read_mask(capabilities.get(100023))
-            modelInfos.lifestyleProgAvailable = bool(
-                controlModes & LIFESTYLE_PROG_MODE
-                and (supportedModes is None or supportedModes & LIFESTYLE_PROG_MODE)
-            )
+        apply_room(modelInfos, capabilities)
 
     for key, capabilityId in _SPEED_SET_IDS.items():
         if key not in modelInfos:

@@ -32,7 +32,6 @@ from custom_components.cozytouch.magellan.model import (
     SPEED_SETS,
     declared_speeds,
     get_model_infos,
-    read_mask,
 )
 from custom_components.cozytouch.magellan.program import (
     MAX_SLOTS,
@@ -42,6 +41,7 @@ from custom_components.cozytouch.magellan.program import (
     parse_periods,
     parse_slots,
 )
+from custom_components.cozytouch.magellan.room import read_mask
 from custom_components.cozytouch.magellan.sensor import decode_error_code
 from custom_components.cozytouch.services import DAY_GROUPS, expand_days
 

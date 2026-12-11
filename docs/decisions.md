@@ -6497,3 +6497,16 @@ week and the clock. `open_window_state` (104051) is on none of these rooms.
 
 Not checked on hardware : only the Navizone can be, and its rooms carry
 anticipation alone, as before.
+
+### The reading has a module of its own (issue #285)
+
+`model.py` says what a device is, family by family ; a room is the one
+device that then says what it has, bit by bit, and that reading had grown
+into the middle of `apply_capabilities` with its eight constants. It is
+`magellan/room.py` now : the masks, the one-bit options as a table (flag,
+mask, bit), the rules that are more than one bit beside it, and
+`ROOM_OPTIONS`, which `capability.py` used to hold. `model.py` calls
+`apply_room` for a room and nothing else.
+
+A move, not a change : neither snapshot moved (2026-12-11). pyright
+covers the new file.
