@@ -208,6 +208,10 @@ class Instance:
                 and any(entity in device["entities"] for device in devices)
                 and recent(state["state"])
             }
+            if not devices and time.time() > deadline:
+                raise RuntimeError("no cozytouch device after 90 s")
+            if time.time() > deadline + 120:
+                raise RuntimeError("the entities never settled")
             first = first if first is not None else clocks
             polled = clocks != first or time.time() > deadline
             still = {entity: steady(state) for entity, state in states.items()}

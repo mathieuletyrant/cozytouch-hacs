@@ -6366,7 +6366,8 @@ fixtures, same browser.
 A calendar entity still follows the clock, so a run across a program's slot
 boundary can differ on `calendar.*` ; running that family again settles it.
 
-**The fixtures are reporters' dumps with the people taken out** :
+**The seven new fixtures are reporters' dumps with the people taken
+out** (the Navizone's was cleaned by hand, the Duralis is synthetic) :
 `fixture_from_dump.py` renumbers ids, renames zones and devices, replaces
 the text capabilities and the units' `zigbee_mac_address` (100044), and
 reads its output back for every original before writing it. It caught the

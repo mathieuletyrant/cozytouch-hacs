@@ -130,8 +130,10 @@ branch's integration and with the working tree's, and says which pages
 differ. Run it before every push that touches `custom_components/` or
 `scripts/test_ha/`, read each difference, and publish the images in a comment
 on the pull request : the `family-shots` skill is the walk-through. The `Families`
-workflow does the same on the pull request, artifact included. A family is a fixture under `scripts/test_ha/families/`, made from
-a reporter's dump by `fixture_from_dump.py`, which strips names and ids.
+workflow does the same on the pull request, artifact included. A family is a
+fixture `scripts/test_ha/families/families.json` lists : a new one is made
+from a reporter's dump by `fixture_from_dump.py`, which strips names and
+ids ; the Navizone's was cleaned by hand and the Duralis is synthetic.
 
 ## Entries, subentries, identity
 
