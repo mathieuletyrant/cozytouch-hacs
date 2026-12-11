@@ -39,3 +39,11 @@ Ces capacités sont déclarées accessibles en écriture par Atlantic.
 Serait-il possible d'ajouter la prise en charge de ce format dans get_schedule, set_schedule et cozytouch-schedule-card ?
 
 Merci pour ton travail.
+
+---
+
+mathieuletyrant :
+
+Salut,
+Tu pourrais me donner le fichier de diagnostic ? Tu as les infos sur le readme 
+
