@@ -121,6 +121,21 @@ a diagnostics dump -- no account involved -- and
 features to drive, before/after screenshots on a pull request, and what the
 fake does not simulate.
 
+## Nothing moved, family by family
+
+`scripts/test_ha/families.py compare` takes the same series of pictures and
+states from every device family -- the Navizone, Takao and Murao splits,
+radiators behind a hub, a heat pump, the water heaters -- with the base
+branch's integration and with the working tree's, and says which pages
+differ. Run it before every push that touches `custom_components/` or
+`scripts/test_ha/`, read each difference, and publish the images in a comment
+on the pull request : the `family-shots` skill is the walk-through. The `Families`
+workflow does the same on a pull request carrying the `family-shots`
+label, artifact included, and not on the others. A family is a
+fixture `scripts/test_ha/families/families.json` lists : a new one is made
+from a reporter's dump by `fixture_from_dump.py`, which strips names and
+ids ; the Navizone's was cleaned by hand and the Duralis is synthetic.
+
 ## Entries, subentries, identity
 
 An account is one config entry; each of its devices is a subentry of it. The

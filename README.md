@@ -166,4 +166,4 @@ owned the hardware:
 The consumption sensors come from [@mmnlfrrr](https://github.com/mmnlfrrr)'s
 fork, which worked out the endpoint on a Duralis ACI HYB.
 
-🛠️ Developing: [CLAUDE.md](CLAUDE.md) · 🧭 Decisions: [docs/decisions.md](docs/decisions.md) · 🔌 API: [docs/api-surface.md](docs/api-surface.md)
+🛠️ Developing: [CLAUDE.md](CLAUDE.md) · 🧭 Decisions: [docs/decisions.md](docs/decisions.md) · 🔌 API: [docs/api-surface.md](docs/api-surface.md) · ⚖️ Licence: [MIT](LICENSE)

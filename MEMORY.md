@@ -191,6 +191,11 @@ overturn one, edit the line here in the same pull request.
   replaced pair leaves the list (#262). `docs/decisions.md`, *The setup's tariffs
   are read and written*.
 
+- **The licence is MIT**, the maintainer's call (2026-12-11), without
+  asking gduteil : 1 744 of 19 500 Python lines were still theirs that day.
+  The catalogue (hacs/default) wants an OSI licence and no ignored check.
+  `docs/decisions.md`, *The licence is MIT*.
+
 ## Rejected — do not re-propose
 
 - Turning the capability branches into a `SIMPLE_CAPABILITIES` dict (#86).
@@ -211,6 +216,12 @@ overturn one, edit the line here in the same pull request.
 - Whether the cloud turns a programmed absence (152 = 2) to 1 at its start.
   The 2026-09-25 dump fits, but that absence was touched from Home Assistant
   first. Needs a dump taken after the start of one programmed from the app.
+- **Families still missing from `scripts/test_ha/families/`** : a gas
+  boiler over Magellan, a thermostat, a towel rack, the Lineo (1959), an
+  OROSI behind a CozyBox (#190, dump pasted, not attached). Each needs one
+  whole dump (setup, zones, every device) ; when a report brings one, add
+  the family in the same pull request, without being asked (maintainer,
+  2026-12-11) : `family-shots`, *Add a family*.
 - A room slot (557-561) is a room index behind a gateway, not a product ; read
   the gateway's model via `masterDeviceId` before touching `model.py`.
 
@@ -221,21 +232,26 @@ overturn one, edit the line here in the same pull request.
   `mathieuletyrant/cozytouch`. A Claude Code on the web session opens them
   through the GitHub MCP tools, scoped to this repository. Its proxy
   refuses every native way to attach an image (GraphQL, Git Data writes,
-  any pushed ref but a branch ; tested 2026-10-05, #179), so screenshots go
-  through uploads.sh with `UPLOADS_TOKEN` : `verify-cozytouch`, *Before
-  and after*. Its GitHub App is installed here, so `put --pr` posts the
-  comment as `uploads-sh[bot]` (#184), printing only `path` and `state`
-  under each image : put the page, HA version and dump in `--meta path=`,
-  and post no comment of ours. Writing one by hand
-  is the fallback : the MCP tools drop the `!` of a Markdown image (#183,
-  #184). Uploads are public, and the session token
-  cannot delete them (no `files:delete` scope).
+  any pushed ref but a branch ; tested 2026-10-05, #179), so screenshots
+  are pushed on a branch : `families.py publish --pr <n>` puts them on
+  `family-shots/pr-<n>`, an orphan commit never merged and kept after the
+  merge (the comment's images live on it ; maintainer, 2026-12-11), in
+  one comment on <n> (`family-shots` skill). No second pull request : one
+  was tried and found too much. uploads.sh is gone (maintainer,
+  2026-12-11) : do not bring it back.
 - **Issue attachments are on the `issue-attachments` branch**, `<n>/`,
   copied by the `Issue attachments` workflow : the session proxy refuses
   github.com/user-attachments, Full network or not, and Crawl4ai refuses the
   dump as a download (2026-11-23, #224).
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
+- **`scripts/test_ha/families.py compare` before every push that touches
+  the integration** : eleven families photographed before and after, images
+  in a comment on the pull request (`family-shots` skill). A series is read only after
+  the first poll, a minute in : the `Cozytouch` connectivity sensor is
+  unknown until then. In CI it runs only on a pull request labelled
+  `family-shots` (maintainer, 2026-12-11 : not at every push).
+  `docs/decisions.md`, *The families are compared before and after*.
 - **A beta is `YEAR.MONTH.<n>b<issue>`**, n counting that issue's betas
   from 1 : the first for #246 is `2026.12.1b246`, whatever other issues'
   betas reached. A build meant for one tester, not for everybody on betas,

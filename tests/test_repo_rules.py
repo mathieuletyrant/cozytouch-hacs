@@ -69,7 +69,12 @@ def test_the_readme_contact_address_is_the_public_alias():
     assert "<midtown_saucers9e@icloud.com>" in (ROOT / "README.md").read_text()
 
 
-DUMPS = sorted(ROOT.glob("scripts/test_ha/*.json"))
+# The families' fixtures are dumps too ; their manifest, a list, is not.
+DUMPS = sorted(
+    path
+    for path in ROOT.glob("scripts/test_ha/**/*.json")
+    if path.name != "families.json"
+)
 
 # Typed from the capture corpus, which is not committed ; see docs/decisions.md.
 TYPED_BEFORE_ANY_DUMP = frozenset({

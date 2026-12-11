@@ -127,9 +127,11 @@ def as_of_today(answer: list, now: float) -> list:
     return moved
 
 
-# What the Overkiz server answers for the account, whatever the dump : a
-# gateway component and a heat pump with one zone, made up in the shape the
-# first tester's account answered (docs/decisions.md).
+# What the Overkiz server answers for an account whose dump carries no
+# Overkiz setup of its own (`data.overkizSetup`, in the API's shape, as
+# fixture_from_dump.py writes it) : a gateway component and a heat pump with
+# one zone, made up in the shape the first tester's account answered
+# (docs/decisions.md).
 OVERKIZ_COOKIE = "JSESSIONID"
 OVERKIZ_BASE = "io://0000-0000-0001/1"
 ZONE_MODES = ["absence", "auto", "comfort", "eco", "internalScheduling", "stop"]
@@ -434,7 +436,9 @@ class FakeAtlantic:
         setup: dict,
         consumptions: tuple[int, list] = (200, []),
         tariffs: dict | None = None,
+        overkiz: dict | None = None,
     ) -> None:
+        self.overkiz = overkiz or OVERKIZ_SETUP
         self.setup = setup
         self.consumptions = consumptions
         self.tariff_answers = tariffs or {"setup": (200, []), "defaults": (200, [])}
@@ -590,7 +594,7 @@ class FakeAtlantic:
                 {"errorCode": "RESOURCE_ACCESS_DENIED"}, status=401
             )
         self.log.append("overkiz setup")
-        return web.json_response(OVERKIZ_SETUP)
+        return web.json_response(self.overkiz)
 
     async def overkiz_devices(self, request: web.Request) -> web.Response:
         if request.cookies.get(OVERKIZ_COOKIE) != "fake":
@@ -599,7 +603,7 @@ class FakeAtlantic:
                 {"errorCode": "RESOURCE_ACCESS_DENIED"}, status=401
             )
         self.log.append("overkiz devices")
-        return web.json_response(OVERKIZ_SETUP["devices"])
+        return web.json_response(self.overkiz["devices"])
 
     async def overkiz_apply(self, request: web.Request) -> web.Response:
         """Carry a group of commands out at once : the states they write."""
@@ -608,7 +612,7 @@ class FakeAtlantic:
                 {"errorCode": "RESOURCE_ACCESS_DENIED"}, status=401
             )
         body = await request.json()
-        devices = {device["deviceURL"]: device for device in OVERKIZ_SETUP["devices"]}
+        devices = {device["deviceURL"]: device for device in self.overkiz["devices"]}
         for action in body["actions"]:
             device = devices[action["deviceURL"]]
             states = {row["name"]: row for row in device["states"]}
@@ -688,9 +692,12 @@ class FakeAtlantic:
 
 
 def application(
-    setup: dict, consumptions=(200, []), tariffs: dict | None = None
+    setup: dict,
+    consumptions=(200, []),
+    tariffs: dict | None = None,
+    overkiz: dict | None = None,
 ) -> web.Application:
-    fake = FakeAtlantic(setup, consumptions, tariffs)
+    fake = FakeAtlantic(setup, consumptions, tariffs, overkiz)
     app = web.Application()
     app.add_routes(
         [
@@ -737,6 +744,7 @@ def main() -> None:
             setup_from_dump(dump),
             consumptions_from_dump(dump),
             tariffs_from_dump(dump),
+            dump["data"].get("overkizSetup"),
         ),
         host="127.0.0.1",
         port=args.port,
