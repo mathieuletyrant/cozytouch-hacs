@@ -152,7 +152,7 @@ Proof standards :
 
 Evidence lives in `<scratchpad>/shots/`, never in the repository, and
 survives cleanup. It reaches the maintainer by `SendUserFile` in the
-conversation, or by uploads.sh on a pull request (below).
+conversation, or in the pictures' own pull request (below).
 
 ### Before and after, on a pull request
 
@@ -164,63 +164,23 @@ against the reporter's dump and HA version when there is one :
 2. `git checkout <branch> -- custom_components/` (or check the branch out),
    `R restart`, the same shots as "after".
 3. `git checkout main -- custom_components/` to put the tree back.
-4. Upload the shots with [uploads.sh](https://uploads.sh). Its GitHub App
-   is installed on this repository, so `put --pr` keeps one attachments
-   comment of its own (`uploads-sh[bot]`) holding every shot of the pull
-   request : do not post a comment of yours. Nothing is committed, and it
-   works the same in a local session and in a Claude Code on the web one,
-   whose GitHub proxy refuses every native way to attach an image.
+4. Show them in the pictures' pull request, with the families' :
 
    ```bash
-   cd <scratchpad>/shots
-   uploads --json put before.png --pr <n> --repo mathieuletyrant/cozytouch-hacs \
-       --name <page>-before.png --state before --app web \
-       --meta "path=<page> | HA <version> | dump <fixture>" \
-       --meta ha=<version> --meta dump=<fixture> --width 430
-   uploads --json put after.png  --pr <n> --repo mathieuletyrant/cozytouch-hacs \
-       --name <page>-after.png  --state after  --app web \
-       --meta "path=<page> | HA <version> | dump <fixture>" \
-       --meta ha=<version> --meta dump=<fixture> --width 430
+   python3 scripts/test_ha/families.py compare
+   python3 scripts/test_ha/families.py publish --pr <n> --also <scratchpad>/shots
    ```
 
-   Every upload carries all it knows, because the bot's comment is the
-   whole record -- and that comment prints two things under each image :
-   `path` and `state`. So the context a reviewer needs goes into `path`,
-   one line : the page, the HA version, the dump, and how it was adapted
-   when it was (`dump navizone.json, rooms renamed`). It is printable ASCII
-   only (`|` as separator, no `·`), at most 512 characters. `--name` is
-   the key's leaf and the image's alt text, not a visible label ; the bot
-   ignores `--alt`. `ha` and `dump` are repeated as their own `--meta` so
-   they stay queryable. `--state` takes only `before`,
-   `after`, `empty`, `error` or `loading`. The answer's `comment` must
-   read `"via": "bot"` ; read the pull request's comments back once to see
-   the line under the image (#184, 2026-10-06). A `--pr` key is stable :
-   putting the same name again replaces the image in place, and the bot
-   updates its comment.
+   `family-shots`, *On the pull request*, says what that pull request is.
+   Name the files for what they show (`room-eco-before.png`,
+   `room-eco-after.png`) : the name is the caption.
 
-   Only where the App is not installed does the bot's comment fail (as on
-   umbrel-community-app-store#228) : there, pass `--no-comment` and post
-   the answer's `embedUrl` yourself in an `<img>` tag, then read the
-   comment back. The web session's GitHub MCP tools have dropped the `!`
-   of a Markdown image here (#183, #184) and escaped an `<img>` there, so
-   fix a mangled one with `update_issue_comment`, never a second comment.
-
-   Before the pull request exists, a bare `uploads put` on the branch stages
-   the shot, and `uploads attach --promote` moves it once the PR is open.
-
-   **What it needs.** The `uploads` CLI (`npm install -g
-   @buildinternet/uploads`, which the session-start hook does on the web)
-   and a workspace token in `UPLOADS_TOKEN`. On the web, that variable is set
-   in the cloud environment's settings, never pasted into a conversation ;
-   `uploads whoami` says whether it is there. Without it, verify anyway,
-   describe what the shots show, and say they were not uploaded.
-
-   **Everything uploaded is public**, at a predictable URL, whatever the
-   repository's visibility. The fixtures are safe. A reporter's dump is
-   not : their room names and device ids show on the page. Photograph a
-   reporter's case only once the names are replaced (as `navizone.json`'s
-   were), or crop to what the comment is about -- and when in doubt, ask
-   the maintainer before uploading.
+   **The repository is public**, and so is everything pushed to it. The
+   fixtures are safe. A reporter's dump is not : their room names and device
+   ids show on the page. Photograph a reporter's case only once the names
+   are replaced (`scripts/test_ha/fixture_from_dump.py`), or send the shot
+   in the conversation instead -- and when in doubt, ask the maintainer
+   before pushing.
 
 ## What the fake does not know
 

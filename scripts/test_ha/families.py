@@ -11,7 +11,8 @@ climate and water heater entity, and every entity's state.
     python scripts/test_ha/families.py list
     python scripts/test_ha/families.py compare [--base REF] [--out DIR] \
         [--family NAME]... [--jobs N] [--check]
-    python scripts/test_ha/families.py upload --pr N [--out DIR]
+    python scripts/test_ha/families.py publish --pr N [--out DIR] [--head REF] \
+        [--also DIR]
 
 `compare` writes into DIR (default `.test-ha-families`, wiped first) :
 
@@ -23,8 +24,9 @@ climate and water heater entity, and every entity's state.
 
 It exits 0 whatever it finds -- a change that is meant to show is not a
 failure -- unless `--check` is given, which is for a change that must show
-nowhere. `upload` puts the sheets and the changed pages on a pull request
-through uploads.sh, as `.claude/skills/family-shots` describes.
+nowhere. `publish` puts the report, the sheets and the changed pages in a
+pull request of their own, `family-shots/pr-<n>` against the head branch of
+<n>, as `.claude/skills/family-shots` describes.
 
 REF defaults to the merge base with `origin/main`. Both sides run the
 working tree's fake cloud and fixtures : the instrument is the same, only
@@ -598,75 +600,128 @@ def compare(args: argparse.Namespace) -> int:
     return 1 if args.check and moved else 0
 
 
-def upload(args: argparse.Namespace) -> int:
-    """The sheets and the changed pages onto the pull request, by uploads.sh."""
+def gh(*args: str, body: dict | None = None) -> object:
+    """One call to GitHub's REST API through the `gh` CLI."""
+    # S603: the gh CLI from the PATH, arguments built here.
+    done = subprocess.run(  # noqa: S603
+        [shutil.which("gh") or "gh", "api", *args, *(["--input", "-"] if body else [])],
+        input=json.dumps(body) if body else None,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode:
+        raise SystemExit(f"gh api {args[-1]} failed : {done.stderr.strip()[-400:]}")
+    return json.loads(done.stdout) if done.stdout.strip() else None
+
+
+def publish(args: argparse.Namespace) -> int:
+    """The images into a pull request of their own, beside the one they show.
+
+    A branch `family-shots/pr-<n>` : the pull request's head and one commit
+    on top, which adds the report, the sheets and the changed pages under
+    `family-shots/`. Its pull request targets the head branch of <n>, so its
+    diff is the images and nothing else, and GitHub draws each of them. It
+    is rewritten at every run and never merged.
+    """
     out = pathlib.Path(args.out).resolve()
     report = json.loads((out / "report.json").read_text())
-    ha = ", ".join(report["ha"])
-    span = f"{report['base']}..{report['head']}"
+    api = f"repos/{REPOSITORY}"
+    pull = gh(f"{api}/pulls/{args.pr}")
+    branch = f"family-shots/pr-{args.pr}"
+    head = git("rev-parse", args.head).decode().strip()
 
-    def put(image: pathlib.Path, name: str, path: str) -> None:
-        # S603: the uploads CLI from the PATH, arguments built here.
-        done = subprocess.run(  # noqa: S603
-            [
-                shutil.which("uploads") or "uploads",
-                "--json",
-                "put",
-                str(image),
-                "--pr",
-                str(args.pr),
-                "--repo",
-                REPOSITORY,
-                "--name",
-                name,
-                "--state",
-                "after",
-                "--app",
-                "web",
-                "--meta",
-                f"path={path}"[:512],
-                "--meta",
-                f"ha={ha}",
-                "--meta",
-                f"span={span}",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
+    tree = out / ".publish"
+    shutil.rmtree(tree, ignore_errors=True)
+    git("worktree", "prune")
+    git("worktree", "add", "--quiet", "--detach", str(tree), head)
+    try:
+        target = tree / "family-shots"
+        shutil.rmtree(target, ignore_errors=True)
+        target.mkdir()
+        shutil.copy(out / "report.md", target / "README.md")
+        kept = []
+        for family in report["families"]:
+            folder = out / family["name"]
+            for image in [
+                *sorted(folder.glob("sheet-*.png")),
+                *sorted(folder.glob("changed/*.png")),
+                *folder.glob("states.diff"),
+            ]:
+                copy = target / family["name"] / image.relative_to(folder)
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(image, copy)
+                kept.append(copy.relative_to(tree).as_posix())
+        for image in sorted(pathlib.Path(args.also).glob("*.png")) if args.also else []:
+            copy = target / "by-hand" / image.name
+            copy.parent.mkdir(exist_ok=True)
+            shutil.copy(image, copy)
+            kept.append(copy.relative_to(tree).as_posix())
+        message = (
+            f"Show the device families of pull request {args.pr}\n\n"
+            f"The integration at {report['base']} against {report['head']}, as\n"
+            "scripts/test_ha/families.py photographed them. Pictures only :\n"
+            "this commit is never merged.\n"
         )
-        if done.returncode:
-            raise SystemExit(
-                f"uploads put {name} failed : {done.stderr.strip()[-400:]}"
-            )
-        print("uploaded", name)
+        identity = [
+            "-c",
+            "user.name=family-shots",
+            "-c",
+            "user.email=family-shots@users.noreply.github.com",
+        ]
+        for command in (
+            ["add", "--force", "family-shots"],
+            [*identity, "commit", "--quiet", "--no-verify", "-m", message],
+            ["push", "--quiet", "--force", "origin", f"HEAD:refs/heads/{branch}"],
+        ):
+            git("-C", str(tree), *command)
+    finally:
+        git("worktree", "remove", "--force", str(tree))
 
-    for family in report["families"]:
-        name, folder = family["name"], out / family["name"]
-        if family["failed"]:
-            continue
-        verdict = (
-            f"{len(family['changed'])} page(s) changed"
-            if family["changed"]
-            else "states changed"
-            if family["states"]
-            else "identical"
+    raw = f"https://raw.githubusercontent.com/{REPOSITORY}/{branch}/"
+    blob = f"https://github.com/{REPOSITORY}/blob/{branch}/"
+    lines = [
+        f"The pictures for #{args.pr} : every device family in a test Home "
+        "Assistant, before and after it. **Never merge this** ; it is "
+        "rewritten at each run and closed with the pull request it shows.",
+        "",
+        (out / "report.md").read_text().split("\n", 2)[2].strip(),
+        "",
+    ]
+    changed = [k for k in kept if "/changed/" in k]
+    if changed:
+        lines += ["## What moved : before left, after right", ""]
+        lines += [f"`{k}`\n\n![{k}]({raw}{k})\n" for k in changed]
+    by_hand = [k for k in kept if "/by-hand/" in k]
+    if by_hand:
+        lines += ["## Taken by hand", ""]
+        lines += [f"`{k}`\n\n![{k}]({raw}{k})\n" for k in by_hand]
+    lines += ["## Every page after the change", ""]
+    lines += [f"- [`{k}`]({blob}{k})" for k in kept if "/sheet-" in k]
+    lines += ["", "The same images are drawn in the *Files changed* tab."]
+    body = "\n".join(lines)
+
+    owner = REPOSITORY.split("/")[0]
+    existing = gh(
+        "-X", "GET", f"{api}/pulls", "-f", f"head={owner}:{branch}", "-f", "state=open"
+    )
+    verdict = (
+        "something moved"
+        if any(f["changed"] or f["states"] or f["failed"] for f in report["families"])
+        else "nothing moved"
+    )
+    wanted = {
+        "title": f"Pictures of #{args.pr} : {verdict} (never merge)",
+        "body": body,
+        "base": pull["head"]["ref"],
+    }
+    if existing:
+        shown = gh("-X", "PATCH", f"{api}/pulls/{existing[0]['number']}", body=wanted)
+    else:
+        shown = gh(
+            "-X", "POST", f"{api}/pulls", body={**wanted, "head": branch, "draft": True}
         )
-        parts = sorted(folder.glob("sheet-*.png"))
-        for part in parts:
-            number = part.stem.split("-")[1]
-            put(
-                part,
-                f"family-{name}-{number}.png",
-                f"{name} ({number}/{len(parts)}) : {ascii(family['what'])[1:-1]} | "
-                f"{len(family['pages'])} pages after | {verdict} over {span} | HA {ha}",
-            )
-        for page in family["changed"]:
-            put(
-                folder / "changed" / page,
-                f"family-{name}-changed-{page}",
-                f"{name} / {page} | before left, after right, red frames what moved | "
-                f"{span} | HA {ha}",
-            )
+    print(shown["html_url"])
     return 0
 
 
@@ -682,8 +737,10 @@ def main() -> int:
     one.add_argument("--family", action="append")
     one.add_argument("--jobs", type=int, default=6, help="instances at once")
     one.add_argument("--check", action="store_true", help="exit 1 when anything moved")
-    two = commands.add_parser("upload")
+    two = commands.add_parser("publish")
     two.add_argument("--pr", type=int, required=True)
+    two.add_argument("--head", default="HEAD", help="the commit the pictures sit on")
+    two.add_argument("--also", help="a folder of other shots to show with them")
     two.add_argument("--out", default=str(DEFAULT_OUT))
     args = parser.parse_args()
 
@@ -691,7 +748,7 @@ def main() -> int:
         for family in families():
             print(f"{family['name']:<14}{family['what']}")
         return 0
-    return compare(args) if args.command == "compare" else upload(args)
+    return compare(args) if args.command == "compare" else publish(args)
 
 
 if __name__ == "__main__":

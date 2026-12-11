@@ -15,7 +15,8 @@ them locally is a guess.
 
 When the push touches `custom_components/` or `scripts/test_ha/`, the
 `family-shots` skill after it : every device family photographed before and
-after, each difference explained in the PR body, the images uploaded.
+after, each difference explained in the PR body, the images published in their
+own pull request.
 
 ## Branches
 

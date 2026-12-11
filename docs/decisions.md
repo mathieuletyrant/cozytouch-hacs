@@ -6338,5 +6338,14 @@ reads its output back for every original before writing it. It caught the
 zone labels inside #237's consumption series and the device id inside
 #229's, which an edit by hand would have left.
 
+**The pictures get a pull request of their own**, `family-shots/pr-<n>`
+against the head branch of <n> : one commit of images on top of the code,
+rewritten at each run, never merged. GitHub draws every image of such a
+diff, and it needs nothing but a pushed branch -- the one thing the web
+session's proxy lets through. uploads.sh, which carried screenshots until
+then, was removed the same day at the maintainer's word : a token to hold
+in every environment, and a third party between a picture and its pull
+request.
+
 The job is green on a difference : most pull requests mean to show
 somewhere. `--check` is for the ones that must not.

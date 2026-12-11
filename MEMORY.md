@@ -213,15 +213,11 @@ overturn one, edit the line here in the same pull request.
   `mathieuletyrant/cozytouch`. A Claude Code on the web session opens them
   through the GitHub MCP tools, scoped to this repository. Its proxy
   refuses every native way to attach an image (GraphQL, Git Data writes,
-  any pushed ref but a branch ; tested 2026-10-05, #179), so screenshots go
-  through uploads.sh with `UPLOADS_TOKEN` : `verify-cozytouch`, *Before
-  and after*. Its GitHub App is installed here, so `put --pr` posts the
-  comment as `uploads-sh[bot]` (#184), printing only `path` and `state`
-  under each image : put the page, HA version and dump in `--meta path=`,
-  and post no comment of ours. Writing one by hand
-  is the fallback : the MCP tools drop the `!` of a Markdown image (#183,
-  #184). Uploads are public, and the session token
-  cannot delete them (no `files:delete` scope).
+  any pushed ref but a branch ; tested 2026-10-05, #179), so screenshots
+  are pushed on a branch : `families.py publish --pr <n>` puts them in a
+  pull request of their own, `family-shots/pr-<n>` against the head of <n>,
+  never merged (`family-shots` skill). uploads.sh is gone (maintainer,
+  2026-12-11) : do not bring it back.
 - **Issue attachments are on the `issue-attachments` branch**, `<n>/`,
   copied by the `Issue attachments` workflow : the session proxy refuses
   github.com/user-attachments, Full network or not, and Crawl4ai refuses the
@@ -230,7 +226,7 @@ overturn one, edit the line here in the same pull request.
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
   the integration** : nine families photographed before and after, images
-  on the pull request (`family-shots` skill). A series is read only after
+  in a pull request of their own (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
   unknown until then. `docs/decisions.md`, *The families are compared
   before and after*.
