@@ -109,8 +109,18 @@ overturn one, edit the line here in the same pull request.
   100198 presence (week state 1), 100196 absence (2), 100197 night (3) ;
   half degrees within 160-161, absence at most 19 and presence less one.
   Numbers where 217 and 100023 carry bit 4. Read in the app, written to no
-  device ; the week (100334-100341) is still raw sensors.
+  device ; #291's screens (Divali Neo, 2026-12-11) show the three levels
+  and the four options as read.
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
+- **A lifestyle program is a week of occupancy states** : 100334-100339 and
+  100341 (never 100340), ten `[minutes, state]` pairs ; 1 presence, 2
+  absence, 3 night, drawn at the setpoints 100198, 100196 and 100197, each
+  `[temperature, offState]`. Limits read from 306, 295 and 296 (8 slots, 15
+  min step, 60 min apart there), the app's constants where undeclared.
+  Android 3.35.0, 2026-12-11 ; on #278's room (557 behind a CozyBox) two
+  days written from the card ended Done and showed in the app (dump of
+  2000.1.1b278). A program is one of three classes in `program.py`
+  (`held_program`). `docs/decisions.md`, *A week of occupancy states*.
 
 - **Readable but never writable : suspect Overkiz first.** A device the app
   drives over Overkiz still shows in `setupviewv2`, its values mirrored, and
@@ -216,7 +226,7 @@ overturn one, edit the line here in the same pull request.
   The 2026-09-25 dump fits, but that absence was touched from Home Assistant
   first. Needs a dump taken after the start of one programmed from the app.
 - **Families still missing from `scripts/test_ha/families/`** : a gas
-  boiler over Magellan, a thermostat, a towel rack, the Lineo (1959), an
+  boiler over Magellan, a towel rack, the Lineo (1959), an
   OROSI behind a CozyBox (#190, dump pasted, not attached). Each needs one
   whole dump (setup, zones, every device) ; when a report brings one, add
   the family in the same pull request, without being asked (maintainer,
@@ -245,7 +255,7 @@ overturn one, edit the line here in the same pull request.
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
-  the integration** : twelve families photographed before and after, images
+  the integration** : thirteen families photographed before and after, images
   in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
   unknown until then. In CI it runs only on a pull request labelled

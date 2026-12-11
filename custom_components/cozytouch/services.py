@@ -28,13 +28,11 @@ from .magellan.const import (
 )
 from .magellan.program import (
     MAX_SLOTS,
-    build_matrix,
-    parse_periods,
-    parse_slots,
-    period_week_of,
-    slot_limit,
-    stores_extended,
-    where_stored,
+    OCCUPANCY_STATES,
+    OccupancyWeek,
+    PeriodWeek,
+    SetpointWeek,
+    held_program,
 )
 from .overkiz import absence as overkiz_absence, schedule as overkiz_schedule
 
@@ -89,7 +87,12 @@ SET_SCHEDULE_SCHEMA = vol.Schema(
                 vol.Schema(
                     {
                         vol.Required("time"): cv.time,
-                        vol.Required("temperature"): vol.Coerce(float),
+                        # One or the other, by what the device keeps : the
+                        # program's own class refuses the wrong one.
+                        vol.Optional("temperature"): vol.Any(
+                            None, vol.Coerce(float)
+                        ),
+                        vol.Optional("state"): vol.In(OCCUPANCY_STATES.values()),
                     }
                 )
             ],
@@ -268,24 +271,24 @@ def _resolve_hub(hass: HomeAssistant, entity_id: str):
 
 
 
-def _block_of(hub, entity_id: str, program: str) -> int:
-    """Where this device stores a program, refusing one it does not hold."""
-    first = where_stored(hub, program)
-    if first is None and period_week_of(hub, program) is not None:
+def _held(hub, entity_id: str, program: str) -> SetpointWeek | OccupancyWeek:
+    """The program this device keeps, refusing one nobody here can write."""
+    held = held_program(hub, program)
+    if isinstance(held, PeriodWeek):
         raise ServiceValidationError(
             f"{entity_id} holds its {program} program as comfort periods, "
             "which the Cozytouch cloud lets nobody but the app write: read it "
             "with get_schedule, change it from the app"
         )
 
-    if first is None:
+    if held is None:
         runs = " or ".join(str(candidate) for candidate in PROGRAM_BLOCKS[program])
         raise ServiceValidationError(
             f"{entity_id} reports no {program} program: it starts none of the "
             f"seven-day runs at {runs}"
         )
 
-    return first
+    return held
 
 
 @callback
@@ -321,18 +324,18 @@ def async_register_services(hass: HomeAssistant) -> None:
                 )
 
             hub = _resolve_hub(hass, entity_id)
-            first = _block_of(hub, entity_id, program)
+            held = _held(hub, entity_id, program)
 
-            limit = slot_limit(hub)
+            limit = held.limit(hub)
             if len(slots) > limit:
                 raise ServiceValidationError(
                     f"{entity_id} holds {limit} slots a day at most, "
                     f"{len(slots)} were given"
                 )
 
-            value = build_matrix(slots, stores_extended(first))
+            value = held.encode(hub, slots)
             for day in call.data["days"]:
-                capabilityId = first + PROGRAM_DAYS.index(day)
+                capabilityId = held.capability(day)
                 _LOGGER.debug(
                     "set_schedule %s %s %s -> capability %d = %s",
                     entity_id,
@@ -354,6 +357,7 @@ def async_register_services(hass: HomeAssistant) -> None:
             if found := _overkiz_entity(hass, entity_id):
                 response[entity_id] = {
                     "program": program,
+                    "kind": PeriodWeek.kind,
                     "periods": overkiz_schedule.periods_of(*found, program),
                     # see docs/decisions.md, *The card edits a zone's periods*
                     "writable": True,
@@ -362,26 +366,13 @@ def async_register_services(hass: HomeAssistant) -> None:
 
             hub = _resolve_hub(hass, entity_id)
 
-            week = None if where_stored(hub, program) else period_week_of(hub, program)
-            if week is not None:
-                response[entity_id] = {
-                    "program": program,
-                    "periods": parse_periods(hub.get_capability_value(week, None)),
-                }
-                continue
-
-            first = _block_of(hub, entity_id, program)
-
-            days = {}
-            for index, day in enumerate(PROGRAM_DAYS):
-                # The default is the string "0", which parses as a number
-                # rather than a matrix; None is what makes a device that does
-                # not have this program tellable from one whose day is empty.
-                value = hub.get_capability_value(first + index, None)
-                if value is not None:
-                    days[day] = parse_slots(value, first + index)
-
-            response[entity_id] = {"program": program, "days": days}
+            held = held_program(hub, program) or _held(hub, entity_id, program)
+            response[entity_id] = {
+                "program": program,
+                "kind": held.kind,
+                "writable": held.writable,
+                **held.read(hub),
+            }
 
         return response
 

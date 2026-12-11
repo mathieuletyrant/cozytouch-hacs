@@ -2649,6 +2649,7 @@ CAPABILITIES: dict[int, Entity] = {
         extra={
             "timestamps": AWAY_MODE_TIMESTAMPS,
             "timezoneCapabilityId": 315,
+            "capabilityDuplicate": 222,
         },
     ),
     100261: Entity(

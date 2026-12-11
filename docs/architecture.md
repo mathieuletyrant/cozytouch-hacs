@@ -425,7 +425,9 @@ It also runs the other way. A device can report two ids for the same thing —
 222 and 226 both carry the away-mode window — so the mapping names each as a
 `capabilityDuplicate` of the other, and `get_capabilities_for_device` drops
 whichever arrives second. One window, one pair of entities, whichever id the
-hardware happens to use.
+hardware happens to use. A duplicate can also go one way : 100260 names 222,
+222 does not name it back, and 100260 is dropped wherever it sits in the
+payload.
 
 The fourth argument, `availableCapabilityIds`, is what the device actually
 reports. It exists because a model id is reused across hardware that does not
@@ -565,6 +567,11 @@ reads one back in the shape the first one takes. A day is a
 the days are seven consecutive capability ids — 196 for heating Monday, 203
 for cooling Monday. A day need not start at 00:00 : before its first slot the
 previous day's last setpoint holds, as the Cozytouch app writes it (#210).
+
+That is one shape of three. `program.py` has a class per shape --
+`SetpointWeek`, `PeriodWeek` for a week of comfort periods, `OccupancyWeek`
+for a week of states -- and `held_program` says which one a device keeps ;
+the services ask the class, and `get_schedule` answers its `kind`.
 
 The padding is the one thing to get right in both directions: `[0, 0]` ends
 the day, but a genuine midnight slot carries a setpoint, so a pair of zeroes
