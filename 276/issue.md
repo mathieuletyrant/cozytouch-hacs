@@ -110,3 +110,13 @@ Thanks for the careful report — both of your hypotheses were right.
 **Error 2 (Marketplace):** not ours. On refresh, the Marketplace compares the installed domain with the newest *stable* release, 2026.12.4, still under `cozytouch`. Harmless as well: updates are still offered, and it stops with the first stable release under `cozytouch_cloud`. Nothing to uninstall or change.
 
 I'll leave this open until the beta is out so you can confirm.
+
+---
+
+minimicro34 :
+
+Thanks for the quick fix and for confirming both hypotheses!
+
+I’ll test the next beta and confirm the results after a normal Home Assistant restart.
+
+I’ll leave the installation unchanged until then. Thanks again for your responsiveness! 🙏
