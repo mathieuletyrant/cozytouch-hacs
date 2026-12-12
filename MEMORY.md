@@ -19,7 +19,9 @@ overturn one, edit the line here in the same pull request.
   implemented from `mmnlfrrr/cozytouch`'s ACI HYB capture ; first seen
   answering on #190's CozyBox (164 = 2, one series, mode 0). Capability 164
   gates it : the Navizone reads 0 and is never asked, the fork's Duralis
-  1040. `docs/decisions.md`, *Consumption*.
+  1040. Behind a hub a series is a room's, named by `zoneId` (#291, two
+  rooms ; #237, eight ; #190, one) : the room's device gets its own energy
+  and cost, the setup's stay their sum. `docs/decisions.md`, *Consumption*.
 - **The Overkiz plane is empty for us.** The token mints an Overkiz JWT, but
   `enduserAPI/login` answers 401. `docs/api-surface.md`.
 - **`productId` classifies a device, not `modelId`** -- the vendor app resolves
@@ -104,13 +106,19 @@ overturn one, edit the line here in the same pull request.
   anticipation 217 bit 8, eco 217 bit 256, presence detection 100024 bit 4
   *without* 217 bit 16. Per room, never per hub. This overturns #273's
   presence rule : #237's radiators lose the switch and the `activity`
-  preset. `docs/decisions.md`, *A room's options and lifestyle setpoints*.
+  preset. #291's app shows the Divali Neo's four options and no other, as
+  the bits say. `docs/decisions.md`, *A room's options and lifestyle
+  setpoints*.
+- **Read a dump's version before the issue's** : #291 says 2000.1.1b284
+  was tried, its dump reads 2026.12.4 throughout, with 2026.12.4's mapping.
+  Not installed or not restarted, unknown ; not a test of the beta.
 - **A lifestyle level is `[temperature, off]`, written `[20.5,"0"]`** :
   100198 presence (week state 1), 100196 absence (2), 100197 night (3) ;
   half degrees within 160-161, absence at most 19 and presence less one.
-  Numbers where 217 and 100023 carry bit 4. Read in the app, written to no
-  device ; #291's screens (Divali Neo, 2026-12-11) show the three levels
-  and the four options as read.
+  Numbers where 217 and 100023 carry bit 4. #291's app screens (Divali
+  Neo, 2026-12-11) show the three levels and the four options as read ;
+  absence and night written from HA there, the room's setpoint following
+  (reporter's word and a screenshot, no dump after ; switches untried).
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
 - **A lifestyle program is a week of occupancy states** : 100334-100339 and
   100341 (never 100340), ten `[minutes, state]` pairs ; 1 presence, 2
@@ -119,7 +127,9 @@ overturn one, edit the line here in the same pull request.
   min step, 60 min apart there), the app's constants where undeclared.
   Android 3.35.0, 2026-12-11 ; on #278's room (557 behind a CozyBox) two
   days written from the card ended Done and showed in the app (dump of
-  2000.1.1b278). A program is one of three classes in `program.py`
+  2000.1.1b278). #237's Sauter radiator rooms and #68's rooms beside the
+  Calypso hold the same week (217 bit 4 on all, on no split room) and got
+  the calendar too, unwritten. A program is one of three classes in `program.py`
   (`held_program`). `docs/decisions.md`, *A week of occupancy states*.
 
 - **Readable but never writable : suspect Overkiz first.** A device the app
