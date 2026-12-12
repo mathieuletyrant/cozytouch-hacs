@@ -1,6 +1,6 @@
 """Constants for the Atlantic Cozytouch integration."""
 
-from enum import IntEnum
+from enum import IntEnum, IntFlag
 
 DOMAIN = "cozytouch"
 
@@ -172,13 +172,32 @@ def narrowed_modes[T](modes: dict[int, T], supported: str | None) -> dict[int, T
     return narrowed or modes
 
 
-# What 105011 declares, as (mask bit, value written to 87, option). The
-# other bits are states, never written to 87. See docs/decisions.md.
+class DhwMode(IntFlag):
+    """What a tank can do : `supported_dhw_modes` (105011) and
+    `available_dhw_modes` (168), named as the vendor's catalogue names them.
+    """
+
+    MANUAL = 1
+    ECO_COMFORT_SCHEDULE = 2
+    AUTO = 4
+    PROG = 8
+    BOOST = 256
+    SCHEDULED_BOOST = 512
+    ABSENCE = 1024
+    SCHEDULED_ABSENCE = 2048
+    ANTILEGIONELLA = 4096
+    SMART_GRID = 8192
+    ON_OFF = 16384
+
+
+# The members of 105011 that are a mode, as (member, value written to 87,
+# option). The other members are states, never written to 87 ; and the
+# automatic mode is the option `eco_plus`. See docs/decisions.md.
 DHW_MODE_MASKS = (
-    (1, 0, "manual"),
-    (2, 2, "eco_comfort_schedule"),
-    (4, 3, "eco_plus"),
-    (8, 4, "prog"),
+    (DhwMode.MANUAL, 0, "manual"),
+    (DhwMode.ECO_COMFORT_SCHEDULE, 2, "eco_comfort_schedule"),
+    (DhwMode.AUTO, 3, "eco_plus"),
+    (DhwMode.PROG, 4, "prog"),
 )
 
 

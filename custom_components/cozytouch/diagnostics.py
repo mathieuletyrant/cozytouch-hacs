@@ -17,6 +17,9 @@ from .overkiz.dump import Addresses, async_setup_dump, describe_writes
 
 # The catalogue's own encoding of what a value is. Numbers in the payload,
 # words in the dump, because a dump is read by a person.
+# The member of the catalogue's `accessType` that says a value takes a write.
+ACCESS_WRITE = 4
+
 CAPABILITY_TYPES = {
     1: "int",
     2: "float",
@@ -56,10 +59,10 @@ def describe(row: dict) -> dict:
         "name": row.get("name"),
         "description": row.get("description"),
         "type": CAPABILITY_TYPES.get(row.get("type"), row.get("type")),
-        # Bit 4 of accessType. Whether a value can be written is the first
-        # question asked about an unmapped id, and guessing it wrong is how a
-        # control that writes into the void gets shipped.
-        "writable": bool((row.get("accessType") or 0) & 4),
+        # Whether a value can be written is the first question asked about
+        # an unmapped id, and guessing it wrong is how a control that writes
+        # into the void gets shipped.
+        "writable": bool((row.get("accessType") or 0) & ACCESS_WRITE),
     }
 
     for field in ("unit", "min", "max", "resolution"):

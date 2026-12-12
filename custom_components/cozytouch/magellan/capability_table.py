@@ -15,6 +15,7 @@ from .const import (
     PROGRAM_BLOCKS,
     SERVICE_VALUES,
     CozytouchCapabilityVariableType,
+    DhwMode,
     program_block,
 )
 from .infos import (
@@ -51,19 +52,7 @@ _ROOM_PROGRAMME = {
 
 _CONTROL_MODE_BITS = bits_of(SetpointMode)
 
-_DHW_MODE_BITS = (
-    (1, "manual"),
-    (2, "eco_comfort_schedule"),
-    (4, "auto"),
-    (8, "prog"),
-    (256, "boost"),
-    (512, "scheduled_boost"),
-    (1024, "absence"),
-    (2048, "scheduled_absence"),
-    (4096, "antilegionella"),
-    (8192, "smart_grid"),
-    (16384, "on_off"),
-)
+_DHW_MODE_BITS = bits_of(DhwMode)
 
 _DHW_HEATING_TYPE_BITS = (
     (1, "heat"),

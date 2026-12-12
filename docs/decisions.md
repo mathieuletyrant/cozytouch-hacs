@@ -6728,3 +6728,28 @@ Those enums are also where the capability table's labels for 217, 100023,
 once to show a mask and once to read it, under two sets of names. The
 labels are the member names lower-cased, so the three tables compare equal
 to the tuples they replace and no state string moves.
+
+### A mask's members are written once (issue #288)
+
+The same had happened to the tank's mode list, `supported_dhw_modes`
+(105011) : its members were in `capability_table.py` as labels and in
+`const.py` as the modes a tank is offered, and the two disagreed on bit 4,
+`auto` on the sensor and `eco_plus` on the select. Neither is wrong. The
+catalogue names the member `Automatic`, and the value it stands for on 87
+`AutomaticSetpoint` (3) ; `eco_plus` is the option this integration has
+always shown for 87 at 3, the name automations and translations hold. So
+the member is `DhwMode.AUTO`, the label stays `auto`, and `DHW_MODE_MASKS`
+says in one place that the automatic mode is the option `eco_plus`.
+Renaming either would move a state string for no reading it corrects.
+
+`DhwMode` is in `magellan/const.py`, beside the table that reads it, and
+labels 105011 and `available_dhw_modes` (168) through `bits_of`. Three
+rules in `tests/test_repo_rules.py` hold the rest : an `IntFlag` is defined
+once and no two list the same members ; a literal tuple of labelled bits
+whose bits are an enum's is refused ; and no code reads a bit as
+`& <integer>`. The one such read left, the write member of the catalogue's
+`accessType` in `diagnostics.py`, has a name. A named constant written
+beside an enum is not caught.
+
+The table's other masks stay literal tuples, and move to an enum when
+they are touched for another reason.
