@@ -5848,8 +5848,9 @@ four captures mode 2 divides out to 0.1436 EUR/kWh and mode 1 to 0.2157, and
 the app's tariff screen shows 0.1438 and 0.2159. `currency` 101 is euros, by
 the same screen, and is the only code anyone has seen. `date` is a midnight
 UTC. The series also carry `serialNumber`, `deviceId`, `deviceUrl`,
-`zoneId`, `category` and `profil` ; on the one account seen, `deviceId` and
+`zoneId`, `category` and `profil` ; on the fork's account `deviceId` and
 `zoneId` are null, so a series says nothing about which appliance it is for.
+Behind a hub `zoneId` is a room's : see *A series per room* below.
 
 ### Why it hangs off the account, and off a device of its own
 
@@ -5864,9 +5865,45 @@ somebody added.
 
 Two series of one kind -- two metered appliances -- are added together, on
 the latest day either reports. The fork keyed on the kind alone, so the
-second overwrote the first. Adding is the reading that loses neither ; it has
-never been observed, and a setup that reports per-appliance series is the
-report that would say whether they should be split instead.
+second overwrote the first. Adding is the reading that loses neither. Behind
+a hub there is a series per room (#237 eight, #291 two) : the setup's
+sensors still add them, and each room gets its own (*A series per room*).
+
+### A series per room (issue #291)
+
+Two Divali Neo rooms behind a HUB Cozytouch (1457), `energy_consumption_supported`
+(164) at 2 on the hub : the answer is two electricity series, `deviceId` and
+`deviceUrl` null, each with the `zoneId` and `zoneLabel` of one room, 28 days
+each, `mode` 0 throughout. #190's CozyBox had the same shape with one room,
+and #237's Hub IO Sauter with eight of its ten, on peak and off-peak hours ;
+nobody had looked at that one's series. So behind a hub a series is a
+room's, named by its zone.
+
+A room's series becomes the same sensors on the room's device, energy and
+cost, read as the setup's are but from that zone alone
+(`consumption.latest_days(payload, zoneId)`). The device is the added one
+whose `zoneId` is the series' ; a zone two added devices stand in gets
+none, since nothing says which the series would be for, and a gateway in
+its technical zone never matches. The setup's sensors stay, the sum of the
+rooms : on #190's account the room's and the setup's read the same.
+
+A room reads the newest day of its own series, as the setup reads the newest
+of any. On #237's account the series stop on different days -- four on the
+day of the dump, three a few days before, one ten -- so the setup's reading
+is the sum of the rooms that reported that last day, and a room that has
+gone quiet keeps its last day, dated by `last_reset`.
+
+Two things the same answer shows, left as they are :
+
+- The days come in no order (the newest three or four first, then the
+  rest ascending), which `latest_days` never relied on.
+- The newest day in both series is the day before the dump, taken after 16:54
+  Paris time : nothing yet for the day itself. "Today" is the last day the
+  cloud has, and `last_reset` says which. Whether these radiators report a
+  day only once it is over is unknown from one answer.
+
+What the app's own consumption screen shows per room is unseen : the
+reporter's screenshots are of the room's control, options and program.
 
 ### Capability 164 says whether to ask at all
 
@@ -6391,6 +6428,21 @@ pairs it is stored in.
 One room, one firmware. State 4 and a setpoint with `offState` at 1 are
 still unseen.
 
+### Which other rooms it reaches
+
+The families compared before and after (2026-12-11) show the same week on
+rooms nobody reported it for : the ten rooms of Sauter radiators behind a
+Hub IO Sauter (#237) and the four rooms beside the Calypso (#68) report
+100334-100339 and 100341, no setpoint run, and `system_setpoint_mode` (217)
+with bit 4 ; the Takao and Murao rooms report the run at 100320, no
+occupancy day, and lack the bit. So each of those fourteen rooms gained a
+heating calendar, `get_schedule` and the card, read from their dumps and
+written to none of them. Across the fixtures the days and bit 4 go
+together, both ways ; nothing reads the bit, the days being what is needed.
+
+Three other pages differed by an icon not yet drawn (Takao, Alfea S, Naema),
+with no state behind them : the harness, not the change.
+
 ## The licence is MIT (2026-12-11)
 
 The Marketplace catalogue (hacs/default) takes a repository only with a
@@ -6440,7 +6492,7 @@ fixture `scripts/test_ha/families.py` photographs on every change :
 | `takao` | #246 | split rooms with the eco bit of `system_setpoint_mode` (217) |
 | `murao` | #224 | split rooms without it, `heating_status` (153) at 0 |
 | `sauter_radiators` | #237 | rooms that are heaters (`thermal_generator`, 103026), ten of them |
-| `divali_neo` | gduteil/cozytouch#228 | heater rooms behind a HUB Cozytouch (1457), on the lifestyle program (`prog_mode`, 184, at 1) |
+| `divali_neo` | #291 | heater rooms behind a HUB Cozytouch (1457), on the lifestyle program (`prog_mode`, 184, at 1), a consumption series per room |
 | `riva` | #233 | radiators with no gateway, extended programs |
 | `alfea_s` | #110 | a heat pump over Magellan, its water circuits (TESC) |
 | `alfea_duo` | #229 | a PassAPC heat pump over Overkiz : tank, heating and cooling zone |
@@ -6629,3 +6681,26 @@ week and the clock. `open_window_state` (104051) is on none of these rooms.
 
 Not checked on hardware : only the Navizone can be, and its rooms carry
 anticipation alone, as before.
+
+### What the reporter's app shows (issue #291)
+
+The same account, this time a whole dump with screenshots of the Android
+app beside it (2026-12-11). The Options tab of a room lists four switches
+and no other : open window detection (on), unexpected events, heating
+anticipation and adaptive planning (off) -- the four the bits above give
+(100024 at 47, 217 at 3103), reading what 104050, 100103, 100450 and 100102
+read. No presence detection, no energy saving, no powerful mode. The program
+screen draws Wednesday as presence from 06:30, absence from 09:00, presence
+from 11:30 and night from 23:00, which is 100336's
+`[[390,1],[540,2],[690,1],[1380,3]]`, and gives presence 19.0, absence 15.5
+and night 17.0, the three levels. So the reading of the app's code holds on
+a device for what it shows ; a write is still unseen.
+
+That dump is not a test of the build the issue names. The reporter wrote
+of trying 2000.1.1b284 ; the dump reads 2026.12.4 for the manifest and for
+the loaded integration, the rooms still mapped with `presence_mode`
+(100506) and the three levels as strings. Either the beta was not
+installed, or Home Assistant was not restarted after it : the dump does
+not say which. The fixture
+`divali_neo` is now made from it by `fixture_from_dump.py` ; the values are
+those of the hand-cleaned one but the two temperatures.
