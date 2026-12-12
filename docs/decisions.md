@@ -6535,10 +6535,49 @@ fixtures, same browser.
   after setup ; that is how the integration behaves and was left alone ;
 - devices are ordered by name, and a fixture numbers two devices that would
   read the same (the two Rivas), since the `_2` of an entity id follows the
-  order Home Assistant registered them in.
+  order Home Assistant registered them in ;
+- the browser paints every tile whole (`--disable-partial-raster`), as told
+  below.
 
 A calendar entity still follows the clock, so a run across a program's slot
 boundary can differ on `calendar.*` ; running that family again settles it.
+
+**A dialog's icons were painted two ways (2026-12-12).** Four runs over two
+days reported one to five families changed with no state differing, never
+the same ones : each time one dialog of a climate, a water heater or an
+Overkiz zone, 6 to 20 pixels in the icon row of its mode controls, and more
+of them on a busy machine. Reproduced on the Takao fixture with six busy
+loops beside it : the same dialog, shot from a fresh browser each time, came
+out in two pictures, once in three, the odd one from one shot in twelve to
+four in ten. What was ruled out, and how :
+
+- not the data, nor an icon still loading : the differing pixels are the
+  icons' antialiased edges, two to six grey levels apart, invisible at any
+  zoom ; the icons' paths were all there when the page went idle ;
+- not layout : every icon and each of its ancestors had the same rectangle
+  and transform in both pictures ;
+- not an animation still running : none was, the picture did not change
+  over a further 1.5 s, and a browser told to reduce motion did it as often
+  (2 of 8) ;
+- not the raster threads racing : one thread did it too (1 of 8).
+
+The odd picture went away as soon as the page was painted again from
+nothing -- the viewport made a pixel wider and back gave the common picture
+ten times of ten. So it is paint kept from an earlier state of the dialog :
+Chromium repaints only the rectangle that changed inside a tile and keeps
+the rest, and which earlier paint there was to keep depends on how the
+dialog's opening fell across frames, which is what the load moves. With
+`--disable-partial-raster` every tile is painted whole, and 38 shots of 38
+under the same load were the common picture. Then `compare --base HEAD`
+over the thirteen families, which had 5 changed with four busy loops before
+the flag : identical with four, with six and `scripts/check.sh` running
+beside it, and idle.
+
+Dropped : `--deterministic-mode`, with which a screenshot never returns
+here (Playwright 1.63, 30 s timeout) ; the resize, which works and says
+nothing of why ; a pixel tolerance, which the smallest real change -- one
+icon for another -- would fit under. The device pages never showed it :
+`--whole` resizes them before the picture, which paints them afresh.
 
 **The seven new fixtures are reporters' dumps with the people taken
 out** (the Navizone's was cleaned by hand, the Duralis is synthetic) :

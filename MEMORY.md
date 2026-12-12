@@ -274,7 +274,9 @@ overturn one, edit the line here in the same pull request.
   the integration** : thirteen families photographed before and after, images
   in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
-  unknown until then. In CI it runs only on a pull request labelled
+  unknown until then. The browser runs with `--disable-partial-raster` :
+  without it a dialog's icons came out in two paints under load, a few
+  pixels apart (2026-12-12). In CI it runs only on a pull request labelled
   `family-shots` (maintainer, 2026-12-11 : not at every push).
   `docs/decisions.md`, *The families are compared before and after*.
 - **A beta is `YEAR.MONTH.<n>b<issue>`**, n counting that issue's betas

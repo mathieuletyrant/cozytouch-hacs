@@ -144,6 +144,8 @@ async function shoot(page, shot) {
 
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM || undefined,
+    // see docs/decisions.md, *The families are compared before and after*
+    args: ["--disable-partial-raster"],
   });
   const page = await browser.newPage({
     locale: "fr-FR",
