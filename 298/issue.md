@@ -27,3 +27,13 @@ Everything else looks right: the heating circuit, outdoor and boiler temperature
 The away-mode start/end entities seem to use `<subentry>_0` / `<subentry>_1` as unique IDs, with no platform or capability in them.
 
 Diagnostics file attached.
+
+---
+
+romubaron :
+
+Diagnostics attached. Looking at the DHW device (DHW_0 DEFAULT, modelId 1376): domestic_hot_water_mode (87) reports 2, which is not in the device's HeatingModes ({0: manual, 3: eco_plus, 4: prog}). That is probably why operation_mode is null and the entity unknown. dhw_temperature (111) is there (55.16) but not used as current_temperature.
+
+The pump counters (25/26/28/29) are really 0 in the API and never updated, so that part is not your bug.
+
+Small thing: serial numbers are redacted in consumptions, but still appear in clear in the device values (capabilities 94 and 335 on the heat pump, 98 on the MARAPI).
