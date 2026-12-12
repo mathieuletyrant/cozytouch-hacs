@@ -6610,6 +6610,18 @@ The diagnostics attached with them came from 2026.12.4, not from the build
 made for this : its manifest says so and the three levels carry their old
 names. So nothing here was written to that hardware yet.
 
+Restarted on the build (`2000.1.1b284`, second dump of the same evening),
+the rooms carry the flags as read : the four options and the lifestyle
+program available, presence detection not. The reporter then changed the
+levels from Home Assistant and reports that it works. Their screenshot
+shows absence at 15.0 and night at 16.5, where the dump read 15.5 and 17,
+and the room's own setpoint at 16.5 after the 23:15 night slot -- the
+radiator following the new level, since that setpoint is read from the
+cloud and never computed here. The dump itself predates those writes :
+its journal is empty and the three levels still carry October's dates.
+So the write is the reporter's word and one screenshot, not a dump read
+back ; the switches were not reported on.
+
 ### Left alone
 
 Nothing reports the level a room is on ; it could only be computed from the

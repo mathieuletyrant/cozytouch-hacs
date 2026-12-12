@@ -108,9 +108,10 @@ overturn one, edit the line here in the same pull request.
 - **A lifestyle level is `[temperature, off]`, written `[20.5,"0"]`** :
   100198 presence (week state 1), 100196 absence (2), 100197 night (3) ;
   half degrees within 160-161, absence at most 19 and presence less one.
-  Numbers where 217 and 100023 carry bit 4. Read in the app, written to no
-  device ; #291's screens (Divali Neo, 2026-12-11) show the three levels
-  and the four options as read.
+  Numbers where 217 and 100023 carry bit 4. #291's app screens (Divali
+  Neo, 2026-12-11) show the three levels and the four options as read ;
+  absence and night written from HA there, the room's setpoint following
+  (reporter's word and a screenshot, no dump after ; switches untried).
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
 - **A lifestyle program is a week of occupancy states** : 100334-100339 and
   100341 (never 100340), ten `[minutes, state]` pairs ; 1 presence, 2
