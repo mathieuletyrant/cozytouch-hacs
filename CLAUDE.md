@@ -76,7 +76,7 @@ Two tidy-import rules keep `magellan/` and `overkiz/` to their own folder
 which Home Assistant loads, imports both.
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
-`model.py`, `room.py`, `capability.py`, `capability_table.py` — as `pyproject.toml` scopes it ; CI runs it in
+`model.py`, `room.py`, `tank.py`, `masks.py`, `capability.py`, `capability_table.py` — as `pyproject.toml` scopes it ; CI runs it in
 the pinned test venv (`.venv/bin/pyright`), and the scope's reasons are in
 `docs/decisions.md`.
 

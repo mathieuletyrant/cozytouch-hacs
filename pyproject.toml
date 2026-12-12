@@ -146,8 +146,10 @@ include = [
     "custom_components/cozytouch/magellan/capability.py",
     "custom_components/cozytouch/magellan/capability_table.py",
     "custom_components/cozytouch/magellan/infos.py",
+    "custom_components/cozytouch/magellan/masks.py",
     "custom_components/cozytouch/magellan/model.py",
     "custom_components/cozytouch/magellan/room.py",
+    "custom_components/cozytouch/magellan/tank.py",
 ]
 typeCheckingMode = "basic"
 # The floor's Python, not the pinned one: syntax the floor cannot parse has to

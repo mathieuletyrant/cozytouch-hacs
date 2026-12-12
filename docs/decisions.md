@@ -6749,8 +6749,13 @@ the member is `DhwMode.AUTO`, the label stays `auto`, and `DHW_MODE_MASKS`
 says in one place that the automatic mode is the option `eco_plus`.
 Renaming either would move a state string for no reading it corrects.
 
-`DhwMode` is in `magellan/const.py`, beside the table that reads it, and
-labels 105011 and `available_dhw_modes` (168) through `bits_of`. Three
+The enums are in `magellan/masks.py`, the room's three and `DhwMode`, with
+`bits_of` and nothing else : `room.py` keeps the rules that read a room's
+masks, `tank.py` the table that reads the tank's (out of `const.py`, which
+scripts load on its own and so imports nothing), and the capability table
+labels 105011 and `available_dhw_modes` (168) from the same members. They
+were first left where they were read, a tank's mask labelled by a function
+of the room module ; the maintainer asked for one place (2026-12-12). Three
 rules in `tests/test_repo_rules.py` hold the rest : an `IntFlag` is defined
 once and no two list the same members ; a literal tuple of labelled bits
 whose bits are an enum's is refused ; and no code reads a bit as

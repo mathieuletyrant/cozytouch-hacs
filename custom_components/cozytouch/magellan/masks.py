@@ -1,0 +1,74 @@
+"""The masks a device reports, each member written once.
+
+A mask is used twice : to show it, as the labels of its diagnostic sensor
+in `capability_table.py`, and to read it, for what a device has. Both start
+from the enum here, the labels through `bits_of`. See docs/decisions.md.
+
+The members carry the labels the capability table gives them. A mask not
+listed here is still a literal tuple in that table.
+"""
+
+from enum import IntFlag
+
+
+def bits_of(mask: type[IntFlag]) -> tuple[tuple[int, str], ...]:
+    """A mask's members as the capability table lists them, bit then label."""
+    return tuple((member.value, (member.name or "").lower()) for member in mask)
+
+
+class Generator(IntFlag):
+    """What heats or cools the room : the members of `thermal_generator` (103026)."""
+
+    AIR_TO_WATER_HEAT_PUMP = 2
+    BOILER = 4
+    AIR_TO_AIR_SPLIT_HEAT_PUMP = 8
+    ELECTRIC_PANEL_HEATER = 16
+    ELECTRIC_TOWEL_DRYER = 32
+    ELECTRIC_FLOOR_HEATER = 64
+    ELECTRIC_PANEL_HEATER_I2G = 128
+    ELECTRIC_TOWEL_DRYER_I2G = 256
+
+
+class Estimation(IntFlag):
+    """What the room can sense : `ventilation_options_available` (100024)."""
+
+    TEMPERATURE = 1
+    OPEN_WINDOW_DETECTION = 2
+    PRESENCE_DETECTION = 4
+    ADAPTIVE_PLANNING = 32
+
+
+class SetpointMode(IntFlag):
+    """How the room can be driven : `system_setpoint_mode` (217).
+
+    `supported_system_modes` (100023) has the same members, for what the
+    firmware knows at all.
+    """
+
+    BASIC = 1
+    PROG = 2
+    LIFESTYLE_PROG = 4
+    HEATING_ANTICIPATION = 8
+    UNEXPECTED_EVENTS = 16
+    AUTO = 32
+    ENERGY_SAVING = 256
+    ABSENCE = 1024
+    SCHEDULED_ABSENCE = 2048
+
+
+class DhwMode(IntFlag):
+    """What a tank can do : `supported_dhw_modes` (105011) and
+    `available_dhw_modes` (168), named as the vendor's catalogue names them.
+    """
+
+    MANUAL = 1
+    ECO_COMFORT_SCHEDULE = 2
+    AUTO = 4
+    PROG = 8
+    BOOST = 256
+    SCHEDULED_BOOST = 512
+    ABSENCE = 1024
+    SCHEDULED_ABSENCE = 2048
+    ANTILEGIONELLA = 4096
+    SMART_GRID = 8192
+    ON_OFF = 16384

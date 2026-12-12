@@ -15,7 +15,6 @@ from .const import (
     PROGRAM_BLOCKS,
     SERVICE_VALUES,
     CozytouchCapabilityVariableType,
-    DhwMode,
     program_block,
 )
 from .infos import (
@@ -25,8 +24,8 @@ from .infos import (
     ModelInfos,
     TimestampInfos,
 )
+from .masks import DhwMode, Estimation, Generator, SetpointMode, bits_of
 from .model import SPEED_SETS, CozytouchDeviceType
-from .room import Estimation, Generator, SetpointMode, bits_of
 
 # Both report the same ids and mean the same things by them, so the rows that
 # differ from the default differ together. See capability.py for why the API

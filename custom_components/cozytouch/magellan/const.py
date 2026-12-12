@@ -1,6 +1,6 @@
 """Constants for the Atlantic Cozytouch integration."""
 
-from enum import IntEnum, IntFlag
+from enum import IntEnum
 
 DOMAIN = "cozytouch"
 
@@ -170,42 +170,3 @@ def narrowed_modes[T](modes: dict[int, T], supported: str | None) -> dict[int, T
         if value not in HVAC_MODE_MASKS or HVAC_MODE_MASKS[value] & mask
     }
     return narrowed or modes
-
-
-class DhwMode(IntFlag):
-    """What a tank can do : `supported_dhw_modes` (105011) and
-    `available_dhw_modes` (168), named as the vendor's catalogue names them.
-    """
-
-    MANUAL = 1
-    ECO_COMFORT_SCHEDULE = 2
-    AUTO = 4
-    PROG = 8
-    BOOST = 256
-    SCHEDULED_BOOST = 512
-    ABSENCE = 1024
-    SCHEDULED_ABSENCE = 2048
-    ANTILEGIONELLA = 4096
-    SMART_GRID = 8192
-    ON_OFF = 16384
-
-
-# The members of 105011 that are a mode, as (member, value written to 87,
-# option). The other members are states, never written to 87 ; and the
-# automatic mode is the option `eco_plus`. See docs/decisions.md.
-DHW_MODE_MASKS = (
-    (DhwMode.MANUAL, 0, "manual"),
-    (DhwMode.ECO_COMFORT_SCHEDULE, 2, "eco_comfort_schedule"),
-    (DhwMode.AUTO, 3, "eco_plus"),
-    (DhwMode.PROG, 4, "prog"),
-)
-
-
-def declared_dhw_modes(modes: dict[int, str], declared: str | None) -> dict[int, str]:
-    """The hot-water modes 105011 declares, the model's table where it is absent."""
-    if declared is None:
-        return modes
-
-    mask = int(float(declared))
-    found = {value: option for bit, value, option in DHW_MODE_MASKS if bit & mask}
-    return found or modes

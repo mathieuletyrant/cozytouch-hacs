@@ -8,57 +8,10 @@ This is that reading, and the flags it sets are the ones the capability
 table asks for. See docs/decisions.md.
 """
 
-from enum import IntFlag
-
 from homeassistant.components.climate.const import HVACMode
 
 from .infos import ModelInfos
-
-
-class Generator(IntFlag):
-    """What heats or cools the room : the members of `thermal_generator` (103026)."""
-
-    AIR_TO_WATER_HEAT_PUMP = 2
-    BOILER = 4
-    AIR_TO_AIR_SPLIT_HEAT_PUMP = 8
-    ELECTRIC_PANEL_HEATER = 16
-    ELECTRIC_TOWEL_DRYER = 32
-    ELECTRIC_FLOOR_HEATER = 64
-    ELECTRIC_PANEL_HEATER_I2G = 128
-    ELECTRIC_TOWEL_DRYER_I2G = 256
-
-
-class Estimation(IntFlag):
-    """What the room can sense : `ventilation_options_available` (100024)."""
-
-    TEMPERATURE = 1
-    OPEN_WINDOW_DETECTION = 2
-    PRESENCE_DETECTION = 4
-    ADAPTIVE_PLANNING = 32
-
-
-class SetpointMode(IntFlag):
-    """How the room can be driven : `system_setpoint_mode` (217).
-
-    `supported_system_modes` (100023) has the same members, for what the
-    firmware knows at all.
-    """
-
-    BASIC = 1
-    PROG = 2
-    LIFESTYLE_PROG = 4
-    HEATING_ANTICIPATION = 8
-    UNEXPECTED_EVENTS = 16
-    AUTO = 32
-    ENERGY_SAVING = 256
-    ABSENCE = 1024
-    SCHEDULED_ABSENCE = 2048
-
-
-def bits_of(mask: type[IntFlag]) -> tuple[tuple[int, str], ...]:
-    """A mask's members as the capability table lists them, bit then label."""
-    return tuple((member.value, (member.name or "").lower()) for member in mask)
-
+from .masks import Estimation, Generator, SetpointMode
 
 # A room naming only these has no compressor, fan or louver to drive.
 ELECTRIC_HEATERS = (

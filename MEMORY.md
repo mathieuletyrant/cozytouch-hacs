@@ -119,8 +119,8 @@ overturn one, edit the line here in the same pull request.
   Neo, 2026-12-11) show the three levels and the four options as read ;
   absence and night written from HA there, the room's setpoint following
   (reporter's word and a screenshot, no dump after ; switches untried).
-- **A mask's members are written once** : an `IntFlag` (`room.py`,
-  `DhwMode` in `const.py`), its labels through `bits_of`, held by three
+- **A mask's members are written once** : an `IntFlag` in
+  `magellan/masks.py`, its labels through `bits_of`, held by three
   rules in `tests/test_repo_rules.py` (#288). 105011's bit 4 is `auto`, the
   catalogue's name, and the option it offers is `eco_plus` : both stay.
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.

@@ -21,7 +21,9 @@ plus a numeric capability id become a Home Assistant entity**. Two halves
 carry all of it:
 
 - `model.py` — what the API says about a device → what it is and what it can do
-  (`room.py` beside it : what a room behind a hub offers, read off its masks)
+  (`room.py` beside it : what a room behind a hub offers, read off its masks ;
+  `tank.py` : the same for a tank's modes ; `masks.py` : the masks
+  themselves, each member written once)
 - `capability.py` — `capabilityId` (+ the model's answer) → what entity to build
 
 The first half is read from the payload, the way the vendor's own client reads
