@@ -187,6 +187,16 @@ def test_a_room_in_front_of_a_heat_pump_or_a_boiler_is_left_alone(generator):
     assert HVACMode.COOL in infos.HVACModes.values()
 
 
+@pytest.mark.parametrize("generator", ["512", "1024", "528"])
+def test_a_generator_nobody_names_is_not_a_heater(generator):
+    """Invented : a member past the catalogue's last. A room naming one is
+    not known to be a heater, alone or beside a radiator.
+    """
+    infos, _ = room(RADIATOR | {103026: generator})
+
+    assert HVACMode.COOL in infos.HVACModes.values()
+
+
 def test_a_radiator_room_keeps_its_own_boost():
     infos, available = room(RADIATOR | {104044: "0"})
 

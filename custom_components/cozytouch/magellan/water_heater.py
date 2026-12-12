@@ -10,10 +10,11 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, declared_dhw_modes
+from .const import DOMAIN
 from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
+from .tank import declared_dhw_modes
 
 DEFAULT_MIN_TEMPERATURE = 50.0
 DEFAULT_MAX_TEMPERATURE = 65.0

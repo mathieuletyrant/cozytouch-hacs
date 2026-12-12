@@ -14,6 +14,7 @@ from .capability_table import (
 from .const import program_days
 from .infos import CapabilityCategory, CapabilityInfos, CapabilityType, ModelInfos
 from .model import CozytouchDeviceType
+from .room import ROOM_OPTIONS
 
 
 # The API's own families split the electric heaters in two -- Radiator and
@@ -85,15 +86,6 @@ def read_setpoint(capabilityId: int | None, value):
         return value
 
     return setpoint / 100 if setpoint > 40 else setpoint
-
-
-# The diagnostics that are switches where the app's room screen offers the
-# option. See docs/decisions.md (gduteil#228).
-ROOM_OPTIONS = {
-    100102: "adaptivePlanningAvailable",
-    100103: "unexpectedEventsAvailable",
-    104050: "openWindowDetectionAvailable",
-}
 
 
 def _wire_override(capability: CapabilityInfos) -> None:

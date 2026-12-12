@@ -47,6 +47,7 @@ from homeassistant.components.climate.const import (
     HVACMode,
 )
 
+from .air import apply_air
 from .const import (
     AIR_CIRCULATION_SPEED_HIGH,
     AIR_CIRCULATION_SPEED_LOW,
@@ -58,11 +59,11 @@ from .const import (
     SWING_MODE_MIDDLE_DOWN,
     SWING_MODE_MIDDLE_UP,
     SWING_MODE_UP,
-    narrowed_modes,
 )
 from .infos import ModelInfos
 from .model_catalogue import MODEL_CATALOGUE
 from .model_product_ids import PRODUCT_IDS
+from .room import apply_room
 
 
 class CozytouchDeviceType(StrEnum):
@@ -399,32 +400,40 @@ def derive(
         )
 
 
+# What a model gets wrong about itself, or cannot say : the fields put back
+# after everything the device declared, `None` removing one. Keyed by model
+# id, each named as the vendor's catalogue names it. See docs/decisions.md.
+_ALFEA_EXTENSA_DUO_R32 = {
+    "HVACModesCapabilityId": {1, 2},
+    "HVACModes": {0: HVACMode.OFF, 1: HVACMode.HEAT, 2: HVACMode.AUTO},
+    "HeatingModes": MANUAL_ONLY,
+    "currentTemperatureAvailableZ1": True,
+    "currentTemperatureAvailableZ2": True,
+    "exhaustTemperatureAvailable": False,
+}
+_GAS_BOILER = {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER}
+_SPLIT_WATER_HEATER = {
+    "HVACModes": OFF_HEAT,
+    "HeatingModes": MANUAL_ECO_PROG,
+    "type": CozytouchDeviceType.WATER_HEATER,
+}
+_NO_PROGRAM_TANK = {"HeatingModes": {0: "manual", 3: "eco_plus"}}
+
 OVERRIDES: dict[int, dict] = {
-    76: {
+    # Heat pumps : manual only, and which zones read a temperature.
+    76: {  # Alfea Extensa Duo AI
         "HeatingModes": MANUAL_ONLY,
         "currentTemperatureAvailableZ1": False,
         "currentTemperatureAvailableZ2": True,
         "exhaustTemperatureAvailable": False,
     },
-    211: {
-        "HVACModesCapabilityId": {1, 2},
-        "HVACModes": {0: HVACMode.OFF, 1: HVACMode.HEAT, 2: HVACMode.AUTO},
-        "HeatingModes": MANUAL_ONLY,
-        "currentTemperatureAvailableZ1": True,
-        "currentTemperatureAvailableZ2": True,
-        "exhaustTemperatureAvailable": False,
+    211: {  # Alfea Extensa Duo A.I. 3 R32
+        **_ALFEA_EXTENSA_DUO_R32,
         "type": CozytouchDeviceType.HEAT_PUMP,
     },
-    219: {
-        "HVACModesCapabilityId": {1, 2},
-        "HVACModes": {0: HVACMode.OFF, 1: HVACMode.HEAT, 2: HVACMode.AUTO},
-        "HeatingModes": MANUAL_ONLY,
-        "currentTemperatureAvailableZ1": True,
-        "currentTemperatureAvailableZ2": True,
-        "exhaustTemperatureAvailable": False,
-    },
-    227: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    418: {
+    219: _ALFEA_EXTENSA_DUO_R32,  # Alfea Extensa Duo A.I. 3 R32 Thermor
+    # A thermostat, where the derivation says otherwise.
+    418: {  # LORIA 3 DUO R32
         "HVACModes": OFF_HEAT,
         "currentTemperatureAvailableZ1": True,
         "currentTemperatureAvailableZ2": False,
@@ -435,7 +444,7 @@ OVERRIDES: dict[int, dict] = {
     # The catalogue calls the Naviclim box an air conditioner, and the app
     # agrees -- it is what makes a room behind it a clim. It drives one rather
     # than being one, so nothing of the room tables belongs on it.
-    556: {
+    556: {  # Naviclim Hub
         "AirCirculationSpeeds": None,
         "HVACModes": OFF_ONLY,
         "ecoModeAvailable": None,
@@ -444,35 +453,23 @@ OVERRIDES: dict[int, dict] = {
         "swingModes": None,
         "type": CozytouchDeviceType.HUB,
     },
-    664: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    754: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    957: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    1010: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    1444: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1445: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1446: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1447: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1448: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1954: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
-    1955: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
-    1956: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
-    1957: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
+    # Gas boilers : off and heat.
+    227: _GAS_BOILER,  # Naema 2 30
+    1444: _GAS_BOILER,  # NAEMA 3 MICRO 25
+    1445: _GAS_BOILER,  # NAEMA 3 MICRO 30
+    1446: _GAS_BOILER,  # NAEMA 3 MICRO 35
+    1447: _GAS_BOILER,  # NAEMA 3 DUO 25
+    1448: _GAS_BOILER,  # NAEMA 3 DUO 35
+    # Thermodynamic water heaters : manual, eco and program.
+    664: _SPLIT_WATER_HEATER,  # CALYPSO SPLIT VS 270L
+    754: _SPLIT_WATER_HEATER,  # CALYPSO SPLIT VM 200L
+    957: _SPLIT_WATER_HEATER,  # EGEO VS 200L
+    1010: _SPLIT_WATER_HEATER,  # EGEO VS 250L
+    # Tanks with no program : manual and eco+.
+    1954: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 040L 2250W
+    1955: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 065L 2250W
+    1956: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 080L 2250W
+    1957: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 100L 2250W
 }
 
 # The only names the vendor's catalogue does not carry. Everything else is
@@ -489,94 +486,14 @@ MODEL_NAMES: dict[int, str] = {
 }
 
 
-# The generators of 103026 that are electric heaters, I2G variants included.
-# A room declaring nothing else has no compressor, fan or louver to drive.
-# See docs/decisions.md.
-ELECTRIC_GENERATORS = 16 | 32 | 64 | 128 | 256
-_HEATER_MODES = frozenset({HVACMode.OFF, HVACMode.HEAT})
-
-
-# The split among 103026's generators, and the TEMPERATURE bit of 100024 the
-# app's room tile needs before it shows 117. See docs/decisions.md.
-SPLIT_GENERATOR = 8
-TEMPERATURE_OPTION = 1
-
-# The energy saving member of 217's control modes. See docs/decisions.md.
-ENERGY_SAVING_MODE = 256
-
-# The unexpected events member of 217, which replaces a room's presence
-# detection in the app. See docs/decisions.md (gduteil#228).
-UNEXPECTED_EVENTS_MODE = 16
-
-# The heating anticipation member of 217. See docs/decisions.md (#273).
-HEATING_ANTICIPATION_MODE = 8
-
-# The lifestyle program member of 217 and 100023, and the options of 100024
-# the app's room screen reads. See docs/decisions.md (gduteil#228).
-LIFESTYLE_PROG_MODE = 4
-OPEN_WINDOW_OPTION = 2
-PRESENCE_OPTION = 4
-ADAPTIVE_PLANNING_OPTION = 32
-
-
-def read_mask(value: str | None) -> int | None:
-    """A bitmask capability as an int, None where it is absent or unreadable."""
-    if value is None:
-        return None
-    try:
-        return int(float(value))
-    except (ValueError, OverflowError):
-        return None
-
-
-def heated_only(thermalGenerator: str | None) -> bool:
-    """Whether a room's 103026 names electric heaters and nothing else."""
-    mask = read_mask(thermalGenerator)
-    return bool(mask) and not mask & ~ELECTRIC_GENERATORS
-
-
-# What 100800 and 350 declare : one value naming a whole set of speeds, the
-# same five sets on both. See docs/decisions.md.
-SPEED_SETS: dict[int, tuple[str, ...]] = {
-    0: ("low", "medium", "high"),
-    1: ("low", "high"),
-    2: ("low", "medium", "high", "auto"),
-    3: ("low", "high", "auto"),
-    4: ("auto",),
-}
-
-# Where each speed table's set is declared.
-_SPEED_SET_IDS = {"fanModes": 100800, "AirCirculationSpeeds": 350}
-
-
-def declared_speeds(table: dict[int, str], speedSet: str | None) -> dict[int, str]:
-    """The speeds of a table that the device's speed set names.
-
-    The table stays the vocabulary -- which value writes which speed -- and the
-    device picks from it. A set the device does not report, or one outside
-    0-4, leaves the table whole.
-    """
-    if speedSet is None:
-        return table
-    try:
-        names = SPEED_SETS.get(int(float(speedSet)))
-    except (ValueError, OverflowError):
-        return table
-    if names is None:
-        return table
-    return {value: speed for value, speed in table.items() if speed in names}
-
-
 def apply_capabilities(
     modelInfos: ModelInfos, capabilities: dict[int, str]
 ) -> None:
     """Let the device have the last word about itself.
 
-    Three readings, all of them the device's own. It reports capability 100022
-    as a bitmask over the mode values, which is a complete answer and needs no
-    table ; if it reports none of the capabilities its modes would arrive on,
-    it has no modes at all whatever any table says ; and 100800 and 350 say
-    which of the fan and air-circulation speeds it runs. See docs/decisions.md.
+    What it is was settled above ; what it has is the device's own to say,
+    and each kind of saying has its module : a room's options in `room.py`,
+    the modes and speeds it runs in `air.py`. See docs/decisions.md.
     """
     # An empty list is a device whose capabilities have not arrived yet --
     # `account.py` creates one that way and fills it on the first poll -- and
@@ -594,86 +511,10 @@ def apply_capabilities(
         modelInfos.type = CozytouchDeviceType.THERMOSTAT
         return
 
-    if modelInfos.type is CozytouchDeviceType.ROOM and heated_only(
-        capabilities.get(103026)
-    ):
-        # A room is a room, until it says what heats it. See docs/decisions.md.
-        modelInfos.HVACModes = {
-            value: mode
-            for value, mode in modelInfos.HVACModes.items()
-            if mode in _HEATER_MODES
-        }
-        modelInfos.pop("fanModes", None)
-        modelInfos.pop("swingModes", None)
-        modelInfos.quietModeAvailable = False
-        modelInfos.swingModeAvailable = False
-        modelInfos.coolingAvailable = False
-        modelInfos.powerfulModeAvailable = False
-
     if modelInfos.type is CozytouchDeviceType.ROOM:
-        # What a split's room does not have. See docs/decisions.md (#224).
-        generators = read_mask(capabilities.get(103026)) or 0
-        if generators & SPLIT_GENERATOR and not generators & ELECTRIC_GENERATORS:
-            modelInfos.heatingStatusAvailable = False
-            # See docs/decisions.md (#273).
-            modelInfos.boostModeAvailable = False
-        options = read_mask(capabilities.get(100024))
-        if options is not None and not options & TEMPERATURE_OPTION:
-            modelInfos.currentTemperatureAvailable = False
-        if options is not None:
-            modelInfos.openWindowDetectionAvailable = bool(
-                options & OPEN_WINDOW_OPTION
-            )
-            modelInfos.adaptivePlanningAvailable = bool(
-                options & ADAPTIVE_PLANNING_OPTION
-            )
-        # See docs/decisions.md (#246).
-        if "ecoModeAvailable" in modelInfos and not heated_only(
-            capabilities.get(103026)
-        ):
-            controlModes = read_mask(capabilities.get(217)) or 0
-            modelInfos.ecoModeAvailable = bool(controlModes & ENERGY_SAVING_MODE)
-        # The app's rule for a room's options. See docs/decisions.md
-        # (gduteil#228).
-        controlModes = read_mask(capabilities.get(217))
-        if controlModes is not None:
-            modelInfos.unexpectedEventsAvailable = bool(
-                controlModes & UNEXPECTED_EVENTS_MODE
-            )
-            modelInfos.presenceModeAvailable = bool(
-                (options or 0) & PRESENCE_OPTION
-                and not controlModes & UNEXPECTED_EVENTS_MODE
-            )
-        if controlModes is not None:
-            modelInfos.anticipationAvailable = bool(
-                controlModes & HEATING_ANTICIPATION_MODE
-            )
-            supportedModes = read_mask(capabilities.get(100023))
-            modelInfos.lifestyleProgAvailable = bool(
-                controlModes & LIFESTYLE_PROG_MODE
-                and (supportedModes is None or supportedModes & LIFESTYLE_PROG_MODE)
-            )
+        apply_room(modelInfos, capabilities)
 
-    for key, capabilityId in _SPEED_SET_IDS.items():
-        if key not in modelInfos:
-            continue
-        speeds = declared_speeds(modelInfos[key], capabilities.get(capabilityId))
-        if speeds:
-            modelInfos[key] = speeds
-        else:
-            modelInfos.pop(key)
-
-    if not modelInfos.HVACModes:
-        return
-
-    if not modelInfos.HVACModesCapabilityId & capabilities.keys():
-        # Nothing carries a mode here, so there is no climate entity to build.
-        modelInfos.HVACModes = {}
-        return
-
-    modelInfos.HVACModes = narrowed_modes(
-        modelInfos.HVACModes, capabilities.get(100022)
-    )
+    apply_air(modelInfos, capabilities)
 
 
 def get_device_model_infos(

@@ -12,7 +12,7 @@ if either of them moves.
 
 import pytest
 
-from custom_components.cozytouch.magellan.const import HVAC_MODE_MASKS, narrowed_modes
+from custom_components.cozytouch.magellan.air import HVAC_MODE_MASKS, narrowed_modes
 from homeassistant.components.climate import HVACMode
 
 # The air conditioner table, the widest one the mapping produces.

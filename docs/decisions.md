@@ -158,8 +158,9 @@ floor -- the maintainer's call (CLAUDE.md, *Tests*).
 
 The declared fields on `ModelInfos`/`CapabilityInfos` are only worth what
 checks them, and until this job nothing did. `pyproject.toml` scopes pyright
-to `infos.py`, `model.py` and `capability.py` — the typed core,
-where the declarations live — rather than the tree : the platforms and the hub read
+to the typed core, where the declarations live and are read -- its
+`include` is the list, grown since from `infos.py`, `model.py` and
+`capability.py` -- rather than the tree : the platforms and the hub read
 Home Assistant's heavily-typed API, and making them pyright-clean is its own
 project, not a line in this one. Basic mode for the same reason.
 
@@ -6704,3 +6705,80 @@ installed, or Home Assistant was not restarted after it : the dump does
 not say which. The fixture
 `divali_neo` is now made from it by `fixture_from_dump.py` ; the values are
 those of the hand-cleaned one but the two temperatures.
+
+### The reading has a module of its own (issue #285)
+
+`model.py` says what a device is, family by family ; a room is the one
+device that then says what it has, bit by bit, and that reading had grown
+into the middle of `apply_capabilities` with its eight constants. It is
+`magellan/room.py` now : the masks, the one-bit options as a table (flag,
+mask, bit), the rules that are more than one bit beside it, and
+`ROOM_OPTIONS`, which `capability.py` used to hold. `model.py` calls
+`apply_room` for a room and nothing else.
+
+A move, not a change : neither snapshot moved (2026-12-11). pyright
+covers the new file.
+
+The masks' members are named, an `IntFlag` per mask, with the labels the
+capability table already gave them, not the catalogue's own words ; and
+`OVERRIDES`, nineteen bare ids until then, names each model in a comment
+and says once what a group of them corrects. The table compares equal to
+the one it replaces.
+
+One thing the enums changed without meaning to, caught in review : an
+`IntFlag`'s complement stops at the members it names, so `~ELECTRIC_HEATERS`
+was 15 and a room reporting a generator past the catalogue's last (512)
+read as a heater. `heated_only` complements the plain integer again, and a
+test holds it. No dump reports such a value.
+
+Those enums are also where the capability table's labels for 217, 100023,
+100024 and 103026 come from (`bits_of`) : the members were listed twice,
+once to show a mask and once to read it, under two sets of names. The
+labels are the member names lower-cased, so the three tables compare equal
+to the tuples they replace and no state string moves.
+
+### A mask's members are written once (issue #288)
+
+The same had happened to the tank's mode list, `supported_dhw_modes`
+(105011) : its members were in `capability_table.py` as labels and in
+`const.py` as the modes a tank is offered, and the two disagreed on bit 4,
+`auto` on the sensor and `eco_plus` on the select. Neither is wrong. The
+catalogue names the member `Automatic`, and the value it stands for on 87
+`AutomaticSetpoint` (3) ; `eco_plus` is the option this integration has
+always shown for 87 at 3, the name automations and translations hold. So
+the member is `DhwMode.AUTO`, the label stays `auto`, and `DHW_MODE_MASKS`
+says in one place that the automatic mode is the option `eco_plus`.
+Renaming either would move a state string for no reading it corrects.
+
+The enums are in `magellan/masks.py`, the room's three and `DhwMode`, with
+`bits_of` and nothing else : `room.py` keeps the rules that read a room's
+masks, `tank.py` the table that reads the tank's (out of `const.py`, which
+scripts load on its own and so imports nothing), and the capability table
+labels 105011 and `available_dhw_modes` (168) from the same members. They
+were first left where they were read, a tank's mask labelled by a function
+of the room module ; the maintainer asked for one place (2026-12-12). Three
+rules in `tests/test_repo_rules.py` hold the rest : an `IntFlag` is defined
+once and no two list the same members ; a literal tuple of labelled bits
+whose bits are an enum's is refused ; and no code reads a bit as
+`& <integer>`. The one such read left, the write member of the catalogue's
+`accessType` in `diagnostics.py`, has a name. A named constant written
+beside an enum is not caught.
+
+The table's other masks stay literal tuples, and move to an enum when
+they are touched for another reason.
+
+### The modes and speeds have theirs too
+
+What was left in `apply_capabilities` after the room was the same kind of
+reading for another subject : `supported_system_operating_modes` (100022)
+narrowing the modes, `available_fan_speeds` (100800) and
+`air_circulation_supported_speeds` (350) picking a set of speeds. It is
+`magellan/air.py` (2026-12-12, on the maintainer's word), with
+`narrowed_modes` and `HVAC_MODE_MASKS` out of `const.py` ;
+`apply_capabilities` is the guard for a device not yet polled, the water
+circuit, then `apply_room` and `apply_air`, in the order they ran before.
+`model.py` is back to what a device is.
+
+`HVAC_MODE_BITS` goes to `masks.py` as the literal it was : its `auto` is
+6, two bits at once, and an enum iterates single bits only, so `bits_of`
+would lose it. A move alone ; neither snapshot changed.

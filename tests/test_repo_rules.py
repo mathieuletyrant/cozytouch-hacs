@@ -150,6 +150,95 @@ def test_no_behaviour_is_keyed_on_a_model_id_outside_model_py(path):
     assert not keyed
 
 
+# A mask's members are written once. See docs/decisions.md (#288).
+
+
+def _int_flags(tree):
+    """The `IntFlag` classes a module defines, as name -> {value: member}."""
+    found = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef) and any(
+            getattr(base, "id", getattr(base, "attr", None)) == "IntFlag"
+            for base in node.bases
+        ):
+            found[node.name] = {
+                stmt.value.value: stmt.targets[0].id
+                for stmt in node.body
+                if isinstance(stmt, ast.Assign)
+                and isinstance(stmt.value, ast.Constant)
+                and isinstance(stmt.value.value, int)
+            }
+    return found
+
+
+SOURCES = {
+    path: ast.parse(path.read_text(encoding="utf-8"))
+    for path in sorted(PACKAGE.rglob("*.py"))
+}
+INT_FLAGS = [
+    (path, name, members)
+    for path, tree in SOURCES.items()
+    for name, members in _int_flags(tree).items()
+]
+
+
+def test_a_mask_is_one_enum_in_one_module():
+    names = [name for _, name, _ in INT_FLAGS]
+    assert len(names) == len(set(names))
+
+    members = [tuple(sorted(found.items())) for _, _, found in INT_FLAGS]
+    assert len(members) == len(set(members)), "two enums list the same members"
+
+
+def _labelled_bits(node):
+    """A literal tuple of (integer, label) pairs as a dict, None otherwise."""
+    if not isinstance(node, ast.Tuple) or not node.elts:
+        return None
+    pairs = {}
+    for pair in node.elts:
+        if not (
+            isinstance(pair, ast.Tuple)
+            and len(pair.elts) == 2
+            and all(isinstance(part, ast.Constant) for part in pair.elts)
+            and isinstance(pair.elts[0].value, int)
+            and isinstance(pair.elts[1].value, str)
+        ):
+            return None
+        pairs[pair.elts[0].value] = pair.elts[1].value
+    return pairs
+
+
+@pytest.mark.parametrize("path", SOURCES, ids=lambda p: str(p.relative_to(PACKAGE)))
+def test_a_mask_that_has_an_enum_is_not_listed_again(path):
+    """A literal tuple of bits beside an enum of the same bits is the second
+    list : `bits_of` the enum instead.
+    """
+    enums = {
+        frozenset(members): name for _, name, members in INT_FLAGS if len(members) > 1
+    }
+    again = [
+        f"line {node.lineno} lists {enums[frozenset(bits)]} again"
+        for node in ast.walk(SOURCES[path])
+        if (bits := _labelled_bits(node)) and frozenset(bits) in enums
+    ]
+    assert again == []
+
+
+@pytest.mark.parametrize("path", SOURCES, ids=lambda p: str(p.relative_to(PACKAGE)))
+def test_no_bit_is_read_as_a_bare_integer(path):
+    bare = [
+        f"line {node.lineno}: {ast.unparse(node)}"
+        for node in ast.walk(SOURCES[path])
+        if isinstance(node, ast.BinOp)
+        and isinstance(node.op, ast.BitAnd)
+        and any(
+            isinstance(side, ast.Constant) and isinstance(side.value, int)
+            for side in (node.left, node.right)
+        )
+    ]
+    assert bare == []
+
+
 def _imports(path):
     """The modules a file imports from this package, as dotted names from
     its root : `overkiz.dump`, `model`.
