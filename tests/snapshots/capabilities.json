@@ -12976,7 +12976,10 @@
    "87": {
     "capabilityId": 87,
     "category": "sensor",
-    "currentValueCapabilityId": 265,
+    "currentValueCapabilityIds": [
+     265,
+     111
+    ],
     "dhwModesCapabilityId": 105011,
     "highestValueCapabilityId": 252,
     "icon": "mdi:water-boiler",
@@ -22815,7 +22818,10 @@
    "87": {
     "capabilityId": 87,
     "category": "sensor",
-    "currentValueCapabilityId": 265,
+    "currentValueCapabilityIds": [
+     265,
+     111
+    ],
     "dhwModesCapabilityId": 105011,
     "highestValueCapabilityId": 252,
     "icon": "mdi:water-boiler",

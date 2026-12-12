@@ -104,6 +104,7 @@ class CozytouchSelect(SelectEntity, CozytouchSensor):
                 self.coordinator.get_capability_value(
                     capability.dhwModesCapabilityId, None
                 ),
+                self.coordinator.get_capability_value(capability.capabilityId, None),
             )
 
         self._choices = list(self._list.values())

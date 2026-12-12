@@ -315,7 +315,9 @@ def main() -> None:
     text = json.dumps(fixture, indent=1, ensure_ascii=False) + "\n"
     # The new names and ids are allowed to collide with nothing : they are
     # ours. An original that equals one of them is no leak.
-    ours = {"TEST", "setup1"} | {f"Pièce {n}" for n in range(1, 100)}
+    ours = {"TEST", "setup1", "**REDACTED**"} | {
+        f"Pièce {n}" for n in range(1, 100)
+    }
     found = leaks(text.replace(json.dumps(args.about), '""'), secrets - ours)
     if found:
         raise SystemExit(f"Still in the fixture, not written : {found}")

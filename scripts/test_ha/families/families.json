@@ -35,6 +35,11 @@
   "what": "Alfea Excellia S heat pump (1691), water circuits and room, issue #110"
  },
  {
+  "name": "extensa_s_duo",
+  "dump": "extensa_s_duo.json",
+  "what": "Alfea Extensa S Duo heat pump (2303) over Magellan, its water circuit, room and tank (1376), and a MARAPI 2 towel rail (2416), issue #298"
+ },
+ {
   "name": "alfea_duo",
   "dump": "alfea_duo.json",
   "what": "Alfea Excellia Duo AI (73) over Overkiz : heat pump, tank, heating and cooling zone, issue #229"

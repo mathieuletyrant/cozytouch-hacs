@@ -76,6 +76,11 @@ overturn one, edit the line here in the same pull request.
   autorisée" choice, 0 permanently, 1 during the slots (245-251) ; 105012
   reads 3 there. 2026-11-12, app beside a dump. `docs/decisions.md`, *The
   hot-water modes come from 105011*.
+- **A tank can hold a mode 105011 does not declare** : #298's 1376 behind
+  an Alfea Extensa S Duo (2303, Magellan) reads 87 = 2 with 105011 = 32001,
+  manual alone. The mode held at start is offered ; its current temperature
+  is 111 where there is no 265. One dump, no app screen (2026-12-12).
+  `docs/decisions.md`, *A tank shows the mode it is in*.
 - **105906/105907 are a charge in %**, the setpoint restated (catalogue),
   read-only and off : the Lineo 1959 reads 75, its app shows no V40.
   `docs/decisions.md`, *The V40 setpoints are read-only percentages*.
@@ -222,6 +227,9 @@ overturn one, edit the line here in the same pull request.
   replaced pair leaves the list (#262). `docs/decisions.md`, *The setup's tariffs
   are read and written*.
 
+- **A dump masks serial numbers, SSID and Zigbee address in the values**
+  (94, 98, 335, 219, 100044 ; #298). 88, the product reference, stays.
+
 - **The licence is MIT**, the maintainer's call (2026-12-11), without
   asking gduteil : 1 744 of 19 500 Python lines were still theirs that day.
   The catalogue (hacs/default) wants an OSI licence and no ignored check.
@@ -248,7 +256,7 @@ overturn one, edit the line here in the same pull request.
   The 2026-09-25 dump fits, but that absence was touched from Home Assistant
   first. Needs a dump taken after the start of one programmed from the app.
 - **Families still missing from `scripts/test_ha/families/`** : a gas
-  boiler over Magellan, a towel rack, the Lineo (1959), an
+  boiler over Magellan, the Lineo (1959), an
   OROSI behind a CozyBox (#190, dump pasted, not attached). Each needs one
   whole dump (setup, zones, every device) ; when a report brings one, add
   the family in the same pull request, without being asked (maintainer,
@@ -277,7 +285,7 @@ overturn one, edit the line here in the same pull request.
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
-  the integration** : thirteen families photographed before and after, images
+  the integration** : fourteen families photographed before and after, images
   in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
   unknown until then. The browser runs with `--disable-partial-raster` :

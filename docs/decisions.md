@@ -6148,6 +6148,56 @@ select offered it.
   no V40 anywhere to check a reading against.
 - Only model 1959 was seen. Other tanks get the entity from row 87.
 
+## A tank shows the mode it is in, and the water it has (issue #298)
+
+Read on 2026-12-12 from the tank of an Alfea Extensa S Duo (model 1376,
+productId 47, behind a 2303 over Magellan) : one diagnostics dump of
+2027.1.2b240, no app screen beside it, nothing written.
+
+Its water heater entity read unknown, with `manual` as its only operation
+and no current temperature, and its mode select read unknown too.
+
+- **`domestic_hot_water_mode` (87) reads 2, `eco_comfort_schedule`, and
+  `supported_dhw_modes` (105011) reads 32001** : manual, boost, absence,
+  scheduled absence, antilegionella, smart grid, on/off, and no
+  `eco_comfort_schedule` bit. `available_dhw_modes` (168) reads the same.
+  The other 1376 of #206's corpus declared it (32003). The list built from
+  105011 was therefore `manual` alone, and the tank's own mode fell outside
+  it.
+- **The mode 87 holds when the entity is built is added to the list**, where
+  it is one of the four written to 87 and the mask left it out :
+  `declared_dhw_modes` takes it as `held`. The select and the water heater
+  then say what the tank is doing. The option stays offered until the next
+  restart ; choosing it writes the value the tank already held. A mode the
+  tank enters later, undeclared, still reads unknown until a restart.
+- **What the app shows for this tank is unseen.** Whether it offers the
+  comfort schedule there, or shows manual over it, needs a screenshot ; the
+  tank's `dhw_comfort_schedule_*` (210-216) do hold two ranges a day.
+- **The current temperature is `dhw_temperature` (111) where the tank has no
+  middle probe (265).** This tank reports no 264-266 and 55.16 on 111, the
+  catalogue's `DHW_CurrentTemperature`, "in the generator or in the tank".
+  Row 87 names both, `currentValueCapabilityIds`, and the first one reported
+  is read : a Lineo keeps 265.
+
+Only this one tank was seen ; the entity was checked in the test HA against
+its dump, as the `extensa_s_duo` family.
+
+### The dump masks what names one appliance
+
+The same dump carried the heat pump's serial number under `product_number`
+(94) and `serial_number` (335), and the towel rail's under `product_number`
+(98), while `serialNumber` on the consumption series was masked. Home
+Assistant's redaction goes by key, and a capability's value sits under its
+id.
+
+`diagnostics.py` now writes `**REDACTED**`, through `redact_capabilities`,
+for the five ids that name
+one appliance or one network : 94, 98 and 335, `wifi_ssid` (219) and
+`zigbee_mac_address` (100044). An id reported with no value stays null, so
+a dump still says whether the device feeds it. `model_name` (88) stays : it
+is the product reference a report is read for. The room names (154, 155)
+stay too, as `zoneName` beside them does.
+
 ## The V40 setpoints are read-only percentages (issue #216)
 
 105906 and 105907 were writable numbers in °C, between 15 and 65 : a raw 75

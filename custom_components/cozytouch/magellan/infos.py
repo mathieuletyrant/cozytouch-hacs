@@ -206,6 +206,7 @@ class CapabilityInfos(AttributeDict):
     targetCapabilityId: int
     targetCoolCapabilityId: int
     currentValueCapabilityId: int | None
+    currentValueCapabilityIds: tuple[int, ...]
     lowestValueCapabilityId: int
     highestValueCapabilityId: int
     lowestCoolValueCapabilityId: int

@@ -28,6 +28,7 @@ kind of installation :
 | `divali_neo` | two rooms of Divali Neo radiators behind a HUB Cozytouch, on the lifestyle program, a consumption series per room (#291) |
 | `riva` | two Thermor Riva 5 radiators with no gateway (#233) |
 | `alfea_s` | an Alfea Excellia S heat pump over Magellan, its water circuits (#110) |
+| `extensa_s_duo` | an Alfea Extensa S Duo over Magellan, its tank, and a MARAPI 2 towel rail (#298) |
 | `alfea_duo` | an Alfea Excellia Duo AI over Overkiz : heat pump, tank, zone (#229) |
 | `alfea_extensa` | a PassAPC heat pump and zone over Overkiz, no Magellan device at all (a tester's dump) |
 | `naema` | a Naema 2 Duo boiler, tank and zone, and a towel dryer, over Overkiz (#252) |
@@ -126,7 +127,7 @@ A family is added when a report shows an installation none of these stands
 for, and its dump is whole (a setup, zones, every device). Do it
 without being asked, in the pull request that answers the report. Still
 wanted, as MEMORY.md lists them : a gas boiler over Magellan,
-a towel rack, the Lineo, an OROSI behind a CozyBox :
+the Lineo, an OROSI behind a CozyBox :
 
 ```bash
 python3 scripts/test_ha/fixture_from_dump.py <scratchpad>/dump.json \

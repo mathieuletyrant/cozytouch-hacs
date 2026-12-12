@@ -84,10 +84,33 @@ def test_a_tank_in_eco_comfort_schedule_reads_it():
 
 
 def test_a_mode_outside_the_list_reads_unknown_rather_than_stale():
-    entity = select({87: "4", 105011: "7941"})
+    """A value no mode is written as : the four of 87 are 0, 2, 3 and 4."""
+    entity = select({87: "1", 105011: "7941"})
     entity.get_value()
 
     assert entity.current_option is None
+
+
+def test_a_mode_the_tank_is_in_is_offered_though_undeclared():
+    """#298's tank (1376) : 105011 = 32001 declares manual alone, 87 reads 2."""
+    assert declared_dhw_modes(TABLE, "32001", "2") == {
+        0: "manual",
+        2: "eco_comfort_schedule",
+    }
+
+    entity = select({87: "2", 105011: "32001"})
+    entity.get_value()
+
+    assert entity.options == ["manual", "eco_comfort_schedule"]
+    assert entity.current_option == "eco_comfort_schedule"
+
+
+def test_a_declared_mode_the_tank_is_in_changes_nothing():
+    assert declared_dhw_modes(TABLE, "7941", "3") == {0: "manual", 3: "eco_plus"}
+
+
+def test_an_empty_mode_adds_nothing():
+    assert declared_dhw_modes(TABLE, "7941", None) == {0: "manual", 3: "eco_plus"}
 
 
 def test_a_mode_the_device_sends_empty_reads_unknown_rather_than_raising():
