@@ -64,3 +64,13 @@ Small thing: serial numbers are redacted in `consumptions`, but still appear in 
 ```
 </details>
 
+
+---
+
+mathieuletyrant :
+
+Hello @romubaron, thanks for the report and the dump!
+
+Fixed in #301, shipping in the next release: the hot water entity now shows its mode and current temperature, and serial numbers are redacted from the diagnostics. The MARAPI duplicate IDs are already fixed in a newer version than your beta.
+
+Feel free to reopen if anything is still off after updating!
