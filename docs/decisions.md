@@ -6718,10 +6718,17 @@ mask, bit), the rules that are more than one bit beside it, and
 A move, not a change : neither snapshot moved (2026-12-11). pyright
 covers the new file.
 
-The masks' members are named, an `IntFlag` per mask, after what the
-vendor's catalogue calls them ; and `OVERRIDES`, nineteen bare ids until
-then, names each model as the catalogue does and says once what a group of
-them corrects. The table compares equal to the one it replaces.
+The masks' members are named, an `IntFlag` per mask, with the labels the
+capability table already gave them, not the catalogue's own words ; and
+`OVERRIDES`, nineteen bare ids until then, names each model in a comment
+and says once what a group of them corrects. The table compares equal to
+the one it replaces.
+
+One thing the enums changed without meaning to, caught in review : an
+`IntFlag`'s complement stops at the members it names, so `~ELECTRIC_HEATERS`
+was 15 and a room reporting a generator past the catalogue's last (512)
+read as a heater. `heated_only` complements the plain integer again, and a
+test holds it. No dump reports such a value.
 
 Those enums are also where the capability table's labels for 217, 100023,
 100024 and 103026 come from (`bits_of`) : the members were listed twice,

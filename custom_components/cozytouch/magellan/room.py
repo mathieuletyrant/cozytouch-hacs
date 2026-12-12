@@ -107,7 +107,8 @@ def read_mask(value: str | None) -> int | None:
 def heated_only(thermalGenerator: str | None) -> bool:
     """Whether a room's 103026 names electric heaters and nothing else."""
     mask = read_mask(thermalGenerator)
-    return bool(mask) and not mask & ~ELECTRIC_HEATERS
+    # int : an IntFlag's complement stops at the members it names.
+    return bool(mask) and not mask & ~int(ELECTRIC_HEATERS)
 
 
 def _as_a_heater(modelInfos: ModelInfos) -> None:
