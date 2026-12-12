@@ -1,0 +1,52 @@
+--- before
++++ after
+@@ -1,5 +1,5 @@
+ {
+  "alfea_extensa_s (Alfea Extensa S Duo)": {
+-  "binary_sensor.alfea_extensa_s_cozytouch_2": {
++  "binary_sensor.alfea_extensa_s_cozytouch": {
+    "@device_class": "connectivity",
+    "@friendly_name": "Alfea Extensa S Cozytouch",
+@@ -125,5 +125,5 @@
+  },
+  "alfea_extensa_s-bis (Alfea Extensa S Duo)": {
+-  "binary_sensor.alfea_extensa_s_cozytouch": {
++  "binary_sensor.alfea_extensa_s_cozytouch_2": {
+    "@device_class": "connectivity",
+    "@friendly_name": "Alfea Extensa S Cozytouch",
+@@ -213,7 +213,8 @@
+    "@icon": "mdi:water-boiler",
+    "@options": [
+-    "manual"
++    "manual",
++    "eco_comfort_schedule"
+    ],
+-   "state": "unknown"
++   "state": "eco_comfort_schedule"
+   },
+   "sensor.domestic_hot_water_absence_debut": {
+@@ -300,5 +301,5 @@
+   },
+   "water_heater.domestic_hot_water_eau_chaude": {
+-   "@current_temperature": null,
++   "@current_temperature": 55.2,
+    "@friendly_name": "DHW_0 DEFAULT Eau chaude",
+    "@icon": "mdi:water-boiler",
+@@ -306,7 +307,8 @@
+    "@min_temp": 47.0,
+    "@operation_list": [
+-    "manual"
++    "manual",
++    "eco_comfort_schedule"
+    ],
+-   "@operation_mode": null,
++   "@operation_mode": "eco_comfort_schedule",
+    "@supported_features": 3,
+    "@target_temp_high": null,
+@@ -315,5 +317,5 @@
+    "@temperature": 55.0,
+    "@temperature_unit": "°C",
+-   "state": "unknown"
++   "state": "eco_comfort_schedule"
+   }
+  },
