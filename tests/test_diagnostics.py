@@ -397,3 +397,38 @@ def test_an_account_with_no_device_added_still_describes_itself():
     assert [each["deviceId"] for each in described["devices"]] == [1]
     assert described["devices"][0]["isConfiguredHere"] is False
     assert "values" in described["devices"][0]["capabilities"]
+
+
+def test_what_names_one_appliance_is_masked_in_the_values():
+    """#298's dump carried its heat pump's and its towel rail's serial numbers
+    under 94, 335 and 98, while `serialNumber` was masked beside them. What
+    the model is (88) stays : it is what a report is read for.
+    """
+    hub = make_hub(
+        [
+            device(
+                1,
+                2303,
+                capabilities=[
+                    {"capabilityId": 88, "value": "024420"},
+                    {"capabilityId": 94, "value": "107726020100663"},
+                    {"capabilityId": 98, "value": None},
+                    {"capabilityId": 219, "value": "Livebox-1234"},
+                    {"capabilityId": 335, "value": "107726020100663"},
+                    {"capabilityId": 100044, "value": "[0,21,141,0,1,2,3,4]"},
+                ],
+            )
+        ],
+        deviceId=1,
+    )
+
+    values = Hub.get_diagnostics(hub)["devices"][0]["capabilities"]["values"]
+
+    assert values == {
+        88: "024420",
+        94: "**REDACTED**",
+        98: None,
+        219: "**REDACTED**",
+        335: "**REDACTED**",
+        100044: "**REDACTED**",
+    }

@@ -85,6 +85,12 @@ class CozytouchRuntimeData:
 # device rather than as an entity somewhere in the list.
 SOFTWARE_VERSION_CAPABILITY_ID = 121
 
+# What names one appliance or one network, masked in a dump : the serial
+# numbers (94, 98, 335), the Wi-Fi's name (219) and the Zigbee address
+# (100044). See docs/decisions.md.
+IDENTIFYING_CAPABILITY_IDS = frozenset({94, 98, 219, 335, 100044})
+REDACTED = "**REDACTED**"
+
 type CozytouchConfigEntry = ConfigEntry[CozytouchRuntimeData]
 
 
@@ -619,7 +625,10 @@ class Hub(DataUpdateCoordinator):
                         "suppressed": suppressed,
                         "unmapped": unmapped,
                         "values": {
-                            cap["capabilityId"]: cap["value"]
+                            cap["capabilityId"]: REDACTED
+                            if cap["capabilityId"] in IDENTIFYING_CAPABILITY_IDS
+                            and cap["value"] is not None
+                            else cap["value"]
                             for cap in dev["capabilities"]
                         },
                         # When the device last changed each value, which is

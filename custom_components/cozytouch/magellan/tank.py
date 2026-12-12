@@ -27,11 +27,27 @@ DHW_MODE_MASKS = (
 )
 
 
-def declared_dhw_modes(modes: dict[int, str], declared: str | None) -> dict[int, str]:
-    """The hot-water modes 105011 declares, the model's table where it is absent."""
-    if declared is None:
-        return modes
+def declared_dhw_modes(
+    modes: dict[int, str], declared: str | None, held: str | None = None
+) -> dict[int, str]:
+    """The hot-water modes 105011 declares, the model's table where it is absent.
 
-    mask = int(float(declared))
-    found = {value: option for bit, value, option in DHW_MODE_MASKS if bit & mask}
-    return found or modes
+    `held` is what 87 reads : a mode the tank is in is offered, declared or
+    not. See docs/decisions.md.
+    """
+    offered = modes
+    if declared is not None:
+        mask = int(float(declared))
+        offered = {
+            value: option for bit, value, option in DHW_MODE_MASKS if bit & mask
+        } or modes
+
+    try:
+        value = int(float(held or ""))
+    except ValueError:
+        return offered
+
+    option = next((name for _, mode, name in DHW_MODE_MASKS if mode == value), None)
+    if option is None or value in offered:
+        return offered
+    return dict(sorted({**offered, value: option}.items()))

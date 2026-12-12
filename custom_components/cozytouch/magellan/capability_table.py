@@ -811,7 +811,8 @@ CAPABILITIES: dict[int, Entity] = {
         per_type={
             (CozytouchDeviceType.WATER_HEATER,): {
                 "setpointCapabilityId": 231,
-                "currentValueCapabilityId": 265,
+                # see docs/decisions.md
+                "currentValueCapabilityIds": (265, 111),
                 **_DHW_USER_TARGET_BOUNDS,
             }
         },
