@@ -170,7 +170,7 @@ class ModelInfos(AttributeDict):
     openWindowDetectionAvailable: bool  # False
     unexpectedEventsAvailable: bool  # False
     adaptivePlanningAvailable: bool  # False
-    overrideModeAvailable: bool  # False
+    overrideModeAvailable: bool  # True : the program and its override
     winkable: bool  # False : 100078 is a reading, not the identify button
 
 

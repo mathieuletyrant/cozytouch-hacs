@@ -6852,8 +6852,8 @@ changed :
   the mode tables both sides share went where their reading already is :
   `OFF_HEAT`, `OFF_ONLY` and the two room tables to `air.py`,
   `MANUAL_ECO_PROG` to `tank.py`. `model.py` still names them all, so no
-  import elsewhere changed. `MANUAL_ONLY` went with the Alfea overrides
-  that were its only readers.
+  import elsewhere changed. `MANUAL_ONLY` is deleted as dead code : #287
+  removed the Alfea overrides that were its only readers and left it.
 
 Neither snapshot moved (2026-12-12). pyright covers the new file.
 
