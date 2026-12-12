@@ -176,8 +176,13 @@ always the other half : **what the capabilities mean**.
    (`UPDATE_SNAPSHOTS=1 pytest tests/test_snapshot.py`) so the diff shows what
    the change did and nothing else.
 
+<<<<<<< HEAD
 `model.py` is not edited for a report. A device genuinely wrong about itself
 goes in `OVERRIDES`, in `model_overrides.py` — sixteen ids, each one a measured difference
+=======
+`model.py` is edited only when the device is genuinely wrong about itself, and
+then through `OVERRIDES` — sixteen ids, each one a measured difference
+>>>>>>> origin/main
 between what a branch used to answer and what the device declares, not a
 backlog of missing rows. `model_product_ids.py` holds `LEARNED_FROM_DUMPS`,
 where a `productId` the vendor's catalogue leaves at 0 is recorded from a live
