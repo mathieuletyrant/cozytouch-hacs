@@ -37,3 +37,30 @@ Diagnostics attached. Looking at the DHW device (DHW_0 DEFAULT, modelId 1376): d
 The pump counters (25/26/28/29) are really 0 in the API and never updated, so that part is not your bug.
 
 Small thing: serial numbers are redacted in consumptions, but still appear in clear in the device values (capabilities 94 and 335 on the heat pump, 98 on the MARAPI).
+
+---
+
+romubaron :
+
+Diagnostics: https://gist.github.com/romubaron/bff7f9791510f03e5667f38071118baa
+
+Looking at the DHW device (`DHW_0 DEFAULT`, modelId 1376):
+
+- `domestic_hot_water_mode` (87) reports `2`, which is not in the device's `HeatingModes` (`{0: manual, 3: eco_plus, 4: prog}`). That is probably why `operation_mode` is null and the entity `unknown`.
+- `dhw_temperature` (111) is there (`55.16`) but not used as `current_temperature`.
+
+The pump counters (25/26/28/29) are really `0` in the API and never updated, so that part is not your bug.
+
+Small thing: serial numbers are redacted in `consumptions`, but still appear in clear in the device values (capabilities 94 and 335 on the heat pump, 98 on the MARAPI).
+
+<details><summary>DHW device values</summary>
+
+```
+"86": "1"       domestic_hot_water
+"87": "2"       domestic_hot_water_mode
+"111": "55.16"  dhw_temperature
+"231": "55.0"   target_temperature
+"168": "32001"  available_dhw_modes
+```
+</details>
+
