@@ -6899,3 +6899,19 @@ Neither snapshot moved (2026-12-12). pyright covers the new file.
 Left for its own pull request : one table per product type, in place of
 `PRODUCT_TYPES`, `DERIVED_TYPES`, `DERIVED_FLAGS`, `SLOT_LABELS` and the
 two winkable sets.
+
+### One row per product type (issue #295, the last point)
+
+What a `NAVI_HUB` is took five tables to read : `PRODUCT_TYPES` for its
+ids, `DERIVED_TYPES` for its type and modes, `DERIVED_FLAGS`, `SLOT_LABELS`
+and the two winkable sets. They are one table now, `PRODUCTS`, a row per
+product type : ids, type, modes, flags, the word and base of a device named
+after its position, whether it winks and whether a zone behind it does.
+
+A row with no type is a product that decides nothing, and the family the
+device declares answers : `REMOTE_CONTROL`, as before, and `ROOM`, which
+`ROOM_BEHIND` types by the interface it hangs off. `DERIVED_FLAGS` had a
+`ROOM` entry nothing read, a room's flags being `ROOM_ANYWHERE`'s ; it is
+not carried over.
+
+The same answers : neither snapshot moved (2026-12-12).

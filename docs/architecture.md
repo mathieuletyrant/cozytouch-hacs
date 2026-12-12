@@ -295,7 +295,7 @@ Three tables take part, and only one of them decides anything :
                      │     └──────────────────────────┘
                      ▼               │
           ┌───────────────────────────┐
-          │ PRODUCT_TYPES (model.py)  │  decides what the
+          │ PRODUCTS (model.py)       │  decides what the
           │ productId → kind          │  device is
           │ else modelFamily          │
           └───────────────────────────┘
