@@ -39,3 +39,9 @@ I tried to set the temperatures : it works 👍
 [scsh.pdf](https://github.com/user-attachments/files/36246528/scsh.pdf)
 
 
+
+---
+
+mathieuletyrant :
+
+OK perfect, I will merge and deploy it in the next PR. If you can, feel free to create another issue with what's wrong and a diagnostic file, again, and images.
