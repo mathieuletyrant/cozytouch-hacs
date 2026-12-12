@@ -158,8 +158,9 @@ floor -- the maintainer's call (CLAUDE.md, *Tests*).
 
 The declared fields on `ModelInfos`/`CapabilityInfos` are only worth what
 checks them, and until this job nothing did. `pyproject.toml` scopes pyright
-to `infos.py`, `model.py` and `capability.py` — the typed core,
-where the declarations live — rather than the tree : the platforms and the hub read
+to the typed core, where the declarations live and are read -- its
+`include` is the list, grown since from `infos.py`, `model.py` and
+`capability.py` -- rather than the tree : the platforms and the hub read
 Home Assistant's heavily-typed API, and making them pyright-clean is its own
 project, not a line in this one. Basic mode for the same reason.
 
