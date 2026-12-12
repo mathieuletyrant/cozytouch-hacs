@@ -312,7 +312,7 @@ Three tables take part, and only one of them decides anything :
                      ▼
           capabilities narrow the modes,
           then OVERRIDES and MODEL_NAMES
-          have the last word
+          (model_overrides.py) have the last word
 ```
 
 Then the device gets the last word on its modes. `narrow_by_capabilities`

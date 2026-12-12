@@ -6828,3 +6828,35 @@ Left, for lack of a dump : Naema 2 30 (227), Loria 3 Duo R32 (418), the
 Calypso Split (664, 754) and the Egeo (957, 1010). The Naema 3 (1444-1448)
 stay for another reason : 1444 and 1447 report `productId` 4, not a PassAPC
 product, and learning it would retype them from gas boiler to thermostat.
+
+### model.py reads from the top (issue #295)
+
+After #286 the file only said what a device is, and still had to be read
+from the bottom : `get_model_infos`, which is the order everything is
+applied in, came last, after 550 lines of tables. Four moves, no answer
+changed :
+
+- The module's docstring is that order, and the sections follow it : the
+  entry points, what the API's classification says, what the device
+  reports.
+- The list of flags it used to carry, with two missing, is gone ;
+  `ModelInfos` in `infos.py` already declares each one, and now says beside
+  it what its absence reads as.
+- `derive` did three things and composed a label only to cut it again on
+  `" (#"`. `kind_of` answers type, modes and flags, `name_of` the name, and
+  `derive` applies both.
+- `OVERRIDES` and `MODEL_NAMES` are data per model id and live in
+  `model_overrides.py`, as the catalogue and the product ids have their
+  file. For that file to stand below `model.py`, `CozytouchDeviceType`
+  moved to `infos.py` (which named it as a string to dodge the cycle), and
+  the mode tables both sides share went where their reading already is :
+  `OFF_HEAT`, `OFF_ONLY` and the two room tables to `air.py`,
+  `MANUAL_ECO_PROG` to `tank.py`. `model.py` still names them all, so no
+  import elsewhere changed. `MANUAL_ONLY` is deleted as dead code : #287
+  removed the Alfea overrides that were its only readers and left it.
+
+Neither snapshot moved (2026-12-12). pyright covers the new file.
+
+Left for its own pull request : one table per product type, in place of
+`PRODUCT_TYPES`, `DERIVED_TYPES`, `DERIVED_FLAGS`, `SLOT_LABELS` and the
+two winkable sets.

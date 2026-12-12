@@ -7,14 +7,32 @@ say what a field is, never that it is present.
 """
 
 from enum import StrEnum
-from typing import TYPE_CHECKING, NamedTuple
+from typing import NamedTuple
 
 from homeassistant.components.climate.const import HVACMode
 
 from .const import CozytouchCapabilityVariableType
 
-if TYPE_CHECKING:
-    from .model import CozytouchDeviceType
+
+class CozytouchDeviceType(StrEnum):
+    """What a device is, which `model.py` decides."""
+
+    UNKNOWN = "unknown"
+    THERMOSTAT = "thermostat"
+    GAZ_BOILER = "gaz_boiler"
+    HEAT_PUMP = "heat_pump"
+    WATER_HEATER = "water_heater"
+    TOWEL_RACK = "towel_rack"
+    RADIATOR = "radiator"
+    # A slot behind a gateway. The vendor builds one class for all of them and
+    # lets the capabilities decide what the screen offers, because nothing a
+    # slot reports says whether the room holds a radiator or an air
+    # conditioner. See docs/decisions.md.
+    ROOM = "room"
+    AC = "ac"
+    AC_CONTROLLER = "ac_controller"
+    HUB = "hub"
+    ZONE = "zone"
 
 
 class CapabilityType(StrEnum):
@@ -123,7 +141,7 @@ class ModelInfos(AttributeDict):
 
     modelId: int
     name: str
-    type: "CozytouchDeviceType"
+    type: CozytouchDeviceType
     HVACModes: dict[int, HVACMode]
     HVACModesCapabilityId: set[int]
     HeatingModes: dict[int, str]
@@ -131,27 +149,29 @@ class ModelInfos(AttributeDict):
     swingModes: dict[int, str]
     AirCirculationSpeeds: dict[int, str]
 
-    # The optional flags, present only on the models that declare them.
+    # The optional flags, present only on the models that declare them, each
+    # with what its absence reads as.
+    # A current temperature : True. Z1 and Z2 are a heat pump's two zones.
     currentTemperatureAvailable: bool
     currentTemperatureAvailableZ1: bool
     currentTemperatureAvailableZ2: bool
-    exhaustTemperatureAvailable: bool
-    quietModeAvailable: bool
-    swingModeAvailable: bool
-    coolingAvailable: bool
-    powerfulModeAvailable: bool
-    heatingStatusAvailable: bool
-    awayModeTemperatureAvailable: bool
-    ecoModeAvailable: bool
-    presenceModeAvailable: bool
-    boostModeAvailable: bool
-    anticipationAvailable: bool
-    lifestyleProgAvailable: bool
-    openWindowDetectionAvailable: bool
-    unexpectedEventsAvailable: bool
-    adaptivePlanningAvailable: bool
-    overrideModeAvailable: bool
-    winkable: bool
+    exhaustTemperatureAvailable: bool  # True
+    quietModeAvailable: bool  # False
+    swingModeAvailable: bool  # True
+    coolingAvailable: bool  # True : the cooling setpoint
+    powerfulModeAvailable: bool  # True
+    heatingStatusAvailable: bool  # True : 153 turns a room's heating to idle
+    awayModeTemperatureAvailable: bool  # True : the absence setpoint
+    ecoModeAvailable: bool  # True
+    presenceModeAvailable: bool  # True : the switch and the activity preset
+    boostModeAvailable: bool  # True : a heater's boost
+    anticipationAvailable: bool  # True : schedule anticipation
+    lifestyleProgAvailable: bool  # True : presence, night and absence setpoints
+    openWindowDetectionAvailable: bool  # False
+    unexpectedEventsAvailable: bool  # False
+    adaptivePlanningAvailable: bool  # False
+    overrideModeAvailable: bool  # True : the program and its override
+    winkable: bool  # False : 100078 is a reading, not the identify button
 
 
 class CapabilityInfos(AttributeDict):

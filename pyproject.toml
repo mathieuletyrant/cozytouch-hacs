@@ -149,6 +149,7 @@ include = [
     "custom_components/cozytouch/magellan/infos.py",
     "custom_components/cozytouch/magellan/masks.py",
     "custom_components/cozytouch/magellan/model.py",
+    "custom_components/cozytouch/magellan/model_overrides.py",
     "custom_components/cozytouch/magellan/room.py",
     "custom_components/cozytouch/magellan/tank.py",
 ]
