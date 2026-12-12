@@ -36,6 +36,7 @@ class CapabilityType(StrEnum):
     FLOW_RATE = "flow_rate"
     ERROR_CODE = "error_code"
     INT = "int"
+    LEVEL_SETPOINT_NUMBER = "level_setpoint_number"
     MINUTES_ADJUSTMENT_NUMBER = "minutes_adjustment_number"
     PERCENTAGE = "percentage"
     POWER = "power"
@@ -145,6 +146,10 @@ class ModelInfos(AttributeDict):
     presenceModeAvailable: bool
     boostModeAvailable: bool
     anticipationAvailable: bool
+    lifestyleProgAvailable: bool
+    openWindowDetectionAvailable: bool
+    unexpectedEventsAvailable: bool
+    adaptivePlanningAvailable: bool
     overrideModeAvailable: bool
     winkable: bool
 

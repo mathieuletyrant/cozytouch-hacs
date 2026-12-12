@@ -30,6 +30,10 @@ Optional :
       (default : True)
     * presenceModeAvailable : enable the presence switch and the activity
       preset (default : True)
+    * lifestyleProgAvailable : enable the setpoints of the presence, night
+      and absence levels (default : True)
+    * openWindowDetectionAvailable, unexpectedEventsAvailable,
+      adaptivePlanningAvailable : enable that option's switch (default : False)
 
 """
 
@@ -500,12 +504,19 @@ TEMPERATURE_OPTION = 1
 # The energy saving member of 217's control modes. See docs/decisions.md.
 ENERGY_SAVING_MODE = 256
 
-# The member of 217 a room's presence detection goes with. See
-# docs/decisions.md (#273).
+# The unexpected events member of 217, which replaces a room's presence
+# detection in the app. See docs/decisions.md (gduteil#228).
 UNEXPECTED_EVENTS_MODE = 16
 
 # The heating anticipation member of 217. See docs/decisions.md (#273).
 HEATING_ANTICIPATION_MODE = 8
+
+# The lifestyle program member of 217 and 100023, and the options of 100024
+# the app's room screen reads. See docs/decisions.md (gduteil#228).
+LIFESTYLE_PROG_MODE = 4
+OPEN_WINDOW_OPTION = 2
+PRESENCE_OPTION = 4
+ADAPTIVE_PLANNING_OPTION = 32
 
 
 def read_mask(value: str | None) -> int | None:
@@ -609,21 +620,38 @@ def apply_capabilities(
         options = read_mask(capabilities.get(100024))
         if options is not None and not options & TEMPERATURE_OPTION:
             modelInfos.currentTemperatureAvailable = False
+        if options is not None:
+            modelInfos.openWindowDetectionAvailable = bool(
+                options & OPEN_WINDOW_OPTION
+            )
+            modelInfos.adaptivePlanningAvailable = bool(
+                options & ADAPTIVE_PLANNING_OPTION
+            )
         # See docs/decisions.md (#246).
         if "ecoModeAvailable" in modelInfos and not heated_only(
             capabilities.get(103026)
         ):
             controlModes = read_mask(capabilities.get(217)) or 0
             modelInfos.ecoModeAvailable = bool(controlModes & ENERGY_SAVING_MODE)
-        # See docs/decisions.md (#273).
+        # The app's rule for a room's options. See docs/decisions.md
+        # (gduteil#228).
         controlModes = read_mask(capabilities.get(217))
-        if controlModes is not None and not heated_only(capabilities.get(103026)):
-            modelInfos.presenceModeAvailable = bool(
+        if controlModes is not None:
+            modelInfos.unexpectedEventsAvailable = bool(
                 controlModes & UNEXPECTED_EVENTS_MODE
+            )
+            modelInfos.presenceModeAvailable = bool(
+                (options or 0) & PRESENCE_OPTION
+                and not controlModes & UNEXPECTED_EVENTS_MODE
             )
         if controlModes is not None:
             modelInfos.anticipationAvailable = bool(
                 controlModes & HEATING_ANTICIPATION_MODE
+            )
+            supportedModes = read_mask(capabilities.get(100023))
+            modelInfos.lifestyleProgAvailable = bool(
+                controlModes & LIFESTYLE_PROG_MODE
+                and (supportedModes is None or supportedModes & LIFESTYLE_PROG_MODE)
             )
 
     for key, capabilityId in _SPEED_SET_IDS.items():

@@ -25,6 +25,7 @@ kind of installation :
 | `takao` | Takao M2 splits behind a Hub IO Atlantic (#246) |
 | `murao` | Murao Access splits behind a Hub IO Atlantic (#224) |
 | `sauter_radiators` | ten rooms of Sauter radiators behind a Hub IO Sauter (#237) |
+| `divali_neo` | two rooms of Divali Neo radiators behind a HUB Cozytouch, on the lifestyle program, a consumption series per room (#291) |
 | `riva` | two Thermor Riva 5 radiators with no gateway (#233) |
 | `alfea_s` | an Alfea Excellia S heat pump over Magellan, its water circuits (#110) |
 | `alfea_duo` | an Alfea Excellia Duo AI over Overkiz : heat pump, tank, zone (#229) |

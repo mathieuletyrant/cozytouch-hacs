@@ -19,7 +19,9 @@ overturn one, edit the line here in the same pull request.
   implemented from `mmnlfrrr/cozytouch`'s ACI HYB capture ; first seen
   answering on #190's CozyBox (164 = 2, one series, mode 0). Capability 164
   gates it : the Navizone reads 0 and is never asked, the fork's Duralis
-  1040. `docs/decisions.md`, *Consumption*.
+  1040. Behind a hub a series is a room's, named by `zoneId` (#291, two
+  rooms ; #237, eight ; #190, one) : the room's device gets its own energy
+  and cost, the setup's stay their sum. `docs/decisions.md`, *Consumption*.
 - **The Overkiz plane is empty for us.** The token mints an Overkiz JWT, but
   `enduserAPI/login` answers 401. `docs/api-surface.md`.
 - **`productId` classifies a device, not `modelId`** -- the vendor app resolves
@@ -49,11 +51,6 @@ overturn one, edit the line here in the same pull request.
   rooms carry it and show the switch, #224's Murao carry it in 100023 only
   and show none, the Navizone in neither. Read in the Android app's options
   list (3.35.0) ; 100507 is the state and the write. `docs/decisions.md`.
-- **A split's room has presence detection when 217 carries bit 16**, not
-  when it reports 100506 : #273's Takao write it, read it back and nothing
-  follows, and the app shows no control. Corpus rule (#224, #246 without the
-  bit ; #237's radiators with and without), not read in the app ; rooms
-  heated by radiators alone are left alone. `docs/decisions.md`.
 - **104044 is a heater's boost, never a split's** : a room naming a split
   and no electric heater (103026) gets no `boost_mode` ; its own is the
   powerful mode, as #246's Options tab shows. `docs/decisions.md`.
@@ -103,6 +100,25 @@ overturn one, edit the line here in the same pull request.
   execution polls 2 s apart. Android 3.35.0, 2026-12-04, room override.
   Its Kotlin override order (158, 157, setpoint) differs from the dump's ;
   the room screens are Flutter. `docs/decisions.md`.
+- **A room's options are the app's, bit by bit** (Android 3.35.0,
+  `GacomaTransverseRoom`, 2026-12-11, gduteil#228) : open window 100024
+  bit 2, adaptive planning 100024 bit 32, unexpected events 217 bit 16,
+  anticipation 217 bit 8, eco 217 bit 256, presence detection 100024 bit 4
+  *without* 217 bit 16. Per room, never per hub. This overturns #273's
+  presence rule : #237's radiators lose the switch and the `activity`
+  preset. #291's app shows the Divali Neo's four options and no other, as
+  the bits say. `docs/decisions.md`, *A room's options and lifestyle
+  setpoints*.
+- **Read a dump's version before the issue's** : #291 says 2000.1.1b284
+  was tried, its dump reads 2026.12.4 throughout, with 2026.12.4's mapping.
+  Not installed or not restarted, unknown ; not a test of the beta.
+- **A lifestyle level is `[temperature, off]`, written `[20.5,"0"]`** :
+  100198 presence (week state 1), 100196 absence (2), 100197 night (3) ;
+  half degrees within 160-161, absence at most 19 and presence less one.
+  Numbers where 217 and 100023 carry bit 4. #291's app screens (Divali
+  Neo, 2026-12-11) show the three levels and the four options as read ;
+  absence and night written from HA there, the room's setpoint following
+  (reporter's word and a screenshot, no dump after ; switches untried).
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
 - **A lifestyle program is a week of occupancy states** : 100334-100339 and
   100341 (never 100340), ten `[minutes, state]` pairs ; 1 presence, 2
@@ -249,7 +265,7 @@ overturn one, edit the line here in the same pull request.
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
-  the integration** : twelve families photographed before and after, images
+  the integration** : thirteen families photographed before and after, images
   in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
   unknown until then. In CI it runs only on a pull request labelled

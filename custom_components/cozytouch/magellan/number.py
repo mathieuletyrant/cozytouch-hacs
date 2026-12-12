@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 
 from homeassistant.components.number import NumberDeviceClass, NumberEntity
@@ -31,6 +32,7 @@ async def async_setup_entry(
         {
             CapabilityType.TEMPERATURE_ADJUSTMENT_NUMBER: TemperatureAdjustmentNumber,
             CapabilityType.MINUTES_ADJUSTMENT_NUMBER: MinutesAdjustmentNumber,
+            CapabilityType.LEVEL_SETPOINT_NUMBER: LevelSetpointNumber,
         },
     )
 
@@ -150,6 +152,64 @@ class TemperatureAdjustmentNumber(CozytouchAdjustmentNumber):
             )
             if highestValue:
                 self._attr_native_max_value = float(highestValue)
+
+
+# The levels of a lifestyle program. See docs/decisions.md (gduteil#228).
+ABSENCE_LEVEL = 100196
+PRESENCE_LEVEL = 100198
+HIGHEST_ABSENCE = 19.0
+
+
+def read_level(value) -> tuple[float, str] | None:
+    """A level's `[temperature, off]` pair, None where it does not read."""
+    try:
+        temperature, off = json.loads(value)
+        return float(temperature), str(off)
+    except (TypeError, ValueError):
+        return None
+
+
+class LevelSetpointNumber(TemperatureAdjustmentNumber):
+    """The setpoint of one level of a lifestyle program.
+
+    Read and written as the app does : the pair whole, the temperature a
+    number and the off flag a string. See docs/decisions.md (gduteil#228).
+    """
+
+    def _level(self, capabilityId: int) -> tuple[float, str] | None:
+        return read_level(self.coordinator.get_capability_value(capabilityId, None))
+
+    def _read_bounds(self) -> None:
+        super()._read_bounds()
+        if self._capability.capabilityId != ABSENCE_LEVEL:
+            return
+        if presence := self._level(PRESENCE_LEVEL):
+            self._attr_native_max_value = max(
+                self._attr_native_min_value,
+                min(HIGHEST_ABSENCE, presence[0] - 1),
+            )
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        level = self._level(self._capability.capabilityId)
+        self._read_bounds()
+        self._native_value = level[0] if level else None
+        self.async_write_ha_state()
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Write the pair, keeping the off flag the level reports."""
+        temperature = clamp(
+            value, self._attr_native_min_value, self._attr_native_max_value
+        )
+        level = self._level(self._capability.capabilityId)
+        pair = [
+            int(temperature) if temperature == int(temperature) else temperature,
+            level[1] if level else "0",
+        ]
+        await self.coordinator.set_capability_value(
+            self._capability.capabilityId, json.dumps(pair, separators=(",", ":"))
+        )
+        await self.coordinator.async_request_refresh()
 
 
 class MinutesAdjustmentNumber(CozytouchAdjustmentNumber):

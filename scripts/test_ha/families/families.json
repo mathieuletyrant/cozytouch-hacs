@@ -20,6 +20,11 @@
   "what": "Hub IO Sauter (2447) and ten rooms of Sauter radiators (Malao, Ipala, Alutu), issue #237"
  },
  {
+  "name": "divali_neo",
+  "dump": "divali_neo.json",
+  "what": "HUB Atlantic Cozytouch (1457) and two rooms of Divali Neo radiators on the lifestyle program, a consumption series per room, issue #291"
+ },
+ {
   "name": "riva",
   "dump": "riva.json",
   "what": "Two Thermor Riva 5 radiators (1560) on their own, issue #233"

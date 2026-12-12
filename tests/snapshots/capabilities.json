@@ -145,27 +145,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1381,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1381,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1381,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -3416,27 +3419,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1457,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1457,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1457,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -6668,27 +6674,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1505,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1505,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1505,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -9934,27 +9943,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1641,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1641,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1641,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -13216,27 +13228,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1734,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1734,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 1734,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -16507,27 +16522,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 211,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 211,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 211,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -19758,27 +19776,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 2374,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 2374,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 2374,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -23040,27 +23061,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 418,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 418,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 418,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -26314,27 +26338,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 557,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 557,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 557,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -29588,27 +29615,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 56,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 56,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 56,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -32853,27 +32883,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 562,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 562,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 562,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -36127,27 +36160,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 76,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 76,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 76,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,
@@ -39395,27 +39431,30 @@
    },
    "100196": {
     "capabilityId": 100196,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 999999,
-    "name": "absence_programming_state",
-    "type": "string"
+    "name": "absence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100197": {
     "capabilityId": 100197,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 999999,
-    "name": "night_programming_state",
-    "type": "string"
+    "name": "night_setpoint",
+    "type": "level_setpoint_number"
    },
    "100198": {
     "capabilityId": 100198,
-    "category": "diag",
-    "enabled_by_default": false,
+    "category": "sensor",
+    "highestValueCapabilityId": 161,
+    "lowestValueCapabilityId": 160,
     "modelId": 999999,
-    "name": "presence_programming_state",
-    "type": "string"
+    "name": "presence_setpoint",
+    "type": "level_setpoint_number"
    },
    "100260": {
     "capabilityDuplicate": 222,

@@ -87,6 +87,15 @@ def read_setpoint(capabilityId: int | None, value):
     return setpoint / 100 if setpoint > 40 else setpoint
 
 
+# The diagnostics that are switches where the app's room screen offers the
+# option. See docs/decisions.md (gduteil#228).
+ROOM_OPTIONS = {
+    100102: "adaptivePlanningAvailable",
+    100103: "unexpectedEventsAvailable",
+    104050: "openWindowDetectionAvailable",
+}
+
+
 def _wire_override(capability: CapabilityInfos) -> None:
     capability.progOverrideCapabilityId = 157
     capability.progOverrideTotalTimeCapabilityId = 158
@@ -311,6 +320,10 @@ def get_capability_infos(
             # its device classes decide rather than the device. See
             # docs/decisions.md.
             capability.type = CapabilityType.SWITCH
+        if modelInfos.get(ROOM_OPTIONS.get(capabilityId, ""), False):
+            capability.type = CapabilityType.SWITCH
+            capability.category = CapabilityCategory.SENSOR
+            del capability.enabled_by_default
         if hidden_by_a_calendar(capabilityId, availableCapabilityIds):
             capability.enabled_by_default = False
 
