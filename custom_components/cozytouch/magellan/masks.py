@@ -72,3 +72,16 @@ class DhwMode(IntFlag):
     ANTILEGIONELLA = 4096
     SMART_GRID = 8192
     ON_OFF = 16384
+
+
+# The modes a room's firmware knows : `supported_system_operating_modes`
+# (100022). A literal and not an enum, since `auto` is two bits at once and
+# an enum would list each alone.
+HVAC_MODE_BITS = (
+    (1, "off"),
+    (6, "auto"),
+    (8, "cool"),
+    (16, "heat"),
+    (128, "fan"),
+    (256, "dry"),
+)

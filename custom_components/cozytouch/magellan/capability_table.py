@@ -10,8 +10,8 @@ from dataclasses import dataclass
 
 from homeassistant.const import UnitOfEnergy, UnitOfPower, UnitOfPressure, UnitOfTime
 
+from .air import SPEED_SETS
 from .const import (
-    HVAC_MODE_BITS,
     PROGRAM_BLOCKS,
     SERVICE_VALUES,
     CozytouchCapabilityVariableType,
@@ -24,8 +24,8 @@ from .infos import (
     ModelInfos,
     TimestampInfos,
 )
-from .masks import DhwMode, Estimation, Generator, SetpointMode, bits_of
-from .model import SPEED_SETS, CozytouchDeviceType
+from .masks import HVAC_MODE_BITS, DhwMode, Estimation, Generator, SetpointMode, bits_of
+from .model import CozytouchDeviceType
 
 # Both report the same ids and mean the same things by them, so the rows that
 # differ from the default differ together. See capability.py for why the API

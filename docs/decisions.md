@@ -6765,3 +6765,19 @@ beside an enum is not caught.
 
 The table's other masks stay literal tuples, and move to an enum when
 they are touched for another reason.
+
+### The modes and speeds have theirs too
+
+What was left in `apply_capabilities` after the room was the same kind of
+reading for another subject : `supported_system_operating_modes` (100022)
+narrowing the modes, `available_fan_speeds` (100800) and
+`air_circulation_supported_speeds` (350) picking a set of speeds. It is
+`magellan/air.py` (2026-12-12, on the maintainer's word), with
+`narrowed_modes` and `HVAC_MODE_MASKS` out of `const.py` ;
+`apply_capabilities` is the guard for a device not yet polled, the water
+circuit, then `apply_room` and `apply_air`, in the order they ran before.
+`model.py` is back to what a device is.
+
+`HVAC_MODE_BITS` goes to `masks.py` as the literal it was : its `auto` is
+6, two bits at once, and an enum iterates single bits only, so `bits_of`
+would lose it. A move alone ; neither snapshot changed.

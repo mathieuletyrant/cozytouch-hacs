@@ -8,8 +8,9 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .air import narrowed_modes
 from .capability import describe_capability_value
-from .const import DOMAIN, SERVICE_VALUES, narrowed_modes
+from .const import DOMAIN, SERVICE_VALUES
 from .hub import (
     CozytouchConfigEntry,
     CozytouchDeviceEntity,

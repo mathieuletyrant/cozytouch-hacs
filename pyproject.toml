@@ -143,6 +143,7 @@ convention = "pep257"
 # The typed core, not the tree -- the scope and its reasons are in
 # docs/decisions.md.
 include = [
+    "custom_components/cozytouch/magellan/air.py",
     "custom_components/cozytouch/magellan/capability.py",
     "custom_components/cozytouch/magellan/capability_table.py",
     "custom_components/cozytouch/magellan/infos.py",

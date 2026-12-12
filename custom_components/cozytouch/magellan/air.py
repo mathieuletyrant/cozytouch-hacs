@@ -1,0 +1,101 @@
+"""The modes and the speeds a device runs, read off what the device reports.
+
+`model.py` says what a device is, and with it the modes and speeds its kind
+can have. The device then narrows both : `supported_system_operating_modes`
+(100022) is a mask over the mode values, and `available_fan_speeds` (100800)
+and `air_circulation_supported_speeds` (350) each name one set of speeds.
+This is that reading, as `room.py` is a room's options. See
+docs/decisions.md.
+"""
+
+from .const import SERVICE_VALUES
+from .infos import ModelInfos
+from .masks import HVAC_MODE_BITS
+
+# The same masks, keyed by the mode value 7 and 8 carry, so the modes a device
+# offers can be read off capability 100022 rather than written per model.
+# Derived rather than written out, so the two cannot drift apart ; a mode the
+# bit table does not name is absent here and narrows nothing.
+HVAC_MODE_MASKS = {
+    int(value): mask
+    for value, name in SERVICE_VALUES.items()
+    for mask, bitName in HVAC_MODE_BITS
+    if bitName == name
+}
+
+
+def narrowed_modes[T](modes: dict[int, T], supported: str | None) -> dict[int, T]:
+    """The model's modes, minus those capability 100022 says the unit lacks.
+
+    See docs/decisions.md.
+    """
+    if supported is None:
+        return modes
+
+    mask = int(float(supported))
+    narrowed = {
+        value: mode
+        for value, mode in modes.items()
+        if value not in HVAC_MODE_MASKS or HVAC_MODE_MASKS[value] & mask
+    }
+    return narrowed or modes
+
+
+# What 100800 and 350 declare : one value naming a whole set of speeds, the
+# same five sets on both. See docs/decisions.md.
+SPEED_SETS: dict[int, tuple[str, ...]] = {
+    0: ("low", "medium", "high"),
+    1: ("low", "high"),
+    2: ("low", "medium", "high", "auto"),
+    3: ("low", "high", "auto"),
+    4: ("auto",),
+}
+
+# Where each speed table's set is declared.
+_SPEED_SET_IDS = {"fanModes": 100800, "AirCirculationSpeeds": 350}
+
+
+def declared_speeds(table: dict[int, str], speedSet: str | None) -> dict[int, str]:
+    """The speeds of a table that the device's speed set names.
+
+    The table stays the vocabulary -- which value writes which speed -- and the
+    device picks from it. A set the device does not report, or one outside
+    0-4, leaves the table whole.
+    """
+    if speedSet is None:
+        return table
+    try:
+        names = SPEED_SETS.get(int(float(speedSet)))
+    except (ValueError, OverflowError):
+        return table
+    if names is None:
+        return table
+    return {value: speed for value, speed in table.items() if speed in names}
+
+
+def apply_air(modelInfos: ModelInfos, capabilities: dict[int, str]) -> None:
+    """Keep the speeds and the modes the device says it runs.
+
+    A device reporting none of the capabilities its modes would arrive on
+    has no modes at all, whatever any table says.
+    """
+    for key, capabilityId in _SPEED_SET_IDS.items():
+        if key not in modelInfos:
+            continue
+        speeds = declared_speeds(modelInfos[key], capabilities.get(capabilityId))
+        if speeds:
+            modelInfos[key] = speeds
+        else:
+            modelInfos.pop(key)
+
+    if not modelInfos.HVACModes:
+        return
+
+    if not modelInfos.HVACModesCapabilityId & capabilities.keys():
+        # Nothing carries a mode here, so there is no climate entity to build.
+        modelInfos.HVACModes = {}
+        return
+
+    modelInfos.HVACModes = narrowed_modes(
+        modelInfos.HVACModes, capabilities.get(100022)
+    )

@@ -47,6 +47,7 @@ from homeassistant.components.climate.const import (
     HVACMode,
 )
 
+from .air import apply_air
 from .const import (
     AIR_CIRCULATION_SPEED_HIGH,
     AIR_CIRCULATION_SPEED_LOW,
@@ -58,7 +59,6 @@ from .const import (
     SWING_MODE_MIDDLE_DOWN,
     SWING_MODE_MIDDLE_UP,
     SWING_MODE_UP,
-    narrowed_modes,
 )
 from .infos import ModelInfos
 from .model_catalogue import MODEL_CATALOGUE
@@ -486,48 +486,14 @@ MODEL_NAMES: dict[int, str] = {
 }
 
 
-# What 100800 and 350 declare : one value naming a whole set of speeds, the
-# same five sets on both. See docs/decisions.md.
-SPEED_SETS: dict[int, tuple[str, ...]] = {
-    0: ("low", "medium", "high"),
-    1: ("low", "high"),
-    2: ("low", "medium", "high", "auto"),
-    3: ("low", "high", "auto"),
-    4: ("auto",),
-}
-
-# Where each speed table's set is declared.
-_SPEED_SET_IDS = {"fanModes": 100800, "AirCirculationSpeeds": 350}
-
-
-def declared_speeds(table: dict[int, str], speedSet: str | None) -> dict[int, str]:
-    """The speeds of a table that the device's speed set names.
-
-    The table stays the vocabulary -- which value writes which speed -- and the
-    device picks from it. A set the device does not report, or one outside
-    0-4, leaves the table whole.
-    """
-    if speedSet is None:
-        return table
-    try:
-        names = SPEED_SETS.get(int(float(speedSet)))
-    except (ValueError, OverflowError):
-        return table
-    if names is None:
-        return table
-    return {value: speed for value, speed in table.items() if speed in names}
-
-
 def apply_capabilities(
     modelInfos: ModelInfos, capabilities: dict[int, str]
 ) -> None:
     """Let the device have the last word about itself.
 
-    Three readings, all of them the device's own. It reports capability 100022
-    as a bitmask over the mode values, which is a complete answer and needs no
-    table ; if it reports none of the capabilities its modes would arrive on,
-    it has no modes at all whatever any table says ; and 100800 and 350 say
-    which of the fan and air-circulation speeds it runs. See docs/decisions.md.
+    What it is was settled above ; what it has is the device's own to say,
+    and each kind of saying has its module : a room's options in `room.py`,
+    the modes and speeds it runs in `air.py`. See docs/decisions.md.
     """
     # An empty list is a device whose capabilities have not arrived yet --
     # `account.py` creates one that way and fills it on the first poll -- and
@@ -548,26 +514,7 @@ def apply_capabilities(
     if modelInfos.type is CozytouchDeviceType.ROOM:
         apply_room(modelInfos, capabilities)
 
-    for key, capabilityId in _SPEED_SET_IDS.items():
-        if key not in modelInfos:
-            continue
-        speeds = declared_speeds(modelInfos[key], capabilities.get(capabilityId))
-        if speeds:
-            modelInfos[key] = speeds
-        else:
-            modelInfos.pop(key)
-
-    if not modelInfos.HVACModes:
-        return
-
-    if not modelInfos.HVACModesCapabilityId & capabilities.keys():
-        # Nothing carries a mode here, so there is no climate entity to build.
-        modelInfos.HVACModes = {}
-        return
-
-    modelInfos.HVACModes = narrowed_modes(
-        modelInfos.HVACModes, capabilities.get(100022)
-    )
+    apply_air(modelInfos, capabilities)
 
 
 def get_device_model_infos(
