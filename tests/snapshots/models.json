@@ -8439,19 +8439,12 @@
  "211": {
   "HVACModes": {
    "0": "off",
-   "1": "heat",
-   "2": "auto"
+   "4": "heat"
   },
   "HVACModesCapabilityId": [
-   1,
-   2
+   7,
+   8
   ],
-  "HeatingModes": {
-   "0": "manual"
-  },
-  "currentTemperatureAvailableZ1": true,
-  "currentTemperatureAvailableZ2": true,
-  "exhaustTemperatureAvailable": false,
   "modelId": 211,
   "name": "Alfea Extensa Duo A.I. 3 R32",
   "type": "heat_pump"
@@ -9232,19 +9225,12 @@
  "219": {
   "HVACModes": {
    "0": "off",
-   "1": "heat",
-   "2": "auto"
+   "4": "heat"
   },
   "HVACModesCapabilityId": [
-   1,
-   2
+   7,
+   8
   ],
-  "HeatingModes": {
-   "0": "manual"
-  },
-  "currentTemperatureAvailableZ1": true,
-  "currentTemperatureAvailableZ2": true,
-  "exhaustTemperatureAvailable": false,
   "modelId": 219,
   "name": "Alfea Extensa Duo A.I. 3 R32 Thermor",
   "type": "heat_pump"
@@ -16145,12 +16131,6 @@
    7,
    8
   ],
-  "HeatingModes": {
-   "0": "manual"
-  },
-  "currentTemperatureAvailableZ1": false,
-  "currentTemperatureAvailableZ2": true,
-  "exhaustTemperatureAvailable": false,
   "modelId": 76,
   "name": "Alfea Extensa Duo AI UE: 6kW, 8kW, 10kW App: 3kW",
   "type": "heat_pump"

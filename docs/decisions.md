@@ -6782,3 +6782,49 @@ circuit, then `apply_room` and `apply_air`, in the order they ran before.
 `HVAC_MODE_BITS` goes to `masks.py` as the literal it was : its `auto` is
 6, two bits at once, and an enum iterates single bits only, so `bits_of`
 would lose it. A move alone ; neither snapshot changed.
+
+### The Alfea Extensa overrides came down (issue #287)
+
+Three of the nineteen entries of `OVERRIDES` were for heat pumps the
+vendor's app drives over Overkiz alone, `productId` 2 :
+
+| Model | Name in the catalogue | Where the `productId` is read |
+| ----- | --------------------- | ----------------------------- |
+| 76 | Alfea Extensa Duo AI | the catalogue |
+| 219 | Alfea Extensa Duo A.I. 3 R32 Thermor | the catalogue |
+| 211 | Alfea Extensa Duo A.I. 3 R32 | four payloads of one account, gduteil/cozytouch#12 (2024-06-25 to 09-29) ; the catalogue says 0 |
+
+They were written when the Magellan copy was the only thing this project
+showed of such a machine. It is not any more : the picker does not offer a
+PassAPC device, and one added earlier is removed once Overkiz shows the
+account's devices (*The Overkiz devices show as entities*). So the entries
+only acted on what is left in between, an old Magellan device on an account
+whose Overkiz session is refused, which every write already fails on. The
+maintainer's call (2026-12-12) : they go, and 211's `productId` is recorded
+in `LEARNED_FROM_DUMPS`, which is what keeps it a heat pump.
+
+What that device reads now, and read before :
+
+- **76** : its two zones keep their climates on the zone modes (7, 8), off
+  and heat. Zone 1 reads its temperature (117) where the override hid it ;
+  the exhaust temperature (116) shows ; the heating mode is no longer
+  pinned to manual.
+- **211 and 219** : the climates were read off capabilities 1 and 2 with
+  off, heat and auto. They are now read off 7 and 8 with off and heat, as
+  every other heat pump, so the two entities are new ones and the old pair
+  is gone. The exhaust temperature (116) shows, and the heating mode is no
+  longer pinned to manual. Whether 7 and 8 carry a mode on that machine is
+  not known : the catalogue names 8 a power on some products (*Id 8 is
+  deliberately not here*), and no capture of 211 is in this repository.
+
+That second point is a loss on the fallback device, taken knowingly : it is
+a mirror nothing can write to, and it leaves as soon as the Overkiz read
+holds. Nobody has reported being in that state.
+
+The snapshots moved for 76, 211 and 219 and nothing else. `OVERRIDES` is
+sixteen ids.
+
+Left, for lack of a dump : Naema 2 30 (227), Loria 3 Duo R32 (418), the
+Calypso Split (664, 754) and the Egeo (957, 1010). The Naema 3 (1444-1448)
+stay for another reason : 1444 and 1447 report `productId` 4, not a PassAPC
+product, and learning it would retype them from gas boiler to thermostat.

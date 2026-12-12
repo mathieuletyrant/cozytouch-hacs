@@ -323,7 +323,7 @@ says. An empty capability list means *not known yet* rather than *reports
 nothing* — `account.py` creates a device that way and fills it on the first
 poll.
 
-`OVERRIDES` is what is left : nineteen model ids where the device is wrong
+`OVERRIDES` is what is left : sixteen model ids where the device is wrong
 about itself or cannot say. Each one is a measured difference between what a
 branch used to answer and what the derivation gives, so the set is the honest
 size of what this project knows and the API does not. `MODEL_NAMES` is six
@@ -376,10 +376,10 @@ whole id range and assert which ids declare each flag, which is the only place
 that catches it.
 
 `HVACModesCapabilityId` is the subtlest entry. It says which capability id
-carries the mode for this product: `{7, 8}` by default, `{1, 2}` for the Alfea
-Extensa Duo A.I. 3 R32, and empty for the half of an appliance that drives
-nothing. The same physical function, a different number, on two models of the
-same product family.
+carries the mode for this product: `{7, 8}` by default, and empty for the
+half of an appliance that drives nothing. `{1, 2}` was the Alfea Extensa Duo
+A.I. 3 R32's until its override came down (issue #287) ; no model names it
+now.
 
 `zoneName` is threaded in for one purpose: a room is named `Room (Salon)`
 rather than `Room (#1)` when the zone is known. `Hub.get_model_infos` resolves

@@ -93,6 +93,12 @@ overturn one, edit the line here in the same pull request.
   that device fails (103 state 4, 86 and 184 never complete), available or
   not. Read-only by the maintainer's call : no Overkiz plane here.
   `docs/decisions.md`, *The Alfea's program is a week of comfort periods*.
+- **The Alfea Extensa overrides are gone** (76, 211, 219 ; #287,
+  2026-12-12) : `productId` 2, Overkiz drives them. 211 is learned as 2
+  from gduteil/cozytouch#12's payloads. The leftover Magellan device of a
+  211 or 219 now reads its zones off 7 and 8, unverified. Naema 3 report
+  4, not PassAPC : their overrides stay. `docs/decisions.md`, *The Alfea
+  Extensa overrides came down*.
 - **Atlantic named eleven hot-water ids once**, on gduteil/cozytouch#129
   (234-288). Check that list before reverse-engineering an id in that range.
 - **The app retries each write once** and stops a sequence past that

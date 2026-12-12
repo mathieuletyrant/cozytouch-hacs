@@ -177,7 +177,7 @@ always the other half : **what the capabilities mean**.
    the change did and nothing else.
 
 `model.py` is edited only when the device is genuinely wrong about itself, and
-then through `OVERRIDES` — nineteen ids, each one a measured difference
+then through `OVERRIDES` — sixteen ids, each one a measured difference
 between what a branch used to answer and what the device declares, not a
 backlog of missing rows. `model_product_ids.py` holds `LEARNED_FROM_DUMPS`,
 where a `productId` the vendor's catalogue leaves at 0 is recorded from a live
