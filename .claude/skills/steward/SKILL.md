@@ -41,7 +41,7 @@ comment on it.
 ## Review comments
 
 - Nits, renames, a missing translation, a test : do them.
-- Anything touching `model.py` `OVERRIDES`, a capability's meaning, or the
+- Anything touching `OVERRIDES` (`model_overrides.py`), a capability's meaning, or the
   HA floor : reply with the evidence and ask. These are measured facts, not
   style, and a review is not a capture.
 - A reviewer proposing something MEMORY.md lists as *Rejected* : reply with

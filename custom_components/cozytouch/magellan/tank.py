@@ -5,7 +5,16 @@ builds its mode list from it. This is that reading, as `room.py` is a
 room's. See docs/decisions.md.
 """
 
+from .const import HEATING_MODE_ECO_PLUS, HEATING_MODE_MANUAL, HEATING_MODE_PROG
 from .masks import DhwMode
+
+# What a tank offers when it declares nothing. Shared, never mutated.
+MANUAL_ECO_PROG = {
+    0: HEATING_MODE_MANUAL,
+    3: HEATING_MODE_ECO_PLUS,
+    4: HEATING_MODE_PROG,
+}
+
 
 # The members of 105011 that are a mode, as (member, value written to 87,
 # option). The other members are states, never written to 87 ; and the

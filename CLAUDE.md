@@ -76,7 +76,7 @@ Two tidy-import rules keep `magellan/` and `overkiz/` to their own folder
 which Home Assistant loads, imports both.
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
-`model.py`, `room.py`, `tank.py`, `air.py`, `masks.py`, `capability.py`, `capability_table.py` — as `pyproject.toml` scopes it ; CI runs it in
+`model.py`, `model_overrides.py`, `room.py`, `tank.py`, `air.py`, `masks.py`, `capability.py`, `capability_table.py` — as `pyproject.toml` scopes it ; CI runs it in
 the pinned test venv (`.venv/bin/pyright`), and the scope's reasons are in
 `docs/decisions.md`.
 
@@ -176,8 +176,8 @@ always the other half : **what the capabilities mean**.
    (`UPDATE_SNAPSHOTS=1 pytest tests/test_snapshot.py`) so the diff shows what
    the change did and nothing else.
 
-`model.py` is edited only when the device is genuinely wrong about itself, and
-then through `OVERRIDES` — sixteen ids, each one a measured difference
+`model.py` is not edited for a report. A device genuinely wrong about itself
+goes in `OVERRIDES`, in `model_overrides.py` — sixteen ids, each one a measured difference
 between what a branch used to answer and what the device declares, not a
 backlog of missing rows. `model_product_ids.py` holds `LEARNED_FROM_DUMPS`,
 where a `productId` the vendor's catalogue leaves at 0 is recorded from a live

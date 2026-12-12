@@ -8,9 +8,40 @@ This is that reading, as `room.py` is a room's options. See
 docs/decisions.md.
 """
 
+from homeassistant.components.climate.const import HVACMode
+
 from .const import SERVICE_VALUES
 from .infos import ModelInfos
 from .masks import HVAC_MODE_BITS
+
+# The mode tables `model.py` and its overrides share. Shared objects, never
+# mutated.
+OFF_HEAT = {
+    0: HVACMode.OFF,
+    4: HVACMode.HEAT,
+}
+
+# The hubs and the Naviclim box, which report a mode and cannot heat.
+OFF_ONLY = {
+    0: HVACMode.OFF,
+}
+
+# The modes a room air conditioner offers.
+AC_HVAC_MODES = {
+    0: HVACMode.OFF,
+    1: HVACMode.AUTO,
+    3: HVACMode.COOL,
+    4: HVACMode.HEAT,
+    7: HVACMode.FAN_ONLY,
+    8: HVACMode.DRY,
+}
+
+# The room control of a heating circuit : the app's OFF / ON / AUTO.
+CIRCUIT_HVAC_MODES = {
+    0: HVACMode.OFF,
+    1: HVACMode.AUTO,
+    4: HVACMode.HEAT,
+}
 
 # The same masks, keyed by the mode value 7 and 8 carry, so the modes a device
 # offers can be read off capability 100022 rather than written per model.

@@ -1,118 +1,165 @@
-"""Atlantic Cozytouch device model mapping.
+"""What a device is : its type, its modes, its flags and its name.
 
-Mandatory :
-    * modelId : modelId of the device
-    * name : commercial name of the device.
-    * type : device type from CozytouchDeviceType enum.
-    * HVACModes : list of available HVAC value/mode pairs
+Read from the top, in the order `get_model_infos` applies it :
 
-Optional :
-    * currentTemperatureAvailable : enable current temperature availability
-      (default : True)
-    * currentTemperatureAvailableZ1 : enable current temperature availability
-      for Z1 (used for HEAT_PUMP, default : True)
-    * currentTemperatureAvailableZ2 : enable current temperature availability
-      for Z2 (used for HEAT_PUMP, default : True)
-    * exhaustTemperatureAvailable : enable exhaust temperature availability
-      (default : True)
-    * fanModes : list of value/mode pairs
-    * swingModes : list of value/mode pairs
-    * quietModeAvailable : enable quiet mode availability (default : False)
-    * swingModeAvailable : enable the swing switch (default : True)
-    * coolingAvailable : enable the cooling setpoint (default : True)
-    * powerfulModeAvailable : enable the powerful mode (default : True)
-    * heatingStatusAvailable : let 153 turn a room's heating into idle
-      (default : True)
-    * awayModeTemperatureAvailable : enable the absence setpoint (default : True)
-    * ecoModeAvailable : enable eco mode availability (default : True)
-    * boostModeAvailable : enable a heater's boost switch (default : True)
-    * anticipationAvailable : enable the schedule anticipation switch
-      (default : True)
-    * presenceModeAvailable : enable the presence switch and the activity
-      preset (default : True)
-    * lifestyleProgAvailable : enable the setpoints of the presence, night
-      and absence levels (default : True)
-    * openWindowDetectionAvailable, unexpectedEventsAvailable,
-      adaptivePlanningAvailable : enable that option's switch (default : False)
+1. a zone of a ducted heat pump is recognised by its name ;
+2. `derive` types the device from its `productId`, the `productId` of the
+   interface it hangs off, and `modelFamily` where Atlantic assigns none ;
+   `name_of` names it ;
+3. `apply_capabilities` lets what the device reports narrow that, each kind
+   of reading in its module (`room.py`, `air.py`) ;
+4. `OVERRIDES` puts back what a model gets wrong about itself ;
+5. `MODEL_NAMES` renames the six the catalogue does not carry.
 
+The fields are `ModelInfos`'s, in `infos.py`, with what each reads as when
+absent ; the two tables of 4 and 5 are data, in `model_overrides.py`. See
+docs/decisions.md.
 """
-
-from enum import StrEnum
 
 from homeassistant.components.climate.const import (
     FAN_AUTO,
     FAN_HIGH,
     FAN_LOW,
     FAN_MEDIUM,
-    HVACMode,
 )
 
-from .air import apply_air
+from .air import AC_HVAC_MODES, CIRCUIT_HVAC_MODES, OFF_HEAT, OFF_ONLY, apply_air
 from .const import (
     AIR_CIRCULATION_SPEED_HIGH,
     AIR_CIRCULATION_SPEED_LOW,
     AIR_CIRCULATION_SPEED_MEDIUM,
-    HEATING_MODE_ECO_PLUS,
-    HEATING_MODE_MANUAL,
-    HEATING_MODE_PROG,
     SWING_MODE_DOWN,
     SWING_MODE_MIDDLE_DOWN,
     SWING_MODE_MIDDLE_UP,
     SWING_MODE_UP,
 )
-from .infos import ModelInfos
+from .infos import CozytouchDeviceType, ModelInfos
 from .model_catalogue import MODEL_CATALOGUE
+from .model_overrides import MODEL_NAMES, OVERRIDES
 from .model_product_ids import PRODUCT_IDS
 from .room import apply_room
-
-
-class CozytouchDeviceType(StrEnum):
-    """Device types enum."""
-
-    UNKNOWN = "unknown"
-    THERMOSTAT = "thermostat"
-    GAZ_BOILER = "gaz_boiler"
-    HEAT_PUMP = "heat_pump"
-    WATER_HEATER = "water_heater"
-    TOWEL_RACK = "towel_rack"
-    RADIATOR = "radiator"
-    # A slot behind a gateway. The vendor builds one class for all of them and
-    # lets the capabilities decide what the screen offers, because nothing a
-    # slot reports says whether the room holds a radiator or an air
-    # conditioner. See docs/decisions.md.
-    ROOM = "room"
-    AC = "ac"
-    AC_CONTROLLER = "ac_controller"
-    HUB = "hub"
-    ZONE = "zone"
-
+from .tank import MANUAL_ECO_PROG
 
 # What the API calls a zone of a ducted heat pump. The name is the signal
 # rather than the model id, and it is the API's `name` and not `customName`
 # -- see docs/decisions.md.
 ZONE_NAME_PREFIX = "THZONE"
 
-# The mode tables the branches below share. A branch that declares a literal
-# instead is one whose hardware differs. Shared objects, never mutated.
-OFF_HEAT = {
-    0: HVACMode.OFF,
-    4: HVACMode.HEAT,
-}
 
-# The hubs and the Naviclim box, which report a mode and cannot heat.
-OFF_ONLY = {
-    0: HVACMode.OFF,
-}
+# The entry points.
 
-MANUAL_ECO_PROG = {
-    0: HEATING_MODE_MANUAL,
-    3: HEATING_MODE_ECO_PLUS,
-    4: HEATING_MODE_PROG,
-}
 
-MANUAL_ONLY = {
-    0: HEATING_MODE_MANUAL,
-}
+def get_device_model_infos(
+    devices: list[dict], dev: dict, zoneName: str | None = None
+) -> ModelInfos:
+    """The table's answer for one device, given every device on its account.
+
+    The entry point every caller uses, because three of the inputs are
+    properties of the account rather than of the device : the name a zone is
+    recognised by, the interface a room hangs off -- which is what says whether
+    a room is a radiator or an air conditioner -- and what the API calls the
+    device.
+    """
+    masterDeviceId = dev.get("masterDeviceId")
+    master = next(
+        (found for found in devices if found["deviceId"] == masterDeviceId), None
+    )
+
+    return get_model_infos(
+        dev["modelId"],
+        zoneName,
+        dev.get("name"),
+        master["modelId"] if master else None,
+        productId=dev.get("productId"),
+        modelFamily=dev.get("modelFamily"),
+        masterProductId=master.get("productId") if master else None,
+        masterFamily=master.get("modelFamily") if master else None,
+        capabilities={
+            int(found["capabilityId"]): found["value"]
+            for found in dev.get("capabilities") or ()
+        },
+        # What the API calls the device, for hardware the catalogue does not
+        # name. "---" is what it sends for a zone rather than leaving the
+        # field out, so it is read as nothing. See docs/decisions.md.
+        fallbackName=next(
+            (
+                found
+                for found in (dev.get("longName"), dev.get("customName"))
+                if found and found != "---"
+            ),
+            None,
+        ),
+    )
+
+
+def get_model_infos(
+    modelId: int,
+    zoneName: str | None = None,
+    deviceName: str | None = None,
+    masterModelId: int | None = None,
+    *,
+    productId: int | None = None,
+    modelFamily: str | None = None,
+    masterProductId: int | None = None,
+    masterFamily: str | None = None,
+    fallbackName: str | None = None,
+    capabilities: dict[int, str] | None = None,
+) -> ModelInfos:
+    """What this integration knows about one device.
+
+    The device answers first and the overrides correct it, which is the way
+    round the vendor's own client works. `productId` comes from the device
+    where there is one and from the catalogue otherwise, so an id with no
+    device beside it -- a dump, a repair, a test -- still resolves.
+    """
+    modelInfos = ModelInfos(modelId=modelId, HVACModesCapabilityId={7, 8})
+
+    if deviceName is not None and deviceName.startswith(ZONE_NAME_PREFIX):
+        # A zone of a ducted heat pump, recognised by its name because the
+        # model id it arrives under is its parent's. See docs/decisions.md.
+        modelInfos.name = f"Zone ({zoneName})" if zoneName else deviceName
+        modelInfos.type = CozytouchDeviceType.ZONE
+        # Empty on purpose : off/heat made a zone read as a thermostat.
+        modelInfos.HVACModes = {}
+        return modelInfos
+
+    # 0 is what the vendor leaves on a model it assigns no product type, so it
+    # is read as nothing and the catalogue answers instead.
+    if not productId:
+        productId = PRODUCT_IDS.get(modelId)
+    if not masterProductId and masterModelId is not None:
+        masterProductId = PRODUCT_IDS.get(masterModelId)
+
+    # The interface a room hangs off, by its productId where it has one and by
+    # the family it declares where the vendor assigns none.
+    masterKind = product_type(masterProductId) or masterFamily
+
+    derive(modelInfos, productId, modelFamily, masterKind, zoneName, fallbackName)
+
+    # What the device reports outranks what any table guessed for its model,
+    # which is the whole direction of this. A caller with no device beside the
+    # id passes nothing and keeps the table's answer.
+    if capabilities is not None:
+        apply_capabilities(modelInfos, capabilities)
+
+    # What the device gets wrong about itself, and what it cannot say. Every
+    # entry was measured against the branch it replaced ; `None` removes a
+    # field the derivation set. See docs/decisions.md.
+    for key, value in OVERRIDES.get(modelId, {}).items():
+        if value is None:
+            modelInfos.pop(key, None)
+        else:
+            setattr(modelInfos, key, value)
+
+    # Names this project spells differently from the vendor's catalogue.
+    # Renaming one renames somebody's device, which is why they are kept.
+    if modelId in MODEL_NAMES:
+        modelInfos.name = MODEL_NAMES[modelId]
+
+    return modelInfos
+
+
+# 2. What the API's own classification says.
 
 # What Atlantic's own app classifies on. `ProductType.java` in the decompiled
 # client holds these ranges ; the setup view sends the `productId` they index,
@@ -145,24 +192,6 @@ PRODUCT_TYPES: dict[str, frozenset[int]] = {
     # 55-57 and its app builds an unknown device. The heating circuits of an
     # Alfea are mapped here, so they need a name of their own.
     "TESC": frozenset(range(55, 58)),
-}
-
-# The modes a room air conditioner offers, shared by the mapped branch and the
-# derivation below.
-AC_HVAC_MODES = {
-    0: HVACMode.OFF,
-    1: HVACMode.AUTO,
-    3: HVACMode.COOL,
-    4: HVACMode.HEAT,
-    7: HVACMode.FAN_ONLY,
-    8: HVACMode.DRY,
-}
-
-# The room control of a heating circuit : the app's OFF / ON / AUTO.
-CIRCUIT_HVAC_MODES = {
-    0: HVACMode.OFF,
-    1: HVACMode.AUTO,
-    4: HVACMode.HEAT,
 }
 
 # What each ProductType is, and the modes that go with it. Five tables cover
@@ -339,6 +368,61 @@ def winkable(kind: str | None, masterKind: str | None) -> bool:
     return kind in WINKABLE_KINDS
 
 
+def kind_of(
+    kind: str | None, modelFamily: str | None, masterKind: str | None
+) -> tuple[CozytouchDeviceType, dict, dict]:
+    """The type, the modes and the flags of a product type.
+
+    A product type no table names falls back on the family the device
+    declares, and on unknown where it declares none.
+    """
+    if kind == "ROOM":
+        # No parent on the account : answered as an air conditioner. A room is
+        # a clim far more often than not, and refusing to answer would drop
+        # the entities of anyone whose gateway is not set up.
+        # A room carries its own flags, never its parent's : the interface of
+        # an Alfea has no climate capability and its circuits do, and letting
+        # one inherit the other emptied the circuit's modes. See
+        # docs/decisions.md.
+        deviceType, modes, _, flags = ROOM_BEHIND.get(masterKind, ROOM_ANYWHERE)
+        return deviceType, modes, flags
+    if kind in DERIVED_TYPES:
+        return (*DERIVED_TYPES[kind], DERIVED_FLAGS.get(kind, {}))
+    return MODEL_FAMILIES.get(modelFamily, CozytouchDeviceType.UNKNOWN), OFF_HEAT, {}
+
+
+def name_of(
+    modelId: int,
+    kind: str | None,
+    productId: int | None,
+    masterKind: str | None,
+    zoneName: str | None,
+    fallbackName: str | None,
+) -> str:
+    """What a device is called.
+
+    A slot is named after its room, with the vendor's own index where the
+    account names no zone. Anything else is named by the catalogue ; where
+    it is not, by the device : nobody should read "Unknown product" for
+    hardware the API describes.
+    """
+    word, index = None, 0
+    if kind == "ROOM" and productId is not None:
+        word = ROOM_BEHIND.get(masterKind, ROOM_ANYWHERE)[2]
+        index = room_index(productId)
+    elif kind in SLOT_LABELS and productId is not None:
+        word, base = SLOT_LABELS[kind]
+        index = productId - base
+    if word is not None:
+        return f"{word} ({zoneName})" if zoneName else f"{word} (#{index})"
+
+    return (
+        MODEL_CATALOGUE.get(modelId)
+        or fallbackName
+        or "Unknown product (" + str(modelId) + ")"
+    )
+
+
 def derive(
     modelInfos: ModelInfos,
     productId: int | None,
@@ -347,123 +431,26 @@ def derive(
     zoneName: str | None,
     fallbackName: str | None,
 ) -> None:
-    """Fill in what a device says about itself, for an id no branch names.
+    """Fill in what the API's own classification says of a device.
 
-    The table stays the override layer : this only answers where it said
-    nothing. See docs/decisions.md.
+    See docs/decisions.md.
     """
     kind = product_type(productId)
     if winkable(kind, masterKind):
         modelInfos.winkable = True
-    label = None
-    if kind == "ROOM" and productId is not None:
-        parent = masterKind
-        # No parent on the account : answered as an air conditioner, which is
-        # what the branch this replaced did. A room is a clim far more often
-        # than not, and refusing to answer would drop the entities of anyone
-        # whose gateway is not set up. See docs/decisions.md.
-        # A room carries its own flags, never its parent's : the interface of
-        # an Alfea has no climate capability and its circuits do, and letting
-        # one inherit the other emptied the circuit's modes. See
-        # docs/decisions.md.
-        deviceType, modes, label, flags = ROOM_BEHIND.get(parent, ROOM_ANYWHERE)
-        if label:
-            label += f" (#{room_index(productId)})"
-        else:
-            label = None
-    elif kind in DERIVED_TYPES:
-        deviceType, modes = DERIVED_TYPES[kind]
-        flags = DERIVED_FLAGS.get(kind, {})
-        if kind in SLOT_LABELS and productId is not None:
-            word, base = SLOT_LABELS[kind]
-            label = f"{word} (#{productId - base})"
-    else:
-        deviceType = MODEL_FAMILIES.get(modelFamily, CozytouchDeviceType.UNKNOWN)
-        modes, flags = OFF_HEAT, {}
 
-    modelInfos.type = deviceType
-    modelInfos.HVACModes = modes
+    modelInfos.type, modelInfos.HVACModes, flags = kind_of(
+        kind, modelFamily, masterKind
+    )
     for flag, held in flags.items():
         setattr(modelInfos, flag, held)
 
-    if label is not None:
-        # Named after its room the way the mapped ones are, with the vendor's
-        # own index where the account names no zone.
-        modelInfos.name = f"{label.split(' (#')[0]} ({zoneName})" if zoneName else label
-    else:
-        # The catalogue names the product ; where it does not, the device does.
-        # Nobody should read "Unknown product" for hardware the API describes.
-        modelInfos.name = (
-            MODEL_CATALOGUE.get(modelInfos.modelId)
-            or fallbackName
-            or "Unknown product (" + str(modelInfos.modelId) + ")"
-        )
+    modelInfos.name = name_of(
+        modelInfos.modelId, kind, productId, masterKind, zoneName, fallbackName
+    )
 
 
-# What a model gets wrong about itself, or cannot say : the fields put back
-# after everything the device declared, `None` removing one. Keyed by model
-# id, each named as the vendor's catalogue names it. See docs/decisions.md.
-_GAS_BOILER = {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER}
-_SPLIT_WATER_HEATER = {
-    "HVACModes": OFF_HEAT,
-    "HeatingModes": MANUAL_ECO_PROG,
-    "type": CozytouchDeviceType.WATER_HEATER,
-}
-_NO_PROGRAM_TANK = {"HeatingModes": {0: "manual", 3: "eco_plus"}}
-
-OVERRIDES: dict[int, dict] = {
-    # A thermostat, where the derivation says otherwise.
-    418: {  # LORIA 3 DUO R32
-        "HVACModes": OFF_HEAT,
-        "currentTemperatureAvailableZ1": True,
-        "currentTemperatureAvailableZ2": False,
-        "exhaustTemperatureAvailable": True,
-        "overrideModeAvailable": True,
-        "type": CozytouchDeviceType.THERMOSTAT,
-    },
-    # The catalogue calls the Naviclim box an air conditioner, and the app
-    # agrees -- it is what makes a room behind it a clim. It drives one rather
-    # than being one, so nothing of the room tables belongs on it.
-    556: {  # Naviclim Hub
-        "AirCirculationSpeeds": None,
-        "HVACModes": OFF_ONLY,
-        "ecoModeAvailable": None,
-        "fanModes": None,
-        "quietModeAvailable": None,
-        "swingModes": None,
-        "type": CozytouchDeviceType.HUB,
-    },
-    # Gas boilers : off and heat.
-    227: _GAS_BOILER,  # Naema 2 30
-    1444: _GAS_BOILER,  # NAEMA 3 MICRO 25
-    1445: _GAS_BOILER,  # NAEMA 3 MICRO 30
-    1446: _GAS_BOILER,  # NAEMA 3 MICRO 35
-    1447: _GAS_BOILER,  # NAEMA 3 DUO 25
-    1448: _GAS_BOILER,  # NAEMA 3 DUO 35
-    # Thermodynamic water heaters : manual, eco and program.
-    664: _SPLIT_WATER_HEATER,  # CALYPSO SPLIT VS 270L
-    754: _SPLIT_WATER_HEATER,  # CALYPSO SPLIT VM 200L
-    957: _SPLIT_WATER_HEATER,  # EGEO VS 200L
-    1010: _SPLIT_WATER_HEATER,  # EGEO VS 250L
-    # Tanks with no program : manual and eco+.
-    1954: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 040L 2250W
-    1955: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 065L 2250W
-    1956: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 080L 2250W
-    1957: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 100L 2250W
-}
-
-# The only names the vendor's catalogue does not carry. Everything else is
-# named by it : the names this project used to spell itself were often less
-# precise than the vendor's -- three Aeromax SPLIT 3 volumes shared one string
-# where the catalogue names each. See docs/decisions.md.
-MODEL_NAMES: dict[int, str] = {
-    236: "Sauter Phazy",
-    556: "Naviclim Hub",
-    1353: "Calypso Split Interface",
-    1376: "Domestic hot water",
-    1391: "Generator",
-    1763: "FLAT/S4 IOTHUB",
-}
+# 3. What the device reports.
 
 
 def apply_capabilities(
@@ -495,113 +482,3 @@ def apply_capabilities(
         apply_room(modelInfos, capabilities)
 
     apply_air(modelInfos, capabilities)
-
-
-def get_device_model_infos(
-    devices: list[dict], dev: dict, zoneName: str | None = None
-) -> ModelInfos:
-    """The table's answer for one device, given every device on its account.
-
-    The entry point every caller uses, because three of the inputs are
-    properties of the account rather than of the device : the name a zone is
-    recognised by, the interface a room hangs off -- which is what says whether
-    a room is a radiator or an air conditioner -- and what the API calls the
-    device.
-    """
-    masterDeviceId = dev.get("masterDeviceId")
-    master = next(
-        (found for found in devices if found["deviceId"] == masterDeviceId), None
-    )
-
-    return get_model_infos(
-        dev["modelId"],
-        zoneName,
-        dev.get("name"),
-        master["modelId"] if master else None,
-        productId=dev.get("productId"),
-        modelFamily=dev.get("modelFamily"),
-        masterProductId=master.get("productId") if master else None,
-        masterFamily=master.get("modelFamily") if master else None,
-        capabilities={
-            int(found["capabilityId"]): found["value"]
-            for found in dev.get("capabilities") or ()
-        },
-        # What the API calls the device, for hardware the catalogue does not
-        # name. "---" is what it sends for a zone rather than leaving the
-        # field out, so it is read as nothing. See docs/decisions.md.
-        fallbackName=next(
-            (
-                found
-                for found in (dev.get("longName"), dev.get("customName"))
-                if found and found != "---"
-            ),
-            None,
-        ),
-    )
-
-
-def get_model_infos(
-    modelId: int,
-    zoneName: str | None = None,
-    deviceName: str | None = None,
-    masterModelId: int | None = None,
-    *,
-    productId: int | None = None,
-    modelFamily: str | None = None,
-    masterProductId: int | None = None,
-    masterFamily: str | None = None,
-    fallbackName: str | None = None,
-    capabilities: dict[int, str] | None = None,
-) -> ModelInfos:
-    """What this integration knows about one device.
-
-    The device answers first and the overrides correct it, which is the way
-    round the vendor's own client works. `productId` comes from the device
-    where there is one and from the catalogue otherwise, so an id with no
-    device beside it -- a dump, a repair, a test -- still resolves.
-    """
-    modelInfos = ModelInfos(modelId=modelId, HVACModesCapabilityId={7, 8})
-
-    if deviceName is not None and deviceName.startswith(ZONE_NAME_PREFIX):
-        # A zone of a ducted heat pump, recognised by its name because the
-        # model id it arrives under is its parent's. See docs/decisions.md.
-        modelInfos.name = f"Zone ({zoneName})" if zoneName else deviceName
-        modelInfos.type = CozytouchDeviceType.ZONE
-        # Empty on purpose : off/heat made a zone read as a thermostat.
-        modelInfos.HVACModes = {}
-        return modelInfos
-
-    # 0 is what the vendor leaves on a model it assigns no product type, so it
-    # is read as nothing and the catalogue answers instead.
-    if not productId:
-        productId = PRODUCT_IDS.get(modelId)
-    if not masterProductId and masterModelId is not None:
-        masterProductId = PRODUCT_IDS.get(masterModelId)
-
-    # The interface a room hangs off, by its productId where it has one and by
-    # the family it declares where the vendor assigns none.
-    masterKind = product_type(masterProductId) or masterFamily
-
-    derive(modelInfos, productId, modelFamily, masterKind, zoneName, fallbackName)
-
-    # What the device reports outranks what any table guessed for its model,
-    # which is the whole direction of this. A caller with no device beside the
-    # id passes nothing and keeps the table's answer.
-    if capabilities is not None:
-        apply_capabilities(modelInfos, capabilities)
-
-    # What the device gets wrong about itself, and what it cannot say. Every
-    # entry was measured against the branch it replaced ; `None` removes a
-    # field the derivation set. See docs/decisions.md.
-    for key, value in OVERRIDES.get(modelId, {}).items():
-        if value is None:
-            modelInfos.pop(key, None)
-        else:
-            setattr(modelInfos, key, value)
-
-    # Names this project spells differently from the vendor's catalogue.
-    # Renaming one renames somebody's device, which is why they are kept.
-    if modelId in MODEL_NAMES:
-        modelInfos.name = MODEL_NAMES[modelId]
-
-    return modelInfos
