@@ -45,3 +45,11 @@ I tried to set the temperatures : it works 👍
 mathieuletyrant :
 
 OK perfect, I will merge and deploy it in the next release. If you can, feel free to create another issue with what's wrong and a diagnostic file, again, and images.
+
+---
+
+domopb :
+
+In the radiator menu, there is also the capability of presence detection (which switch on the light of the radiator) : is it published by the API? There should be something like a 3 states button : no detection (light always off) / detection (with light that is switch on when presence detected) / switch on the light (always) if it can be addressed via the API.
+And concerning the modification of the internal schedule from ha : is it also possible via the API?
+
