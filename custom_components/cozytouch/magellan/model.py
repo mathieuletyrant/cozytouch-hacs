@@ -16,6 +16,8 @@ absent ; the two tables of 4 and 5 are data, in `model_overrides.py`. See
 docs/decisions.md.
 """
 
+from dataclasses import dataclass, field
+
 from homeassistant.components.climate.const import (
     FAN_AUTO,
     FAN_HIGH,
@@ -161,92 +163,6 @@ def get_model_infos(
 
 # 2. What the API's own classification says.
 
-# What Atlantic's own app classifies on. `ProductType.java` in the decompiled
-# client holds these ranges ; the setup view sends the `productId` they index,
-# and `account.py` already stores it per device. See docs/decisions.md.
-PRODUCT_TYPES: dict[str, frozenset[int]] = {
-    "ROOM": frozenset((*range(26, 31), *range(97, 112))),
-    "AIR_CONDITIONER_UI": frozenset(range(31, 41)),
-    "TH_ZONE": frozenset(range(65, 95)),
-    "CESA_V2_MAIN_COMPONENT": frozenset({54}),
-    "CESA_V2_GENERATOR": frozenset(range(58, 62)),
-    "DHW": frozenset({47, 62}),
-    "AIR_CONDITIONER": frozenset({25}),
-    "NAVI_HUB": frozenset({63}),
-    "ZONI_CLIM_HUB": frozenset({96}),
-    "SPLIT_3S_HUB": frozenset({95}),
-    "DISCOVER_MASTER": frozenset({6, 44, 112, 113}),
-    "HDG2": frozenset({7}),
-    "DARWIN_BOILER": frozenset({4}),
-    "TD1": frozenset({53}),
-    "BD0": frozenset({41}),
-    "HE3Z": frozenset({64}),
-    "PASS_APC_BOILER": frozenset({1}),
-    "PASS_APC_HEAT_PUMP": frozenset({2}),
-    "PASS_APC_HYBRID": frozenset({3}),
-    "UNDERFLOOR_HEATER": frozenset({121}),
-    "CONSOLE": frozenset({122}),
-    "WALL_AIR_CONDITIONER": frozenset({123}),
-    "REMOTE_CONTROL": frozenset({124}),
-    # Not a ProductType of the vendor's : `fromProductId` answers UNKNOWN for
-    # 55-57 and its app builds an unknown device. The heating circuits of an
-    # Alfea are mapped here, so they need a name of their own.
-    "TESC": frozenset(range(55, 58)),
-}
-
-# What each ProductType is, and the modes that go with it. Five tables cover
-# every mapped model, which is why this is a lookup and not a branch.
-DERIVED_TYPES: dict[str, tuple[CozytouchDeviceType, dict]] = {
-    "AIR_CONDITIONER_UI": (CozytouchDeviceType.AC_CONTROLLER, OFF_ONLY),
-    "TESC": (CozytouchDeviceType.ZONE, {}),
-    "TH_ZONE": (CozytouchDeviceType.ZONE, {}),
-    "CESA_V2_MAIN_COMPONENT": (CozytouchDeviceType.HEAT_PUMP, {}),
-    "CESA_V2_GENERATOR": (CozytouchDeviceType.HEAT_PUMP, {}),
-    "DHW": (CozytouchDeviceType.WATER_HEATER, OFF_HEAT),
-    "AIR_CONDITIONER": (CozytouchDeviceType.AC, AC_HVAC_MODES),
-    "NAVI_HUB": (CozytouchDeviceType.HUB, OFF_ONLY),
-    "ZONI_CLIM_HUB": (CozytouchDeviceType.HUB, OFF_ONLY),
-    "SPLIT_3S_HUB": (CozytouchDeviceType.HUB, OFF_ONLY),
-    "DISCOVER_MASTER": (CozytouchDeviceType.HUB, OFF_ONLY),
-    "HDG2": (CozytouchDeviceType.WATER_HEATER, OFF_HEAT),
-    "DARWIN_BOILER": (CozytouchDeviceType.THERMOSTAT, OFF_HEAT),
-    "TD1": (CozytouchDeviceType.TOWEL_RACK, OFF_HEAT),
-    "BD0": (CozytouchDeviceType.RADIATOR, OFF_HEAT),
-    "HE3Z": (CozytouchDeviceType.THERMOSTAT, OFF_HEAT),
-    "PASS_APC_BOILER": (CozytouchDeviceType.GAZ_BOILER, OFF_HEAT),
-    "PASS_APC_HEAT_PUMP": (CozytouchDeviceType.HEAT_PUMP, OFF_HEAT),
-    "PASS_APC_HYBRID": (CozytouchDeviceType.HEAT_PUMP, OFF_HEAT),
-    "UNDERFLOOR_HEATER": (CozytouchDeviceType.RADIATOR, OFF_HEAT),
-    "CONSOLE": (CozytouchDeviceType.AC, AC_HVAC_MODES),
-    "WALL_AIR_CONDITIONER": (CozytouchDeviceType.AC, AC_HVAC_MODES),
-}
-
-
-# The other half of the vendor's classification : `productId` says which part
-# of an appliance a device is, `modelFamily` says what it heats or cools. Both
-# are enums of Atlantic's own -- this is `ModelFamily.java`, every member of
-# it. It is read only after `productId`, which is what keeps a gateway from
-# being typed by the installation it fronts : the Navizone sends
-# `Air_Conditioning` and is a hub. See docs/decisions.md.
-#
-# `Heat_Interface_Unit` and `Double_Flow_Ventilation` are the two members left
-# out : nothing here is either, and guessing a type for hardware nobody has
-# reported is how a device ends up with entities it cannot drive.
-MODEL_FAMILIES: dict[str | None, CozytouchDeviceType] = {
-    "Air_Conditioning": CozytouchDeviceType.AC,
-    "Boiler": CozytouchDeviceType.GAZ_BOILER,
-    "Connectivity_Box": CozytouchDeviceType.HUB,
-    "Heat_Pump": CozytouchDeviceType.HEAT_PUMP,
-    "Hybrid_Heat_Pump": CozytouchDeviceType.HEAT_PUMP,
-    "Radiator": CozytouchDeviceType.RADIATOR,
-    "Thermodynamic_Water_Heater": CozytouchDeviceType.WATER_HEATER,
-    "Thermostat": CozytouchDeviceType.THERMOSTAT,
-    "Towel_Dryer": CozytouchDeviceType.TOWEL_RACK,
-    "Underfloor_Heater": CozytouchDeviceType.RADIATOR,
-    "Water_Heater": CozytouchDeviceType.WATER_HEATER,
-}
-
-
 # The flags a derived device needs beyond its type. A gateway fronting an air
 # conditioning installation reports the away mode itself -- capability 152 sits
 # on it and on nothing else -- but has no absence *setpoint*, which is what the
@@ -284,17 +200,108 @@ _PROG = {"HeatingModes": MANUAL_ECO_PROG}
 # mode capability at all, where everything else answers on 7 or 8.
 _NO_CLIMATE = {"HVACModesCapabilityId": set()}
 
-DERIVED_FLAGS: dict[str | None, dict] = {
-    "NAVI_HUB": _AC_GATEWAY,
-    "ZONI_CLIM_HUB": _AC_GATEWAY,
-    "SPLIT_3S_HUB": _AC_GATEWAY,
-    "AIR_CONDITIONER": _AC_ROOM,
-    "ROOM": _AC_ROOM,
-    "DHW": _PROG,
-    "HDG2": _PROG,
-    "CESA_V2_MAIN_COMPONENT": _NO_CLIMATE,
-    "CESA_V2_GENERATOR": _NO_CLIMATE,
+
+@dataclass(frozen=True)
+class Product:
+    """One of the vendor's product types, and what a device of it is here.
+
+    `type` is None where the product decides nothing and the family the
+    device declares answers instead. `slot` is for a device named after its
+    position : the word it is called by and the productId its numbering
+    counts from. `winks` and `zones_wink` are the identify button, on the
+    product itself and on a zone behind it.
+    """
+
+    ids: frozenset[int]
+    type: CozytouchDeviceType | None = None
+    modes: dict = field(default_factory=dict)
+    flags: dict = field(default_factory=dict)
+    slot: tuple[str, int] | None = None
+    winks: bool = False
+    zones_wink: bool = False
+
+
+_T = CozytouchDeviceType
+
+# What Atlantic's own app classifies on, one row per product type : the ids
+# are the ranges of `ProductType.java` in the decompiled client, which the
+# setup view's `productId` indexes ; the rest is what this project makes of
+# it. The identify button is not a capability the device reports :
+# `GacomaDeviceFactory` picks a class from the pair (own productId,
+# parent's) and each class carries the answer as a constant. See
+# docs/decisions.md.
+PRODUCTS: dict[str, Product] = {
+    # A room is typed by the interface it hangs off : see ROOM_BEHIND.
+    "ROOM": Product(frozenset((*range(26, 31), *range(97, 112)))),
+    "AIR_CONDITIONER_UI": Product(
+        frozenset(range(31, 41)),
+        _T.AC_CONTROLLER,
+        OFF_ONLY,
+        slot=("Air Conditioner User Interface", 30),
+        winks=True,
+    ),
+    "TH_ZONE": Product(frozenset(range(65, 95)), _T.ZONE),
+    "CESA_V2_MAIN_COMPONENT": Product(
+        frozenset({54}), _T.HEAT_PUMP, flags=_NO_CLIMATE
+    ),
+    "CESA_V2_GENERATOR": Product(
+        frozenset(range(58, 62)), _T.HEAT_PUMP, flags=_NO_CLIMATE
+    ),
+    "DHW": Product(frozenset({47, 62}), _T.WATER_HEATER, OFF_HEAT, _PROG),
+    "AIR_CONDITIONER": Product(frozenset({25}), _T.AC, AC_HVAC_MODES, _AC_ROOM),
+    "NAVI_HUB": Product(
+        frozenset({63}), _T.HUB, OFF_ONLY, _AC_GATEWAY, zones_wink=True
+    ),
+    "ZONI_CLIM_HUB": Product(
+        frozenset({96}), _T.HUB, OFF_ONLY, _AC_GATEWAY, zones_wink=True
+    ),
+    "SPLIT_3S_HUB": Product(
+        frozenset({95}), _T.HUB, OFF_ONLY, _AC_GATEWAY, zones_wink=True
+    ),
+    "DISCOVER_MASTER": Product(frozenset({6, 44, 112, 113}), _T.HUB, OFF_ONLY),
+    "HDG2": Product(frozenset({7}), _T.WATER_HEATER, OFF_HEAT, _PROG),
+    "DARWIN_BOILER": Product(frozenset({4}), _T.THERMOSTAT, OFF_HEAT),
+    "TD1": Product(frozenset({53}), _T.TOWEL_RACK, OFF_HEAT, winks=True),
+    "BD0": Product(frozenset({41}), _T.RADIATOR, OFF_HEAT, winks=True),
+    "HE3Z": Product(frozenset({64}), _T.THERMOSTAT, OFF_HEAT),
+    "PASS_APC_BOILER": Product(frozenset({1}), _T.GAZ_BOILER, OFF_HEAT),
+    "PASS_APC_HEAT_PUMP": Product(frozenset({2}), _T.HEAT_PUMP, OFF_HEAT),
+    "PASS_APC_HYBRID": Product(frozenset({3}), _T.HEAT_PUMP, OFF_HEAT),
+    "UNDERFLOOR_HEATER": Product(frozenset({121}), _T.RADIATOR, OFF_HEAT),
+    "CONSOLE": Product(frozenset({122}), _T.AC, AC_HVAC_MODES),
+    "WALL_AIR_CONDITIONER": Product(frozenset({123}), _T.AC, AC_HVAC_MODES),
+    "REMOTE_CONTROL": Product(frozenset({124})),
+    # Not a ProductType of the vendor's : `fromProductId` answers UNKNOWN for
+    # 55-57 and its app builds an unknown device. The heating circuits of an
+    # Alfea are mapped here, so they need a name of their own.
+    "TESC": Product(frozenset(range(55, 58)), _T.ZONE, slot=("Water circuit", 54)),
 }
+
+
+# The other half of the vendor's classification : `productId` says which part
+# of an appliance a device is, `modelFamily` says what it heats or cools. Both
+# are enums of Atlantic's own -- this is `ModelFamily.java`, every member of
+# it. It is read only after `productId`, which is what keeps a gateway from
+# being typed by the installation it fronts : the Navizone sends
+# `Air_Conditioning` and is a hub. See docs/decisions.md.
+#
+# `Heat_Interface_Unit` and `Double_Flow_Ventilation` are the two members left
+# out : nothing here is either, and guessing a type for hardware nobody has
+# reported is how a device ends up with entities it cannot drive.
+MODEL_FAMILIES: dict[str | None, CozytouchDeviceType] = {
+    "Air_Conditioning": CozytouchDeviceType.AC,
+    "Boiler": CozytouchDeviceType.GAZ_BOILER,
+    "Connectivity_Box": CozytouchDeviceType.HUB,
+    "Heat_Pump": CozytouchDeviceType.HEAT_PUMP,
+    "Hybrid_Heat_Pump": CozytouchDeviceType.HEAT_PUMP,
+    "Radiator": CozytouchDeviceType.RADIATOR,
+    "Thermodynamic_Water_Heater": CozytouchDeviceType.WATER_HEATER,
+    "Thermostat": CozytouchDeviceType.THERMOSTAT,
+    "Towel_Dryer": CozytouchDeviceType.TOWEL_RACK,
+    "Underfloor_Heater": CozytouchDeviceType.RADIATOR,
+    "Water_Heater": CozytouchDeviceType.WATER_HEATER,
+}
+
 
 # What a room is, given the interface it hangs off. Only the heating circuit
 # of an Alfea is told apart : behind every gateway a room is a room, which is
@@ -320,7 +327,7 @@ def product_type(productId: int | None) -> str | None:
     if productId is None:
         return None
     return next(
-        (name for name, ids in PRODUCT_TYPES.items() if productId in ids), None
+        (name for name, product in PRODUCTS.items() if productId in product.ids), None
     )
 
 
@@ -330,15 +337,6 @@ def driven_over_overkiz(productId: int | None) -> bool:
     See docs/decisions.md.
     """
     return (product_type(productId) or "").startswith("PASS_APC")
-
-
-# The slots named after their position rather than after a product : the word
-# they are called by, and the productId their numbering counts from. Rooms are
-# not here because the interface they hang off decides their word too.
-SLOT_LABELS: dict[str, tuple[str, int]] = {
-    "AIR_CONDITIONER_UI": ("Air Conditioner User Interface", 30),
-    "TESC": ("Water circuit", 54),
-}
 
 
 def room_index(productId: int) -> int:
@@ -351,12 +349,10 @@ def room_index(productId: int) -> int:
     return productId - 25 if productId <= 30 else productId - 96
 
 
-# Whether the vendor's own app offers this product the identify button. It is
-# not a capability the device reports : `GacomaDeviceFactory` picks a class
-# from the pair (own productId, parent's) and each class carries the answer as
-# a constant. See docs/decisions.md.
-WINKABLE_KINDS = frozenset({"BD0", "TD1", "AIR_CONDITIONER_UI"})
-WINKABLE_HUBS = frozenset({"NAVI_HUB", "ZONI_CLIM_HUB", "SPLIT_3S_HUB"})
+def slot_of(kind: str | None) -> tuple[str, int] | None:
+    """The word and the base a product named after its position counts from."""
+    product = PRODUCTS.get(kind or "")
+    return product.slot if product else None
 
 
 def winkable(kind: str | None, masterKind: str | None) -> bool:
@@ -364,8 +360,10 @@ def winkable(kind: str | None, masterKind: str | None) -> bool:
     if kind == "TH_ZONE":
         # Behind one of those hubs it is a TransverseUI, which winks ; behind
         # anything else the factory builds nothing at all.
-        return masterKind in WINKABLE_HUBS
-    return kind in WINKABLE_KINDS
+        master = PRODUCTS.get(masterKind or "")
+        return master is not None and master.zones_wink
+    product = PRODUCTS.get(kind or "")
+    return product is not None and product.winks
 
 
 def kind_of(
@@ -386,8 +384,9 @@ def kind_of(
         # docs/decisions.md.
         deviceType, modes, _, flags = ROOM_BEHIND.get(masterKind, ROOM_ANYWHERE)
         return deviceType, modes, flags
-    if kind in DERIVED_TYPES:
-        return (*DERIVED_TYPES[kind], DERIVED_FLAGS.get(kind, {}))
+    product = PRODUCTS.get(kind or "")
+    if product is not None and product.type is not None:
+        return product.type, product.modes, product.flags
     return MODEL_FAMILIES.get(modelFamily, CozytouchDeviceType.UNKNOWN), OFF_HEAT, {}
 
 
@@ -410,8 +409,8 @@ def name_of(
     if kind == "ROOM" and productId is not None:
         word = ROOM_BEHIND.get(masterKind, ROOM_ANYWHERE)[2]
         index = room_index(productId)
-    elif kind in SLOT_LABELS and productId is not None:
-        word, base = SLOT_LABELS[kind]
+    elif (slot := slot_of(kind)) and productId is not None:
+        word, base = slot
         index = productId - base
     if word is not None:
         return f"{word} ({zoneName})" if zoneName else f"{word} (#{index})"

@@ -58,7 +58,7 @@ changed `productId` is the maintainer's — say so in the PR and stop.
 ## Atlantic changed the product catalogue
 
 Record the read (step 1) and nothing else. A new `productId` is classified by
-`PRODUCT_TYPES` in `model.py`, which mirrors `ProductType.java` in the vendor's
+`PRODUCTS` in `model.py`, whose ids mirror `ProductType.java` in the vendor's
 app ; a catalogue name is not that evidence. Put the product's `name` and
 `familyId` in the PR body, and ask the maintainer whether it needs a range.
 
