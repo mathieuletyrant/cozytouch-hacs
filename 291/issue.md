@@ -44,4 +44,4 @@ I tried to set the temperatures : it works 👍
 
 mathieuletyrant :
 
-OK perfect, I will merge and deploy it in the next PR. If you can, feel free to create another issue with what's wrong and a diagnostic file, again, and images.
+OK perfect, I will merge and deploy it in the next release. If you can, feel free to create another issue with what's wrong and a diagnostic file, again, and images.
