@@ -422,7 +422,8 @@ def test_what_names_one_appliance_is_masked_in_the_values():
         deviceId=1,
     )
 
-    values = Hub.get_diagnostics(hub)["devices"][0]["capabilities"]["values"]
+    dump = diagnostics.redact_capabilities(Hub.get_diagnostics(hub))
+    values = dump["devices"][0]["capabilities"]["values"]
 
     assert values == {
         88: "024420",

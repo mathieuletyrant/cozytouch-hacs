@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.core import HomeAssistant
 
 from .magellan.account import CozytouchAccount, device_urls
@@ -45,6 +45,25 @@ TO_REDACT = {
     # On a consumption series ; a device URL names the gateway's serial.
     "deviceUrl",
 }
+
+# Capabilities whose value is redacted too : Home Assistant redacts by key,
+# and these sit under their id. The serial numbers (94, 98, 335), the
+# Wi-Fi's name (219) and the Zigbee address (100044). See docs/decisions.md.
+CAPABILITIES_TO_REDACT = frozenset({94, 98, 219, 335, 100044})
+
+
+def redact_capabilities(dump: dict) -> dict:
+    """The dump with the values of `CAPABILITIES_TO_REDACT` taken out.
+
+    One the device sends empty stays empty : that it is not fed is worth
+    reading.
+    """
+    for device in dump.get("devices", []):
+        values = device["capabilities"]["values"]
+        for capabilityId in CAPABILITIES_TO_REDACT & values.keys():
+            if values[capabilityId] is not None:
+                values[capabilityId] = REDACTED
+    return dump
 
 
 def describe(row: dict) -> dict:
@@ -216,7 +235,8 @@ async def async_get_config_entry_diagnostics(
                 runtime.overkiz.writes if runtime.overkiz else [], addresses
             ),
             **_with_what_atlantic_says(
-                describe_account(runtime.account, entry), catalogue
+                redact_capabilities(describe_account(runtime.account, entry)),
+                catalogue,
             ),
         },
         TO_REDACT,

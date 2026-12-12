@@ -6190,7 +6190,8 @@ The same dump carried the heat pump's serial number under `product_number`
 Assistant's redaction goes by key, and a capability's value sits under its
 id.
 
-`Hub.get_diagnostics` now writes `**REDACTED**` for the five ids that name
+`diagnostics.py` now writes `**REDACTED**`, through `redact_capabilities`,
+for the five ids that name
 one appliance or one network : 94, 98 and 335, `wifi_ssid` (219) and
 `zigbee_mac_address` (100044). An id reported with no value stays null, so
 a dump still says whether the device feeds it. `model_name` (88) stays : it

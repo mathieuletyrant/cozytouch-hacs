@@ -85,13 +85,6 @@ class CozytouchRuntimeData:
 # device rather than as an entity somewhere in the list.
 SOFTWARE_VERSION_CAPABILITY_ID = 121
 
-# The capabilities whose value a diagnostics dump replaces by REDACTED,
-# because it names one appliance or one network : the serial numbers
-# (94, 98, 335), the Wi-Fi's name (219) and the Zigbee address (100044).
-# See docs/decisions.md.
-MASKED_IN_DUMP_CAPABILITY_IDS = frozenset({94, 98, 219, 335, 100044})
-REDACTED = "**REDACTED**"
-
 type CozytouchConfigEntry = ConfigEntry[CozytouchRuntimeData]
 
 
@@ -626,10 +619,7 @@ class Hub(DataUpdateCoordinator):
                         "suppressed": suppressed,
                         "unmapped": unmapped,
                         "values": {
-                            cap["capabilityId"]: REDACTED
-                            if cap["capabilityId"] in MASKED_IN_DUMP_CAPABILITY_IDS
-                            and cap["value"] is not None
-                            else cap["value"]
+                            cap["capabilityId"]: cap["value"]
                             for cap in dev["capabilities"]
                         },
                         # When the device last changed each value, which is
