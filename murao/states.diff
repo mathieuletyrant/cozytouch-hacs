@@ -1,0 +1,62 @@
+--- before
++++ after
+@@ -153,7 +153,7 @@
+    "state": "heat"
+   },
+-  "number.room_piece_2_temperature_consigne": {
++  "number.room_piece_2_temp_consigne": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Consigne",
++   "@friendly_name": "ROOM_0 Temp. consigne",
+    "@max": 30.0,
+    "@min": 16.0,
+@@ -163,7 +163,7 @@
+    "state": "18.0"
+   },
+-  "number.room_piece_2_temperature_consigne_cool": {
++  "number.room_piece_2_temp_consigne_cool": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Consigne Cool",
++   "@friendly_name": "ROOM_0 Temp. consigne cool",
+    "@max": 30.0,
+    "@min": 18.0,
+@@ -273,7 +273,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_2_temperature_thermostat_z1": {
++  "sensor.room_piece_2_temp_thermostat_z1": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Thermostat Z1",
++   "@friendly_name": "ROOM_0 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -387,7 +387,7 @@
+    "state": "heat"
+   },
+-  "number.room_piece_1_temperature_consigne": {
++  "number.room_piece_1_temp_consigne": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Température Consigne",
++   "@friendly_name": "ROOM_1 Temp. consigne",
+    "@max": 30.0,
+    "@min": 16.0,
+@@ -397,7 +397,7 @@
+    "state": "18.0"
+   },
+-  "number.room_piece_1_temperature_consigne_cool": {
++  "number.room_piece_1_temp_consigne_cool": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Température Consigne Cool",
++   "@friendly_name": "ROOM_1 Temp. consigne cool",
+    "@max": 30.0,
+    "@min": 18.0,
+@@ -507,7 +507,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_1_temperature_thermostat_z1": {
++  "sensor.room_piece_1_temp_thermostat_z1": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Température Thermostat Z1",
++   "@friendly_name": "ROOM_1 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",

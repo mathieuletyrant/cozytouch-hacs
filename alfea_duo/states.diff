@@ -1,0 +1,13 @@
+--- before
++++ after
+@@ -324,7 +324,7 @@
+    "state": "10236.0"
+   },
+-  "sensor.atlanticpassapcheatpump_temperature_exterieure": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "AtlanticPassAPCHeatPump Température extérieure",
++  "sensor.atlanticpassapcheatpump_temp_exterieure": {
++   "@device_class": "temperature",
++   "@friendly_name": "AtlanticPassAPCHeatPump Temp. extérieure",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",

@@ -1,0 +1,23 @@
+--- before
++++ after
+@@ -25,14 +25,14 @@
+    "state": "5.0"
+   },
+-  "sensor.atlanticelectricaltoweldryer_temperature_exterieure": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "AtlanticElectricalTowelDryer Température extérieure",
++  "sensor.atlanticelectricaltoweldryer_temp_exterieure": {
++   "@device_class": "temperature",
++   "@friendly_name": "AtlanticElectricalTowelDryer Temp. extérieure",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "0.0"
+   },
+-  "sensor.atlanticelectricaltoweldryer_temperature_exterieure_2": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "AtlanticElectricalTowelDryer Température extérieure",
++  "sensor.atlanticelectricaltoweldryer_temp_exterieure_2": {
++   "@device_class": "temperature",
++   "@friendly_name": "AtlanticElectricalTowelDryer Temp. extérieure",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",

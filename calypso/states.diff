@@ -1,0 +1,461 @@
+--- before
++++ after
+@@ -21,7 +21,7 @@
+    "state": "unknown"
+   },
+-  "number.calypso_split_vs_270l_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Calypso SPLIT VS 270L Température Consigne",
++  "number.calypso_split_vs_270l_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "Calypso SPLIT VS 270L Temp. consigne",
+    "@max": 55.0,
+    "@min": 50.0,
+@@ -93,7 +93,7 @@
+    "state": "50.0"
+   },
+-  "sensor.calypso_split_vs_270l_consigne_temperature_boost": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Calypso SPLIT VS 270L Consigne Température Boost",
++  "sensor.calypso_split_vs_270l_consigne_temp_boost": {
++   "@device_class": "temperature",
++   "@friendly_name": "Calypso SPLIT VS 270L Consigne temp. boost",
+    "@icon": "mdi:thermometer-high",
+    "@state_class": "measurement",
+@@ -154,7 +154,7 @@
+    "state": "off"
+   },
+-  "sensor.calypso_split_vs_270l_limite_de_temperature_d_eau": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Calypso SPLIT VS 270L Limite de température d'eau",
++  "sensor.calypso_split_vs_270l_limite_de_temp_d_eau": {
++   "@device_class": "temperature",
++   "@friendly_name": "Calypso SPLIT VS 270L Limite de temp. d'eau",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -202,21 +202,21 @@
+    "state": "off"
+   },
+-  "sensor.calypso_split_vs_270l_temperature_bas_reservoir": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Calypso SPLIT VS 270L Température Bas Réservoir",
++  "sensor.calypso_split_vs_270l_temp_bas_reservoir": {
++   "@device_class": "temperature",
++   "@friendly_name": "Calypso SPLIT VS 270L Temp. bas réservoir",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "48.5"
+   },
+-  "sensor.calypso_split_vs_270l_temperature_eau_chaude_absence": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Calypso SPLIT VS 270L Température eau chaude absence",
++  "sensor.calypso_split_vs_270l_temp_eau_chaude_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "Calypso SPLIT VS 270L Temp. eau chaude absence",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "20.0"
+   },
+-  "sensor.calypso_split_vs_270l_temperature_eau_froide": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Calypso SPLIT VS 270L Température eau froide",
++  "sensor.calypso_split_vs_270l_temp_eau_froide": {
++   "@device_class": "temperature",
++   "@friendly_name": "Calypso SPLIT VS 270L Temp. eau froide",
+    "@icon": "mdi:coolant-temperature",
+    "@state_class": "measurement",
+@@ -224,21 +224,21 @@
+    "state": "25.0"
+   },
+-  "sensor.calypso_split_vs_270l_temperature_haut_reservoir": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Calypso SPLIT VS 270L Température Haut Réservoir",
++  "sensor.calypso_split_vs_270l_temp_haut_reservoir": {
++   "@device_class": "temperature",
++   "@friendly_name": "Calypso SPLIT VS 270L Temp. haut réservoir",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "48.54"
+   },
+-  "sensor.calypso_split_vs_270l_temperature_milieu_reservoir": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Calypso SPLIT VS 270L Température Milieu Réservoir",
++  "sensor.calypso_split_vs_270l_temp_milieu_reservoir": {
++   "@device_class": "temperature",
++   "@friendly_name": "Calypso SPLIT VS 270L Temp. milieu réservoir",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "49.8"
+   },
+-  "sensor.calypso_split_vs_270l_temperature_moyenne_reservoir": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Calypso SPLIT VS 270L Température Moyenne Réservoir",
++  "sensor.calypso_split_vs_270l_temp_moyenne_reservoir": {
++   "@device_class": "temperature",
++   "@friendly_name": "Calypso SPLIT VS 270L Temp. moyenne réservoir",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -491,8 +491,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -504,7 +503,37 @@
+    "state": "heat"
+   },
+-  "number.room_piece_1_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Consigne",
++  "number.room_piece_1_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_1_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. consigne",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
++  },
++  "number.room_piece_1_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_1_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. présence",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -593,9 +622,4 @@
+    "state": "off"
+   },
+-  "sensor.room_piece_1_mode_presence": {
+-   "@friendly_name": "ROOM_0 Mode Présence",
+-   "@icon": "mdi:account",
+-   "state": "off"
+-  },
+   "sensor.room_piece_1_mode_prog": {
+    "@friendly_name": "ROOM_0 Mode Prog",
+@@ -609,7 +633,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_1_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Thermostat Z1",
++  "sensor.room_piece_1_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -625,10 +649,4 @@
+    "@friendly_name": "ROOM_0 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_1_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_0 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -673,8 +691,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -686,7 +703,17 @@
+    "state": "off"
+   },
+-  "number.room_piece_2_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Température Consigne",
++  "number.room_piece_2_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_1 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_2_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_1 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -695,4 +722,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "19.5"
++  },
++  "number.room_piece_2_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_1 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_2_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_1 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
+   },
+   "select.room_piece_2_derogation_duree_z1": {
+@@ -775,9 +822,4 @@
+    "state": "off"
+   },
+-  "sensor.room_piece_2_mode_presence": {
+-   "@friendly_name": "ROOM_1 Mode Présence",
+-   "@icon": "mdi:account",
+-   "state": "off"
+-  },
+   "sensor.room_piece_2_mode_prog": {
+    "@friendly_name": "ROOM_1 Mode Prog",
+@@ -791,7 +833,7 @@
+    "state": "off"
+   },
+-  "sensor.room_piece_2_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Température Thermostat Z1",
++  "sensor.room_piece_2_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_1 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -807,10 +849,4 @@
+    "@friendly_name": "ROOM_1 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_2_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_1 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -855,8 +891,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -868,7 +903,37 @@
+    "state": "off"
+   },
+-  "number.room_piece_3_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_2 Température Consigne",
++  "number.room_piece_3_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_2 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_3_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_2 Temp. consigne",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
++  },
++  "number.room_piece_3_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_2 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_3_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_2 Temp. présence",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -957,9 +1022,4 @@
+    "state": "on"
+   },
+-  "sensor.room_piece_3_mode_presence": {
+-   "@friendly_name": "ROOM_2 Mode Présence",
+-   "@icon": "mdi:account",
+-   "state": "off"
+-  },
+   "sensor.room_piece_3_mode_prog": {
+    "@friendly_name": "ROOM_2 Mode Prog",
+@@ -973,7 +1033,7 @@
+    "state": "off"
+   },
+-  "sensor.room_piece_3_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_2 Température Thermostat Z1",
++  "sensor.room_piece_3_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_2 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -990,10 +1050,4 @@
+    "@icon": "mdi:heat-wave",
+    "state": "on"
+-  },
+-  "switch.room_piece_3_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_2 Mode Présence",
+-   "@icon": "mdi:account",
+-   "state": "off"
+   },
+   "switch.room_piece_3_mode_prog": {
+@@ -1037,8 +1091,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -1050,7 +1103,17 @@
+    "state": "off"
+   },
+-  "number.room_piece_4_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_3 Température Consigne",
++  "number.room_piece_4_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_3 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_4_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_3 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -1059,4 +1122,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "15.5"
++  },
++  "number.room_piece_4_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_3 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_4_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_3 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
+   },
+   "select.room_piece_4_derogation_duree_z1": {
+@@ -1134,13 +1217,12 @@
+    "state": "0.0"
+   },
++  "sensor.room_piece_4_detection_fenetre_ouverte": {
++   "@friendly_name": "ROOM_3 Détection fenêtre ouverte",
++   "state": "on"
++  },
+   "sensor.room_piece_4_mode_boost": {
+    "@friendly_name": "ROOM_3 Mode Boost",
+    "@icon": "mdi:heat-wave",
+    "state": "on"
+-  },
+-  "sensor.room_piece_4_mode_presence": {
+-   "@friendly_name": "ROOM_3 Mode Présence",
+-   "@icon": "mdi:account",
+-   "state": "off"
+   },
+   "sensor.room_piece_4_mode_prog": {
+@@ -1155,7 +1237,7 @@
+    "state": "off"
+   },
+-  "sensor.room_piece_4_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_3 Température Thermostat Z1",
++  "sensor.room_piece_4_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_3 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -1167,4 +1249,9 @@
+    "state": "Pièce 4"
+   },
++  "switch.room_piece_4_detection_fenetre_ouverte": {
++   "@device_class": "switch",
++   "@friendly_name": "ROOM_3 Détection fenêtre ouverte",
++   "state": "on"
++  },
+   "switch.room_piece_4_mode_boost": {
+    "@device_class": "switch",
+@@ -1173,10 +1260,4 @@
+    "state": "on"
+   },
+-  "switch.room_piece_4_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_3 Mode Présence",
+-   "@icon": "mdi:account",
+-   "state": "off"
+-  },
+   "switch.room_piece_4_mode_prog": {
+    "@device_class": "switch",

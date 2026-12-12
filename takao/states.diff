@@ -1,0 +1,92 @@
+--- before
++++ after
+@@ -154,7 +154,7 @@
+    "state": "heat"
+   },
+-  "number.room_piece_1_temperature_consigne": {
++  "number.room_piece_1_temp_consigne": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Consigne",
++   "@friendly_name": "ROOM_0 Temp. consigne",
+    "@max": 30.0,
+    "@min": 16.0,
+@@ -164,7 +164,7 @@
+    "state": "21.0"
+   },
+-  "number.room_piece_1_temperature_consigne_cool": {
++  "number.room_piece_1_temp_consigne_cool": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Consigne Cool",
++   "@friendly_name": "ROOM_0 Temp. consigne cool",
+    "@max": 30.0,
+    "@min": 18.0,
+@@ -279,7 +279,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_1_temperature_thermostat_z1": {
++  "sensor.room_piece_1_temp_thermostat_z1": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Thermostat Z1",
++   "@friendly_name": "ROOM_0 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -400,7 +400,7 @@
+    "state": "off"
+   },
+-  "number.room_piece_3_temperature_consigne": {
++  "number.room_piece_3_temp_consigne": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Température Consigne",
++   "@friendly_name": "ROOM_1 Temp. consigne",
+    "@max": 30.0,
+    "@min": 16.0,
+@@ -410,7 +410,7 @@
+    "state": "21.0"
+   },
+-  "number.room_piece_3_temperature_consigne_cool": {
++  "number.room_piece_3_temp_consigne_cool": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Température Consigne Cool",
++   "@friendly_name": "ROOM_1 Temp. consigne cool",
+    "@max": 30.0,
+    "@min": 18.0,
+@@ -525,7 +525,7 @@
+    "state": "off"
+   },
+-  "sensor.room_piece_3_temperature_thermostat_z1": {
++  "sensor.room_piece_3_temp_thermostat_z1": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Température Thermostat Z1",
++   "@friendly_name": "ROOM_1 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -646,7 +646,7 @@
+    "state": "heat"
+   },
+-  "number.room_piece_2_temperature_consigne": {
++  "number.room_piece_2_temp_consigne": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_2 Température Consigne",
++   "@friendly_name": "ROOM_2 Temp. consigne",
+    "@max": 30.0,
+    "@min": 16.0,
+@@ -656,7 +656,7 @@
+    "state": "21.0"
+   },
+-  "number.room_piece_2_temperature_consigne_cool": {
++  "number.room_piece_2_temp_consigne_cool": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_2 Température Consigne Cool",
++   "@friendly_name": "ROOM_2 Temp. consigne cool",
+    "@max": 30.0,
+    "@min": 18.0,
+@@ -771,7 +771,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_2_temperature_thermostat_z1": {
++  "sensor.room_piece_2_temp_thermostat_z1": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_2 Température Thermostat Z1",
++   "@friendly_name": "ROOM_2 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",

@@ -1,0 +1,1275 @@
+--- before
++++ after
+@@ -109,8 +109,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -122,7 +121,17 @@
+    "state": "heat"
+   },
+-  "number.room_piece_1_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Consigne",
++  "number.room_piece_1_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. absence",
++   "@max": 19.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_1_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -131,4 +140,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "19.0"
++  },
++  "number.room_piece_1_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_1_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "20.0"
+   },
+   "select.room_piece_1_derogation_duree_z1": {
+@@ -206,12 +235,11 @@
+    "state": "0.0"
+   },
++  "sensor.room_piece_1_evenements_imprevus": {
++   "@friendly_name": "ROOM_0 Événements imprévus",
++   "state": "off"
++  },
+   "sensor.room_piece_1_mode_boost": {
+    "@friendly_name": "ROOM_0 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "sensor.room_piece_1_mode_presence": {
+-   "@friendly_name": "ROOM_0 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -227,7 +255,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_1_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Thermostat Z1",
++  "sensor.room_piece_1_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -239,14 +267,13 @@
+    "state": "Pièce 1"
+   },
++  "switch.room_piece_1_evenements_imprevus": {
++   "@device_class": "switch",
++   "@friendly_name": "ROOM_0 Événements imprévus",
++   "state": "off"
++  },
+   "switch.room_piece_1_mode_boost": {
+    "@device_class": "switch",
+    "@friendly_name": "ROOM_0 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_1_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_0 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -291,8 +318,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -304,7 +330,17 @@
+    "state": "heat"
+   },
+-  "number.room_piece_2_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Température Consigne",
++  "number.room_piece_2_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_1 Temp. absence",
++   "@max": 19.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_2_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_1 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -313,4 +349,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "19.0"
++  },
++  "number.room_piece_2_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_1 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_2_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_1 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "20.0"
+   },
+   "select.room_piece_2_derogation_duree_z1": {
+@@ -366,4 +422,12 @@
+    "state": "30_13_0_3_0"
+   },
++  "sensor.room_piece_2_cout_de_l_energie_aujourd_hui": {
++   "@device_class": "monetary",
++   "@friendly_name": "ROOM_1 Coût de l'énergie aujourd'hui",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "EUR",
++   "state": "0.17"
++  },
+   "sensor.room_piece_2_dernier_changement_rapporte": {
+    "@device_class": "timestamp",
+@@ -388,12 +452,37 @@
+    "state": "0.0"
+   },
++  "sensor.room_piece_2_energie_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_1 Énergie aujourd'hui",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "1.13"
++  },
++  "sensor.room_piece_2_energie_heures_creuses_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_1 Énergie heures creuses aujourd'hui",
++   "@icon": "mdi:weather-night",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.24"
++  },
++  "sensor.room_piece_2_energie_heures_pleines_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_1 Énergie heures pleines aujourd'hui",
++   "@icon": "mdi:weather-sunny",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.89"
++  },
++  "sensor.room_piece_2_evenements_imprevus": {
++   "@friendly_name": "ROOM_1 Événements imprévus",
++   "state": "off"
++  },
+   "sensor.room_piece_2_mode_boost": {
+    "@friendly_name": "ROOM_1 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "sensor.room_piece_2_mode_presence": {
+-   "@friendly_name": "ROOM_1 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -409,7 +498,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_2_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Température Thermostat Z1",
++  "sensor.room_piece_2_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_1 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -421,14 +510,13 @@
+    "state": "Pièce 2"
+   },
++  "switch.room_piece_2_evenements_imprevus": {
++   "@device_class": "switch",
++   "@friendly_name": "ROOM_1 Événements imprévus",
++   "state": "off"
++  },
+   "switch.room_piece_2_mode_boost": {
+    "@device_class": "switch",
+    "@friendly_name": "ROOM_1 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_2_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_1 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -473,8 +561,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -486,7 +573,17 @@
+    "state": "heat"
+   },
+-  "number.room_piece_3_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_2 Température Consigne",
++  "number.room_piece_3_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_2 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_3_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_2 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -495,4 +592,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "17.0"
++  },
++  "number.room_piece_3_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_2 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_3_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_2 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
+   },
+   "select.room_piece_3_derogation_duree_z1": {
+@@ -548,4 +665,12 @@
+    "state": "30_13_0_3_0"
+   },
++  "sensor.room_piece_3_cout_de_l_energie_aujourd_hui": {
++   "@device_class": "monetary",
++   "@friendly_name": "ROOM_2 Coût de l'énergie aujourd'hui",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "EUR",
++   "state": "0.38"
++  },
+   "sensor.room_piece_3_dernier_changement_rapporte": {
+    "@device_class": "timestamp",
+@@ -570,12 +695,37 @@
+    "state": "0.0"
+   },
++  "sensor.room_piece_3_energie_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_2 Énergie aujourd'hui",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "2.52"
++  },
++  "sensor.room_piece_3_energie_heures_creuses_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_2 Énergie heures creuses aujourd'hui",
++   "@icon": "mdi:weather-night",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.62"
++  },
++  "sensor.room_piece_3_energie_heures_pleines_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_2 Énergie heures pleines aujourd'hui",
++   "@icon": "mdi:weather-sunny",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "1.9"
++  },
++  "sensor.room_piece_3_evenements_imprevus": {
++   "@friendly_name": "ROOM_2 Événements imprévus",
++   "state": "off"
++  },
+   "sensor.room_piece_3_mode_boost": {
+    "@friendly_name": "ROOM_2 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "sensor.room_piece_3_mode_presence": {
+-   "@friendly_name": "ROOM_2 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -591,7 +741,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_3_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_2 Température Thermostat Z1",
++  "sensor.room_piece_3_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_2 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -603,14 +753,13 @@
+    "state": "Pièce 3"
+   },
++  "switch.room_piece_3_evenements_imprevus": {
++   "@device_class": "switch",
++   "@friendly_name": "ROOM_2 Événements imprévus",
++   "state": "off"
++  },
+   "switch.room_piece_3_mode_boost": {
+    "@device_class": "switch",
+    "@friendly_name": "ROOM_2 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_3_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_2 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -655,8 +804,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -668,7 +816,17 @@
+    "state": "heat"
+   },
+-  "number.room_piece_4_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_3 Température Consigne",
++  "number.room_piece_4_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_3 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "16.0"
++  },
++  "number.room_piece_4_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_3 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -677,4 +835,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "17.0"
++  },
++  "number.room_piece_4_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_3 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.5"
++  },
++  "number.room_piece_4_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_3 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
+   },
+   "select.room_piece_4_derogation_duree_z1": {
+@@ -730,4 +908,12 @@
+    "state": "30_13_0_3_0"
+   },
++  "sensor.room_piece_4_cout_de_l_energie_aujourd_hui": {
++   "@device_class": "monetary",
++   "@friendly_name": "ROOM_3 Coût de l'énergie aujourd'hui",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "EUR",
++   "state": "0.46"
++  },
+   "sensor.room_piece_4_dernier_changement_rapporte": {
+    "@device_class": "timestamp",
+@@ -752,12 +938,33 @@
+    "state": "0.0"
+   },
++  "sensor.room_piece_4_energie_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_3 Énergie aujourd'hui",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "3.51"
++  },
++  "sensor.room_piece_4_energie_heures_creuses_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_3 Énergie heures creuses aujourd'hui",
++   "@icon": "mdi:weather-night",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "2.55"
++  },
++  "sensor.room_piece_4_energie_heures_pleines_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_3 Énergie heures pleines aujourd'hui",
++   "@icon": "mdi:weather-sunny",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.96"
++  },
+   "sensor.room_piece_4_mode_boost": {
+    "@friendly_name": "ROOM_3 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "sensor.room_piece_4_mode_presence": {
+-   "@friendly_name": "ROOM_3 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -773,7 +980,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_4_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_3 Température Thermostat Z1",
++  "sensor.room_piece_4_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_3 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -789,10 +996,4 @@
+    "@friendly_name": "ROOM_3 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_4_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_3 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -837,8 +1038,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -850,7 +1050,17 @@
+    "state": "heat"
+   },
+-  "number.room_piece_5_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_4 Température Consigne",
++  "number.room_piece_5_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_4 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "16.0"
++  },
++  "number.room_piece_5_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_4 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -859,4 +1069,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "17.0"
++  },
++  "number.room_piece_5_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_4 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_5_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_4 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
+   },
+   "select.room_piece_5_derogation_duree_z1": {
+@@ -912,4 +1142,12 @@
+    "state": "30_13_0_3_0"
+   },
++  "sensor.room_piece_5_cout_de_l_energie_aujourd_hui": {
++   "@device_class": "monetary",
++   "@friendly_name": "ROOM_4 Coût de l'énergie aujourd'hui",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "EUR",
++   "state": "0.21"
++  },
+   "sensor.room_piece_5_dernier_changement_rapporte": {
+    "@device_class": "timestamp",
+@@ -934,12 +1172,33 @@
+    "state": "0.0"
+   },
++  "sensor.room_piece_5_energie_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_4 Énergie aujourd'hui",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "1.49"
++  },
++  "sensor.room_piece_5_energie_heures_creuses_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_4 Énergie heures creuses aujourd'hui",
++   "@icon": "mdi:weather-night",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.57"
++  },
++  "sensor.room_piece_5_energie_heures_pleines_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_4 Énergie heures pleines aujourd'hui",
++   "@icon": "mdi:weather-sunny",
++   "@last_reset": "2026-12-12T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.92"
++  },
+   "sensor.room_piece_5_mode_boost": {
+    "@friendly_name": "ROOM_4 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "sensor.room_piece_5_mode_presence": {
+-   "@friendly_name": "ROOM_4 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -955,7 +1214,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_5_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_4 Température Thermostat Z1",
++  "sensor.room_piece_5_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_4 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -971,10 +1230,4 @@
+    "@friendly_name": "ROOM_4 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_5_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_4 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -1021,6 +1274,5 @@
+    "@preset_mode": "prog",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -1032,7 +1284,37 @@
+    "state": "heat"
+   },
+-  "number.room_piece_6_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_5 Température Consigne",
++  "number.room_piece_6_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_5 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "16.0"
++  },
++  "number.room_piece_6_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_5 Temp. consigne",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
++  },
++  "number.room_piece_6_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_5 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_6_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_5 Temp. présence",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -1121,9 +1403,4 @@
+    "state": "off"
+   },
+-  "sensor.room_piece_6_mode_presence": {
+-   "@friendly_name": "ROOM_5 Mode Présence",
+-   "@icon": "mdi:account",
+-   "state": "off"
+-  },
+   "sensor.room_piece_6_mode_prog": {
+    "@friendly_name": "ROOM_5 Mode Prog",
+@@ -1137,7 +1414,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_6_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_5 Température Thermostat Z1",
++  "sensor.room_piece_6_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_5 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -1153,10 +1430,4 @@
+    "@friendly_name": "ROOM_5 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_6_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_5 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -1201,8 +1472,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -1214,7 +1484,17 @@
+    "state": "heat"
+   },
+-  "number.room_piece_7_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_6 Température Consigne",
++  "number.room_piece_7_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_6 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_7_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_6 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -1223,4 +1503,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "17.0"
++  },
++  "number.room_piece_7_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_6 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_7_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_6 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
+   },
+   "select.room_piece_7_derogation_duree_z1": {
+@@ -1276,4 +1576,12 @@
+    "state": "30_13_0_3_0"
+   },
++  "sensor.room_piece_7_cout_de_l_energie_aujourd_hui": {
++   "@device_class": "monetary",
++   "@friendly_name": "ROOM_6 Coût de l'énergie aujourd'hui",
++   "@last_reset": "2026-12-02T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "EUR",
++   "state": "0.15"
++  },
+   "sensor.room_piece_7_dernier_changement_rapporte": {
+    "@device_class": "timestamp",
+@@ -1298,12 +1606,33 @@
+    "state": "117.0"
+   },
++  "sensor.room_piece_7_energie_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_6 Énergie aujourd'hui",
++   "@last_reset": "2026-12-02T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "1.11"
++  },
++  "sensor.room_piece_7_energie_heures_creuses_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_6 Énergie heures creuses aujourd'hui",
++   "@icon": "mdi:weather-night",
++   "@last_reset": "2026-12-02T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.45"
++  },
++  "sensor.room_piece_7_energie_heures_pleines_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_6 Énergie heures pleines aujourd'hui",
++   "@icon": "mdi:weather-sunny",
++   "@last_reset": "2026-12-02T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.66"
++  },
+   "sensor.room_piece_7_mode_boost": {
+    "@friendly_name": "ROOM_6 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "sensor.room_piece_7_mode_presence": {
+-   "@friendly_name": "ROOM_6 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -1319,7 +1648,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_7_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_6 Température Thermostat Z1",
++  "sensor.room_piece_7_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_6 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -1335,10 +1664,4 @@
+    "@friendly_name": "ROOM_6 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_7_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_6 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -1383,8 +1706,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -1396,7 +1718,17 @@
+    "state": "heat"
+   },
+-  "number.room_piece_8_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_7 Température Consigne",
++  "number.room_piece_8_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_7 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_8_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_7 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -1405,4 +1737,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "17.0"
++  },
++  "number.room_piece_8_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_7 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_8_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_7 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
+   },
+   "select.room_piece_8_derogation_duree_z1": {
+@@ -1458,4 +1810,12 @@
+    "state": "30_13_0_3_0"
+   },
++  "sensor.room_piece_8_cout_de_l_energie_aujourd_hui": {
++   "@device_class": "monetary",
++   "@friendly_name": "ROOM_7 Coût de l'énergie aujourd'hui",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "EUR",
++   "state": "0.19"
++  },
+   "sensor.room_piece_8_dernier_changement_rapporte": {
+    "@device_class": "timestamp",
+@@ -1480,12 +1840,33 @@
+    "state": "0.0"
+   },
++  "sensor.room_piece_8_energie_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_7 Énergie aujourd'hui",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "1.24"
++  },
++  "sensor.room_piece_8_energie_heures_creuses_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_7 Énergie heures creuses aujourd'hui",
++   "@icon": "mdi:weather-night",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.25"
++  },
++  "sensor.room_piece_8_energie_heures_pleines_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_7 Énergie heures pleines aujourd'hui",
++   "@icon": "mdi:weather-sunny",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.99"
++  },
+   "sensor.room_piece_8_mode_boost": {
+    "@friendly_name": "ROOM_7 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "sensor.room_piece_8_mode_presence": {
+-   "@friendly_name": "ROOM_7 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -1501,7 +1882,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_8_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_7 Température Thermostat Z1",
++  "sensor.room_piece_8_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_7 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -1517,10 +1898,4 @@
+    "@friendly_name": "ROOM_7 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_8_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_7 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -1565,8 +1940,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -1578,7 +1952,17 @@
+    "state": "heat"
+   },
+-  "number.room_piece_9_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_8 Température Consigne",
++  "number.room_piece_9_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_8 Temp. absence",
++   "@max": 18.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_9_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_8 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -1587,4 +1971,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "18.5"
++  },
++  "number.room_piece_9_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_8 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_9_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_8 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "19.0"
+   },
+   "select.room_piece_9_derogation_duree_z1": {
+@@ -1640,4 +2044,12 @@
+    "state": "30_13_0_3_0"
+   },
++  "sensor.room_piece_9_cout_de_l_energie_aujourd_hui": {
++   "@device_class": "monetary",
++   "@friendly_name": "ROOM_8 Coût de l'énergie aujourd'hui",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "EUR",
++   "state": "0.12"
++  },
+   "sensor.room_piece_9_dernier_changement_rapporte": {
+    "@device_class": "timestamp",
+@@ -1662,12 +2074,33 @@
+    "state": "0.0"
+   },
++  "sensor.room_piece_9_energie_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_8 Énergie aujourd'hui",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.99"
++  },
++  "sensor.room_piece_9_energie_heures_creuses_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_8 Énergie heures creuses aujourd'hui",
++   "@icon": "mdi:weather-night",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0.99"
++  },
++  "sensor.room_piece_9_energie_heures_pleines_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_8 Énergie heures pleines aujourd'hui",
++   "@icon": "mdi:weather-sunny",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "0"
++  },
+   "sensor.room_piece_9_mode_boost": {
+    "@friendly_name": "ROOM_8 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "sensor.room_piece_9_mode_presence": {
+-   "@friendly_name": "ROOM_8 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -1683,7 +2116,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_9_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_8 Température Thermostat Z1",
++  "sensor.room_piece_9_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_8 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -1699,10 +2132,4 @@
+    "@friendly_name": "ROOM_8 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_9_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_8 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -1747,8 +2174,7 @@
+    "@max_temp": 28.0,
+    "@min_temp": 12.0,
+-   "@preset_mode": "none",
++   "@preset_mode": "basic",
+    "@preset_modes": [
+-    "none",
+-    "activity",
++    "basic",
+     "prog",
+     "override"
+@@ -1760,7 +2186,17 @@
+    "state": "heat"
+   },
+-  "number.room_piece_10_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_9 Température Consigne",
++  "number.room_piece_10_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_9 Temp. absence",
++   "@max": 19.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "15.5"
++  },
++  "number.room_piece_10_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_9 Temp. consigne",
+    "@max": 28.0,
+    "@min": 12.0,
+@@ -1769,4 +2205,24 @@
+    "@unit_of_measurement": "°C",
+    "state": "19.0"
++  },
++  "number.room_piece_10_temp_nuit": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_9 Temp. nuit",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "17.0"
++  },
++  "number.room_piece_10_temp_presence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_9 Temp. présence",
++   "@max": 28.0,
++   "@min": 12.0,
++   "@mode": "auto",
++   "@step": 0.5,
++   "@unit_of_measurement": "°C",
++   "state": "20.0"
+   },
+   "select.room_piece_10_derogation_duree_z1": {
+@@ -1822,4 +2278,12 @@
+    "state": "30_13_0_3_0"
+   },
++  "sensor.room_piece_10_cout_de_l_energie_aujourd_hui": {
++   "@device_class": "monetary",
++   "@friendly_name": "ROOM_9 Coût de l'énergie aujourd'hui",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "EUR",
++   "state": "0.59"
++  },
+   "sensor.room_piece_10_dernier_changement_rapporte": {
+    "@device_class": "timestamp",
+@@ -1844,12 +2308,37 @@
+    "state": "0.0"
+   },
++  "sensor.room_piece_10_energie_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_9 Énergie aujourd'hui",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "4.21"
++  },
++  "sensor.room_piece_10_energie_heures_creuses_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_9 Énergie heures creuses aujourd'hui",
++   "@icon": "mdi:weather-night",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "2.15"
++  },
++  "sensor.room_piece_10_energie_heures_pleines_aujourd_hui": {
++   "@device_class": "energy",
++   "@friendly_name": "ROOM_9 Énergie heures pleines aujourd'hui",
++   "@icon": "mdi:weather-sunny",
++   "@last_reset": "2026-12-09T00:00:00+00:00",
++   "@state_class": "total",
++   "@unit_of_measurement": "kWh",
++   "state": "2.06"
++  },
++  "sensor.room_piece_10_evenements_imprevus": {
++   "@friendly_name": "ROOM_9 Événements imprévus",
++   "state": "off"
++  },
+   "sensor.room_piece_10_mode_boost": {
+    "@friendly_name": "ROOM_9 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "sensor.room_piece_10_mode_presence": {
+-   "@friendly_name": "ROOM_9 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },
+@@ -1865,7 +2354,7 @@
+    "state": "heat"
+   },
+-  "sensor.room_piece_10_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_9 Température Thermostat Z1",
++  "sensor.room_piece_10_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_9 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -1877,14 +2366,13 @@
+    "state": "Pièce 10"
+   },
++  "switch.room_piece_10_evenements_imprevus": {
++   "@device_class": "switch",
++   "@friendly_name": "ROOM_9 Événements imprévus",
++   "state": "off"
++  },
+   "switch.room_piece_10_mode_boost": {
+    "@device_class": "switch",
+    "@friendly_name": "ROOM_9 Mode Boost",
+    "@icon": "mdi:heat-wave",
+-   "state": "off"
+-  },
+-  "switch.room_piece_10_mode_presence": {
+-   "@device_class": "switch",
+-   "@friendly_name": "ROOM_9 Mode Présence",
+-   "@icon": "mdi:account",
+    "state": "off"
+   },

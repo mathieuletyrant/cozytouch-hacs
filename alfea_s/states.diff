@@ -1,0 +1,130 @@
+--- before
++++ after
+@@ -21,7 +21,7 @@
+    "state": "unknown"
+   },
+-  "number.alfea_excellia_s_temperature_absence": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ALFEA EXCELLIA S Température Absence",
++  "number.alfea_excellia_s_temp_absence": {
++   "@device_class": "temperature",
++   "@friendly_name": "ALFEA EXCELLIA S Temp. absence",
+    "@max": 60.0,
+    "@min": 0,
+@@ -96,14 +96,14 @@
+    "state": "-28.0"
+   },
+-  "sensor.alfea_excellia_s_temperature_chaudiere": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ALFEA EXCELLIA S Température Chaudière",
++  "sensor.alfea_excellia_s_temp_chaudiere": {
++   "@device_class": "temperature",
++   "@friendly_name": "ALFEA EXCELLIA S Temp. chaudière",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "23.07"
+   },
+-  "sensor.alfea_excellia_s_temperature_exterieure": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ALFEA EXCELLIA S Température Extérieure",
++  "sensor.alfea_excellia_s_temp_exterieure": {
++   "@device_class": "temperature",
++   "@friendly_name": "ALFEA EXCELLIA S Temp. extérieure",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -166,14 +166,14 @@
+    "state": "1.22"
+   },
+-  "sensor.generator_temperature_chaudiere": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "GENERATOR_0 DEFAULT Température Chaudière",
++  "sensor.generator_temp_chaudiere": {
++   "@device_class": "temperature",
++   "@friendly_name": "GENERATOR_0 DEFAULT Temp. chaudière",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "23.07"
+   },
+-  "sensor.generator_temperature_echappement": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "GENERATOR_0 DEFAULT Température Échappement",
++  "sensor.generator_temp_echappement": {
++   "@device_class": "temperature",
++   "@friendly_name": "GENERATOR_0 DEFAULT Temp. échappement",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -237,7 +237,7 @@
+    "state": "off"
+   },
+-  "number.heating_circuit_piece_1_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Consigne",
++  "number.heating_circuit_piece_1_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. consigne",
+    "@max": 35.0,
+    "@min": 10.0,
+@@ -247,7 +247,7 @@
+    "state": "21.0"
+   },
+-  "number.heating_circuit_piece_1_temperature_consigne_cool": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Consigne Cool",
++  "number.heating_circuit_piece_1_temp_consigne_cool": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. consigne cool",
+    "@max": 35.0,
+    "@min": 10.0,
+@@ -346,7 +346,7 @@
+    "state": "on"
+   },
+-  "sensor.heating_circuit_piece_1_temperature_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Température Thermostat Z1",
++  "sensor.heating_circuit_piece_1_temp_thermostat_z1": {
++   "@device_class": "temperature",
++   "@friendly_name": "ROOM_0 Temp. thermostat Z1",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -392,14 +392,14 @@
+    "state": "<now>"
+   },
+-  "sensor.water_circuit_piece_1_temperature_chaudiere": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "TESC_0 DEFAULT Température Chaudière",
++  "sensor.water_circuit_piece_1_temp_chaudiere": {
++   "@device_class": "temperature",
++   "@friendly_name": "TESC_0 DEFAULT Temp. chaudière",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "23.07"
+   },
+-  "sensor.water_circuit_piece_1_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "TESC_0 DEFAULT Température Consigne",
++  "sensor.water_circuit_piece_1_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "TESC_0 DEFAULT Temp. consigne",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -428,14 +428,14 @@
+    "state": "<now>"
+   },
+-  "sensor.water_circuit_piece_2_temperature_chaudiere": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "TESC_1 DEFAULT Température Chaudière",
++  "sensor.water_circuit_piece_2_temp_chaudiere": {
++   "@device_class": "temperature",
++   "@friendly_name": "TESC_1 DEFAULT Temp. chaudière",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "22.28"
+   },
+-  "sensor.water_circuit_piece_2_temperature_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "TESC_1 DEFAULT Température Consigne",
++  "sensor.water_circuit_piece_2_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "TESC_1 DEFAULT Temp. consigne",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",

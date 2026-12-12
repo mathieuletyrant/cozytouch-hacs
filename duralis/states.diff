@@ -1,0 +1,12 @@
+--- before
++++ after
+@@ -115,7 +115,7 @@
+    "state": "50.0"
+   },
+-  "sensor.duralis_connect_aci_hyb_vm_150l_2200m_consigne_temperature_boost": {
++  "sensor.duralis_connect_aci_hyb_vm_150l_2200m_consigne_temp_boost": {
+    "@device_class": "temperature",
+-   "@friendly_name": "WATER_HEATER Consigne Température Boost",
++   "@friendly_name": "WATER_HEATER Consigne temp. boost",
+    "@icon": "mdi:thermometer-high",
+    "@state_class": "measurement",
