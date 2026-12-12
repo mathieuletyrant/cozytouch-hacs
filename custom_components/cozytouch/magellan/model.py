@@ -208,8 +208,8 @@ class Product:
     `type` is None where the product decides nothing : a room is typed by
     the interface it hangs off, anything else by the family it declares. `slot` is
     for a device named after its position : the word it is called by and the
-    productId its numbering counts from. `winks` and `zones_wink` are the identify button, on the
-    product itself and on a zone behind it.
+    productId its numbering counts from. `winks` and `zones_wink` are the
+    identify button, on the product itself and on a zone behind it.
     """
 
     ids: frozenset[int]
