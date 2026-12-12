@@ -403,14 +403,6 @@ def derive(
 # What a model gets wrong about itself, or cannot say : the fields put back
 # after everything the device declared, `None` removing one. Keyed by model
 # id, each named as the vendor's catalogue names it. See docs/decisions.md.
-_ALFEA_EXTENSA_DUO_R32 = {
-    "HVACModesCapabilityId": {1, 2},
-    "HVACModes": {0: HVACMode.OFF, 1: HVACMode.HEAT, 2: HVACMode.AUTO},
-    "HeatingModes": MANUAL_ONLY,
-    "currentTemperatureAvailableZ1": True,
-    "currentTemperatureAvailableZ2": True,
-    "exhaustTemperatureAvailable": False,
-}
 _GAS_BOILER = {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER}
 _SPLIT_WATER_HEATER = {
     "HVACModes": OFF_HEAT,
@@ -420,18 +412,6 @@ _SPLIT_WATER_HEATER = {
 _NO_PROGRAM_TANK = {"HeatingModes": {0: "manual", 3: "eco_plus"}}
 
 OVERRIDES: dict[int, dict] = {
-    # Heat pumps : manual only, and which zones read a temperature.
-    76: {  # Alfea Extensa Duo AI
-        "HeatingModes": MANUAL_ONLY,
-        "currentTemperatureAvailableZ1": False,
-        "currentTemperatureAvailableZ2": True,
-        "exhaustTemperatureAvailable": False,
-    },
-    211: {  # Alfea Extensa Duo A.I. 3 R32
-        **_ALFEA_EXTENSA_DUO_R32,
-        "type": CozytouchDeviceType.HEAT_PUMP,
-    },
-    219: _ALFEA_EXTENSA_DUO_R32,  # Alfea Extensa Duo A.I. 3 R32 Thermor
     # A thermostat, where the derivation says otherwise.
     418: {  # LORIA 3 DUO R32
         "HVACModes": OFF_HEAT,

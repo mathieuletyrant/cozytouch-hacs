@@ -199,7 +199,11 @@ PRODUCT_ID_RUNS: tuple[tuple[int, int, int], ...] = (
 # builds a thermostat widget for, where this table has the Naema 3 as a gas
 # boiler. Claiming it would retype the appliance on the strength of a widget
 # name. See docs/decisions.md.
+#
+# 211 sends 2, a PassAPC heat pump, on four payloads of one account
+# (gduteil/cozytouch#12).
 LEARNED_FROM_DUMPS: dict[int, int] = {
+    211: 2,
     1457: 63,
     2447: 63,
     2448: 63,  # badge only
