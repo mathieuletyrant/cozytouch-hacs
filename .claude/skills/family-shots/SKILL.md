@@ -83,7 +83,10 @@ It writes `.test-ha-families/` (ignored by git), and prints `report.md` :
   load : the row's details quote the error, `run.py` and
   `verify-cozytouch`, *Doctor*, are how to look closer.
 - A page compares pixel for pixel because the shots hide what moves on its
-  own (the activity log, history graphs, relative times). A calendar entity
+  own (the activity log, history graphs, relative times) and the browser
+  paints every tile whole, busy machine or not : a few pixels of difference
+  with no state behind them is a finding about the harness, to look into
+  and not to run again until it passes. A calendar entity
   still follows the clock : a difference on `calendar.*` alone, around a
   program's slot boundary, is settled by running that family again.
 
