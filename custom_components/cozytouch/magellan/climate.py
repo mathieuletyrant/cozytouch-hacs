@@ -24,7 +24,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .air import narrowed_modes
-from .const import DOMAIN, SERVICE_OFF
+from .const import DOMAIN, PRESET_BASIC, PRESET_OVERRIDE, PRESET_PROG, SERVICE_OFF
 from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
@@ -70,10 +70,6 @@ def _read_mode(entity, overrideKey, override, modeKey, tableKey) -> str | None:
         return getattr(entity._modelInfos, tableKey).get(value)
     return None
 
-
-PRESET_BASIC = "basic"
-PRESET_PROG = "prog"
-PRESET_OVERRIDE = "override"
 
 # The effective mode capability uses the same value scale as the requested mode,
 # so it is read through the model's HVACModes and then translated. HVACMode.AUTO
