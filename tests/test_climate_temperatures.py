@@ -11,8 +11,8 @@ These pin that on whichever release the job installed. See docs/decisions.md.
 
 import pytest
 
-from custom_components.cozytouch.magellan.climate import CozytouchClimate
-from custom_components.cozytouch.overkiz.climate import OverkizZoneClimate
+from custom_components.cozytouch.magellan.entities.climate import CozytouchClimate
+from custom_components.cozytouch.overkiz.entities.climate import OverkizZoneClimate
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.const import UnitOfTemperature
 

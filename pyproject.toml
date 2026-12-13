@@ -70,6 +70,8 @@ ignore = [
              # answers for one id", not "Answer what the mapping ...". The
              # house style in CLAUDE.md is that a comment says why a value is
              # what it is, and the docstrings follow it.
+    "TID252",  # `from ..` is how a half's entities reach their protocol ; what
+               # a file may import is held by tests/test_repo_rules.py.
     "RUF001",  # the ambiguous characters it finds are deliberate typography:
                # `×` in the generated capability table, matching the prose in
                # docs/architecture.md.
@@ -128,11 +130,8 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 # see the tidy-imports block below.
 "!custom_components/**" = ["TID251"]
 
-# Two rules keep `magellan/` and `overkiz/` to their own folder : see
-# docs/decisions.md, *Two folders, and the lint seals both*.
-[tool.ruff.lint.flake8-tidy-imports]
-ban-relative-imports = "parents"
-
+# What keeps `magellan/` and `overkiz/` to their own folder : see
+# docs/decisions.md, *Two folders, two floors each*.
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "custom_components.cozytouch".msg = "Import the package's own modules relatively : an absolute name is how one protocol's folder could reach the other unseen."
 

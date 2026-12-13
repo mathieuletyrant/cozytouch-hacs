@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .magellan import fan as magellan
+from .magellan.entities import fan as magellan
 from .magellan.hub import CozytouchConfigEntry
 
 

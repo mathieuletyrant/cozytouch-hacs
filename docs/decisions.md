@@ -181,7 +181,7 @@ a `str | None` device name into the zone's `name` field, which the
 `(deviceName or "")` guard hid from the checker. The run that stays green is
 the run that found one.
 
-## `custom_components/cozytouch/magellan/binary_sensor.py`
+## `custom_components/cozytouch/magellan/entities/binary_sensor.py`
 
 ### Two connectivity sensors, not one
 
@@ -1125,7 +1125,7 @@ the app offers too, which is nothing.
 Limits. That 19 reads 0 for want of demand is inferred, not measured.
 Nothing here was checked on hardware : the maintainer has no heat pump.
 
-## `custom_components/cozytouch/magellan/climate.py`
+## `custom_components/cozytouch/magellan/entities/climate.py`
 
 ### A capability with no value reads as unknown (issue #252)
 
@@ -1314,7 +1314,7 @@ account with no Overkiz device, since the warning is logged when the class
 is defined, not when a zone is built. It picks its names the same way, and
 `tests/test_climate_temperatures.py` holds both classes.
 
-## `custom_components/cozytouch/magellan/select.py`
+## `custom_components/cozytouch/magellan/entities/select.py`
 
 ### A select the device sends empty reads unknown (issue #229)
 
@@ -1768,7 +1768,7 @@ the family cannot tell the head from the units. The user-facing name is
 capability 154 (the room name typed in the vendor app), then `customName` ;
 the commercial name is the one thing the derivation cannot produce.
 
-## `custom_components/cozytouch/magellan/sensor.py`
+## `custom_components/cozytouch/magellan/entities/sensor.py`
 
 ### A reading of zero is a reading
 
@@ -2207,7 +2207,7 @@ real tank setpoints, all above the threshold. Applying the rule there would
 turn a 65 °C tank into 0 °C, which is why `parse_slots` takes the
 capability id and does nothing without one.
 
-## `custom_components/cozytouch/magellan/number.py`
+## `custom_components/cozytouch/magellan/entities/number.py`
 
 ### Four classes that were one
 
@@ -2778,7 +2778,7 @@ somebody is acting, cheap the rest of the time.
 still unused here (`docs/api-surface.md`) : it asks the cloud to re-read one
 capability from the hardware rather than waiting for the hardware to report.
 
-## `custom_components/cozytouch/magellan/calendar.py`
+## `custom_components/cozytouch/magellan/entities/calendar.py`
 
 ### The program is a calendar
 
@@ -3918,6 +3918,40 @@ is left at the root with Magellan in it : `services.py` (the schedule and
 absence actions resolve a hub), `llm.py`, `device_trigger.py`,
 `config_flow.py` and `diagnostics.py`. They can come down one at a time.
 
+**Two folders, two floors each** (maintainer, 2026-12-13). Thirty-two
+files stood side by side in `magellan/` and nineteen in `overkiz/`, and
+nothing in the list said which were Home Assistant's and which were
+Atlantic's : `climate.py` the entity beside `model.py` the catalogue. So
+each half has two floors. `entities/` is what shows in Home Assistant, one
+file per platform ; the half's own folder is how Atlantic is spoken to and
+what is understood of it -- account or client, coordinator, model, tables,
+writes, program. "Imports nothing of Home Assistant" is not the line :
+`account.py` uses its HTTP session and `room.py` its mode names. The line
+is the entity.
+
+What moved : the eleven Magellan platform files and the nine Overkiz ones,
+`tariff_entities.py` as `entities/tariff.py`, and out of `hub.py` the two
+things only entities use, `CozytouchDeviceEntity` and
+`add_capability_entities`, now `magellan/entities/entity.py` beside
+Overkiz's. `device_fields` stays in `hub.py` : setup registers the devices
+from it before any platform runs. No logic changed ; neither snapshot
+moved (2026-12-13) ; thirteen families are identical, and `extensa_s_duo`
+differs by the swap it shows between two runs of the same code, its two
+same-named devices trading the `_2` of their connectivity sensor. A logger set
+on `…cozytouch.magellan.climate` is now `…magellan.entities.climate`.
+
+An entity reaches its protocol by `from ..`, so `TID252` is off and the
+seal above is `tests/test_repo_rules.py` alone, from the syntax tree, with
+two rules added : a half's protocol never imports its own `entities/`, and
+a module defining an entity class sits there. `TID251` still bans the
+absolute name.
+
+Same role, same name is the rule from here on. Still to come, each in its
+own pull request : `hub.py` as `coordinator.py` with the class renamed,
+the Magellan absence as `absence.py`, `overkiz/schedule.py` folded into
+`program.py`. `account.py` and `client.py`, `model.py` and `devices.py`
+keep their names : they are not the same roles.
+
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
 main component's controllable name or widget, the app's own test. Read in
@@ -4024,7 +4058,7 @@ carries no underscore. The two away-mode timestamps are the exception,
 `{subentry_id}_0` and `{subentry_id}_1`, and 0 and 1 fall outside every program
 block, so they rule themselves out.
 
-## `custom_components/cozytouch/magellan/datetime.py`
+## `custom_components/cozytouch/magellan/entities/datetime.py`
 
 ### A room reads the absence window, it does not set it
 

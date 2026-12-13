@@ -16,15 +16,11 @@ from homeassistant.util.percentage import (
     percentage_to_ordered_list_item,
 )
 
-from .const import DOMAIN
-from .hub import (
-    CozytouchConfigEntry,
-    CozytouchDeviceEntity,
-    Hub,
-    add_capability_entities,
-)
-from .infos import CapabilityType
-from .writes import fan_speed
+from ..const import DOMAIN
+from ..hub import CozytouchConfigEntry, Hub
+from ..infos import CapabilityType
+from ..writes import fan_speed
+from .entity import CozytouchDeviceEntity, add_capability_entities
 
 
 # config flow setup

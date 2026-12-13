@@ -10,14 +10,10 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
-from .hub import (
-    CozytouchConfigEntry,
-    Hub,
-    add_capability_entities,
-    away_window_is_valid,
-)
-from .infos import CapabilityType
+from ..const import DOMAIN
+from ..hub import CozytouchConfigEntry, Hub, away_window_is_valid
+from ..infos import CapabilityType
+from .entity import add_capability_entities
 from .sensor import CozytouchSensor
 
 _LOGGER = logging.getLogger(__name__)

@@ -15,10 +15,10 @@ from homeassistant.components.climate import (
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.exceptions import HomeAssistantError
 
-from . import writes
-from .commands import Command
-from .coordinator import OverkizCoordinator
-from .devices import commands, is_zone, main_of, state, zone_sensor
+from .. import writes
+from ..commands import Command
+from ..coordinator import OverkizCoordinator
+from ..devices import commands, is_zone, main_of, state, zone_sensor
 from .entity import OverkizEntity
 
 PRESET_PROG = "prog"

@@ -36,14 +36,30 @@ Everything else is plumbing around those two.
 ## Where the code is
 
 Three layers. `magellan/` is the Cozytouch API : the account, the hub, the
-capability tables, the model, and each platform's entities. `overkiz/` is
-Atlantic's other protocol, with its own client, coordinator and entities.
-The package root is what Home Assistant loads from there -- `__init__`, the
-config flow, the services, diagnostics, repairs, the triggers, the voice
-tools -- and one small file per platform that adds the Magellan entities,
-then the Overkiz ones. A half imports its own folder and nothing else ; the
-linter and `tests/test_repo_rules.py` both hold it. A file named below
-without a folder is under `magellan/`.
+capability tables, the model. `overkiz/` is Atlantic's other protocol, with
+its own client and coordinator. Each has an `entities/` folder, one file
+per platform : that is what shows in Home Assistant, and the folder above
+it is how Atlantic is spoken to and what is understood of it. The package
+root is what Home Assistant loads from there -- `__init__`, the config
+flow, the services, diagnostics, repairs, the triggers, the voice tools --
+and one small file per platform that adds the Magellan entities, then the
+Overkiz ones. A half imports its own folder and nothing else, and its
+protocol never imports its entities ; `tests/test_repo_rules.py` holds
+both. A file named below without a folder is under `magellan/`, a
+platform's under `magellan/entities/`.
+
+| Looking for | `magellan/` | `overkiz/` |
+| ----------- | ----------- | ---------- |
+| Who talks to the cloud | `account.py` | `client.py` |
+| Who reads and writes a device | `hub.py` | `coordinator.py` |
+| What a device is | `model.py` and its three data files | `devices.py` |
+| What it offers, off its masks | `room.py`, `tank.py`, `air.py`, `masks.py` | `devices.py` |
+| What a capability or a state means | `capability.py`, `capability_table.py`, `infos.py` | `entities/sensor.py` |
+| What a change writes | `writes.py` | `writes.py`, `commands.py` |
+| The weekly program | `program.py` | `program.py`, `schedule.py` |
+| The absence | `hub.py` | `absence.py` |
+| Consumption, price, faults | `consumption.py`, `tariff.py`, `faults.py`, `issues.py` | |
+| What shows in Home Assistant | `entities/` | `entities/` |
 
 ## The shape of a running install
 
@@ -562,7 +578,7 @@ part it is sent to, its parameters' types and how they are known -- the
 app, the official integration, a refresh the device declares, or a guess.
 `overkiz/program.py` is the weekly program the same way : which of the
 heat pump's programs a zone follows, its week read and rebuilt ;
-`overkiz/calendar.py` shows it and `overkiz/schedule.py` is what
+`overkiz/entities/calendar.py` shows it and `overkiz/schedule.py` is what
 `get_schedule` and `set_schedule` reach it through.
 
 The dump carries the raw material a capability-only reading needs — every

@@ -71,9 +71,11 @@ camelCase locals mirror the field names the Atlantic API itself uses, and
 `PLR2004` is not enabled because the numeric capability ids *are* the domain.
 Do not "fix" code to satisfy a rule the config deliberately drops.
 
-Two tidy-import rules keep `magellan/` and `overkiz/` to their own folder
-(no `from ..`, no absolute `custom_components.cozytouch`) ; only the root,
-which Home Assistant loads, imports both.
+`magellan/` and `overkiz/` each keep to their own folder : no absolute
+`custom_components.cozytouch` (ruff), and no import of the other half or
+of the root (`tests/test_repo_rules.py`) ; only the root, which Home
+Assistant loads, imports both. Inside a half, `entities/` reaches its
+protocol by `from ..`, and the protocol never imports `entities/`.
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
 `model.py`, `model_overrides.py`, `room.py`, `tank.py`, `air.py`, `masks.py`, `capability.py`, `capability_table.py`, `writes.py` — as `pyproject.toml` scopes it ; CI runs it in
@@ -144,9 +146,12 @@ every unique id built from it, so a device added twice or a subentry recreated
 is a new set of entities. `account.py` owns everything the account declares —
 the session, the token, the setup view, the device list — and `hub.py` is one
 coordinator per device on top of it. Both are under `magellan/`, with the
-tables, the model and each platform's entities ; `overkiz/` is the other
-protocol ; the root holds what Home Assistant loads and one small file per
-platform that adds both halves' entities.
+tables and the model ; `overkiz/` is the other protocol. Each has an
+`entities/` folder, one file per platform : what shows in Home Assistant
+goes there, and how Atlantic is spoken to and understood stays above it.
+The root holds what Home Assistant loads and one small file per platform
+that adds both halves' entities. `docs/architecture.md`, *Where the code
+is*, has the table of which file answers what on each side.
 
 ## Answering a device report
 

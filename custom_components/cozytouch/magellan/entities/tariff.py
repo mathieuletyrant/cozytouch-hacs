@@ -9,9 +9,9 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from . import consumption, tariff
-from .const import DOMAIN
-from .hub import CozytouchConfigEntry
+from .. import consumption, tariff
+from ..const import DOMAIN
+from ..hub import CozytouchConfigEntry
 
 PRICE_KEYS = {
     tariff.BASE: "tariff_base_price",

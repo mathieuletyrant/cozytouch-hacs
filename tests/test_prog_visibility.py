@@ -28,9 +28,9 @@ from _harness import SUBENTRY_ID, entry_over, set_up
 import pytest
 
 from custom_components.cozytouch import _covered_prog_unique_ids, async_migrate_entry
-from custom_components.cozytouch.magellan import sensor as sensor_platform
 from custom_components.cozytouch.magellan.capability import get_capability_infos
 from custom_components.cozytouch.magellan.const import DOMAIN
+from custom_components.cozytouch.magellan.entities import sensor as sensor_platform
 from custom_components.cozytouch.magellan.infos import (
     CapabilityCategory,
     CapabilityInfos,

@@ -7,9 +7,9 @@ from datetime import datetime
 from homeassistant.components.datetime import DateTimeEntity
 from homeassistant.util import dt as dt_util
 
-from . import absence
-from .coordinator import OverkizCoordinator
-from .devices import declared
+from .. import absence
+from ..coordinator import OverkizCoordinator
+from ..devices import declared
 from .entity import OverkizEntity
 
 

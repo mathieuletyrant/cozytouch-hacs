@@ -7,10 +7,10 @@ from dataclasses import dataclass
 
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
 
-from . import program, writes
-from .commands import Command
-from .coordinator import OverkizCoordinator
-from .devices import (
+from .. import program, writes
+from ..commands import Command
+from ..coordinator import OverkizCoordinator
+from ..devices import (
     address,
     commands,
     declared_values,

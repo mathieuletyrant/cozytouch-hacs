@@ -7,10 +7,10 @@ from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 
-from . import absence, writes
-from .commands import Command
-from .coordinator import OverkizCoordinator
-from .devices import commands, state
+from .. import absence, writes
+from ..commands import Command
+from ..coordinator import OverkizCoordinator
+from ..devices import commands, state
 from .entity import OverkizEntity
 
 

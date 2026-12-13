@@ -6,9 +6,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .magellan import sensor as magellan
+from .magellan.entities import sensor as magellan
 from .magellan.hub import CozytouchConfigEntry
-from .overkiz.sensor import build_sensors, replaced
+from .overkiz.entities.sensor import build_sensors, replaced
 
 
 async def async_setup_entry(

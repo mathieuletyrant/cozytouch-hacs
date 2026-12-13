@@ -15,9 +15,9 @@ from homeassistant.const import (
     UnitOfTime,
 )
 
-from .absence import STATES as ABSENCE_STATES, absence_date, is_dated_here
-from .coordinator import OverkizCoordinator
-from .devices import (
+from ..absence import STATES as ABSENCE_STATES, absence_date, is_dated_here
+from ..coordinator import OverkizCoordinator
+from ..devices import (
     attribute,
     declared,
     declared_values,

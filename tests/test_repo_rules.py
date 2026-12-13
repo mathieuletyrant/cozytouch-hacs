@@ -272,6 +272,39 @@ def test_the_two_protocols_keep_to_their_own_folders(path):
 
 
 @pytest.mark.parametrize(
+    "path", sorted(PACKAGE.rglob("*.py")), ids=lambda p: str(p.relative_to(PACKAGE))
+)
+def test_a_protocol_never_imports_its_own_entities(path):
+    """Under each half, `entities/` is what shows in Home Assistant and the
+    rest is the protocol. The entities read the protocol, never the reverse :
+    what a device is or takes cannot come to depend on how it is drawn.
+    """
+    parts = path.relative_to(PACKAGE).parts
+    if parts[0] not in HALVES or parts[1] == "entities":
+        return
+    assert not [
+        module for module in _imports(path) if module.split(".")[1:2] == ["entities"]
+    ]
+
+
+def test_a_platform_file_is_under_entities():
+    """A module that defines an entity class sits in `entities/`, so the
+    folder's list says what is Home Assistant's and what is Atlantic's.
+    """
+    strays = [
+        str(path.relative_to(PACKAGE))
+        for half in HALVES
+        for path in sorted((PACKAGE / half).glob("*.py"))
+        if any(
+            isinstance(node, ast.ClassDef)
+            and any(ast.unparse(base).endswith("Entity") for base in node.bases)
+            for node in ast.walk(ast.parse(path.read_text()))
+        )
+    ]
+    assert strays == []
+
+
+@pytest.mark.parametrize(
     ("message", "ok"),
     [
         ("Stop offering an eco mode", True),

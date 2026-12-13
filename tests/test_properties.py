@@ -20,7 +20,6 @@ from hypothesis import assume, given, strategies as st
 from custom_components.cozytouch.magellan import faults
 from custom_components.cozytouch.magellan.account import CozytouchAccount
 from custom_components.cozytouch.magellan.air import SPEED_SETS, declared_speeds
-from custom_components.cozytouch.magellan.calendar import CozytouchProgramCalendar
 from custom_components.cozytouch.magellan.capability import (
     THERMOSTAT_PROG_IDS,
     describe_capability_value,
@@ -28,6 +27,10 @@ from custom_components.cozytouch.magellan.capability import (
 )
 from custom_components.cozytouch.magellan.capability_table import CAPABILITIES
 from custom_components.cozytouch.magellan.const import PROGRAM_DAYS
+from custom_components.cozytouch.magellan.entities.calendar import (
+    CozytouchProgramCalendar,
+)
+from custom_components.cozytouch.magellan.entities.sensor import decode_error_code
 from custom_components.cozytouch.magellan.hub import as_epoch, poll_interval
 from custom_components.cozytouch.magellan.model import get_model_infos
 from custom_components.cozytouch.magellan.program import (
@@ -39,7 +42,6 @@ from custom_components.cozytouch.magellan.program import (
     parse_slots,
 )
 from custom_components.cozytouch.magellan.room import read_mask
-from custom_components.cozytouch.magellan.sensor import decode_error_code
 from custom_components.cozytouch.services import DAY_GROUPS, expand_days
 
 # What a capability value can be on the wire : a string, and sometimes one

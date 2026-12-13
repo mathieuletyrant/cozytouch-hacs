@@ -13,10 +13,10 @@ from homeassistant.components.number import (
 )
 from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
 
-from . import writes
-from .commands import Command
-from .coordinator import OverkizCoordinator
-from .devices import commands, is_zone, state
+from .. import writes
+from ..commands import Command
+from ..coordinator import OverkizCoordinator
+from ..devices import commands, is_zone, state
 from .entity import OverkizEntity
 
 

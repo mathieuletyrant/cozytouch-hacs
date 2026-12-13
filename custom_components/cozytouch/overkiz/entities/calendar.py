@@ -11,9 +11,9 @@ from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from . import program
-from .coordinator import OverkizCoordinator
-from .devices import is_zone, main_of
+from .. import program
+from ..coordinator import OverkizCoordinator
+from ..devices import is_zone, main_of
 from .entity import OverkizEntity
 
 SUMMARY = "Comfort"

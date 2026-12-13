@@ -295,6 +295,13 @@ overturn one, edit the line here in the same pull request.
   `Hub` is the device's coordinator, not a gateway : to be renamed in its
   own pull request (maintainer, 2026-12-13). `docs/decisions.md`, *A
   write is its steps, carried out in one place*.
+- **An entity class lives in `magellan/entities/` or `overkiz/entities/`**,
+  never beside the protocol, and the protocol never imports it : two rules
+  of `tests/test_repo_rules.py`. Same role, same file name on both sides ;
+  still to rename, each in its own pull request : `hub.py` as
+  `coordinator.py`, the Magellan absence as `absence.py`,
+  `overkiz/schedule.py` into `program.py` (maintainer, 2026-12-13).
+  `docs/decisions.md`, *Two folders, two floors each*.
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches

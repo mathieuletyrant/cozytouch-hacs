@@ -23,8 +23,7 @@ import pytest
 
 from custom_components.cozytouch.magellan.capability_table import CAPABILITIES
 from custom_components.cozytouch.magellan.const import CozytouchCapabilityVariableType
-from custom_components.cozytouch.magellan.infos import CapabilityInfos
-from custom_components.cozytouch.magellan.sensor import (
+from custom_components.cozytouch.magellan.entities.sensor import (
     CozytouchAwayModeSensor,
     CozytouchAwayModeTimestampSensor,
     CozytouchErrorCodeSensor,
@@ -34,6 +33,7 @@ from custom_components.cozytouch.magellan.sensor import (
     CozytouchUnitSensor,
     decode_error_code,
 )
+from custom_components.cozytouch.magellan.infos import CapabilityInfos
 from homeassistant.util import dt as dt_util
 
 CAPABILITY_ID = 42

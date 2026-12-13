@@ -40,12 +40,12 @@ from custom_components.cozytouch.overkiz.client import (
     Refused,
     Unreachable,
 )
-from custom_components.cozytouch.overkiz.climate import build_climates
 from custom_components.cozytouch.overkiz.coordinator import (
     POLL_INTERVAL,
     OverkizCoordinator,
 )
-from custom_components.cozytouch.overkiz.sensor import (
+from custom_components.cozytouch.overkiz.entities.climate import build_climates
+from custom_components.cozytouch.overkiz.entities.sensor import (
     absence_date,
     build_sensors,
     option,

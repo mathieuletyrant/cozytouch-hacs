@@ -32,14 +32,14 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, declared, entry_over, set_up
 import pytest
 
-from custom_components.cozytouch.magellan import sensor as sensor_platform
 from custom_components.cozytouch.magellan.const import DOMAIN
-from custom_components.cozytouch.magellan.hub import Hub, as_epoch
-from custom_components.cozytouch.magellan.infos import ModelInfos
-from custom_components.cozytouch.magellan.sensor import (
+from custom_components.cozytouch.magellan.entities import sensor as sensor_platform
+from custom_components.cozytouch.magellan.entities.sensor import (
     CozytouchLastPollSensor,
     CozytouchLastUpdateSensor,
 )
+from custom_components.cozytouch.magellan.hub import Hub, as_epoch
+from custom_components.cozytouch.magellan.infos import ModelInfos
 from homeassistant.components.sensor.const import SensorDeviceClass
 
 DEVICE_ID = 1001

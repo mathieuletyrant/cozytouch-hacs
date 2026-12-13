@@ -17,15 +17,15 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import (
+from ..const import (
     DOMAIN,
     PROGRAM_BLOCKS,
     PROGRAM_DAYS,
     WRITABLE_PROGRAM_BLOCKS,
     period_programs,
 )
-from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub
-from .program import (
+from ..hub import CozytouchConfigEntry, Hub
+from ..program import (
     OCCUPANCY_DAYS,
     OccupancyWeek,
     build_matrix,
@@ -39,6 +39,7 @@ from .program import (
     stores_extended,
     where_stored,
 )
+from .entity import CozytouchDeviceEntity
 
 _LOGGER = logging.getLogger(__name__)
 

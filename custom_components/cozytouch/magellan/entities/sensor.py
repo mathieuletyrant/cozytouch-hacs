@@ -33,18 +33,12 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from . import consumption, faults
-from .capability import describe_capability_value, read_setpoint
-from .const import DOMAIN, CozytouchCapabilityVariableType
-from .hub import (
-    CozytouchConfigEntry,
-    CozytouchDeviceEntity,
-    Hub,
-    add_capability_entities,
-    device_info_for,
-    device_of,
-)
-from .infos import CapabilityCategory, CapabilityType
+from .. import consumption, faults
+from ..capability import describe_capability_value, read_setpoint
+from ..const import DOMAIN, CozytouchCapabilityVariableType
+from ..hub import CozytouchConfigEntry, Hub, device_info_for, device_of
+from ..infos import CapabilityCategory, CapabilityType
+from .entity import CozytouchDeviceEntity, add_capability_entities
 
 _LOGGER = logging.getLogger(__name__)
 

@@ -15,11 +15,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.event import async_call_later
-from homeassistant.helpers.update_coordinator import (
-    CoordinatorEntity,
-    DataUpdateCoordinator,
-    UpdateFailed,
-)
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from . import faults
@@ -1008,46 +1004,3 @@ def device_fields(coordinator: Hub, device_uniq_id: str) -> dict[str, Any]:
 def device_info_for(coordinator: Hub, device_uniq_id: str) -> DeviceInfo:
     """The device every entity of one subentry belongs to."""
     return DeviceInfo(**device_fields(coordinator, device_uniq_id))
-
-
-class CozytouchDeviceEntity(CoordinatorEntity):
-    """A coordinator entity that belongs to one subentry's device."""
-
-    _device_uniq_id: str
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return the device info."""
-        return device_info_for(self.coordinator, self._device_uniq_id)
-
-
-def add_capability_entities(
-    config_entry: CozytouchConfigEntry,
-    async_add_entities,
-    builders: dict[CapabilityType, Callable],
-) -> None:
-    """Build one platform's entities from the capabilities each device reports.
-
-    `builders` maps a capability type to what to make of it, called with the
-    four arguments every entity here takes and returning one entity or several.
-    A type absent from the map belongs to another platform.
-    """
-    for subentry_id, subentry in config_entry.subentries.items():
-        hub = config_entry.runtime_data.hubs[subentry_id]
-
-        entities = []
-        for capability in hub.get_capabilities_for_device():
-            builder = builders.get(capability.type)
-            if builder is None:
-                continue
-
-            built = builder(
-                coordinator=hub,
-                capability=capability,
-                config_title=subentry.title,
-                config_uniq_id=subentry_id,
-            )
-            entities.extend(built if isinstance(built, list) else [built])
-
-        if entities:
-            async_add_entities(entities, True, config_subentry_id=subentry_id)

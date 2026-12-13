@@ -5,9 +5,9 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .magellan import climate as magellan
+from .magellan.entities import climate as magellan
 from .magellan.hub import CozytouchConfigEntry
-from .overkiz.climate import build_climates
+from .overkiz.entities.climate import build_climates
 
 
 async def async_setup_entry(

@@ -15,13 +15,13 @@ Home Assistant beyond async_write_ha_state.
 
 from types import SimpleNamespace
 
-from custom_components.cozytouch.magellan.infos import CapabilityInfos
-from custom_components.cozytouch.magellan.select import (
+from custom_components.cozytouch.magellan.entities.select import (
     CozytouchDurationSelect,
     duration_options,
     format_duration,
     parse_duration,
 )
+from custom_components.cozytouch.magellan.infos import CapabilityInfos
 
 # The grid every capturing model (557-559) reports: 15 to 300 by 15.
 CORPUS_GRID = (15, 300, 15)

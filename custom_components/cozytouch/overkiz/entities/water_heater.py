@@ -14,10 +14,10 @@ from homeassistant.components.water_heater import (
 )
 from homeassistant.const import ATTR_TEMPERATURE, STATE_OFF, STATE_ON, UnitOfTemperature
 
-from . import writes
-from .commands import Command
-from .coordinator import OverkizCoordinator
-from .devices import commands, is_hot_water, main_url, option, state
+from .. import writes
+from ..commands import Command
+from ..coordinator import OverkizCoordinator
+from ..devices import commands, is_hot_water, main_url, option, state
 from .entity import OverkizEntity
 from .select import DHW_MODE, select_for
 
