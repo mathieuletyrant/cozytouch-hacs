@@ -28,6 +28,19 @@ from .model import CozytouchDeviceType, driven_over_overkiz, get_device_model_in
 
 _LOGGER = logging.getLogger(__name__)
 
+
+def token_form(username: str, password: str) -> dict[str, str]:
+    """The fields of a password login, scope as the app sends it.
+
+    See docs/decisions.md.
+    """
+    return {
+        "grant_type": "password",
+        "scope": f"openid device_{int(datetime.now(UTC).timestamp())}",
+        "username": "GA-PRIVATEPERSON/" + username,
+        "password": password,
+    }
+
 # Timeout for all HTTP requests. Without this, a hung Atlantic API server
 # will stall a poll forever, blocking every subsequent one.
 REQUEST_TIMEOUT = ClientTimeout(total=30)
@@ -333,14 +346,7 @@ class CozytouchAccount:
         """POST /users/token, and remember when it stops being good."""
         async with self._session.post(
             COZYTOUCH_ATLANTIC_API + "/users/token",
-            data=FormData(
-                {
-                    "grant_type": "password",
-                    "scope": "openid",
-                    "username": "GA-PRIVATEPERSON/" + self._username,
-                    "password": self._password,
-                }
-            ),
+            data=FormData(token_form(self._username, self._password)),
             headers={
                 "Authorization": f"Basic {COZYTOUCH_CLIENT_ID}",
                 "Content-Type": "application/x-www-form-urlencoded",
@@ -352,6 +358,13 @@ class CozytouchAccount:
             # The one answer that means the credentials are wrong ; anything
             # else malformed is a bad response. See docs/decisions.md.
             if token.get("error") == "invalid_grant":
+                _LOGGER.warning(
+                    "The token endpoint refused the login: HTTP %s, %s",
+                    response.status,
+                    str(token.get("error_description", "no description")).replace(
+                        self._username, "<email>"
+                    ),
+                )
                 raise InvalidAuth
 
             if "token_type" not in token:

@@ -3048,6 +3048,29 @@ malformed is a bad response, not a bad password : telling somebody their
 password is wrong because the gateway hiccuped sends them off to reset a
 password that was fine.
 
+### The login carries the app's scope, on a tester's build
+
+gduteil/cozytouch#224 (2026-12-04) : two accounts the app logs into, a
+water heater on its own Wi-Fi each (an Egeo 200L, an Austria Email Explorer
+Evo 3), are refused `invalid_grant` here, by the official `overkiz`
+integration and by Homebridge's TaHoma plugin, which all send the request
+this file sends. The maintainer's account still logged in on 2026-12-01
+(the `Catalogue` job), so the endpoint refuses some accounts, not all.
+
+The Android app (3.35.0, on Google Play since 2026-11-25, read 2026-12-13)
+still posts `/users/token` with the password grant and the
+`GA-PRIVATEPERSON/` prefix, the address as typed. One field differs : its
+scope is `openid device_<unix seconds>` where ours was `openid`. Its Basic
+credential comes out of a native library and was not read, so whether it is
+ours is unknown, and is the other thing that could differ.
+
+`token_form` sends the app's scope. Unproven : it is tried on a build dated
+2000 by whoever is refused, and has been sent to no account yet, a working
+one included. `scripts/_atlantic.py` keeps `openid` until this is settled.
+A refusal is logged with its status and the endpoint's description, the
+address masked, since the dialog alone cannot tell a refused account from a
+mistyped password.
+
 ### The setup view is the poll
 
 The same request `connect()` makes, called on a beat rather than once : it
