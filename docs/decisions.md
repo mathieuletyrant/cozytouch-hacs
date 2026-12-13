@@ -2571,6 +2571,20 @@ What the cloud answers for a write to an offline device -- a refused POST, an
 execution in error, or one left waiting -- has not been captured ; all three
 end in the same refusal here.
 
+### The device is read after a refused write too
+
+A sequence that stopped at a refusal used to leave without a read : a fan
+mode whose quiet switch was turned off and whose speed was then refused,
+or an override started and its setpoint refused twice, left the card on
+what it showed before, which the device no longer held. Only the preset
+read back whatever happened. So `Hub.write` asks for the read in a
+`finally`, under each of its three rules. It costs one GET on a path that
+already failed.
+
+Pinned by `tests/test_write_execution.py`, on a stand-in. The fake cloud
+of `scripts/test_ha/` accepts every write, so no family shows it, and it
+has been seen on no hardware (2026-12-13).
+
 ### The dump carries the last refused writes
 
 The warnings above go to Home Assistant's log, and a report rarely brings

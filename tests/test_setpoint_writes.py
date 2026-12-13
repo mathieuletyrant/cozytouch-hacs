@@ -133,7 +133,7 @@ def test_an_override_write_that_fails_twice_stops_the_sequence():
     with pytest.raises(HomeAssistantError, match="not carried out"):
         run(CozytouchClimate.async_set_temperature(fake, temperature=23.0))
 
-    assert writes == [(51, "1"), (51, "1")]
+    assert writes == [(51, "1"), (51, "1"), "refresh"]
 
 
 def test_a_setpoint_already_overriding_writes_the_setpoint_alone():

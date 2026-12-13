@@ -717,23 +717,26 @@ class Hub(DataUpdateCoordinator):
 
         The steps go out in order, one execution each ; `rule` says what a
         refusal does to the rest, and `landed` runs once they are all
-        written, before the read. See docs/decisions.md.
+        written, before the read. The read comes whatever happened. See
+        docs/decisions.md.
         """
         refusals: list[HomeAssistantError] = []
-        for capabilityId, value in steps:
-            try:
-                await self.set_capability_value(capabilityId, value)
-            except HomeAssistantError as err:
-                if rule is Rule.TWICE:
+        try:
+            for capabilityId, value in steps:
+                try:
                     await self.set_capability_value(capabilityId, value)
-                elif rule is Rule.ALL:
-                    refusals.append(err)
-                else:
-                    raise
+                except HomeAssistantError as err:
+                    if rule is Rule.TWICE:
+                        await self.set_capability_value(capabilityId, value)
+                    elif rule is Rule.ALL:
+                        refusals.append(err)
+                    else:
+                        raise
 
-        if not refusals and landed is not None:
-            landed()
-        await self.async_request_refresh()
+            if not refusals and landed is not None:
+                landed()
+        finally:
+            await self.async_request_refresh()
         if refusals:
             raise refusals[0]
 

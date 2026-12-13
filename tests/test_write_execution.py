@@ -79,13 +79,16 @@ def test_what_the_entity_assumes_is_set_before_the_read():
     assert log == [*STEPS, "landed", "read"]
 
 
-def test_a_refusal_stops_the_sequence():
+def test_a_refusal_stops_the_sequence_and_the_device_is_still_read():
+    """The override is written and the setpoint is not : what the room now
+    holds is neither what was shown nor what was asked, so it is read.
+    """
     hub, log = make_hub({41: 1})
 
     with pytest.raises(HomeAssistantError, match="41 not carried out"):
         write(hub, landed=lambda: log.append("landed"))
 
-    assert log == [(51, "1"), (41, "23.0")]
+    assert log == [(51, "1"), (41, "23.0"), "read"]
 
 
 def test_written_twice_a_step_refused_once_goes_through():
@@ -109,7 +112,7 @@ def test_written_twice_a_step_refused_twice_stops_the_sequence():
     with pytest.raises(HomeAssistantError, match="51 not carried out"):
         write(hub, rule=Rule.TWICE)
 
-    assert log == [(51, "1"), (51, "1")]
+    assert log == [(51, "1"), (51, "1"), "read"]
 
 
 def test_trying_everything_raises_the_first_refusal_after_the_read():
