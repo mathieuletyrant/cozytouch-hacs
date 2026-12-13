@@ -21,6 +21,7 @@ test process, which is what makes the expected datetimes below readable.
 
 import asyncio
 import datetime
+from functools import partial
 import json
 from types import SimpleNamespace
 
@@ -33,6 +34,7 @@ from custom_components.cozytouch.magellan.calendar import (
     CozytouchProgramCalendar,
 )
 from custom_components.cozytouch.magellan.const import DOMAIN
+from custom_components.cozytouch.magellan.hub import Hub
 from custom_components.cozytouch.magellan.infos import ModelInfos
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
@@ -393,6 +395,7 @@ def writable(day_programs, program="heating", extra=None):
 
     hub.set_capability_value = set_capability_value
     hub.async_request_refresh = _noop
+    hub.write = partial(Hub.write, hub)
 
     calendar = CozytouchProgramCalendar(
         coordinator=hub, config_uniq_id=SUBENTRY_ID, program=program, first=first

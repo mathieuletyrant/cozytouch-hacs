@@ -66,8 +66,7 @@ def climate(preset, hvac_mode=HVACMode.COOL):
             capabilityId, "60"
         ),
     )
-    coordinator.set_setpoint = partial(Hub.set_setpoint, coordinator)
-    coordinator._write_twice = partial(Hub._write_twice, coordinator)
+    coordinator.write = partial(Hub.write, coordinator)
 
     fake = SimpleNamespace(
         _capability=capability,
@@ -75,7 +74,7 @@ def climate(preset, hvac_mode=HVACMode.COOL):
         _attr_hvac_mode=hvac_mode,
         coordinator=coordinator,
     )
-    fake._write_preset = partial(CozytouchClimate._write_preset, fake)
+    fake._show_override = partial(CozytouchClimate._show_override, fake)
     fake.async_set_preset_mode = partial(
         CozytouchClimate.async_set_preset_mode, fake
     )

@@ -23,6 +23,7 @@ import voluptuous as vol
 from custom_components.cozytouch import services
 from custom_components.cozytouch.magellan import program
 from custom_components.cozytouch.magellan.const import PROGRAM_DAYS
+from custom_components.cozytouch.magellan.hub import Hub
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
@@ -53,6 +54,8 @@ class FakeHub:
 
     async def async_request_refresh(self):
         self.refreshed += 1
+
+    write = Hub.write
 
 
 class FakeServices:

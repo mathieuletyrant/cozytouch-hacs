@@ -347,10 +347,8 @@ class CozytouchProgramCalendar(CozytouchDeviceEntity, CalendarEntity):
         capabilityId = self._first_capability + weekday
         # build_matrix is set_schedule's, checks included : at least one
         # slot, no two at the same time.
-        await self.coordinator.set_capability_value(
-            capabilityId, build_matrix(slots, stores_extended(self._first_capability))
-        )
-        await self.coordinator.async_request_refresh()
+        matrix = build_matrix(slots, stores_extended(self._first_capability))
+        await self.coordinator.write([(capabilityId, matrix)])
 
     @callback
     def _handle_coordinator_update(self) -> None:

@@ -49,6 +49,7 @@ def climate(**capabilityIds):
         ),
     )
     fake._write_mode = partial(CozytouchClimate._write_mode, fake)
+    fake.coordinator.write = partial(Hub.write, fake.coordinator)
     return fake, writes
 
 

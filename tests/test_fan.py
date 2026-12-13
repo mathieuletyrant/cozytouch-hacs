@@ -15,10 +15,12 @@ runs or does not rather than getting an invented three-speed scale.
 """
 
 import asyncio
+from functools import partial
 from types import SimpleNamespace
 
 from custom_components.cozytouch.magellan.capability import get_capability_infos
 from custom_components.cozytouch.magellan.fan import CozytouchFan
+from custom_components.cozytouch.magellan.hub import Hub
 from custom_components.cozytouch.magellan.infos import CapabilityType
 from custom_components.cozytouch.magellan.model import get_model_infos
 
@@ -65,6 +67,7 @@ def make_fan(on=True, speed="2", speeds=SPEEDS):
         async_request_refresh=async_request_refresh,
         async_write_ha_state=lambda: None,
     )
+    coordinator.write = partial(Hub.write, coordinator)
 
     fan = CozytouchFan(
         coordinator=coordinator,

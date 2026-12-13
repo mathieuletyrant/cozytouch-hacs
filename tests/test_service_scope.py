@@ -21,6 +21,7 @@ climate is the app's toggle : off, or on into whatever the house runs.
 """
 
 import asyncio
+from functools import partial
 from types import SimpleNamespace
 
 import pytest
@@ -28,6 +29,7 @@ import pytest
 from custom_components.cozytouch.magellan.capability import get_capability_infos
 from custom_components.cozytouch.magellan.climate import CozytouchClimate
 from custom_components.cozytouch.magellan.const import SERVICE_OFF
+from custom_components.cozytouch.magellan.hub import Hub
 from custom_components.cozytouch.magellan.infos import CapabilityInfos
 from custom_components.cozytouch.magellan.model import get_model_infos
 from custom_components.cozytouch.magellan.select import CozytouchSystemServiceSelect
@@ -60,6 +62,7 @@ def stand_in(reported):
         get_model_infos=lambda: get_model_infos(AC_ROOM),
         async_request_refresh=_noop,
     )
+    coordinator.write = partial(Hub.write, coordinator)
     return coordinator, written
 
 

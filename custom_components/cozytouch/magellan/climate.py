@@ -23,11 +23,13 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from . import writes
 from .air import narrowed_modes
 from .const import DOMAIN, PRESET_BASIC, PRESET_OVERRIDE, PRESET_PROG, SERVICE_OFF
 from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
+from .writes import Rule
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -435,23 +437,16 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
         self.async_write_ha_state()
 
     async def _write_mode(self, mode, overrideKey, override, modeKey, tableKey):
-        if mode == override and overrideKey in self._capability:
-            await self.coordinator.set_capability_value(
-                getattr(self._capability, overrideKey), "1"
+        await self.coordinator.write(
+            writes.mode(
+                self._capability,
+                getattr(self._modelInfos, tableKey, {}),
+                mode,
+                overrideKey,
+                override,
+                modeKey,
             )
-        elif modeKey in self._capability:
-            if overrideKey in self._capability:
-                await self.coordinator.set_capability_value(
-                    getattr(self._capability, overrideKey), "0"
-                )
-            for value, name in getattr(self._modelInfos, tableKey).items():
-                if name == mode:
-                    await self.coordinator.set_capability_value(
-                        getattr(self._capability, modeKey), str(value)
-                    )
-                    break
-
-        await self.coordinator.async_request_refresh()
+        )
 
     def _air_circulation_active(self) -> bool:
         """Tell whether air circulation is currently running."""
@@ -478,12 +473,20 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
 
             # Under the programme this starts an override, and reads back
             # once, after every write : see docs/decisions.md.
-            if await self.coordinator.set_setpoint(
-                self._capability, target, str(temperature)
-            ):
-                self._attr_preset_mode = PRESET_OVERRIDE
+            plan = writes.setpoint(
+                self._capability,
+                target,
+                str(temperature),
+                self.coordinator.get_capability_value,
+            )
+            await self.coordinator.write(
+                plan.steps,
+                plan.rule,
+                landed=self._show_override if plan.overrides else None,
+            )
 
-            await self.coordinator.async_request_refresh()
+    def _show_override(self) -> None:
+        self._attr_preset_mode = PRESET_OVERRIDE
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set hvac mode ; for a room of a system, only switch the room.
@@ -503,8 +506,7 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
                     raise HomeAssistantError(
                         "The whole system is stopped: pick its service first"
                     )
-            await self.coordinator.set_capability_value(room, value)
-            await self.coordinator.async_request_refresh()
+            await self.coordinator.write([(room, value)])
             return
 
         HVACModes = self._modelInfos.HVACModes
@@ -512,8 +514,7 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
             if HVACModes[mode] != hvac_mode:
                 continue
 
-            await self.coordinator.set_capability_value(room, str(mode))
-            await self.coordinator.async_request_refresh()
+            await self.coordinator.write([(room, str(mode))])
             break
 
     async def async_set_fan_mode(self, fan_mode) -> None:
@@ -541,86 +542,15 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
         if preset_mode == PRESET_AWAY:
             return
 
-        try:
-            await self._write_preset(preset_mode)
-        finally:
-            await self.coordinator.async_request_refresh()
+        def show() -> None:
+            self._attr_preset_mode = preset_mode
 
-    async def _write_preset(self, preset_mode):
-        """Write a preset, leaving the read-back to the caller.
-
-        Every write is attempted even after one is refused, and the first
-        refusal is raised once they all have been. See docs/decisions.md.
-        """
-        refusals: list[HomeAssistantError] = []
-
-        async def write(capabilityId, value):
-            try:
-                await self.coordinator.set_capability_value(capabilityId, value)
-            except HomeAssistantError as err:
-                refusals.append(err)
-
-        activityCapabilityId = self._capability.get("activityCapabilityId", None)
-        ecoCapabilityId = self._capability.get("ecoCapabilityId", None)
-        boostCapabilityId = self._capability.get("boostCapabilityId", None)
-        progCapabilityId = self._capability.get("progCapabilityId", None)
-        progOverrideCapabilityId = self._capability.get(
-            "progOverrideCapabilityId", None
+        # Every write is attempted even after one is refused. See
+        # docs/decisions.md.
+        await self.coordinator.write(
+            writes.preset(
+                self._capability, preset_mode, self.coordinator.get_capability_value
+            ),
+            Rule.ALL,
+            landed=show,
         )
-
-        if activityCapabilityId:
-            if preset_mode == PRESET_ACTIVITY:
-                await write(activityCapabilityId, "1")
-            elif preset_mode == PRESET_NONE:
-                await write(activityCapabilityId, "0")
-
-        if ecoCapabilityId:
-            if preset_mode == PRESET_ECO:
-                await write(ecoCapabilityId, "1")
-            elif preset_mode in (PRESET_ACTIVITY, PRESET_NONE):
-                await write(ecoCapabilityId, "0")
-                # NOTE: PRESET_BOOST mode automatically disable PRESET_ECO mode
-
-        if boostCapabilityId:
-            if preset_mode == PRESET_BOOST:
-                await write(boostCapabilityId, "1")
-            elif preset_mode in (PRESET_ACTIVITY, PRESET_NONE):
-                await write(boostCapabilityId, "0")
-                # NOTE: PRESET_ECO mode automatically disable PRESET_BOOST mode
-
-        if progCapabilityId:
-            if preset_mode in (PRESET_BASIC, PRESET_NONE, PRESET_ACTIVITY):
-                await write(progCapabilityId, "0")
-
-            elif preset_mode == PRESET_PROG:
-                await write(progCapabilityId, "1")
-
-            if progOverrideCapabilityId:
-                progOverrideTimeCapabilityId = self._capability.get(
-                    "progOverrideTimeCapabilityId", None
-                )
-                progOverrideTotalTimeCapabilityId = self._capability.get(
-                    "progOverrideTotalTimeCapabilityId", None
-                )
-
-                if preset_mode == PRESET_OVERRIDE:
-                    # The vendor app's order. See docs/decisions.md.
-                    await write(progOverrideCapabilityId, "1")
-
-                    if (
-                        progOverrideTimeCapabilityId
-                        and progOverrideTotalTimeCapabilityId
-                    ):
-                        totalTime = self.coordinator.get_capability_value(
-                            progOverrideTotalTimeCapabilityId
-                        )
-                        await write(
-                            progOverrideTotalTimeCapabilityId, totalTime
-                        )
-
-                else:
-                    # 159 is read-only. See docs/decisions.md.
-                    await write(progOverrideCapabilityId, "0")
-        if refusals:
-            raise refusals[0]
-        self._attr_preset_mode = preset_mode

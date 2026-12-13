@@ -15,6 +15,7 @@ from .hub import CozytouchConfigEntry, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
 from .tariff_entities import tariff_prices
+from .writes import setpoint
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -118,11 +119,13 @@ class CozytouchAdjustmentNumber(NumberEntity, CozytouchSensor):
 
         # A room setpoint under the programme overrides it, as the thermostat
         # does. See docs/decisions.md.
-        await self.coordinator.set_setpoint(
-            self._capability, self._capability.capabilityId, self._to_api(new_value)
+        plan = setpoint(
+            self._capability,
+            self._capability.capabilityId,
+            self._to_api(new_value),
+            self.coordinator.get_capability_value,
         )
-
-        await self.coordinator.async_request_refresh()
+        await self.coordinator.write(plan.steps, plan.rule)
 
 
 class TemperatureAdjustmentNumber(CozytouchAdjustmentNumber):
@@ -206,10 +209,9 @@ class LevelSetpointNumber(TemperatureAdjustmentNumber):
             int(temperature) if temperature == int(temperature) else temperature,
             level[1] if level else "0",
         ]
-        await self.coordinator.set_capability_value(
-            self._capability.capabilityId, json.dumps(pair, separators=(",", ":"))
+        await self.coordinator.write(
+            [(self._capability.capabilityId, json.dumps(pair, separators=(",", ":")))]
         )
-        await self.coordinator.async_request_refresh()
 
 
 class MinutesAdjustmentNumber(CozytouchAdjustmentNumber):

@@ -24,6 +24,7 @@ from .hub import (
     add_capability_entities,
 )
 from .infos import CapabilityType
+from .writes import fan_speed
 
 
 # config flow setup
@@ -125,18 +126,19 @@ class CozytouchFan(CozytouchDeviceEntity, FanEntity):
             await self.async_turn_off()
             return
 
-        if self._has_speeds:
-            await self.coordinator.set_capability_value(
+        speed = (
+            (
                 self._speed_capabilityId,
                 percentage_to_ordered_list_item(self._speeds, percentage),
             )
-
-        if not self.is_on:
-            await self.coordinator.set_capability_value(
-                self._capability.capabilityId, self._value_on
+            if self._has_speeds
+            else None
+        )
+        await self.coordinator.write(
+            fan_speed(
+                speed, (self._capability.capabilityId, self._value_on), self.is_on
             )
-
-        await self.coordinator.async_request_refresh()
+        )
 
     async def async_turn_on(
         self,
@@ -149,14 +151,10 @@ class CozytouchFan(CozytouchDeviceEntity, FanEntity):
             await self.async_set_percentage(percentage)
             return
 
-        await self.coordinator.set_capability_value(
-            self._capability.capabilityId, self._value_on
-        )
-        await self.coordinator.async_request_refresh()
+        await self.coordinator.write([(self._capability.capabilityId, self._value_on)])
 
     async def async_turn_off(self, **kwargs) -> None:
         """Stop the fan."""
-        await self.coordinator.set_capability_value(
-            self._capability.capabilityId, self._value_off
+        await self.coordinator.write(
+            [(self._capability.capabilityId, self._value_off)]
         )
-        await self.coordinator.async_request_refresh()
