@@ -288,6 +288,13 @@ overturn one, edit the line here in the same pull request.
   copied by the `Issue attachments` workflow : the session proxy refuses
   github.com/user-attachments, Full network or not, and Crawl4ai refuses the
   dump as a download (2026-11-23, #224).
+- **A Magellan entity writes through `Hub.write`**, steps and a rule
+  (stop, all, twice), never `set_capability_value` then a refresh ; a
+  sequence with a decision in it is a function of `magellan/writes.py`.
+  The absence's mirror writes are the exception, until it is reworked.
+  `Hub` is the device's coordinator, not a gateway : to be renamed in its
+  own pull request (maintainer, 2026-12-13). `docs/decisions.md`, *A
+  write is its steps, carried out in one place*.
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
