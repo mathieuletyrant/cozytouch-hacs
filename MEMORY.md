@@ -261,6 +261,12 @@ overturn one, edit the line here in the same pull request.
   whole dump (setup, zones, every device) ; when a report brings one, add
   the family in the same pull request, without being asked (maintainer,
   2026-12-11) : `family-shots`, *Add a family*.
+- **Accounts the app accepts and `/users/token` refuses**
+  (gduteil/cozytouch#224, two water heaters on their own Wi-Fi) : the app
+  (3.35.0) sends the same login but for its scope, `openid device_<unix
+  seconds>`, and a Basic credential not read. The scope is on a tester's
+  build ; needs one refused account's answer, and when it was created.
+  `docs/decisions.md`, *The login carries the app's scope*.
 - A room slot (557-561) is a room index behind a gateway, not a product ; read
   the gateway's model via `masterDeviceId` before touching `model.py`.
 
