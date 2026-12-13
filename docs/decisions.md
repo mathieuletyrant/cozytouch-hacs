@@ -3067,9 +3067,16 @@ ours is unknown, and is the other thing that could differ.
 `token_form` sends the app's scope. Unproven : it is tried on a build dated
 2000 by whoever is refused, and has been sent to no account yet, a working
 one included. `scripts/_atlantic.py` keeps `openid` until this is settled.
-A refusal is logged with its status and the endpoint's description, the
-address masked, since the dialog alone cannot tell a refused account from a
-mistyped password.
+A refusal is logged with what `login_report` gathers, since the dialog
+alone cannot tell a refused account from a mistyped password, and a refused
+account has no entry to take a diagnostics dump from. It is made to be
+pasted into an issue : the address is masked and no token is in it. Beside
+the status and the endpoint's description it says which scope was sent and
+which was granted, the one thing a login that works can say about
+`device_`, and whether the address was typed with capitals, spaces around
+it or a plus, which the app sends as typed and is the cheapest other
+difference between two accounts. A login that works logs the same line at
+debug.
 
 ### The setup view is the poll
 
