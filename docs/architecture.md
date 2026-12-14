@@ -328,8 +328,8 @@ reads capability 100022, a bitmask over the mode values, and narrows the
 table's modes to what the unit supports ; and if the device reports none of
 the capabilities its modes would arrive on, it has none, whatever any table
 says. An empty capability list means *not known yet* rather than *reports
-nothing* — `account.py` creates a device that way and fills it on the first
-poll.
+nothing* — `magellan/client.py` creates a device that way and fills it on
+the first poll.
 
 `OVERRIDES` is what is left : sixteen model ids where the device is wrong
 about itself or cannot say. Each one is a measured difference between what a
@@ -349,7 +349,7 @@ thing people do.
 
 A zone reports two capabilities, neither of which resolves to anything, and no
 climate capability. So it is **ignored, not surfaced**:
-`CozytouchAccount.device_summaries` leaves it out of what the config flow
+`Client.device_summaries` leaves it out of what the config flow
 offers, and `get_diagnostics` leaves it out of the dump. Adding one would
 create a device with an empty page behind it. The raw setup view still holds
 them and the `dump_json` option writes it out, which is the way back if

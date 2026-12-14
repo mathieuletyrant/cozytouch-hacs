@@ -734,7 +734,7 @@ keeps in its settings.
 Every branch in `model.py` that tests a model id range against the device tree
 -- `557 <= modelId <= 561`, `1734-1737`, `TESC_SLOTS`, `GENERATOR_SLOT`, the
 two `ALFEA_*_INTERFACES` -- is a reconstruction of a field the API already
-sends and `account.py` already stores. The Android app reads that field and
+sends and `magellan/client.py` already stores. The Android app reads that field and
 nothing else.
 
 `GacomaDeviceFactory.createDevice` (decompiled; `docs/research/methods.md`) takes the
@@ -770,7 +770,7 @@ values it covers. The ones this integration meets :
 The Navizone capture (`scripts/test_ha/navizone.json`) shows the field
 arriving per device, beside two more the setup view sends : 1758 is
 `productId` 96 with `modelFamily` `Air_Conditioning`, its rooms are 26, 27, 28,
-and its zones 65, 66, 67. `API_DECLARED_FIELDS` in `account.py` already keeps
+and its zones 65, 66, 67. `API_DECLARED_FIELDS` in `magellan/client.py` already keeps
 `longName`, `modelFamily` and `productRange` -- the comment above it says
 "carried to the diagnostics dump, read by nothing", and that is exactly what
 happened. `productId` is not even in the list.
@@ -4499,7 +4499,7 @@ own : the grid could only ever write on the hour.
 Edits are local until *Save*, and only the touched days are written. A day
 edited back to what it already was is not marked dirty. Writing on every
 keystroke would be an API call per chip, against an API that answers a poll
-with 429 often enough that `hub.py` has a backoff for it.
+with 429 often enough that `account/account.py` has a backoff for it.
 
 ### The card's own language
 
