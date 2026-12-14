@@ -26,6 +26,27 @@ login, and each device goes through the protocol the app uses for it.
 > - **When 2027.1 is out**: open **Settings → Repairs** and follow the notice. Your devices, entities and history are kept.
 > - **Never** click *Update* on 2027.1, and never *Delete and uninstall*.
 
+## 🎯 What it aims to cover
+
+**Whatever the Cozytouch app drives**, whichever of the group's brands made
+it : if a device shows in the app, the goal is that it shows here with the
+same controls.
+
+How far that goes today depends on the protocol behind the device :
+
+| Protocol | Today |
+| -------- | ----- |
+| **Magellan** | Every device is typed from what it declares, so one nobody reported yet still arrives with its entities. |
+| **Overkiz** | Family by family. Heat pumps, boilers and hybrids with their zones and tank are covered, and a water heater of its own. Another kind of device connects and shows its sensors, without its controls yet. |
+
+A device with missing controls is not out of scope, it is not done yet : a
+family is added when somebody who owns one opens a
+[device report](#-something-missing-or-wrong), because a diagnostics file
+and a tester are what make it right.
+
+What it does not aim at : devices the Cozytouch app does not drive, and
+anything outside Atlantic's cloud (no local control).
+
 ## ✨ Features
 
 **Control**
