@@ -43,13 +43,13 @@
  },
  {
   "name": "extensa_s_duo",
-  "kind": "Heat pump, tank, towel rail",
+  "kind": "Heat pump, hot-water tank, towel rail",
   "dump": "extensa_s_duo.json",
   "what": "Alfea Extensa S Duo heat pump (2303) over Magellan, its water circuit, room and tank (1376), and a MARAPI 2 towel rail (2416), issue #298"
  },
  {
   "name": "alfea_duo",
-  "kind": "Heat pump, tank",
+  "kind": "Heat pump, hot-water tank",
   "dump": "alfea_duo.json",
   "what": "Alfea Excellia Duo AI (73) over Overkiz : heat pump, tank, heating and cooling zone, issue #229"
  },
@@ -61,7 +61,7 @@
  },
  {
   "name": "naema",
-  "kind": "Boiler, tank, towel rail",
+  "kind": "Boiler, hot-water tank, towel rail",
   "dump": "naema.json",
   "what": "Naema 2 Duo 35 boiler (64), tank and zone, and a towel dryer, over Overkiz, issue #252"
  },
