@@ -17,12 +17,12 @@ added later joins these tests on its own.
 
 import pytest
 
-from custom_components.cozytouch.magellan.capability import (
+from custom_components.cozytouch_cloud.magellan.capability import (
     describe_capability_value,
     get_capability_infos,
 )
-from custom_components.cozytouch.magellan.infos import CapabilityType
-from custom_components.cozytouch.magellan.model import (
+from custom_components.cozytouch_cloud.magellan.infos import CapabilityType
+from custom_components.cozytouch_cloud.magellan.model import (
     CozytouchDeviceType,
     get_model_infos,
 )

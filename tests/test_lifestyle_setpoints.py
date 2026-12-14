@@ -23,15 +23,15 @@ import asyncio
 
 import pytest
 
-from custom_components.cozytouch.magellan.capability import get_capability_infos
-from custom_components.cozytouch.magellan.hub import Hub
-from custom_components.cozytouch.magellan.infos import (
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan.infos import (
     CapabilityCategory,
     CapabilityInfos,
     CapabilityType,
 )
-from custom_components.cozytouch.magellan.model import get_device_model_infos
-from custom_components.cozytouch.magellan.number import LevelSetpointNumber
+from custom_components.cozytouch_cloud.magellan.model import get_device_model_infos
+from custom_components.cozytouch_cloud.magellan.number import LevelSetpointNumber
 
 # Room 557 of the report, cut to the ids this reads.
 DIVALI_ROOM = {

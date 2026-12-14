@@ -1,0 +1,1063 @@
+{
+    "title": "Cozytouch Cloud",
+    "config": {
+        "step": {
+            "user": {
+                "data": {
+                    "username": "Username",
+                    "password": "Password"
+                }
+            },
+            "choose": {
+                "title": "Cozytouch is already set up",
+                "description": "An account is set up under the integration named cozytouch: this integration's former name, or gduteil/cozytouch. Take it over, or add Cozytouch Cloud beside it to try both at once.",
+                "menu_options": {
+                    "take_over": "Take it over: keep its entities and history",
+                    "alongside": "Add an account alongside: leave it running"
+                }
+            },
+            "take_over": {
+                "title": "Take over your Cozytouch account",
+                "description": "The account {title} is still set up under the old integration name (cozytouch). Cozytouch Cloud takes it over: devices, entities, entity ids, names, areas, labels, aliases, voice exposure and history are all kept. If the old integration is still running, it is disabled first."
+            },
+            "reauth_confirm": {
+                "title": "Re-enter your Cozytouch password",
+                "description": "Atlantic no longer accepts the stored password for {username}. Enter the current one to reconnect every device on this account.",
+                "data": {
+                    "password": "Password"
+                }
+            },
+            "devices": {
+                "title": "Devices to add",
+                "description": "Everything this account reports, gateways and thermal zones included. Leave out what you do not want entities for; you can add it later from the integration page.",
+                "data": {
+                    "devices": "Devices",
+                    "create_unknown": "Create entities for unknown capabilities",
+                    "dump_json": "Dump a JSON file with received data"
+                }
+            },
+            "empty": {
+                "title": "No device on this account",
+                "description": "This account lists no device on the protocol this integration speaks. Atlantic runs two, and yours may be on the other one, Overkiz. Submit to add the account anyway: what Atlantic's Overkiz server lists for it shows as read-only entities, and its diagnostics file carries the same, which is what a report needs."
+            }
+        },
+        "abort": {
+            "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
+            "reauth_successful": "Re-authentication was successful"
+        },
+        "error": {
+            "cannot_connect": "Cannot connect to Atlantic Cozytouch servers",
+            "invalid_auth": "Invalid Atlantic Cozytouch authentication",
+            "unknown": "Unknown error"
+        }
+    },
+    "config_subentries": {
+        "device": {
+            "entry_type": "Device",
+            "initiate_flow": {
+                "user": "Add device"
+            },
+            "step": {
+                "user": {
+                    "title": "Add a device",
+                    "description": "The devices this account reports that are not set up here yet.",
+                    "data": {
+                        "device": "Device"
+                    }
+                }
+            },
+            "abort": {
+                "invalid_auth": "Atlantic no longer accepts the stored password for this account; reconnect it first",
+                "cannot_connect": "Cannot connect to Atlantic Cozytouch servers",
+                "no_new_devices": "Every device this account reports is already set up"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "create_unknown": "Create entities for unknown capabilities",
+                    "dump_json": "Dump a JSON file with received data"
+                }
+            }
+        }
+    },
+    "device": {
+        "overkiz_boiler": { "name": "Boiler" },
+        "overkiz_heat_pump": { "name": "Heat pump" },
+        "overkiz_hot_water": { "name": "Hot water" },
+        "overkiz_hybrid": { "name": "Hybrid heat pump" }
+    },
+    "entity": {
+        "binary_sensor": {
+            "device_availability": { "name": "Available" }
+        },
+        "calendar": {
+            "heating_program":         { "name": "Heating Program" },
+            "heating_program_z2":      { "name": "Heating Program Z2" },
+            "cooling_program":         { "name": "Cooling Program" },
+            "cooling_program_z2":      { "name": "Cooling Program Z2" },
+            "hot_water_program":       { "name": "Hot Water Program" }
+        },
+        "climate": {
+            "room":
+            {
+                "name": "Room",
+                "state_attributes":
+                {
+                    "fan_mode":
+                    {
+                        "state":
+                        {
+                            "quiet": "Quiet"
+                        }
+                    },
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "basic": "Basic",
+                            "prog": "Prog",
+                            "override": "Override"
+                        }
+                    },
+                    "swing_mode":
+                    {
+                        "state":
+                        {
+                            "down": "Down",
+                            "middle_down": "Middle Down",
+                            "middle_up": "Middle Up",
+                            "up": "Up"
+                        }
+                    }
+                }
+            },
+            "air_conditioner":
+            {
+                "name": "Air Conditioner",
+                "state_attributes":
+                {
+                    "fan_mode":
+                    {
+                        "state":
+                        {
+                            "quiet": "Quiet"
+                        }
+                    },
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "basic": "Basic",
+                            "prog": "Prog",
+                            "override": "Override"
+                        }
+                    },
+                    "swing_mode":
+                    {
+                        "state":
+                        {
+                            "down": "Down",
+                            "middle_down": "Middle Down",
+                            "middle_up": "Middle Up",
+                            "up": "Up"
+                        }
+                    }
+                }
+            },
+            "central_heating":
+            {
+                "name": "Central Heating",
+                "state_attributes":
+                {
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "basic": "Basic",
+                            "prog": "Prog",
+                            "override": "Override"
+                        }
+                    }
+                }
+            },
+            "heat":
+            {
+                "name": "Heat",
+                "state_attributes":
+                {
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "basic": "Basic",
+                            "prog": "Prog",
+                            "override": "Override"
+                        }
+                    }
+                }
+            },
+            "heat_pump_z1":
+            {
+                "name": "Heat Pump Z1",
+                "state_attributes":
+                {
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "basic": "Basic",
+                            "prog": "Prog",
+                            "override": "Override"
+                        }
+                    }
+                }
+            },
+            "heat_pump_z2":
+            {
+                "name": "Heat Pump Z2",
+                "state_attributes":
+                {
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "basic": "Basic",
+                            "prog": "Prog",
+                            "override": "Override"
+                        }
+                    }
+                }
+            },
+            "overkiz_zone":
+            {
+                "state_attributes":
+                {
+                    "preset_mode":
+                    {
+                        "state":
+                        {
+                            "manual": "Manual",
+                            "prog": "Prog",
+                            "override": "Override"
+                        }
+                    }
+                }
+            }
+        },
+        "datetime": {
+            "away_mode_start":  { "name": "Away Mode Start" },
+            "away_mode_stop":   { "name": "Away Mode Stop" },
+            "overkiz_absence_end": { "name": "Absence end" },
+            "overkiz_absence_start": { "name": "Absence start" }
+        },
+        "fan": {
+            "air_circulation":  { "name": "Air Circulation" }
+        },
+        "number": {
+            "absence_setpoint": { "name": "Absence setpoint" },
+            "away_mode_temperature":         { "name": "Away Mode Temp." },
+            "boost_timeout_max":             { "name": "Boost Timeout Max." },
+            "night_setpoint": { "name": "Night setpoint" },
+            "presence_setpoint": { "name": "Presence setpoint" },
+            "target_cool_temperature":       { "name": "Target Cool Temp." },
+            "target_temperature":            { "name": "Target Temp." },
+            "target_temperature_comfort_z1": { "name": "Target Temp. Comfort Z1" },
+            "target_temperature_comfort_z2": { "name": "Target Temp. Comfort Z2" },
+            "target_temperature_dhw":        { "name": "Target Temp. DHW" },
+            "target_temperature_eco_z1":     { "name": "Target Temp. Eco Z1" },
+            "target_temperature_eco_z2":     { "name": "Target Temp. Eco Z2" },
+            "tariff_base_price": { "name": "Base price" },
+            "tariff_offpeak_price": { "name": "Off-peak price" },
+            "tariff_peak_price": { "name": "Peak price" },
+            "overkiz_absence_cooling": { "name": "Absence setpoint (cooling)" },
+            "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
+            "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
+            "overkiz_comfort_heating": { "name": "Comfort setpoint (heating)" },
+            "overkiz_cooling_target": { "name": "Cooling setpoint" },
+            "overkiz_derogated_temperature": { "name": "Override setpoint" },
+            "overkiz_derogation_hours": { "name": "Override duration" },
+            "overkiz_dhw_comfort": { "name": "Hot water comfort setpoint" },
+            "overkiz_dhw_eco": { "name": "Hot water eco setpoint" },
+            "overkiz_eco_cooling": { "name": "Eco setpoint (cooling)" },
+            "overkiz_eco_heating": { "name": "Eco setpoint (heating)" },
+            "overkiz_heating_target": { "name": "Heating setpoint" }
+        },
+        "select": {
+            "air_circulation_speed":
+            {
+                "name": "Air Circulation Speed",
+                "state":
+                {
+                    "low": "Low",
+                    "medium": "Medium",
+                    "high": "High",
+                    "quiet": "Quiet",
+                    "auto": "Auto"
+                }
+            },
+            "air_circulation_total_time": { "name": "Air Circulation Total Time" },
+            "override_total_time": { "name": "Override Total Time" },
+            "override_total_time_z1": { "name": "Override Total Time Z1" },
+            "override_total_time_z2": { "name": "Override Total Time Z2" },
+            "domestic_hot_water_mode":
+            {
+                "name": "Domestic Hot Water Mode",
+                "state":
+                {
+                    "manual": "Manual",
+                    "eco_comfort_schedule": "Eco/Comfort Schedule",
+                    "eco_plus": "Eco+",
+                    "prog": "Prog"
+                }
+            },
+            "dhw_operating_mode":
+            {
+                "name": "Heating Allowed",
+                "state":
+                {
+                    "heat": "Always",
+                    "scheduled_heat": "During custom time slots",
+                    "off_peak_heat": "Off-peak hours"
+                }
+            },
+            "system_service":
+            {
+                "name": "System service",
+                "state":
+                {
+                    "off": "System off",
+                    "heat": "Heat",
+                    "cool": "Cool",
+                    "auto": "Auto",
+                    "dry": "Dehumidify",
+                    "fan": "Fan"
+                }
+            },
+            "tariff_plan": {
+                "name": "Electricity plan",
+                "state": {
+                    "base": "Base",
+                    "peak_offpeak": "Peak and off-peak"
+                }
+            },
+            "overkiz_active_cooling_program": { "name": "Active cooling program" },
+            "overkiz_active_heating_program": { "name": "Active heating program" },
+            "overkiz_dhw_mode": {
+                "name": "Hot water mode",
+                "state": {
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "External schedule",
+                    "internal_scheduling": "Schedule",
+                    "manu": "Manual",
+                    "peak_and_off_peak_scheduling": "Peak and off-peak schedule",
+                    "peak_and_off_peak_times": "Peak and off-peak hours",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Operating mode",
+                "state": {
+                    "auto": "Auto",
+                    "cooling": "Cooling",
+                    "drying": "Drying",
+                    "heating": "Heating",
+                    "stop": "Off"
+                }
+            }
+        },
+        "sensor": {
+            "error_code":                     { "name": "Error Code" },
+            "adjusted_heat_setpoint":         { "name": "Adjusted Heating Setpoint" },
+            "ambient_compensation_cool":      { "name": "Ambient Compensation Cooling" },
+            "ambient_compensation_z1":        { "name": "Ambient Compensation Z1" },
+            "ambient_compensation_z2":        { "name": "Ambient Compensation Z2" },
+            "auto_mode_running_state":        { "name": "Auto Mode Running State" },
+            "available_thermostat_modes_z2":  { "name": "Available Thermostat Modes Z2" },
+            "away_period_end":                { "name": "Away Period End" },
+            "away_period_start":              { "name": "Away Period Start" },
+            "backup_heater_type":             { "name": "Backup Heater Type" },
+            "base_electricity_price":         { "name": "Base Electricity Price" },
+            "boiler_contact":                 { "name": "Boiler Contact" },
+            "boiler_error_code":              { "name": "Boiler Error Code" },
+            "boiler_switch_type":             { "name": "Boiler Switch Type" },
+            "boiler_water_temperature_z2":    { "name": "Boiler Water Temp. Z2" },
+            "boost_duration":                 { "name": "Boost Duration" },
+            "boost_duration_max":             { "name": "Maximum Boost Duration" },
+            "boost_duration_min":             { "name": "Minimum Boost Duration" },
+            "boost_duration_step":            { "name": "Boost Duration Step" },
+            "boost_duration_supported":       { "name": "Boost Duration Supported" },
+            "boost_end_time":                 { "name": "Boost End Time" },
+            "boost_with_fan":                 { "name": "Boost With Fan" },
+            "boost_with_fan_duration":        { "name": "Boost With Fan Duration" },
+            "boost_without_fan_duration":     { "name": "Boost Without Fan Duration" },
+            "circulator_flow_rate":           { "name": "Circulator Flow Rate" },
+            "circulator_z1":                  { "name": "Circulator Z1" },
+            "circulator_z2":                  { "name": "Circulator Z2" },
+            "compressor":                     { "name": "Compressor" },
+            "compressor_modulation":          { "name": "Compressor Modulation" },
+            "compressor_running_time":        { "name": "Compressor Running Time" },
+            "compressor_starts":              { "name": "Compressor Starts" },
+            "control_setpoint":               { "name": "Control Setpoint" },
+            "control_setpoint_z2":            { "name": "Control Setpoint Z2" },
+            "control_temperature_mode":       { "name": "Control Temp. Mode" },
+            "cooling_activation_threshold":   { "name": "Cooling Activation Threshold" },
+            "cooling_flow_temperature_at_thirty_five": { "name": "Cooling Flow Temp. at 35 °C" },
+            "cooling_flow_temperature_at_twenty_five": { "name": "Cooling Flow Temp. at 25 °C" },
+            "cooling_periods_z1":             { "name": "Cooling Periods Z1" },
+            "cooling_periods_z2":             { "name": "Cooling Periods Z2" },
+            "cooling_power_consumption":      { "name": "Cooling Consumption" },
+            "cooling_profile_z1":             { "name": "Cooling Profile Z1" },
+            "cooling_profile_z2":             { "name": "Cooling Profile Z2" },
+            "cooling_schedule_available_z1":  { "name": "Cooling Schedule Available Z1" },
+            "cooling_schedule_available_z2":  { "name": "Cooling Schedule Available Z2" },
+            "cop_threshold":                  { "name": "COP Threshold" },
+            "daily_schedule_transitions":     { "name": "Daily Schedule Transitions" },
+            "development_index":              { "name": "Development Index" },
+            "device_type":                    { "name": "Device Type" },
+            "dhw_available":                  { "name": "DHW Available" },
+            "dhw_circulator_status":          { "name": "DHW Circulator" },
+            "dhw_comfort_schedule_friday":    { "name": "DHW Comfort Schedule Friday" },
+            "dhw_comfort_schedule_monday":    { "name": "DHW Comfort Schedule Monday" },
+            "dhw_comfort_schedule_saturday":  { "name": "DHW Comfort Schedule Saturday" },
+            "dhw_comfort_schedule_sunday":    { "name": "DHW Comfort Schedule Sunday" },
+            "dhw_comfort_schedule_thursday":  { "name": "DHW Comfort Schedule Thursday" },
+            "dhw_comfort_schedule_tuesday":   { "name": "DHW Comfort Schedule Tuesday" },
+            "dhw_comfort_schedule_wednesday": { "name": "DHW Comfort Schedule Wednesday" },
+            "dhw_comfort_setpoint":           { "name": "DHW Comfort Setpoint" },
+            "dhw_current_flow":               { "name": "DHW Flow Rate" },
+            "dhw_eco_setpoint":               { "name": "DHW Eco Setpoint" },
+            "dhw_extra_electric_heater":      { "name": "DHW Backup Heater" },
+            "dhw_heat_hot_water_status":      { "name": "DHW Production" },
+            "dhw_lowest_water_setpoint":      { "name": "Lowest DHW Setpoint" },
+            "dhw_maximum_weekly_slots":       { "name": "Maximum Weekly DHW Slots" },
+            "dhw_minimum_weekly_slots":       { "name": "Minimum Weekly DHW Slots" },
+            "dhw_mode_b2b":                   { "name": "DHW Mode (B2B)" },
+            "dhw_profile":                    { "name": "DHW Profile" },
+            "dhw_self_consumption_status":    { "name": "Self-Consumption" },
+            "dhw_service_type":               { "name": "DHW Service Type" },
+            "dhw_setpoint_without_override":  { "name": "DHW Setpoint Without Override" },
+            "dhw_setpoint_without_override_sif": { "name": "DHW Comfort Setpoint (SIF)" },
+            "dhw_sg_electrical_setpoint":     { "name": "Smart Grid Power Setpoint" },
+            "dhw_sg_level_status":            { "name": "Smart Grid Level" },
+            "dhw_sg_power_electrical_request": { "name": "Smart Grid Power Request" },
+            "dhw_smart_grid_api_connected":   { "name": "Smart Grid API Connected" },
+            "dhw_smart_grid_level_request":   { "name": "DHW Smart Grid Request" },
+            "dhw_smart_grid_power_setpoint":  { "name": "DHW Smart Grid Power Setpoint" },
+            "dhw_smart_grid_request_capabilities": { "name": "Smart Grid Requests Supported" },
+            "dhw_thermal_generator_capabilities": { "name": "DHW Thermal Generator" },
+            "directional_valve":              { "name": "Directional Valve" },
+            "eeprom_version":                 { "name": "EEPROM Version" },
+            "emergency_mode":                 { "name": "Emergency Mode" },
+            "error_code_1":                   { "name": "Error Code 1" },
+            "error_code_10":                  { "name": "Error Code 10" },
+            "error_code_2":                   { "name": "Error Code 2" },
+            "error_code_3":                   { "name": "Error Code 3" },
+            "error_code_4":                   { "name": "Error Code 4" },
+            "error_code_5":                   { "name": "Error Code 5" },
+            "error_code_6":                   { "name": "Error Code 6" },
+            "error_code_7":                   { "name": "Error Code 7" },
+            "error_code_8":                   { "name": "Error Code 8" },
+            "error_code_9":                   { "name": "Error Code 9" },
+            "external_input_1":               { "name": "External Input 1" },
+            "external_input_1_function":      { "name": "External Input 1 Function" },
+            "external_input_2":               { "name": "External Input 2" },
+            "external_input_2_function":      { "name": "External Input 2 Function" },
+            "external_input_3":               { "name": "External Input 3" },
+            "extra_dhw_power":                { "name": "Extra DHW Power" },
+            "extra_electric_stage_1":         { "name": "Backup Heater Stage 1" },
+            "extra_electric_stage_2":         { "name": "Backup Heater Stage 2" },
+            "extra_heating_power_z2":         { "name": "Extra Heating Power Z2" },
+            "fan_speed":                      { "name": "Fan Speed" },
+            "fan_status":                     { "name": "Fan" },
+            "flow_control_cool":              { "name": "Flow Control Cooling" },
+            "flow_control_heat":              { "name": "Flow Control Heating" },
+            "flow_temperature_at_minus_ten":  { "name": "Flow Temp. at -10 °C" },
+            "flow_temperature_at_twenty":     { "name": "Flow Temp. at 20 °C" },
+            "flow_temperature_offset_cool":   { "name": "Flow Temp. Offset Cooling" },
+            "flow_temperature_offset_heat":   { "name": "Flow Temp. Offset Heating" },
+            "fuel_dhw_consumption":           { "name": "Fuel DHW Consumption" },
+            "fuel_heating_consumption":       { "name": "Fuel Heating Consumption" },
+            "fuel_tank_capacity":             { "name": "Fuel Tank Capacity" },
+            "fuel_total_consumption":         { "name": "Total Fuel Consumption" },
+            "gas_price":                      { "name": "Gas Price" },
+            "generator_burner_flame":         { "name": "Burner Flame Current" },
+            "generator_dhw_burner_hours":     { "name": "DHW Burner Hours" },
+            "generator_dhw_burner_starts":    { "name": "DHW Burner Starts" },
+            "generator_dhw_operating_mode":   { "name": "Generator DHW Operating Mode" },
+            "generator_error_code":           { "name": "Generator Error Code" },
+            "generator_external_input_1_function": { "name": "Generator External Input 1 Function" },
+            "generator_flame_status":         { "name": "Flame" },
+            "generator_flow_from_burner_pump": { "name": "Burner Pump Flow" },
+            "generator_heating_successful_burner_starts": { "name": "Heating Burner Starts" },
+            "generator_hours_flame_too_low":  { "name": "Low Flame Signals" },
+            "generator_modulation_level":     { "name": "Modulation Level" },
+            "generator_setpoint_mode":        { "name": "Generator Setpoint Mode" },
+            "generator_unsuccessful_burner_starts": { "name": "Failed Burner Starts" },
+            "heat_cool_request":              { "name": "Heating/Cooling Request" },
+            "heat_cool_switch_type":          { "name": "Heating/Cooling Switch Type" },
+            "heating_cooling_switch_temperature": { "name": "Heating/Cooling Switch Temp." },
+            "heating_periods_z1":             { "name": "Heating Periods Z1" },
+            "heating_periods_z2":             { "name": "Heating Periods Z2" },
+            "heating_schedule_available_z1":  { "name": "Heating Schedule Available Z1" },
+            "heating_schedule_available_z2":  { "name": "Heating Schedule Available Z2" },
+            "home_active_errors":             { "name": "Active Errors" },
+            "home_error_code":          { "name": "Home Error Code" },
+            "dhw_current_control_target": { "name": "DHW current control target" },
+            "dhw_error_code":           { "name": "DHW Error Code" },
+            "adaptive_planning":        { "name": "Adaptive Planning" },
+            "air_circulation":          { "name": "Air Circulation" },
+            "air_circulation_remaining_time": { "name": "Air Circulation Remaining Time" },
+            "hydraulic_heater_type":          { "name": "Hydraulic Emitter Type" },
+            "interface_capabilities":         { "name": "Supported Interfaces" },
+            "louver_position":                { "name": "Louver Position" },
+            "main_error_code":                { "name": "Main Error Code" },
+            "main_error_code_display":        { "name": "Main Error Code (Display)" },
+            "mixing_valve_z1":                { "name": "Mixing Valve Z1" },
+            "mixing_valve_z2":                { "name": "Mixing Valve Z2" },
+            "nominal_dhw_power":              { "name": "Nominal DHW Power" },
+            "nominal_heating_power":          { "name": "Nominal Heating Power" },
+            "occupancy_schedule_sunday":      { "name": "Occupancy Schedule Sunday" },
+            "off_peak_electricity_price":     { "name": "Off-Peak Electricity Price" },
+            "outdoor_unit_error_code":        { "name": "Outdoor Unit Error Code" },
+            "outdoor_unit_error_code_cesa":   { "name": "Outdoor Unit Error Code (CESA v2)" },
+            "outside_compensation_offset_z1": { "name": "Heating Curve Offset Z1" },
+            "outside_compensation_offset_z2": { "name": "Heating Curve Offset Z2" },
+            "outside_compensation_slope_z1":  { "name": "Heating Curve Slope Z1" },
+            "outside_compensation_slope_z2":  { "name": "Heating Curve Slope Z2" },
+            "outside_temperature_available":  { "name": "Outside Temp. Available" },
+            "overkiz_absence_cooling": { "name": "Absence setpoint (cooling)" },
+            "overkiz_absence_end": { "name": "Absence end" },
+            "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
+            "overkiz_absence_start": { "name": "Absence start" },
+            "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
+            "overkiz_comfort_heating": { "name": "Comfort setpoint (heating)" },
+            "overkiz_cooling_mode": {
+                "name": "Cooling mode",
+                "state": {
+                    "absence": "Away",
+                    "auto": "Auto",
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "External schedule",
+                    "internal_scheduling": "Schedule",
+                    "manu": "Manual",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_cooling_profile": {
+                "name": "Cooling profile",
+                "state": {
+                    "absence": "Away",
+                    "comfort": "Comfort",
+                    "derogation": "Override",
+                    "eco": "Eco",
+                    "external_setpoint": "External setpoint",
+                    "frostprotection": "Frost protection",
+                    "manu": "Manual",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_derogated_temperature": { "name": "Override setpoint" },
+            "overkiz_derogation_remaining": { "name": "Override time left" },
+            "overkiz_dhw_comfort": { "name": "Hot water comfort setpoint" },
+            "overkiz_dhw_eco": { "name": "Hot water eco setpoint" },
+            "overkiz_dhw_mode": {
+                "name": "Hot water mode",
+                "state": {
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "External schedule",
+                    "internal_scheduling": "Schedule",
+                    "manu": "Manual",
+                    "peak_and_off_peak_scheduling": "Peak and off-peak schedule",
+                    "peak_and_off_peak_times": "Peak and off-peak hours",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_dhw_profile": {
+                "name": "Hot water profile",
+                "state": {
+                    "absence": "Absence",
+                    "comfort": "Comfort",
+                    "derogation": "Override",
+                    "eco": "Eco",
+                    "external_setpoint": "External setpoint",
+                    "frostprotection": "Frost protection",
+                    "manu": "Manual",
+                    "other": "Other",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_dhw_target": { "name": "Hot water setpoint" },
+            "overkiz_eco_cooling": { "name": "Eco setpoint (cooling)" },
+            "overkiz_eco_heating": { "name": "Eco setpoint (heating)" },
+            "overkiz_energy_cooling": { "name": "Cooling energy" },
+            "overkiz_energy_dhw": { "name": "Hot water energy" },
+            "overkiz_energy_heating": { "name": "Heating energy" },
+            "overkiz_energy_total": { "name": "Total energy" },
+            "overkiz_error_code": { "name": "Error code" },
+            "overkiz_heating_mode": {
+                "name": "Heating mode",
+                "state": {
+                    "absence": "Away",
+                    "auto": "Auto",
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "external_scheduling": "External schedule",
+                    "internal_scheduling": "Schedule",
+                    "manu": "Manual",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_heating_profile": {
+                "name": "Heating profile",
+                "state": {
+                    "absence": "Away",
+                    "comfort": "Comfort",
+                    "derogation": "Override",
+                    "eco": "Eco",
+                    "external_setpoint": "External setpoint",
+                    "frostprotection": "Frost protection",
+                    "manu": "Manual",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_operating_mode": {
+                "name": "Operating mode",
+                "state": {
+                    "cooling": "Cooling",
+                    "drying": "Drying",
+                    "heating": "Heating",
+                    "stop": "Off"
+                }
+            },
+            "overkiz_outside_temperature": { "name": "Outside temp." },
+            "overkiz_target_temperature": { "name": "Setpoint" },
+            "override_remain_time_z2":        { "name": "Override Remaining Time Z2" },
+            "override_setpoint_activation_z2": { "name": "Override Active Z2" },
+            "peak_electricity_price":         { "name": "Peak Electricity Price" },
+            "prog_mode_z2":                   { "name": "Programme Mode Z2" },
+            "requested_thermal_comfort":      { "name": "Requested Thermal Comfort" },
+            "room_active_errors":             { "name": "Room Active Errors" },
+            "room_type":                      { "name": "Room Type" },
+            "second_heating_circuit_available": { "name": "Second Heating Circuit Available" },
+            "signal_quality":                 { "name": "Signal Quality" },
+            "simulated_outside_temperature":  { "name": "Simulated Outside Temp." },
+            "summer_winter_detection_threshold": { "name": "Summer/Winter Detection Threshold" },
+            "target_temperature_comfort_cool_z1": { "name": "Comfort Cooling Setpoint Z1" },
+            "target_temperature_comfort_cool_z2": { "name": "Comfort Cooling Setpoint Z2" },
+            "target_temperature_comfort_z1":  { "name": "Target Temp. Comfort Z1" },
+            "target_temperature_cool_z2":     { "name": "Cooling Setpoint Z2" },
+            "target_temperature_eco_cool_z1": { "name": "Eco Cooling Setpoint Z1" },
+            "target_temperature_eco_cool_z2": { "name": "Eco Cooling Setpoint Z2" },
+            "temperature_setpoint_z2":        { "name": "Temp. Setpoint Z2" },
+            "thermal_ambiance_scope":   { "name": "Thermal ambiance scope" },
+            "air_circulation_supported_modes": { "name": "Air Circulation Supported Modes" },
+            "air_circulation_supported_speeds": { "name": "Air Circulation Supported Speeds" },
+            "air_circulation_time_max": { "name": "Air Circulation Time Max" },
+            "air_circulation_time_min": { "name": "Air Circulation Time Min" },
+            "air_circulation_time_step": { "name": "Air Circulation Time Step" },
+            "absence_dhw_temperature":  { "name": "Absence DHW Temp." },
+            "active_circuit":           { "name": "Active Circuit" },
+            "air_conditioner":          { "name": "Air Conditioner" },
+            "ambient_temperature_available": { "name": "Ambient Temp. Available" },
+            "antifrost_temperature":    { "name": "Antifrost Temp." },
+            "thermal_comfort_compatibility":  { "name": "Compatible Thermal Generators" },
+            "thermal_generator":              { "name": "Thermal Generator" },
+            "time_synchronized":              { "name": "Time Synchronised" },
+            "total_consumption":              { "name": "Total Consumption" },
+            "total_electricity_consumption":  { "name": "Total Electricity Consumption" },
+            "ventilation_controls_available": { "name": "Adjustable controls on this unit" },
+            "available_dhw_modes":      { "name": "Available DHW Modes" },
+            "ventilation_options_available": { "name": "Comfort features on this unit" },
+            "available_fan_speeds":     { "name": "Available Fan Speeds" },
+            "available_schedule_types": { "name": "Available Schedule Types" },
+            "available_thermostat_modes": { "name": "Available Thermostat Modes" },
+            "away_mode":
+            {
+                "name": "Away Mode",
+                "state":
+                {
+                    "off": "Off",
+                    "pending": "Scheduled",
+                    "on": "On"
+                }
+            },
+            "away_mode_cooling_temperature": { "name": "Away Mode Cooling Temp." },
+            "away_mode_start":          { "name": "Away Mode Start" },
+            "away_mode_stop":           { "name": "Away Mode Stop" },
+            "ble_pairing_compatibility": { "name": "BLE Pairing Compatibility" },
+            "circuit_room_count":       { "name": "Circuit Room Count" },
+            "product_type":             { "name": "Product Type" },
+            "boiler_water_temperature": { "name": "Boiler Water Temp." },
+            "boost_mode":               { "name": "Boost Mode" },
+            "boost_target_temperature": { "name": "Boost Target Temp." },
+            "boost_total_time":         { "name": "Boost Total Time" },
+            "boost_remaining_time":     { "name": "Boost Remaining Time" },
+            "central_heating":          { "name": "Central Heating" },
+            "central_heating_enabled":  { "name": "Central Heating Enabled" },
+            "ch_power_consumption":     { "name": "CH Power consumption" },
+            "cold_water_temperature":   { "name": "Cold Water Temp." },
+            "connectivity_display_capabilities": { "name": "Connectivity Display Capabilities" },
+            "cooling_temperature_max":  { "name": "Cooling Temp. Max" },
+            "cooling_temperature_min":  { "name": "Cooling Temp. Min" },
+            "dhw_estimation_supported": { "name": "DHW Estimation Supported" },
+            "dhw_operating_mode":       { "name": "DHW Operating Mode" },
+            "dhw_heating_demand":       { "name": "DHW Heating Demand" },
+            "dhw_instant_power":        { "name": "DHW Instant Power" },
+            "dhw_panel_capabilities":   { "name": "DHW Panel Capabilities" },
+            "dhw_panel_data":           { "name": "DHW Panel Data" },
+            "dhw_power_consumption":    { "name": "DHW Power consumption" },
+            "dhw_pump":                 { "name": "DHW Pump" },
+            "dhw_system_operating_mode": { "name": "DHW System Operating Mode" },
+            "dhw_system_services_state": { "name": "DHW System Services State" },
+            "dhw_temperature":          { "name": "DHW Temp." },
+            "domestic_hot_water":       { "name": "Domestic Hot Water" },
+            "domestic_hot_water_boost": { "name": "Domestic Hot Water Boost" },
+            "eco_mode":                 { "name": "Eco Mode" },
+            "energy_consumption_supported": { "name": "Energy Consumption Supported" },
+            "energy_cost_today":        { "name": "Energy Cost Today" },
+            "energy_offpeak_today":     { "name": "Off-Peak Energy Today" },
+            "energy_peak_today":        { "name": "Peak Energy Today" },
+            "energy_today":             { "name": "Energy Today" },
+            "exhaust_temperature":      { "name": "Exhaust Temp." },
+            "heating_status":           { "name": "Heating status" },
+            "service_in_progress":      { "name": "Service in progress" },
+            "heat":                     { "name": "Heat" },
+            "heat_pump_z1":             { "name": "Heat Pump Z1" },
+            "heat_pump_z2":             { "name": "Heat Pump Z2" },
+            "heating_period_max_duration": { "name": "Heating Period Maximum Duration" },
+            "heating_period_min_duration": { "name": "Heating Period Minimum Duration" },
+            "home_services":            { "name": "Home Services" },
+            "hot_water_available":      { "name": "Hot Water Available" },
+            "hot_water_showers_expected": { "name": "Hot Water Showers Expected" },
+            "hot_water_showers_remaining": { "name": "Hot Water Showers Remaining" },
+            "hub_movable_subproducts":  { "name": "Hub Movable Subproducts" },
+            "identify_request":         { "name": "Identify request" },
+            "interface_fw":             { "name": "Interface FW" },
+            "last_device_update":       { "name": "Last Reported Change" },
+            "last_poll":                { "name": "Last Poll" },
+            "room_count":               { "name": "Room count" },
+            "absence_day_heating_temperature": { "name": "Absence Day Heating Temp." },
+            "presence_day_heating_temperature": { "name": "Presence Day Heating Temp." },
+            "presence_night_heating_temperature": { "name": "Presence Night Heating Temp." },
+            "absence_day_cooling_temperature": { "name": "Absence Day Cooling Temp." },
+            "presence_day_cooling_temperature": { "name": "Presence Day Cooling Temp." },
+            "presence_night_cooling_temperature": { "name": "Presence Night Cooling Temp." },
+            "thermal_zones_count":           { "name": "Thermal Zones Count" },
+            "air_circulation_available_modes": { "name": "Air Circulation Available Modes" },
+            "dhw_comfort_mode":              { "name": "DHW Comfort Mode" },
+            "main_cursor_information":  { "name": "Main Cursor Information" },
+            "max_schedule_slots_per_day": { "name": "Max Schedule Slots Per Day" },
+            "max_schedule_slots_per_week": { "name": "Max Schedule Slots Per Week" },
+            "max_target_temperature_derogation": { "name": "Max Target Temp. Derogation" },
+            "min_schedule_ranges_per_day": { "name": "Min Schedule Ranges Per Day" },
+            "max_schedule_ranges_per_day": { "name": "Max Schedule Ranges Per Day" },
+            "lifestyle_prog_monday":    { "name": "Lifestyle program (Mon)" },
+            "lifestyle_prog_tuesday":   { "name": "Lifestyle program (Tue)" },
+            "lifestyle_prog_wednesday": { "name": "Lifestyle program (Wed)" },
+            "lifestyle_prog_thursday":  { "name": "Lifestyle program (Thu)" },
+            "lifestyle_prog_friday":    { "name": "Lifestyle program (Fri)" },
+            "lifestyle_prog_saturday":  { "name": "Lifestyle program (Sat)" },
+            "lifestyle_prog_sunday":    { "name": "Lifestyle program (Sun)" },
+            "open_window_detection":    { "name": "Open Window Detection" },
+            "open_window_state":        { "name": "Open Window State" },
+            "override_setpoint_activation": { "name": "Override Setpoint Activation" },
+            "schedule_anticipation":    { "name": "Schedule Anticipation" },
+            "schedule_anticipation_state": { "name": "Schedule Anticipation State" },
+            "schedule_minimum_interval": { "name": "Schedule Minimum Interval" },
+            "schedule_range_max_duration": { "name": "Schedule Range Maximum Duration" },
+            "schedule_range_min_duration": { "name": "Schedule Range Minimum Duration" },
+            "schedule_range_step":      { "name": "Schedule Range Step" },
+            "schedule_start_day":       { "name": "Schedule Start Day" },
+            "schedule_time_step":       { "name": "Schedule Time Step" },
+            "secondary_cursor_information": { "name": "Secondary Cursor Information" },
+            "ventilation_controls_supported": { "name": "Adjustable controls supported by model" },
+            "supported_dhw_system_operating_modes": { "name": "Supported DHW System Operating Modes" },
+            "ventilation_options_supported": { "name": "Comfort features supported by model" },
+            "supported_system_modes":   { "name": "Supported System Modes" },
+            "supported_system_operating_modes": { "name": "Supported System Operating Modes" },
+            "system_operating_mode":    { "name": "System Operating Mode" },
+            "system_setpoint_mode":     { "name": "System Setpoint Mode" },
+            "system_service":           { "name": "System Service" },
+            "temperature_setpoint":     { "name": "Temp. Setpoint" },
+            "model_name":               { "name": "Model" },
+            "number_of_hours_burner":   { "name": "Number of hours burner" },
+            "number_of_hours_ch_pump":  { "name": "Number of hours CH pump" },
+            "number_of_hours_dhw_pump": { "name": "Number of hours DHW pump" },
+            "number_of_starts_burner":  { "name": "Number of starts burner" },
+            "number_of_starts_ch_pump": { "name": "Number of starts CH pump" },
+            "number_of_starts_dhw_pump":{ "name": "Number of starts DHW pump" },
+            "off_peak_hours":           { "name": "Off-Peak Hours" },
+            "outside_temperature":      { "name": "Outside Temp." },
+            "override_remain_time":     { "name": "Override Remaining Time" },
+            "override_remain_time_z1":  { "name": "Override Remaining Time Z1" },
+            "override_remain_time_z2":  { "name": "Override Remaining Time Z2" },
+            "power_consumption":        { "name": "Power consumption" },
+            "powerful_mode":            { "name": "Powerful Mode" },
+            "presence_mode":            { "name": "Presence Mode" },
+            "product_number":           { "name": "Product Number" },
+            "prog_01":                  { "name": "Prog 01 (Mon)" },
+            "prog_01_z1":               { "name": "Prog 01 (Mon Z1)" },
+            "prog_02":                  { "name": "Prog 02 (Tue)" },
+            "prog_02_z1":               { "name": "Prog 02 (Tue Z1)" },
+            "prog_03":                  { "name": "Prog 03 (Wed)" },
+            "prog_03_z1":               { "name": "Prog 03 (Wed Z1)" },
+            "prog_04":                  { "name": "Prog 04 (Thu)" },
+            "prog_04_z1":               { "name": "Prog 04 (Thu Z1)" },
+            "prog_05":                  { "name": "Prog 05 (Fri)" },
+            "prog_05_z1":               { "name": "Prog 05 (Fri Z1)" },
+            "prog_06":                  { "name": "Prog 06 (Sat)" },
+            "prog_06_z1":               { "name": "Prog 06 (Sat Z1)" },
+            "prog_07":                  { "name": "Prog 07 (Sun)" },
+            "prog_07_z1":               { "name": "Prog 07 (Sun Z1)" },
+            "prog_08_z2":               { "name": "Prog 08 (Mon Z2)" },
+            "prog_09_z2":               { "name": "Prog 09 (Tue Z2)" },
+            "prog_10_z2":               { "name": "Prog 10 (Wed Z2)" },
+            "prog_11_z2":               { "name": "Prog 11 (Thu Z2)" },
+            "prog_12_z2":               { "name": "Prog 12 (Fri Z2)" },
+            "prog_13_z2":               { "name": "Prog 13 (Sat Z2)" },
+            "prog_14_z2":               { "name": "Prog 14 (Sun Z2)" },
+            "prog_heating_monday":      { "name": "Heating Program (Mon)" },
+            "prog_heating_tuesday":     { "name": "Heating Program (Tue)" },
+            "prog_heating_wednesday":   { "name": "Heating Program (Wed)" },
+            "prog_heating_thursday":    { "name": "Heating Program (Thu)" },
+            "prog_heating_friday":      { "name": "Heating Program (Fri)" },
+            "prog_heating_saturday":    { "name": "Heating Program (Sat)" },
+            "prog_heating_sunday":      { "name": "Heating Program (Sun)" },
+            "prog_cooling_monday":      { "name": "Cooling Program (Mon)" },
+            "prog_cooling_tuesday":     { "name": "Cooling Program (Tue)" },
+            "prog_cooling_wednesday":   { "name": "Cooling Program (Wed)" },
+            "prog_cooling_thursday":    { "name": "Cooling Program (Thu)" },
+            "prog_cooling_friday":      { "name": "Cooling Program (Fri)" },
+            "prog_cooling_saturday":    { "name": "Cooling Program (Sat)" },
+            "prog_cooling_sunday":      { "name": "Cooling Program (Sun)" },
+            "max_dhw_schedule_slots_per_day": { "name": "Max DHW Schedule Slots Per Day" },
+            "supported_dhw_modes":         { "name": "Supported DHW Modes" },
+            "dhw_boost_end_timestamp":    { "name": "DHW Boost End Timestamp" },
+            "dhw_prog_monday":            { "name": "DHW Program (Mon)" },
+            "dhw_prog_tuesday":            { "name": "DHW Program (Tue)" },
+            "dhw_prog_wednesday":            { "name": "DHW Program (Wed)" },
+            "dhw_prog_thursday":            { "name": "DHW Program (Thu)" },
+            "dhw_prog_friday":            { "name": "DHW Program (Fri)" },
+            "dhw_prog_saturday":            { "name": "DHW Program (Sat)" },
+            "dhw_prog_sunday":            { "name": "DHW Program (Sun)" },
+            "prog_cool_monday":         { "name": "Monday Cool prog" },
+            "prog_cool_tuesday":        { "name": "Tuesday Cool prog" },
+            "prog_cool_wednesday":      { "name": "Wednesday Cool prog" },
+            "prog_cool_thursday":       { "name": "Thursday Cool prog" },
+            "prog_cool_friday":         { "name": "Friday Cool prog" },
+            "prog_cool_saturday":       { "name": "Saturday Cool prog" },
+            "prog_cool_sunday":         { "name": "Sunday Cool prog" },
+            "prog_heat_monday":         { "name": "Monday Heat prog" },
+            "connectivity_diagnosis":         { "name": "Connectivity Diagnosis" },
+            "prog_heat_tuesday":        { "name": "Tuesday Heat prog" },
+            "prog_heat_wednesday":      { "name": "Wednesday Heat prog" },
+            "prog_heat_thursday":       { "name": "Thursday Heat prog" },
+            "prog_heat_friday":         { "name": "Friday Heat prog" },
+            "prog_heat_saturday":       { "name": "Saturday Heat prog" },
+            "prog_heat_sunday":         { "name": "Sunday Heat prog" },
+            "prog_mode":                { "name": "Prog Mode" },
+            "quiet_mode":               { "name": "Quiet Mode" },
+            "radio_signal":             { "name": "Radio Signal" },
+            "resistance":               { "name": "Resistance" },
+            "room_controls_capabilities": { "name": "Room Controls Capabilities" },
+            "serial_number":            { "name": "Serial Number" },
+            "swing_mode":               { "name": "Swing Mode" },
+            "tank_average_temperature": { "name": "Tank Average Temp." },
+            "tank_bottom_temperature":  { "name": "Tank Bottom Temp." },
+            "tank_capacity":            { "name": "Tank Capacity" },
+            "tank_middle_temperature":  { "name": "Tank Middle Temp." },
+            "tank_top_temperature":     { "name": "Tank Top Temp." },
+            "target_temperature":       { "name": "Target Temp." },
+            "target_temperature_dhw":   { "name": "Target Temp. DHW" },
+            "target_temperature_eco_z1":{ "name": "Target Temp. Eco Z1" },
+            "target_temperature_eco_z2":{ "name": "Target Temp. Eco Z2" },
+            "target_temperature_max":   { "name": "Target Temp. Max" },
+            "target_temperature_min":   { "name": "Target Temp. Min" },
+            "target_temperature_step":  { "name": "Target Temp. Step" },
+            "temperature_adjustment_max": { "name": "Maximum Temp." },
+            "temperature_adjustment_min": { "name": "Minimum Temp." },
+            "thermostat_temperature_z1":{ "name": "Thermostat Temp. Z1" },
+            "thermostat_temperature_z2":{ "name": "Thermostat Temp. Z2" },
+            "timezone":                 { "name": "Timezone" },
+            "total_power_consumption":  { "name": "Total Power consumption" },
+            "unexpected_events":        { "name": "Unexpected Events" },
+            "v40_applied_setpoint":     { "name": "V40 Charge Target" },
+            "v40_setpoint_filled_by_user": { "name": "V40 Charge Target Set By User" },
+            "v40_water_available":      { "name": "V40 Water Available"},
+            "v40_water_capacity":       { "name": "V40 Water Capacity"},
+            "version":                  { "name": "Version" },
+            "water_consumption":        { "name": "Water Consumption"},
+            "water_pressure":           { "name": "Water Pressure" },
+            "water_setpoint_step":      { "name": "Water Setpoint Step" },
+            "water_temperature_limit":  { "name": "Water Temp. Limit" },
+            "water_today":              { "name": "Water Today" },
+            "weekly_schedule_transitions":    { "name": "Weekly Schedule Transitions" },
+            "wifi_fw":                  { "name": "Wifi FW" },
+            "wifi_signal":              { "name": "Wifi Signal" },
+            "wifi_ssid":                { "name": "Wifi SSID" },
+            "zigbee_mac_address":             { "name": "Zigbee MAC Address" },
+            "zone_1":                   { "name": "Zone 1" },
+            "zone_2":                   { "name": "Zone 2" },
+            "zone_maximum_electrical_power":  { "name": "Zone Maximum Electrical Power" },
+            "zones_count":              { "name": "Zones Count" }
+        },
+        "switch": {
+            "adaptive_planning": { "name": "Adaptive Planning" },
+            "air_circulation":    { "name": "Air Circulation" },
+            "away_mode":          { "name": "Away Mode" },
+            "boost_mode":         { "name": "Boost Mode" },
+            "domestic_hot_water": { "name": "Domestic Hot Water" },
+            "domestic_hot_water_boost": { "name": "Domestic Hot Water Boost" },
+            "eco_mode":           { "name": "Eco Mode" },
+            "identify_request":   { "name": "Identify request" },
+            "open_window_detection": { "name": "Open Window Detection" },
+            "overkiz_absence": { "name": "Absence" },
+            "overkiz_boost": { "name": "Hot water boost" },
+            "overkiz_derogation": { "name": "Override" },
+            "overkiz_dhw": { "name": "Hot water" },
+            "powerful_mode":      { "name": "Powerful Mode" },
+            "presence_mode":      { "name": "Presence Mode" },
+            "prog_mode":          { "name": "Prog Mode" },
+            "quiet_mode":         { "name": "Quiet Mode" },
+            "schedule_anticipation": { "name": "Schedule Anticipation" },
+            "swing_mode":         { "name": "Swing Mode" },
+            "unexpected_events": { "name": "Unexpected Events" }
+        },
+        "water_heater": {
+            "hot_water": {
+                "name": "Hot Water",
+                "state": {
+                    "eco_comfort_schedule": "Eco/Comfort Schedule",
+                    "eco_plus": "Eco+",
+                    "manual":   "Manual",
+                    "prog":     "Prog"
+                }
+            },
+            "overkiz_hot_water": {
+                "name": "Hot water",
+                "state": {
+                    "boost": "Boost",
+                    "comfort": "Comfort",
+                    "eco": "Eco",
+                    "internal_scheduling": "Schedule",
+                    "off": "Off",
+                    "on": "On"
+                }
+            }
+        }
+    },
+    "device_automation": {
+        "trigger_type": {
+            "heating_schedule_changed": "The heating program changed",
+            "cooling_schedule_changed": "The cooling program changed",
+            "schedule_resumed":         "{entity_name} went back to its program",
+            "schedule_overridden":      "{entity_name} program was overridden",
+            "schedule_stopped":         "{entity_name} stopped following its program"
+        }
+    },
+    "exceptions": {
+        "cloud_unreachable":   { "message": "The Cozytouch cloud cannot be reached right now, so the command was not sent. The integration reconnects at its next update." },
+        "device_offline":      { "message": "Cozytouch reports this device as offline, so the command could not reach it. Check the gateway's connection, and whether the Cozytouch app can control it." },
+        "tariff_never_set": { "message": "This plan was never set on this installation. Set it once in the Cozytouch app." },
+        "tariff_no_hours": { "message": "This installation has no peak and off-peak hours yet. Set them once in the Cozytouch app." },
+        "tariff_other_plan": { "message": "This price belongs to the plan that is not in force. Select that plan first, then set its price." },
+        "write_not_completed": { "message": "Cozytouch did not carry out the command. The next update will show what the device is actually doing." }
+    },
+    "issues": {
+        "device_fault": {
+            "title": "{device_name} reports a fault",
+            "description": "The device is reporting fault code `{code}`. Atlantic names it:\n\n**{label}**\n\nTheir own repair instructions:\n\n{repair}\n\nThere is nothing for Home Assistant to fix here. This notice clears by itself once the device stops reporting the code."
+        },
+        "legacy_service": {
+            "title": "{old} has moved to {new}",
+            "description": "A script or automation called **{old}**. Cozytouch is now Cozytouch Cloud, and its services are called **{new}**. The old name still works for now but will stop answering in a later release: replace it wherever you use it.\n\nThis notice goes away after the next restart if nothing calls the old name again."
+        },
+        "overkiz_device": {
+            "title": "{device_name} may not be supported",
+            "description": "Atlantic runs two protocols for its devices. {device_name} seems to be on the one the official **Overkiz** integration uses, and may not work with this integration. If so, use the official integration."
+        },
+        "unnamed_capabilities": {
+            "title": "Some capabilities are not named yet",
+            "description": "{devices} of this account's devices report {count} capability ids the integration does not name, so they reach Home Assistant as nothing at all: {ids}.\n\nThis is a gap in the mapping, not a fault on the hardware, and nothing here is broken. If you would like them read, open an issue with your diagnostics file attached (device page, three dots, Download diagnostics). The file carries what each of your devices reports, and what Atlantic's own capability catalogue says about the ids it knows — which is most of what naming one takes.\n\nThis notice clears by itself once the mapping catches up."
+        },
+        "atlantic_outage": {
+            "title": "Atlantic's Cozytouch cloud is down",
+            "description": "Atlantic's servers are not answering, for everybody and not only for this installation ([status page]({status_page})).\n\nYour devices keep running on their own settings. Home Assistant keeps showing the last values it read for 10 minutes, then marks them unavailable, and asks the cloud again on its own, less and less often.\n\nThere is nothing to do here: this notice clears by itself once Atlantic answers again."
+        }
+        },
+    "selector": {
+        "days": {
+            "options": {
+                "all":       "Every day",
+                "weekdays":  "Weekdays",
+                "weekend":   "Weekend",
+                "monday":    "Monday",
+                "tuesday":   "Tuesday",
+                "wednesday": "Wednesday",
+                "thursday":  "Thursday",
+                "friday":    "Friday",
+                "saturday":  "Saturday",
+                "sunday":    "Sunday"
+            }
+        },
+        "program": {
+            "options": {
+                "heating":   "Heating",
+                "cooling":   "Cooling"
+            }
+        },
+        "schedule_slot": {
+            "fields": {
+                "time":        "Starts at",
+                "temperature": "Temperature",
+                "state":       "State"
+            }
+        },
+        "occupancy_state": {
+            "options": {
+                "presence": "Presence",
+                "night": "Night",
+                "absence": "Absence",
+                "forced_absence": "Forced absence"
+            }
+        }
+    },
+    "services": {
+        "clear_away_mode": {
+            "name": "Turn off away mode",
+            "description": "Ends the absence on every device of the account, window included."
+        },
+        "get_schedule": {
+            "name": "Read a week's program",
+            "description": "Returns the seven day programs of a device, in the shape \"Set a day program\" takes.",
+            "fields": {
+                "program":  { "name": "Program", "description": "Heating or cooling." }
+            }
+        },
+        "set_away_mode": {
+            "name": "Turn on away mode",
+            "description": "Sets the absence window and turns the absence on, in one action, on every device of the account.",
+            "fields": {
+                "start":    { "name": "Start", "description": "When the absence begins. Left empty, it begins in a minute." },
+                "end":      { "name": "End", "description": "When the absence ends. Give either an end or a duration." },
+                "duration": { "name": "Duration", "description": "How long the absence lasts from its start, instead of an end." }
+            }
+        },
+        "set_schedule": {
+            "name": "Set a day program",
+            "description": "Writes the same time program to one or more days, for heating or cooling.",
+            "fields": {
+                "program":  { "name": "Program", "description": "Heating or cooling." },
+                "days":     { "name": "Days", "description": "The days that will receive this program. Every day, Weekdays and Weekend stand for the days they name." },
+                "slots":    { "name": "Slots", "description": "List of time/temperature pairs. Until the first slot, the previous day's last one holds. Ten at most. A thermostat that holds occupancy states takes a state in place of the temperature, eight a day." },
+                "periods":  { "name": "Periods", "description": "Comfort periods for a zone that holds its program that way, a start and an end each. Three a day at most ; an empty list is a day with none." }
+            }
+        }
+    }
+}

@@ -26,24 +26,24 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.account import (
+from custom_components.cozytouch_cloud.account import (
     account as account_module,
     coordinator as coordinator_module,
 )
-from custom_components.cozytouch.account.account import (
+from custom_components.cozytouch_cloud.account.account import (
     OUTAGE_GRACE,
     RATE_LIMIT_BACKOFF,
     CozytouchAccount,
     CozytouchRateLimited,
 )
-from custom_components.cozytouch.account.coordinator import (
+from custom_components.cozytouch_cloud.account.coordinator import (
     POLL_INTERVAL,
     AccountCoordinator,
     poll_interval,
 )
-from custom_components.cozytouch.magellan import client as client_module
-from custom_components.cozytouch.magellan.client import Client
-from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan import client as client_module
+from custom_components.cozytouch_cloud.magellan.client import Client
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 

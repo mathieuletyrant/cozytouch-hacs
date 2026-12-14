@@ -61,8 +61,11 @@ PYTHON = os.environ.get("HA_PYTHON") or SAVED.get(
 )
 SOURCE = pathlib.Path(
     os.environ.get("TEST_HA_SOURCE")
-    or SAVED.get("source", ROOT / "custom_components" / "cozytouch")
+    or SAVED.get("source", ROOT / "custom_components" / "cozytouch_cloud")
 ).resolve()
+# cozytouch_cloud since 2027.1, cozytouch before : the base of a comparison
+# can be either side of the rename.
+DOMAIN = json.loads((SOURCE / "manifest.json").read_text())["domain"]
 HA_PORT = int(os.environ.get("TEST_HA_PORT") or SAVED.get("ha_port", 8123))
 HA_URL = f"http://127.0.0.1:{HA_PORT}"
 FAKE_PORT = int(os.environ.get("TEST_FAKE_PORT") or SAVED.get("fake_port", 8765))
@@ -91,6 +94,7 @@ logger:
   default: warning
   logs:
     custom_components.cozytouch: debug
+    custom_components.cozytouch_cloud: debug
 """
 
 
@@ -197,8 +201,8 @@ def kill(name):
 
 def copy_integration():
     """The integration from SOURCE, talking to the fake instead of Atlantic."""
-    target = CONFIG / "custom_components" / "cozytouch"
-    shutil.rmtree(target, ignore_errors=True)
+    target = CONFIG / "custom_components" / DOMAIN
+    shutil.rmtree(CONFIG / "custom_components", ignore_errors=True)
     shutil.copytree(
         SOURCE,
         target,
@@ -298,7 +302,10 @@ def add_account():
     """The config flow, as the UI would run it : account, then every device."""
     token = access_token()
     flow = request(
-        "POST", "/api/config/config_entries/flow", {"handler": "cozytouch"}, token=token
+        "POST",
+        "/api/config/config_entries/flow",
+        {"handler": DOMAIN},
+        token=token,
     )
     step = request(
         "POST",
@@ -454,9 +461,9 @@ def doctor():
     version = request("GET", "/api/config", token=token)["version"]
     print("home assistant:", version, HA_URL)
     entries = request(
-        "GET", "/api/config/config_entries/entry?domain=cozytouch", token=token
+        "GET", f"/api/config/config_entries/entry?domain={DOMAIN}", token=token
     )
-    print("cozytouch entry:", ", ".join(e["state"] for e in entries) or "NONE")
+    print(f"{DOMAIN} entry:", ", ".join(e["state"] for e in entries) or "NONE")
     print("dump:", SAVED["dump"])
     served = request("GET", "/fake/journal", base=FAKE_URL)
     print("fake:", FAKE_URL, len(served), "requests")

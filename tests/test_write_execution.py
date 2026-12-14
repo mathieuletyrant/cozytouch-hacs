@@ -17,8 +17,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.magellan.hub import Hub
-from custom_components.cozytouch.magellan.writes import Rule
+from custom_components.cozytouch_cloud.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan.writes import Rule
 from homeassistant.exceptions import HomeAssistantError
 
 STEPS = [(51, "1"), (41, "23.0"), (53, "60")]

@@ -21,12 +21,12 @@ import pytest
 from test_calendar import SUBENTRY_ID, at, build, events, make_hub
 from test_services import FakeHub, call_with, make_hass, registered
 
-from custom_components.cozytouch.magellan import program
-from custom_components.cozytouch.magellan.calendar import (
+from custom_components.cozytouch_cloud.magellan import program
+from custom_components.cozytouch_cloud.magellan.calendar import (
     CozytouchOccupancyCalendar,
     CozytouchProgramCalendar,
 )
-from custom_components.cozytouch.magellan.const import PROGRAM_DAYS
+from custom_components.cozytouch_cloud.magellan.const import PROGRAM_DAYS
 from homeassistant.exceptions import ServiceValidationError
 
 REPORTED_MONDAY = (

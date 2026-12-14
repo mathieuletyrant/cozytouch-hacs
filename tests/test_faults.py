@@ -20,8 +20,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.magellan import faults, issues
-from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan import faults, issues
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 
 # Three rows from model 56's table, as the vendor returns them: the dotted
 # code an interface displays, and the packed integer beside it.
@@ -163,7 +163,7 @@ class FakeRegistry:
     def __init__(self, open_issues=()):
         self.created = []
         self.deleted = []
-        self.issues = {("cozytouch", issue): None for issue in open_issues}
+        self.issues = {("cozytouch_cloud", issue): None for issue in open_issues}
         self.IssueSeverity = SimpleNamespace(ERROR="error", WARNING="warning")
 
     def async_get(self, hass):

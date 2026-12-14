@@ -18,11 +18,11 @@ import asyncio
 from functools import partial
 from types import SimpleNamespace
 
-from custom_components.cozytouch.magellan.capability import get_capability_infos
-from custom_components.cozytouch.magellan.fan import CozytouchFan
-from custom_components.cozytouch.magellan.hub import Hub
-from custom_components.cozytouch.magellan.infos import CapabilityType
-from custom_components.cozytouch.magellan.model import get_model_infos
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.fan import CozytouchFan
+from custom_components.cozytouch_cloud.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan.infos import CapabilityType
+from custom_components.cozytouch_cloud.magellan.model import get_model_infos
 
 # The air circulation of a room air conditioner, which is the one device type
 # that reports it. The capability is read from the mapping rather than

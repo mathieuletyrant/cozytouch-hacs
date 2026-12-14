@@ -16,9 +16,9 @@ import pytest
 from test_overkiz_entities import BASE, setup_devices
 from test_overkiz_writes import set_state
 
-from custom_components.cozytouch.overkiz import program, schedule
-from custom_components.cozytouch.overkiz.calendar import build_calendars
-from custom_components.cozytouch.overkiz.writes import NotPossible
+from custom_components.cozytouch_cloud.overkiz import program, schedule
+from custom_components.cozytouch_cloud.overkiz.calendar import build_calendars
+from custom_components.cozytouch_cloud.overkiz.writes import NotPossible
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
 

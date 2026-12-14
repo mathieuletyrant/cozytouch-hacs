@@ -65,7 +65,8 @@ VOLATILE_ATTRIBUTES = {"last_changed", "last_updated", "last_reported", "context
 
 DEVICES_TEMPLATE = """
 {%- set ns = namespace(devices=[]) -%}
-{%- for entity in integration_entities('cozytouch') -%}
+{%- for entity in integration_entities('cozytouch_cloud')
+    + integration_entities('cozytouch') -%}
   {%- set device = device_id(entity) -%}
   {%- if device and device not in ns.devices -%}
     {%- set ns.devices = ns.devices + [device] -%}
@@ -113,11 +114,17 @@ def base_integration(ref: str | None, work: pathlib.Path) -> tuple[str, pathlib.
             print("origin/main not fetched ; comparing with the local copy")
         ref = git("merge-base", "HEAD", "origin/main").decode().strip()
     commit = git("rev-parse", "--short", ref).decode().strip()
-    archive = git("archive", ref, "custom_components/cozytouch")
+    # cozytouch_cloud since 2027.1, cozytouch before.
+    folder = next(
+        name
+        for name in ("cozytouch_cloud", "cozytouch")
+        if git("ls-tree", "--name-only", ref, f"custom_components/{name}").strip()
+    )
+    archive = git("archive", ref, f"custom_components/{folder}")
     target = work / "base"
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(target, filter="data")
-    return commit, target / "custom_components" / "cozytouch"
+    return commit, target / "custom_components" / folder
 
 
 def free(port: int) -> bool:
@@ -478,7 +485,7 @@ def compare(args: argparse.Namespace) -> int:
     work.mkdir(parents=True)
     chosen = families(args.family)
     commit, base = base_integration(args.base, work)
-    sources = {"before": base, "after": ROOT / "custom_components" / "cozytouch"}
+    sources = {"before": base, "after": ROOT / "custom_components" / "cozytouch_cloud"}
 
     tasks = [
         (family, side, Instance(family, side, sources[side], rank * 2 + s, work))

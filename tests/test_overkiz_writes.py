@@ -38,16 +38,16 @@ from test_overkiz_entities import (
     setup_devices,
 )
 
-from custom_components.cozytouch.overkiz import absence, coordinator as oc, writes
-from custom_components.cozytouch.overkiz.client import Failed
-from custom_components.cozytouch.overkiz.climate import build_climates
-from custom_components.cozytouch.overkiz.datetime import build_datetimes
-from custom_components.cozytouch.overkiz.dump import Addresses, describe_writes
-from custom_components.cozytouch.overkiz.number import build_numbers
-from custom_components.cozytouch.overkiz.select import build_selects
-from custom_components.cozytouch.overkiz.sensor import build_sensors, replaced
-from custom_components.cozytouch.overkiz.switch import build_switches
-from custom_components.cozytouch.overkiz.water_heater import build_water_heaters
+from custom_components.cozytouch_cloud.overkiz import absence, coordinator as oc, writes
+from custom_components.cozytouch_cloud.overkiz.client import Failed
+from custom_components.cozytouch_cloud.overkiz.climate import build_climates
+from custom_components.cozytouch_cloud.overkiz.datetime import build_datetimes
+from custom_components.cozytouch_cloud.overkiz.dump import Addresses, describe_writes
+from custom_components.cozytouch_cloud.overkiz.number import build_numbers
+from custom_components.cozytouch_cloud.overkiz.select import build_selects
+from custom_components.cozytouch_cloud.overkiz.sensor import build_sensors, replaced
+from custom_components.cozytouch_cloud.overkiz.switch import build_switches
+from custom_components.cozytouch_cloud.overkiz.water_heater import build_water_heaters
 from homeassistant.components.climate import ClimateEntityFeature, HVACMode
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError

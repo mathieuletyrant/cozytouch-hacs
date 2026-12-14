@@ -23,20 +23,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.account import (
+from custom_components.cozytouch_cloud.account import (
     account as account_module,
     coordinator as coordinator_module,
     outage as outage_module,
 )
-from custom_components.cozytouch.account.account import (
+from custom_components.cozytouch_cloud.account.account import (
     OUTAGE_BACKOFF,
     OUTAGE_GRACE,
     CozytouchAccount,
     CozytouchUnavailable,
 )
-from custom_components.cozytouch.account.coordinator import AccountCoordinator
-from custom_components.cozytouch.magellan.client import Client
-from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch_cloud.account.coordinator import AccountCoordinator
+from custom_components.cozytouch_cloud.magellan.client import Client
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 

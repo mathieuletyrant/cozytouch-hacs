@@ -14,11 +14,11 @@ import asyncio
 from functools import partial
 from types import SimpleNamespace
 
-from custom_components.cozytouch.magellan.capability import get_capability_infos
-from custom_components.cozytouch.magellan.hub import Hub
-from custom_components.cozytouch.magellan.infos import CapabilityType
-from custom_components.cozytouch.magellan.model import get_model_infos
-from custom_components.cozytouch.magellan.water_heater import (
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan.infos import CapabilityType
+from custom_components.cozytouch_cloud.magellan.model import get_model_infos
+from custom_components.cozytouch_cloud.magellan.water_heater import (
     NATIVE_TEMPERATURES,
     CozytouchWaterHeater,
     water_heater_for,

@@ -75,7 +75,7 @@ Do not "fix" code to satisfy a rule the config deliberately drops.
 each other ; `account/` imports itself alone ; only the root, which Home
 Assistant loads, names all three. `tests/test_repo_rules.py` holds that
 (`MAY_IMPORT`), and two tidy-import rules most of it (no absolute
-`custom_components.cozytouch`, no `from ..` in `overkiz/`).
+`custom_components.cozytouch_cloud`, no `from ..` in `overkiz/`).
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
 `model.py`, `model_overrides.py`, `room.py`, `tank.py`, `air.py`, `masks.py`, `capability.py`, `capability_table.py`, `writes.py` — as `pyproject.toml` scopes it ; CI runs it in
@@ -160,7 +160,7 @@ product id — so hardware nobody has reported still arrives typed, named and
 with the modes capability 100022 says it has. What a report brings is almost
 always the other half : **what the capabilities mean**.
 
-1. `custom_components/cozytouch/magellan/capability_table.py` — a row per capability id
+1. `custom_components/cozytouch_cloud/magellan/capability_table.py` — a row per capability id
    the dump lists as unmapped. A device that reads an id differently says so
    on its row (`absent_on`, `needs_flag`, `per_type`), never by changing the
    shared default and never keyed on a model id. An id the row cannot decide
