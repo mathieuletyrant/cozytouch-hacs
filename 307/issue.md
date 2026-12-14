@@ -185,3 +185,39 @@ Funny, I just published https://status.cozytouch.workers.dev because I had a dow
 Also we can discus on Discord if you want: https://discord.com/invite/DyVCfaaT9w
 
 
+
+---
+
+minimicro34 :
+
+Hi Mathieu,
+
+Thank you for implementing this so quickly!
+
+I've installed Cozytouch Cloud `2027.1.2b307` and performed an initial validation after restarting Home Assistant.
+
+All four devices (one CozyBox and three Takao M2 units) are connected and working normally.
+
+I can confirm that all four Cozytouch connectivity binary sensors now expose the new diagnostic attributes:
+
+- `consecutive_failures: 0`
+- `last_error: null`
+- `failing_since: null`
+- `next_try_in: null`
+
+No new Cozytouch Cloud errors or warnings have appeared in the system log since the restart.
+
+I particularly like the 10-minute grace period, the immediate connectivity status change, and the integration with your new Atlantic Cloud status page.
+
+I'll keep this beta running on my installation and report back after a real Atlantic Cloud outage to validate:
+
+- Session and token preservation.
+- Progressive backoff.
+- Last known value retention.
+- Connectivity sensor state and diagnostic attributes.
+- Automatic recovery.
+- Outage repair creation and clearance.
+
+The initial validation is successful, but the actual outage recovery behavior remains to be tested.
+
+Thanks again for your responsiveness and for implementing these improvements! 🙂
