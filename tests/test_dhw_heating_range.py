@@ -60,19 +60,15 @@ def test_a_tank_without_a_choice_keeps_the_reading(values):
 def select(values, written=None):
     modelInfos, capability = resolve(values)
 
-    async def set_capability_value(capabilityId, value):
-        written.append((capabilityId, value))
-
-    async def async_request_refresh():
-        pass
+    async def write(steps, *args, **kwargs):
+        written.extend(steps)
 
     coordinator = SimpleNamespace(
         get_capability_value=lambda capabilityId, default="0": values.get(
             capabilityId, default
         ),
         get_model_infos=lambda: modelInfos,
-        set_capability_value=set_capability_value,
-        async_request_refresh=async_request_refresh,
+        write=write,
     )
     return CozytouchSelect(
         coordinator=coordinator,
