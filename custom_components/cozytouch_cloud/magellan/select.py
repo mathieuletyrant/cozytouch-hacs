@@ -8,17 +8,15 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from ..account.const import UNIQUE_ID_PREFIX
+from ..account.entry import CozytouchConfigEntry
+from .air import narrowed_modes
 from .capability import describe_capability_value
-from .const import SERVICE_VALUES, UNIQUE_ID_PREFIX, declared_dhw_modes, narrowed_modes
-from .hub import (
-    CozytouchConfigEntry,
-    CozytouchDeviceEntity,
-    Hub,
-    add_capability_entities,
-)
+from .const import SERVICE_VALUES
+from .hub import CozytouchDeviceEntity, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
-from .tariff_entities import tariff_plans
+from .tank import declared_dhw_modes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -64,10 +62,6 @@ async def async_setup_entry(
         },
     )
 
-    # The setup's, not a device's, so under no subentry.
-    if entities := tariff_plans(config_entry):
-        async_add_entities(entities, False)
-
 
 class CozytouchSelect(SelectEntity, CozytouchSensor):
     """Class for select entity."""
@@ -102,6 +96,7 @@ class CozytouchSelect(SelectEntity, CozytouchSensor):
                 self.coordinator.get_capability_value(
                     capability.dhwModesCapabilityId, None
                 ),
+                self.coordinator.get_capability_value(capability.capabilityId, None),
             )
 
         self._choices = list(self._list.values())

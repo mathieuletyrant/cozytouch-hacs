@@ -2,8 +2,8 @@
 
 `GET /magellan/setups/<setupId>/consumptions?periodicity=daily` answers for
 the setup, not for a device : one series per thing measured, each a list of
-days. Everything here is read off one account's answer, an ACI HYB water
-heater's ; see docs/decisions.md for what is known and what is not.
+days. See docs/decisions.md for the accounts it was read off, what is known
+and what is not.
 
 Plain Python with no Home Assistant import, so a test can read it alone.
 """
@@ -50,12 +50,25 @@ class Day:
         return round(getattr(self, what).get(mode, 0), 3)
 
 
-def latest_days(payload) -> dict[int, Day]:
+def zones(payload) -> set[int]:
+    """The zones a series is for ; none on a setup metered as a whole."""
+    if not isinstance(payload, list):
+        return set()
+
+    return {
+        series["zoneId"]
+        for series in payload
+        if isinstance(series, dict) and isinstance(series.get("zoneId"), int)
+    }
+
+
+def latest_days(payload, zoneId: int | None = None) -> dict[int, Day]:
     """The most recent day of every series this integration can read.
 
-    Keyed by series type. Two series of one type -- two appliances, say --
-    are added together, on the latest day either reports. An empty field on a
-    day that is reported reads as zero, as it does in the app.
+    Keyed by series type. Two series of one type -- two rooms, say -- are
+    added together, on the latest day either reports ; `zoneId` keeps one
+    zone's alone. An empty field on a day that is reported reads as zero, as
+    it does in the app.
     """
     if not isinstance(payload, list):
         return {}
@@ -63,6 +76,9 @@ def latest_days(payload) -> dict[int, Day]:
     periods_by_type: dict[int, list[tuple[dict, dict]]] = {}
     for series in payload:
         if not isinstance(series, dict):
+            continue
+
+        if zoneId is not None and series.get("zoneId") != zoneId:
             continue
 
         kind = series.get("type")

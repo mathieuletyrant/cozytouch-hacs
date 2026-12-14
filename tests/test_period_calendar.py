@@ -20,9 +20,9 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, entry_over, set_up
 import pytest
 
+from custom_components.cozytouch_cloud.account.const import UNIQUE_ID_PREFIX
 from custom_components.cozytouch_cloud.magellan import calendar as calendar_platform
 from custom_components.cozytouch_cloud.magellan.calendar import CozytouchPeriodCalendar
-from custom_components.cozytouch_cloud.magellan.const import UNIQUE_ID_PREFIX
 from custom_components.cozytouch_cloud.magellan.infos import ModelInfos
 from custom_components.cozytouch_cloud.magellan.program import parse_periods
 from homeassistant.util import dt as dt_util

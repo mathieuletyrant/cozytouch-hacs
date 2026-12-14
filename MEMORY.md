@@ -19,7 +19,9 @@ overturn one, edit the line here in the same pull request.
   implemented from `mmnlfrrr/cozytouch`'s ACI HYB capture ; first seen
   answering on #190's CozyBox (164 = 2, one series, mode 0). Capability 164
   gates it : the Navizone reads 0 and is never asked, the fork's Duralis
-  1040. `docs/decisions.md`, *Consumption*.
+  1040. Behind a hub a series is a room's, named by `zoneId` (#291, two
+  rooms ; #237, eight ; #190, one) : the room's device gets its own energy
+  and cost, the setup's stay their sum. `docs/decisions.md`, *Consumption*.
 - **The Overkiz plane is empty for us.** The token mints an Overkiz JWT, but
   `enduserAPI/login` answers 401. `docs/api-surface.md`.
 - **`productId` classifies a device, not `modelId`** -- the vendor app resolves
@@ -49,6 +51,13 @@ overturn one, edit the line here in the same pull request.
   rooms carry it and show the switch, #224's Murao carry it in 100023 only
   and show none, the Navizone in neither. Read in the Android app's options
   list (3.35.0) ; 100507 is the state and the write. `docs/decisions.md`.
+- **104044 is a heater's boost, never a split's** : a room naming a split
+  and no electric heater (103026) gets no `boost_mode` ; its own is the
+  powerful mode, as #246's Options tab shows. `docs/decisions.md`.
+- **A room has schedule anticipation (100450) when 217 carries bit 8** :
+  only the Navizone rooms do, and read 1 ; Takao, Murao and #237's
+  radiators lack it and read 0. Maintainer's call on the masks, no app
+  screen seen (2026-12-11). `docs/decisions.md`.
 - **Absence timestamps are plain unix time** ; 315 is not
   added. 2026-09-25 dump, `docs/decisions.md`.
 - **A model the catalogue drops keeps its name** and its productId, listed in
@@ -67,6 +76,11 @@ overturn one, edit the line here in the same pull request.
   autorisée" choice, 0 permanently, 1 during the slots (245-251) ; 105012
   reads 3 there. 2026-11-12, app beside a dump. `docs/decisions.md`, *The
   hot-water modes come from 105011*.
+- **A tank can hold a mode 105011 does not declare** : #298's 1376 behind
+  an Alfea Extensa S Duo (2303, Magellan) reads 87 = 2 with 105011 = 32001,
+  manual alone. The mode held at start is offered ; its current temperature
+  is 111 where there is no 265. One dump, no app screen (2026-12-12).
+  `docs/decisions.md`, *A tank shows the mode it is in*.
 - **105906/105907 are a charge in %**, the setpoint restated (catalogue),
   read-only and off : the Lineo 1959 reads 75, its app shows no V40.
   `docs/decisions.md`, *The V40 setpoints are read-only percentages*.
@@ -84,6 +98,12 @@ overturn one, edit the line here in the same pull request.
   that device fails (103 state 4, 86 and 184 never complete), available or
   not. Read-only by the maintainer's call : no Overkiz plane here.
   `docs/decisions.md`, *The Alfea's program is a week of comfort periods*.
+- **The Alfea Extensa overrides are gone** (76, 211, 219 ; #287,
+  2026-12-12) : `productId` 2, Overkiz drives them. 211 is learned as 2
+  from gduteil/cozytouch#12's payloads. The leftover Magellan device of a
+  211 or 219 now reads its zones off 7 and 8, unverified. Naema 3 report
+  4, not PassAPC : their overrides stay. `docs/decisions.md`, *The Alfea
+  Extensa overrides came down*.
 - **Atlantic named eleven hot-water ids once**, on gduteil/cozytouch#129
   (234-288). Check that list before reverse-engineering an id in that range.
 - **The app retries each write once** and stops a sequence past that
@@ -91,7 +111,43 @@ overturn one, edit the line here in the same pull request.
   execution polls 2 s apart. Android 3.35.0, 2026-12-04, room override.
   Its Kotlin override order (158, 157, setpoint) differs from the dump's ;
   the room screens are Flutter. `docs/decisions.md`.
+- **A room's options are the app's, bit by bit** (Android 3.35.0,
+  `GacomaTransverseRoom`, 2026-12-11, gduteil#228) : open window 100024
+  bit 2, adaptive planning 100024 bit 32, unexpected events 217 bit 16,
+  anticipation 217 bit 8, eco 217 bit 256, presence detection 100024 bit 4
+  *without* 217 bit 16. Per room, never per hub. This overturns #273's
+  presence rule : #237's radiators lose the switch and the `activity`
+  preset. #291's app shows the Divali Neo's four options and no other, as
+  the bits say. `docs/decisions.md`, *A room's options and lifestyle
+  setpoints*.
+- **Read a dump's version before the issue's** : #291 says 2000.1.1b284
+  was tried, its dump reads 2026.12.4 throughout, with 2026.12.4's mapping.
+  Not installed or not restarted, unknown ; not a test of the beta.
+- **A lifestyle level is `[temperature, off]`, written `[20.5,"0"]`** :
+  100198 presence (week state 1), 100196 absence (2), 100197 night (3) ;
+  half degrees within 160-161, absence at most 19 and presence less one.
+  Numbers where 217 and 100023 carry bit 4. #291's app screens (Divali
+  Neo, 2026-12-11) show the three levels and the four options as read ;
+  absence and night written from HA there, the room's setpoint following
+  (reporter's word and a screenshot, no dump after ; switches untried).
+- **A mask's members are written once** : an `IntFlag` in
+  `magellan/masks.py` (read in `room.py`, `tank.py`, `air.py`, shown by
+  `capability_table.py` ; `model.py` only types a device), its labels
+  through `bits_of`, held by three
+  rules in `tests/test_repo_rules.py` (#288). 105011's bit 4 is `auto`, the
+  catalogue's name, and the option it offers is `eco_plus` : both stay.
 - **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
+- **A lifestyle program is a week of occupancy states** : 100334-100339 and
+  100341 (never 100340), ten `[minutes, state]` pairs ; 1 presence, 2
+  absence, 3 night, drawn at the setpoints 100198, 100196 and 100197, each
+  `[temperature, offState]`. Limits read from 306, 295 and 296 (8 slots, 15
+  min step, 60 min apart there), the app's constants where undeclared.
+  Android 3.35.0, 2026-12-11 ; on #278's room (557 behind a CozyBox) two
+  days written from the card ended Done and showed in the app (dump of
+  2000.1.1b278). #237's Sauter radiator rooms and #68's rooms beside the
+  Calypso hold the same week (217 bit 4 on all, on no split room) and got
+  the calendar too, unwritten. A program is one of three classes in `program.py`
+  (`held_program`). `docs/decisions.md`, *A week of occupancy states*.
 
 - **Readable but never writable : suspect Overkiz first.** A device the app
   drives over Overkiz still shows in `setupviewv2`, its values mirrored, and
@@ -115,8 +171,9 @@ overturn one, edit the line here in the same pull request.
   added without one. A PassAPC device added on the Magellan side is removed
   once Overkiz shows the account's devices, and the picker no longer
   offers one : one device, one protocol, no transition (maintainer,
-  2026-12-10). `magellan/` and `overkiz/` each import their own folder
-  only ; the root, which Home Assistant loads, names both (#263).
+  2026-12-10). `magellan/` and `overkiz/` import their own folder and
+  `account/` (login, poll, consumption, tariffs ; 2026-12-14, #274), never each
+  other ; the root, which Home Assistant loads, names all three (#263).
   `docs/decisions.md`, *The Overkiz devices show as entities*.
 - **Overkiz writes follow the app ; setpoints, zone mode, heat pump mode
   and the weekly program are read back on hardware** (Alfea Extensa, dump
@@ -168,6 +225,12 @@ overturn one, edit the line here in the same pull request.
   leaves it while it has an enabled entry. Test HA, 2026-12-10.
   `docs/decisions.md`, *Beside gduteil/cozytouch*.
 
+- **An unanswered request is an outage, not a session to rebuild** : a 5xx
+  or a timeout keeps the token, waits 60/120/240/300 s, and holds the values
+  ten minutes from the last read ; a 401 still logs in. The repair needs the
+  status page to agree (#307, 2026-12-14 outage). `docs/decisions.md`, *An
+  unanswered request keeps the session*.
+
 - **The energy price is the setup's, at `/magellan/tariffs`** : the list
   keeps every tariff, `active` marks those in force ; mode 0 base, 1 peak,
   2 off-peak, price per kWh, slots as seconds since midnight (dump of
@@ -177,6 +240,14 @@ overturn one, edit the line here in the same pull request.
   the plan switch written on a tester's account, 201 then 204 ; a
   replaced pair leaves the list (#262). `docs/decisions.md`, *The setup's tariffs
   are read and written*.
+
+- **A dump masks serial numbers, SSID and Zigbee address in the values**
+  (94, 98, 335, 219, 100044 ; #298). 88, the product reference, stays.
+
+- **The licence is MIT**, the maintainer's call (2026-12-11), without
+  asking gduteil : 1 744 of 19 500 Python lines were still theirs that day.
+  The catalogue (hacs/default) wants an OSI licence and no ignored check.
+  `docs/decisions.md`, *The licence is MIT*.
 
 ## Rejected — do not re-propose
 
@@ -198,6 +269,18 @@ overturn one, edit the line here in the same pull request.
 - Whether the cloud turns a programmed absence (152 = 2) to 1 at its start.
   The 2026-09-25 dump fits, but that absence was touched from Home Assistant
   first. Needs a dump taken after the start of one programmed from the app.
+- **Families still missing from `scripts/test_ha/families/`** : a gas
+  boiler over Magellan, the Lineo (1959), an
+  OROSI behind a CozyBox (#190, dump pasted, not attached). Each needs one
+  whole dump (setup, zones, every device) ; when a report brings one, add
+  the family in the same pull request, without being asked (maintainer,
+  2026-12-11) : `family-shots`, *Add a family*.
+- **Accounts the app accepts and `/users/token` refuses**
+  (gduteil/cozytouch#224, two water heaters on their own Wi-Fi) : the app
+  (3.35.0) sends the same login but for its scope, `openid device_<unix
+  seconds>`, and a Basic credential not read. The scope is on a tester's
+  build ; needs one refused account's answer, and when it was created.
+  `docs/decisions.md`, *The login carries the app's scope*.
 - A room slot (557-561) is a room index behind a gateway, not a product ; read
   the gateway's model via `masterDeviceId` before touching `model.py`.
 
@@ -208,21 +291,28 @@ overturn one, edit the line here in the same pull request.
   `mathieuletyrant/cozytouch`. A Claude Code on the web session opens them
   through the GitHub MCP tools, scoped to this repository. Its proxy
   refuses every native way to attach an image (GraphQL, Git Data writes,
-  any pushed ref but a branch ; tested 2026-10-05, #179), so screenshots go
-  through uploads.sh with `UPLOADS_TOKEN` : `verify-cozytouch`, *Before
-  and after*. Its GitHub App is installed here, so `put --pr` posts the
-  comment as `uploads-sh[bot]` (#184), printing only `path` and `state`
-  under each image : put the page, HA version and dump in `--meta path=`,
-  and post no comment of ours. Writing one by hand
-  is the fallback : the MCP tools drop the `!` of a Markdown image (#183,
-  #184). Uploads are public, and the session token
-  cannot delete them (no `files:delete` scope).
+  any pushed ref but a branch ; tested 2026-10-05, #179), so screenshots
+  are pushed on a branch : `families.py publish --pr <n>` puts them on
+  `family-shots/pr-<n>`, an orphan commit never merged and kept after the
+  merge (the comment's images live on it ; maintainer, 2026-12-11), in
+  one comment on <n> (`family-shots` skill). No second pull request : one
+  was tried and found too much. uploads.sh is gone (maintainer,
+  2026-12-11) : do not bring it back.
 - **Issue attachments are on the `issue-attachments` branch**, `<n>/`,
   copied by the `Issue attachments` workflow : the session proxy refuses
   github.com/user-attachments, Full network or not, and Crawl4ai refuses the
   dump as a download (2026-11-23, #224).
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
+- **`scripts/test_ha/families.py compare` before every push that touches
+  the integration** : fourteen families photographed before and after, images
+  in a comment on the pull request (`family-shots` skill). A series is read only after
+  the first poll, a minute in : the `Cozytouch` connectivity sensor is
+  unknown until then. The browser runs with `--disable-partial-raster` :
+  without it a dialog's icons came out in two paints under load, a few
+  pixels apart (2026-12-12). In CI it runs only on a pull request labelled
+  `family-shots` (maintainer, 2026-12-11 : not at every push).
+  `docs/decisions.md`, *The families are compared before and after*.
 - **A beta is `YEAR.MONTH.<n>b<issue>`**, n counting that issue's betas
   from 1 : the first for #246 is `2026.12.1b246`, whatever other issues'
   betas reached. A build meant for one tester, not for everybody on betas,
@@ -232,7 +322,7 @@ overturn one, edit the line here in the same pull request.
 - Releases are the maintainer's call : never run the release workflow, tag or
   `gh release create`.
 - Anything that logs into the real account is run by the maintainer, not by an
-  agent. A refused login is what can lock the account ; match `account.py`'s
+  agent. A refused login is what can lock the account ; match `account/account.py`'s
   token request byte for byte before pointing a script at it.
 - Research findings live under `docs/research/` (how the apps were read,
   the corpus) ; the local `research/` folder is gone. Never commit the APK,

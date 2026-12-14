@@ -158,8 +158,9 @@ floor -- the maintainer's call (CLAUDE.md, *Tests*).
 
 The declared fields on `ModelInfos`/`CapabilityInfos` are only worth what
 checks them, and until this job nothing did. `pyproject.toml` scopes pyright
-to `infos.py`, `model.py` and `capability.py` — the typed core,
-where the declarations live — rather than the tree : the platforms and the hub read
+to the typed core, where the declarations live and are read -- its
+`include` is the list, grown since from `infos.py`, `model.py` and
+`capability.py` -- rather than the tree : the platforms and the hub read
 Home Assistant's heavily-typed API, and making them pyright-clean is its own
 project, not a line in this one. Basic mode for the same reason.
 
@@ -292,8 +293,9 @@ of the toggle, `"1"` untouched on the other two -- and 100450 was the *only*
 capability whose date moved, so the app writes this id directly rather than
 through a sibling.
 
-Limits: verified on models 557-559, which are also the only models in the
-capture corpus that report the id at all, always as 0/1. The companion
+Limits: verified on models 557-559 behind the Navizone, always as 0/1.
+Rooms behind a CozyBox report the id too and no longer get the switch : *A
+room anticipates its schedule when 217 says so*. The companion
 103450 (`progMilestoneAnticipationState`, presumably "currently
 anticipating") appears on no captured hardware and stays self-describing.
 
@@ -732,7 +734,7 @@ keeps in its settings.
 Every branch in `model.py` that tests a model id range against the device tree
 -- `557 <= modelId <= 561`, `1734-1737`, `TESC_SLOTS`, `GENERATOR_SLOT`, the
 two `ALFEA_*_INTERFACES` -- is a reconstruction of a field the API already
-sends and `account.py` already stores. The Android app reads that field and
+sends and `magellan/client.py` already stores. The Android app reads that field and
 nothing else.
 
 `GacomaDeviceFactory.createDevice` (decompiled; `docs/research/methods.md`) takes the
@@ -768,7 +770,7 @@ values it covers. The ones this integration meets :
 The Navizone capture (`scripts/test_ha/navizone.json`) shows the field
 arriving per device, beside two more the setup view sends : 1758 is
 `productId` 96 with `modelFamily` `Air_Conditioning`, its rooms are 26, 27, 28,
-and its zones 65, 66, 67. `API_DECLARED_FIELDS` in `account.py` already keeps
+and its zones 65, 66, 67. `API_DECLARED_FIELDS` in `magellan/client.py` already keeps
 `longName`, `modelFamily` and `productRange` -- the comment above it says
 "carried to the diagnostics dump, read by nothing", and that is exactly what
 happened. `productId` is not even in the list.
@@ -2940,7 +2942,7 @@ reads which key came back ; reading `days` blind, it threw on an Alfea
 before this. The four raw sensors are named and go diagnostic, off by
 default, as the per-day sensors did once a calendar covered them.
 
-## `custom_components/cozytouch_cloud/magellan/account.py`
+## `custom_components/cozytouch_cloud/account/account.py`
 
 ### The account owns the session, the token and the setup view
 
@@ -3017,8 +3019,8 @@ limitation that is left.
 
 ### A 429 backs off without dropping the connection
 
-`_note_rate_limited` deliberately does not touch `online`. Every other failure
-here drops the connection so the next poll re-authenticates, which for a 429 is
+`_note_rate_limited` deliberately does not touch `online`. Most other failures
+here drop the connection so the next poll re-authenticates, which for a 429 is
 exactly backwards : the token is fine, and reconnecting spends a
 `POST /users/token` and a `GET setupviewv2` on an account that just asked for
 *fewer* requests. Repeated failed logins are also the one thing that can lock an
@@ -3039,12 +3041,83 @@ likely source, and those headers are what would say what the limit actually is �
 the one thing no capture has ever established about `rateLimit`. The first
 person to see a 429 is holding the only evidence there is.
 
+### An unanswered request keeps the session, and the values for ten minutes
+
+On 14 December 2026, from 09:15:46 to 09:24:51, Atlantic's backend timed out
+and answered 504 behind its gateway : the gateway itself answered at once (401
+without a token), the official app showed a server error, and the status page
+had the same view. Every failed poll here dropped `online`, so each next one
+was a `POST /users/token` and a `GET setupviewv2` -- a login every 75 seconds
+into a cloud that was down -- and every entity went unavailable on the first
+miss. #307 asked for the same three things this does.
+
+A 5xx, a timeout or no connection now goes through `_note_outage`, which leaves
+`online` and the token alone, as a 429 does : nothing says the session is the
+problem, and a login is the one request that can lock an account. It waits
+`OUTAGE_BACKOFF` before asking again -- 60, 120, 240, then 300 s, spread by a
+tenth either way so installations that failed together do not come back
+together -- and `connect()` honours the same wait, so a token that expires
+mid-outage does not restart the loop. A 401 still drops the session and
+`invalid_grant` still asks for reauth ; a 5xx from the login is an outage, never
+a refused password.
+
+The entities keep their last values for `OUTAGE_GRACE`, ten minutes counted from
+the last setup view read rather than from the number of failures, so a long
+outage cannot be held by failing slowly. Ten rather than the five #307 offered :
+the one outage measured lasted nine. Nothing is held when nothing was ever read,
+which is a start during an outage. Past the grace every device goes unavailable
+as before. Writes are untouched : a value held is never a write confirmed.
+
+The `Cozytouch` connectivity sensor turns off at the first failure, though the
+other entities hold, and carries the count, the last error, since when and the
+next try as attributes ; the dump carries the same under `outage`. The log
+says it twice per outage, when it starts and when Atlantic answers again.
+
+The `atlantic_outage` repair is raised only when
+https://status.cozytouch.workers.dev agrees the outage is Atlantic's : a poll
+that fails alone could be the installation's own network, and telling somebody
+Atlantic is down when their router is would be worse than saying nothing. The
+page is the maintainer's own unofficial probe (a Cloudflare Worker that signs
+in and reads a setup every minute). It is asked only while polls fail, at most
+every `STATUS_INTERVAL`, and its silence costs nothing ; the notice goes at the
+first successful poll. `tests/test_outage.py` pins all of it.
+
 ### `invalid_grant` is the only answer that means the password is wrong
 
 OAuth2 spells it that way and Atlantic uses the standard spelling. Anything else
 malformed is a bad response, not a bad password : telling somebody their
 password is wrong because the gateway hiccuped sends them off to reset a
 password that was fine.
+
+### The login carries the app's scope, on a tester's build
+
+gduteil/cozytouch#224 (2026-12-04) : two accounts the app logs into, a
+water heater on its own Wi-Fi each (an Egeo 200L, an Austria Email Explorer
+Evo 3), are refused `invalid_grant` here, by the official `overkiz`
+integration and by Homebridge's TaHoma plugin, which all send the request
+this file sends. The maintainer's account still logged in on 2026-12-01
+(the `Catalogue` job), so the endpoint refuses some accounts, not all.
+
+The Android app (3.35.0, on Google Play since 2026-11-25, read 2026-12-13)
+still posts `/users/token` with the password grant and the
+`GA-PRIVATEPERSON/` prefix, the address as typed. One field differs : its
+scope is `openid device_<unix seconds>` where ours was `openid`. Its Basic
+credential comes out of a native library and was not read, so whether it is
+ours is unknown, and is the other thing that could differ.
+
+`token_form` sends the app's scope. Unproven : it is tried on a build dated
+2000 by whoever is refused, and has been sent to no account yet, a working
+one included. `scripts/_atlantic.py` keeps `openid` until this is settled.
+A refusal is logged with what `login_report` gathers, since the dialog
+alone cannot tell a refused account from a mistyped password, and a refused
+account has no entry to take a diagnostics dump from. It is made to be
+pasted into an issue : the address is masked and no token is in it. Beside
+the status and the endpoint's description it says which scope was sent and
+which was granted, the one thing a login that works can say about
+`device_`, and whether the address was typed with capitals, spaces around
+it or a plus, which the app sends as typed and is the cheapest other
+difference between two accounts. A login that works logs the same line at
+debug.
 
 ### The setup view is the poll
 
@@ -3832,6 +3905,37 @@ is left at the root with Magellan in it : `services.py` (the schedule and
 absence actions resolve a hub), `llm.py`, `device_trigger.py`,
 `config_flow.py` and `diagnostics.py`. They can come down one at a time.
 
+**Three folders, and what seals them.** `magellan/` held what belongs to no
+protocol : the domain and API address, the login and token, the poll and
+its outage handling, consumption, the tariffs, the entry's runtime data. An
+account driven over Overkiz alone uses all of it and no capability. It is
+now `account/` (#274, redone on `main` with #309, maintainer, 2026-12-14),
+and the rule is : a protocol imports its own folder and `account/`,
+`account/` imports itself, the root names all three.
+
+The account was cut in two. `account/account.py` keeps the session, the
+token, the outage backoff, the setup view, zones, consumption, tariffs, the
+absence and the Overkiz JWT. `magellan/client.py` is the device list, the
+capability reads, the writes and their trail, the fault tables and the
+catalogue, on the account's session. The account knows no client : it hands
+each setup view to whoever asked through `on_setup_view`, and asks
+`consumption_declared`, which answers None until the client replaces it. The
+poll moved with it (`account/coordinator.py`), the status page and its
+notice too (`account/outage.py`) ; the fault check it ran after publishing
+is a callable the root passes in. The runtime data names the client
+`magellan`. The setup's entities (consumption, tariffs) are added by the
+root's platform files, after both protocols' ; a room's own consumption
+stays a Magellan entity on the room's device, built on the account's sensor.
+
+ruff has no rule for "the parent, but only this sibling", so `TID252` is
+lifted for `magellan/` alone and `tests/test_repo_rules.py`'s `MAY_IMPORT`
+is what holds the whole rule. `overkiz/` reaches nothing of `account/` yet
+and keeps `TID252` ; the domain and the JWT are still passed in.
+
+No logic changed and the snapshots did not move ; nothing was run on
+hardware. Loggers move with the modules (`…account.account`,
+`…magellan.client`).
+
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
 main component's controllable name or widget, the app's own test. Read in
@@ -3948,6 +4052,26 @@ on the room slot as 100260. 100260 had no row at all, so it fell through as an
 unnamed id and only appeared with "create entities for unknown capabilities"
 switched on. It is mapped now, with the same `AWAY_MODE_TIMESTAMPS` reading as
 222 and 226.
+
+A Kelud (1381, 1382, 1385) and a Thermor Riva 5 (1560) report both 222
+and 100260, each the same pair, beside the switch 152. Both built the start
+and end entities under the same two unique ids -- `{subentry}_0` and
+`{subentry}_1`, which carry no capability id -- so Home Assistant logged
+four errors at every start and dropped one pair. 100260 names 222 as its
+duplicate the way 226 does : a device reporting 222 keeps 222's pair, and a
+room behind a gateway, which reports 100260 alone, keeps its own.
+
+The row was first written on gduteil/cozytouch (fc73518, 2026-10-07, from
+two Kelud captures, 1381 and 1382) and did not come across with the rest of
+that commit in #202 ; a Kelud Etroit 500 W (1385) logged the four errors
+again on 2026.12.4. The Riva 5 is the family fixture from #233.
+
+222 and 226 name each other, so the hub keeps whichever the payload lists
+first. 100260 yields one way, and 222 cannot name it back : a capability
+has one duplicate, and 222's is 226. `without_one_way_duplicates` therefore
+drops 100260 wherever it sits, rather than only when 222 came before it.
+Every capture in `scripts/test_ha/families/` lists its ids in ascending
+order, so 222 does come first there ; nothing in the API promises it.
 
 What the room does not report is a switch: neither 152 nor 227, only 100261,
 which reads whether the absence is on and is a binary sensor. That matters
@@ -4375,7 +4499,7 @@ own : the grid could only ever write on the hour.
 Edits are local until *Save*, and only the touched days are written. A day
 edited back to what it already was is not marked dirty. Writing on every
 keystroke would be an API call per chip, against an API that answers a poll
-with 429 often enough that `hub.py` has a backoff for it.
+with 429 often enough that `account/account.py` has a backoff for it.
 
 ### The card's own language
 
@@ -4868,6 +4992,100 @@ reporter said the app showed none. Writing 100507 from Home Assistant on a
 Takao is untested : the app's call is the same as ours, and the reporter
 has offered to try. Nothing checked on hardware beyond the Navizone rooms,
 which are unchanged.
+
+### A split's room has presence detection when 217 says so (issue #273)
+
+Overturned on 2026-12-11 by the app's own rule : see *A room's options and
+lifestyle setpoints follow the app*. What follows is how the corpus rule
+was reached.
+
+The same three Takao M2 as #246, which have no presence detector. Each room
+reports 100506 (`ROOM_stUnoccupancyStrategyMode`), so Home Assistant built
+a presence switch and an `activity` preset on the climate entity. The
+reporter wrote both : the write completes, 100506 reads back at 1, the
+preset shows `activity`, and the unit behaves exactly as before. The app
+shows no presence control there -- #246's Options tab is powerful and eco,
+nothing else.
+
+Reporting 100506 is therefore no sign the room has the feature. What
+separates the rooms in the corpus is bit 16 of 217, the control modes a
+room has available, which the app's enum calls unexpected events :
+
+| capture | 103026 | 217 | bit 16 |
+| ------- | -- | -- | -- |
+| Takao M2 behind a CozyBox (#246, #273) | 8 | 3331, 1283 on the room that was off | no |
+| Murao behind a CozyBox (#224) | 8 | 3075 | no |
+| Radiators behind a CozyBox (#237), five rooms | 128 | 3127 | yes |
+| Radiators and towel dryers (#237), five rooms | 128, 256 | 3079 | no |
+
+Every one of them reads 100023 at 3391, bit 16 included, so the supported
+set promises it everywhere, as it did for eco. A room that is not heated by
+electric heaters alone now gets `presenceModeAvailable` from that bit, read
+in `apply_capabilities` beside eco, and the flag gates both doors onto
+100506 : the switch (`needs_flag` on its row) and the preset
+(`_wire_presets`).
+
+Limits. That the app gates its presence control on this bit has not been
+read in the app : the rule is the corpus's, three installations of splits
+that all lack the bit and show no control, and no split has been seen with
+it. 100024's `presence_detection` bit (4) was not used : no capture sets
+it, the radiators of #237 read 9. Rooms heated by radiators alone are left
+as they were, bit or no bit. #237's split of 3127 against 3079 fits
+radiators with a detector against towel dryers without one, but nobody has
+put the app beside that dump, and a radiator losing a detection it is sold
+on costs more than a towel dryer keeping a switch that does nothing. A room
+reporting no 217 keeps both, having nothing to decide on. Like eco, 217 is
+read when the device is set up. An existing install keeps the old switch in
+its registry, unavailable, until it is deleted by hand. Nothing checked on
+hardware : the Navizone rooms report no 100506.
+
+### A split's room has no heater boost (issue #273)
+
+The same rooms report 104044 (`ROOM_BoostMode`), and so do #224's Murao :
+each got a `boost_mode` switch, on by default, beside `powerful_mode`.
+104044 is the boost of a room's electric heater (*The powerful mode goes
+too, and the room's boost is 104044*) ; a split's own is the powerful
+mode, and #246's Options tab shows that and eco, no boost. The Navizone
+rooms do not report the id at all.
+
+A room whose 103026 names a split and no electric heater now carries
+`boostModeAvailable` False, set where the same test already turns 153 off,
+and the row needs the flag. A room naming both keeps the switch, and so
+does a room naming nothing, the 2024 Takao captures among them : there is
+nothing to decide on.
+
+Limits. Nobody wrote 104044 on a split to see that nothing follows, as was
+done for 100506 ; the app's screen and what the id is on a radiator are the
+evidence. The boost's companions (103114 to 103119, 104047) are diagnostics
+a split's room does not report in any capture, and are left alone. The old
+switch stays in the registry, as above.
+
+### A room anticipates its schedule when 217 says so (issue #273)
+
+`schedule_anticipation` (100450) was made a switch on the Navizone rooms,
+where the app's toggle was seen writing it (*Capability 100450
+`activationProgAnticipation` is a switch*). Every room behind a CozyBox
+reports the id too, and got the switch.
+
+| capture | 217 | bit 8, heating anticipation | 100450 |
+| ------- | -- | -- | -- |
+| Navizone rooms (`navizone.json`) | 3083 | yes | 1, toggled from the app |
+| Takao M2 (#246, #273) | 3331, 1283 | no | 0 |
+| Murao (#224) | 3075 | no | 0 |
+| Radiators and towel dryers (#237), ten rooms | 3127, 3079 | no | 0 |
+
+217 is the set the app reads as available (the eco entry above), and the
+split is clean : the bit and a value of 1 on the one installation whose app
+shows the toggle, neither anywhere else, rooms on or off. Any room now gets
+`anticipationAvailable` from bit 8, radiators included, since nothing in
+#237 varies as its bit 16 does ; a room reporting no 217 keeps the switch.
+
+Limits. Maintainer's call on the masks alone (2026-12-11) : no app screen
+of a Takao's or a radiator's program has been seen without the toggle, and
+100450 at 0 would also be a feature nobody turned on. 217 moves with state
+-- the #246 room that was off drops scheduled absence -- so the bit is
+trusted here because every room lacks it, not because one does. The old
+switch stays in the registry, as above. The Navizone rooms are unchanged.
 
 ### The third one, not taken
 
@@ -5688,7 +5906,7 @@ difference was never in the capability.
 
 `PENDING_WRITE_GRACE` holds a confirmed write for sixty seconds, so the value
 a user set does not flicker back while the cloud catches up. It was applied
-in `_apply_pending_writes`, called only from `update_devices_from_json_data`
+in `_apply_pending_writes`, called only from `read_setup_view`
 -- the account-wide setup view. The targeted refresh a write triggers goes
 `fetch_capabilities` -> `store_capabilities`, which replaced the device's
 capabilities wholesale and never replayed the hold.
@@ -5733,8 +5951,9 @@ four captures mode 2 divides out to 0.1436 EUR/kWh and mode 1 to 0.2157, and
 the app's tariff screen shows 0.1438 and 0.2159. `currency` 101 is euros, by
 the same screen, and is the only code anyone has seen. `date` is a midnight
 UTC. The series also carry `serialNumber`, `deviceId`, `deviceUrl`,
-`zoneId`, `category` and `profil` ; on the one account seen, `deviceId` and
+`zoneId`, `category` and `profil` ; on the fork's account `deviceId` and
 `zoneId` are null, so a series says nothing about which appliance it is for.
+Behind a hub `zoneId` is a room's : see *A series per room* below.
 
 ### Why it hangs off the account, and off a device of its own
 
@@ -5749,9 +5968,45 @@ somebody added.
 
 Two series of one kind -- two metered appliances -- are added together, on
 the latest day either reports. The fork keyed on the kind alone, so the
-second overwrote the first. Adding is the reading that loses neither ; it has
-never been observed, and a setup that reports per-appliance series is the
-report that would say whether they should be split instead.
+second overwrote the first. Adding is the reading that loses neither. Behind
+a hub there is a series per room (#237 eight, #291 two) : the setup's
+sensors still add them, and each room gets its own (*A series per room*).
+
+### A series per room (issue #291)
+
+Two Divali Neo rooms behind a HUB Cozytouch (1457), `energy_consumption_supported`
+(164) at 2 on the hub : the answer is two electricity series, `deviceId` and
+`deviceUrl` null, each with the `zoneId` and `zoneLabel` of one room, 28 days
+each, `mode` 0 throughout. #190's CozyBox had the same shape with one room,
+and #237's Hub IO Sauter with eight of its ten, on peak and off-peak hours ;
+nobody had looked at that one's series. So behind a hub a series is a
+room's, named by its zone.
+
+A room's series becomes the same sensors on the room's device, energy and
+cost, read as the setup's are but from that zone alone
+(`consumption.latest_days(payload, zoneId)`). The device is the added one
+whose `zoneId` is the series' ; a zone two added devices stand in gets
+none, since nothing says which the series would be for, and a gateway in
+its technical zone never matches. The setup's sensors stay, the sum of the
+rooms : on #190's account the room's and the setup's read the same.
+
+A room reads the newest day of its own series, as the setup reads the newest
+of any. On #237's account the series stop on different days -- four on the
+day of the dump, three a few days before, one ten -- so the setup's reading
+is the sum of the rooms that reported that last day, and a room that has
+gone quiet keeps its last day, dated by `last_reset`.
+
+Two things the same answer shows, left as they are :
+
+- The days come in no order (the newest three or four first, then the
+  rest ascending), which `latest_days` never relied on.
+- The newest day in both series is the day before the dump, taken after 16:54
+  Paris time : nothing yet for the day itself. "Today" is the last day the
+  cloud has, and `last_reset` says which. Whether these radiators report a
+  day only once it is over is unknown from one answer.
+
+What the app's own consumption screen shows per room is unseen : the
+reporter's screenshots are of the room's control, options and program.
 
 ### Capability 164 says whether to ask at all
 
@@ -5994,6 +6249,56 @@ select offered it.
   of charge in % (0-100) and the Lineo reports 75 on both, but the app shows
   no V40 anywhere to check a reading against.
 - Only model 1959 was seen. Other tanks get the entity from row 87.
+
+## A tank shows the mode it is in, and the water it has (issue #298)
+
+Read on 2026-12-12 from the tank of an Alfea Extensa S Duo (model 1376,
+productId 47, behind a 2303 over Magellan) : one diagnostics dump of
+2027.1.2b240, no app screen beside it, nothing written.
+
+Its water heater entity read unknown, with `manual` as its only operation
+and no current temperature, and its mode select read unknown too.
+
+- **`domestic_hot_water_mode` (87) reads 2, `eco_comfort_schedule`, and
+  `supported_dhw_modes` (105011) reads 32001** : manual, boost, absence,
+  scheduled absence, antilegionella, smart grid, on/off, and no
+  `eco_comfort_schedule` bit. `available_dhw_modes` (168) reads the same.
+  The other 1376 of #206's corpus declared it (32003). The list built from
+  105011 was therefore `manual` alone, and the tank's own mode fell outside
+  it.
+- **The mode 87 holds when the entity is built is added to the list**, where
+  it is one of the four written to 87 and the mask left it out :
+  `declared_dhw_modes` takes it as `held`. The select and the water heater
+  then say what the tank is doing. The option stays offered until the next
+  restart ; choosing it writes the value the tank already held. A mode the
+  tank enters later, undeclared, still reads unknown until a restart.
+- **What the app shows for this tank is unseen.** Whether it offers the
+  comfort schedule there, or shows manual over it, needs a screenshot ; the
+  tank's `dhw_comfort_schedule_*` (210-216) do hold two ranges a day.
+- **The current temperature is `dhw_temperature` (111) where the tank has no
+  middle probe (265).** This tank reports no 264-266 and 55.16 on 111, the
+  catalogue's `DHW_CurrentTemperature`, "in the generator or in the tank".
+  Row 87 names both, `currentValueCapabilityIds`, and the first one reported
+  is read : a Lineo keeps 265.
+
+Only this one tank was seen ; the entity was checked in the test HA against
+its dump, as the `extensa_s_duo` family.
+
+### The dump masks what names one appliance
+
+The same dump carried the heat pump's serial number under `product_number`
+(94) and `serial_number` (335), and the towel rail's under `product_number`
+(98), while `serialNumber` on the consumption series was masked. Home
+Assistant's redaction goes by key, and a capability's value sits under its
+id.
+
+`diagnostics.py` now writes `**REDACTED**`, through `redact_capabilities`,
+for the five ids that name
+one appliance or one network : 94, 98 and 335, `wifi_ssid` (219) and
+`zigbee_mac_address` (100044). An id reported with no value stays null, so
+a dump still says whether the device feeds it. `model_name` (88) stays : it
+is the product reference a report is read for. The room names (154, 155)
+stay too, as `zoneName` beside them does.
 
 ## The V40 setpoints are read-only percentages (issue #216)
 
@@ -6299,3 +6604,574 @@ Checked on 2026.12.0 (tests and a running instance, no deprecation logged),
 2026.11.1 (the pin, tests : the water heater's warning gone too) and 2025.12.0 (the floor, tests and a running instance).
 Nothing of this is device-specific ; the water heater path ran on the
 Duralis fixture, not on hardware.
+
+## A week of occupancy states is a program too (issue #278)
+
+### What the thermostat holds
+
+#278's connected Atlantic thermostat (model 1505, room slot 557, CozyBox
+2449) reports no heating run at 196 or at 100320, so `get_schedule` refused
+it. Its program is the one the app calls lifestyle : a state per slot at
+`lifestyle_prog_monday` (100334) to `lifestyle_prog_saturday` (100339) and
+`lifestyle_prog_sunday` (100341), and a setpoint per state at
+`absence_programming_state` (100196), `night_programming_state` (100197)
+and `presence_programming_state` (100198). The reporter's Monday reads
+`[[240,1],[480,2],[1080,1],[1320,3],[0,0],...]`, ten pairs.
+
+Read in the Android app (3.35.0, 2026-12-11), not on hardware :
+
+- a day is ten `[minutes, state]` pairs, sorted, padded with `[0,0]` ; the
+  app reads Sunday at 100341 and never reads
+  `occupancy_schedule_sunday` (100340) ;
+- the states are 0 undefined, 1 occupied, 2 unoccupied, 3 forced occupied,
+  4 forced unoccupied ; the app draws 1 at the presence setpoint, 2 at the
+  absence one and 3 at the night one, and gives 4 no temperature ;
+- a setpoint is a JSON `[temperature, offState]` ;
+- eight slots a day, sixty minutes apart at least, on a fifteen minute
+  step ; before a day's first slot the previous day's last one holds ;
+- it writes one day per `writecapability`, on the day's own id.
+
+So the states are named after the setpoint they ask for : `presence`,
+`absence`, `night`, and `forced_absence` for 4, which is read and written
+back but has no level. `offState` is passed on as `off` and nothing reads
+it : its name is all that is known of it.
+
+### Three shapes, one class each
+
+A program now comes in three shapes, and `program.py` has a class for each :
+`SetpointWeek` (the runs at 196, 203, 100320 and 100327), `PeriodWeek` (the
+Alfea's comfort periods) and `OccupancyWeek`. `held_program` says which one
+a device keeps, setpoints first as every reader assumed before, and the
+services ask the class for what they used to work out themselves : the
+capability of a day, the slots a day may hold, what `get_schedule` answers
+and the value a day is written as. An occupancy week is looked for under
+`heating` only, which is what the app's own names say it is.
+
+`get_schedule` answers `kind` and `writable` for every program, `limit` for
+those made of slots, and `levels` for an occupancy week. The card reads
+those and nothing else about the device : it draws a slot carrying a
+`state` as a choice among the levels, and has no rule of its own about
+occupancy. A slot read back carries both its state and the temperature of
+its level, and `set_schedule` takes it as it is, so the answer of one is
+still the input of the other.
+
+### What was left alone
+
+- The calendar is read-only : an event's title is a state and a
+  temperature, and only the state is the program's.
+- The three setpoints stay raw diagnostic strings. Writing one is the same
+  `[temperature, "0"]` the app sends ; no entity does it yet.
+- The Assist tool lays a temperature over a day, which an occupancy week
+  refuses by name.
+- A device reporting both a setpoint run and an occupancy week keeps the
+  setpoint run. None has been seen ; which one runs would be a mode, and
+  `system_setpoint_mode` (217) has a bit for each.
+
+### What the reporter's thermostat did with it
+
+On 2000.1.1b278 (dump of 2026-12-11, HA 2026.12.2), the program is on the
+room slot (557, product 26) behind the CozyBox, not on the thermostat
+device (1505). The card wrote two days, `lifestyle_prog_monday` (100334)
+unchanged and `lifestyle_prog_saturday` (100339) with its first slot moved
+from 06:00 to 06:15 : both executions ended Done, the dump lists no refused
+write, and the reporter saw the change in the Cozytouch app once reopened.
+Moving it back from the app showed in Home Assistant at the next poll.
+
+The setpoints read `[18,0]`, `[18,0]` and `[20,0]` (absence, night,
+presence) : numbers both, where the app writes the second as a string. The
+room declares the app's limits itself : 306 reads 8, 295 reads 15 and 296
+reads 60, and `system_setpoint_mode` (217) reads 3079, bit 4 set, which
+Atlantic's catalogue names `OccupancySchedule`. So the limits are read
+from those three capabilities, and the app's constants are what is assumed
+where a room does not declare one ; a day never holds more than the ten
+pairs it is stored in.
+
+One room, one firmware. State 4 and a setpoint with `offState` at 1 are
+still unseen.
+
+### Which other rooms it reaches
+
+The families compared before and after (2026-12-11) show the same week on
+rooms nobody reported it for : the ten rooms of Sauter radiators behind a
+Hub IO Sauter (#237) and the four rooms beside the Calypso (#68) report
+100334-100339 and 100341, no setpoint run, and `system_setpoint_mode` (217)
+with bit 4 ; the Takao and Murao rooms report the run at 100320, no
+occupancy day, and lack the bit. So each of those fourteen rooms gained a
+heating calendar, `get_schedule` and the card, read from their dumps and
+written to none of them. Across the fixtures the days and bit 4 go
+together, both ways ; nothing reads the bit, the days being what is needed.
+
+Three other pages differed by an icon not yet drawn (Takao, Alfea S, Naema),
+with no state behind them : the harness, not the change.
+
+## The licence is MIT (2026-12-11)
+
+The Marketplace catalogue (hacs/default) takes a repository only with a
+licence GitHub identifies and OSI approves, and with the HACS action passing
+with no check ignored. This repository had none : it started as a fork of
+`gduteil/cozytouch`, which ships no licence, and the validation ignored
+`license` for that reason.
+
+Maintainer's call, 2026-12-11 : the code has been rewritten since, so MIT,
+without asking upstream. Measured the same day with `git blame -w -M -C` over
+the Python under `custom_components/` : 17 556 lines by the maintainer,
+1 744 still by gduteil (mostly `magellan/sensor.py`, `climate.py`, `hub.py`,
+`account.py`, `switch.py` and `config_flow.py`), about 200 by everyone else.
+Translations and `strings.json` were not measured. The notice reads "and
+contributors" for those lines ; nobody was asked.
+
+MIT rather than Apache-2.0 (Home Assistant's own, with a patent clause
+nothing here needs) or GPL-3.0 (copyleft over lines whose author was not
+asked) : it is what most of the catalogue uses and asks nothing of a
+contributor.
+
+`brands` is no longer ignored either : the check accepts the integration's
+own `brand/icon.png`.
+
+### The manifest's categories
+
+The HACS action warned that the manifest named no category. Three, the
+most the key takes, all under `climate`, first one primary :
+`heat_pumps_air_conditioning`, `water_heaters`, `thermostats_heating`.
+They describe the products (air conditioners and heat pumps, tanks,
+radiators and towel rails), not the entities. Not `hubs_protocols`, which
+core's `overkiz` uses : that one brings in blinds, alarms and lights, this
+one only heating and hot water. Values read in the manifests of HA
+2026.11.1 ; the floor's loader ignores a key it does not know.
+
+## The families are compared before and after (2026-12-11)
+
+The tests pin the tables ; `verify-cozytouch` shows one page of one dump, by
+hand. Neither says what a change did to an installation it was not about,
+which is how a Takao fix reaches a room of radiators. So the corpus was
+sorted into the installations it holds whole dumps of, and each became a
+fixture `scripts/test_ha/families.py` photographs on every change :
+
+| Family | Dump | What only it carries |
+| ------ | ---- | -------------------- |
+| `navizone` | the maintainer's | ducted rooms behind a Navizone, the one set checked on hardware |
+| `takao` | #246 | split rooms with the eco bit of `system_setpoint_mode` (217) |
+| `murao` | #224 | split rooms without it, `heating_status` (153) at 0 |
+| `sauter_radiators` | #237 | rooms that are heaters (`thermal_generator`, 103026), ten of them |
+| `divali_neo` | #291 | heater rooms behind a HUB Cozytouch (1457), on the lifestyle program (`prog_mode`, 184, at 1), a consumption series per room |
+| `riva` | #233 | radiators with no gateway, extended programs |
+| `alfea_s` | #110 | a heat pump over Magellan, its water circuits (TESC) |
+| `alfea_duo` | #229 | a PassAPC heat pump over Overkiz : tank, heating and cooling zone |
+| `alfea_extensa` | a tester's | the same on an account that lists no Magellan device at all |
+| `naema` | #252 | a PassAPC boiler over Overkiz, and a towel dryer the setup lists |
+| `duralis` | synthetic | a tank whose setup reports consumption |
+| `calypso` | #68 | a thermodynamic tank behind its interface, beside a hub |
+
+Not there, for lack of a whole dump on this tracker : a gas boiler over
+Magellan, a thermostat, a towel rack, the Lineo, #190's OROSI (its dump was
+pasted, not attached).
+
+**The Overkiz families carry their own Overkiz setup.** The fake cloud
+answered every account with one made-up heat pump, so a boiler and a heat
+pump showed the same pages. A fixture may now hold `overkizSetup` in the
+API's own shape, and the fake serves it : rebuilt from this integration's
+dump (#252, the tester's) or taken from the official `overkiz`
+integration's diagnostics of the same account (#229), gateway and addresses
+replaced, every state that names or places the hardware set to `TEST`. The
+made-up setup stays for a dump that has none, which is what
+`verify-cozytouch` drives writes against ; the fake's command handling was
+written for it and is not claimed to fit a real setup's states.
+
+**Before against after, not against stored pictures.** A committed baseline
+would be megabytes of PNG rewritten by every Home Assistant bump, and its
+diff unreadable in a pull request. The base branch's integration is in git ;
+running it costs a few minutes for the eleven families (2026-12-11, four
+cores) and compares like with like : same Home Assistant, same fake, same
+fixtures, same browser.
+
+**What makes two runs of the same code equal**, each found by comparing
+`HEAD` with itself until every page matched :
+
+- the device page's activity log and every relative time are hidden, in the
+  page before it is measured and not only in the picture : the log is a row
+  taller or shorter from a run to the next ;
+- a series is read after the first poll, seen in a timestamp sensor moving.
+  The `Cozytouch` connectivity sensor has no state until then, a minute
+  after setup ; that is how the integration behaves and was left alone ;
+- devices are ordered by name, and a fixture numbers two devices that would
+  read the same (the two Rivas), since the `_2` of an entity id follows the
+  order Home Assistant registered them in ;
+- the browser paints every tile whole (`--disable-partial-raster`), as told
+  below.
+
+A calendar entity still follows the clock, so a run across a program's slot
+boundary can differ on `calendar.*` ; running that family again settles it.
+
+**A dialog's icons were painted two ways (2026-12-12).** Four runs over two
+days reported one to five families changed with no state differing, never
+the same ones : each time one dialog of a climate, a water heater or an
+Overkiz zone, 6 to 20 pixels in the icon row of its mode controls, and more
+of them on a busy machine. Reproduced on the Takao fixture with six busy
+loops beside it : the same dialog, shot from a fresh browser each time, came
+out in two pictures, once in three, the odd one from one shot in twelve to
+four in ten. What was ruled out, and how :
+
+- not the data, nor an icon still loading : the differing pixels are the
+  icons' antialiased edges, two to six grey levels apart, invisible at any
+  zoom ; the icons' paths were all there when the page went idle ;
+- not layout : every icon and each of its ancestors had the same rectangle
+  and transform in both pictures ;
+- not an animation still running : none was, the picture did not change
+  over a further 1.5 s, and a browser told to reduce motion did it as often
+  (2 of 8) ;
+- not the raster threads racing : one thread did it too (1 of 8).
+
+The odd picture went away as soon as the page was painted again from
+nothing -- the viewport made a pixel wider and back gave the common picture
+ten times of ten. So it is paint kept from an earlier state of the dialog :
+Chromium repaints only the rectangle that changed inside a tile and keeps
+the rest, and which earlier paint there was to keep depends on how the
+dialog's opening fell across frames, which is what the load moves. With
+`--disable-partial-raster` every tile is painted whole, and 38 shots of 38
+under the same load were the common picture. Then `compare --base HEAD`
+over the thirteen families, which had 5 changed with four busy loops before
+the flag : identical with four, with six and `scripts/check.sh` running
+beside it, and idle.
+
+Dropped : `--deterministic-mode`, with which a screenshot never returns
+here (Playwright 1.63, 30 s timeout) ; the resize, which works and says
+nothing of why ; a pixel tolerance, which the smallest real change -- one
+icon for another -- would fit under. The device pages never showed it :
+`--whole` resizes them before the picture, which paints them afresh.
+
+**The seven new fixtures are reporters' dumps with the people taken
+out** (the Navizone's was cleaned by hand, the Duralis is synthetic) :
+`fixture_from_dump.py` renumbers ids, renames zones and devices, replaces
+the text capabilities and the units' `zigbee_mac_address` (100044), and
+reads its output back for every original before writing it. It caught the
+zone labels inside #237's consumption series and the device id inside
+#229's, which an edit by hand would have left.
+
+**The pictures are one comment on the pull request**, served from a branch
+of their own : `family-shots/pr-<n>`, one commit with no parent and nothing
+but images, rewritten at each run, never merged, and kept once the pull
+request is merged : the comment's images are served from that commit, and
+a deleted branch takes them with it. A pushed branch is the one
+thing the web session's proxy lets through, and the comment addresses the
+images by commit, so it never shows a stale copy. A pull request for the
+pictures, against the code's branch, was tried first and dropped the same
+hour : two pull requests for one change, one of them never to be merged,
+was more to hold than the pictures are worth. uploads.sh, which carried
+screenshots until then, was removed the same day at the maintainer's
+word : a token to hold in every environment, and a third party between a
+picture and its pull request.
+
+The job is green on a difference : most pull requests mean to show
+somewhere. `--check` is for the ones that must not.
+
+**In CI it runs on a label, `family-shots`, not on every push.** The first
+day it ran on each push that touched the integration or the harness : six
+minutes a run, seven runs cancelled by the push after them before one
+finished. Labelled, a pull request gets the pictures when somebody wants
+them and at each push after that, as the `ai-review` label works.
+
+## A room's options and lifestyle setpoints follow the app (gduteil/cozytouch#228)
+
+Two Divali Neo radiators (THZONE 1505 and 1506) behind a HUB Cozytouch
+(1457), rooms 557 and 558, from a setup view the reporter anonymised by hand
+(2026-12-10). The rooms run on their own week : `prog_mode` (184) at 1,
+`system_setpoint_mode` (217) at 3103, seven days of `[minute, level]` in
+`lifestyle_prog_*` (100334-100339, 100341), and a setpoint per level in
+`absence_setpoint` (100196), `night_setpoint` (100197) and
+`presence_setpoint` (100198), each a pair : `[15.5,0]`, `[17,0]`, `[19,0]`.
+The three were raw strings under Diagnostic, off by default ; the reporter
+asked where the comfort and eco setpoints, the open window detection and
+the current mode were. The same three ids are on #237's Sauter rooms and on
+the four radiator rooms of #68's dump, and on nothing else in the fixtures.
+
+Everything below was read in the Android app 3.35.0 (2026-12-11), in the
+class behind every hub's room (`GacomaTransverseRoom`) and the features it
+implements. None of it was written to a device.
+
+### The lifestyle program
+
+It is offered when both 100023 (supported) and 217 (available) carry the
+lifestyle program, bit 4 ; `lifestyleProgAvailable` is that, and a room
+reporting no 217 keeps the entities.
+
+A level's setpoint is `[temperature, off]`. The app reads the second member
+as "off" when it is 1, and writes the pair whole, the temperature a number
+and the flag a string : `[20.5,"0"]`. Its picker offers half degrees between
+the room's heating bounds (160, 161) ; absence stops at the lower of 19 and
+presence less one. Absence and night can be off, presence cannot.
+`LevelSetpointNumber` reads and writes that, keeps the off flag the level
+reports, and offers no way to set it : how the device takes an off level is
+unseen.
+
+A day of the week is ten `[minute, state]`, padded with `[0,0]`. The states
+are 1 occupied, 2 unoccupied, 3 forced occupied, 4 forced unoccupied ; the
+app shows 1 as presence, 2 as absence, 3 as night and anything else as
+presence. At most 8 a day and 56 a week, an hour apart, on quarter hours.
+The dump agrees for 1 : both rooms' `target_temperature` (40) last moved to
+19 at 1796898607, a Thursday at 11:30 in Paris, and Thursday (100337) reads
+`[[390,1],[540,2],[690,1],[1380,3]]`. The week stays seven raw sensors
+here : a calendar over it is its own change.
+
+### A room's options
+
+The app lists seven, each shown on a bit the room itself reports :
+
+| Option | Capability | Shown when |
+| ------ | ---------- | ---------- |
+| open window detection | `open_window_detection` (104050) | 100024 carries bit 2 |
+| unexpected events | `unexpected_events` (100103) | 217 carries bit 16 |
+| heating anticipation | `schedule_anticipation` (100450) | 217 carries bit 8 |
+| adaptive planning | `adaptive_planning` (100102) | 100024 carries bit 32 |
+| powerful | `powerful_mode` (100505) | 100004 carries bit 8 |
+| presence detection | `presence_mode` (100506) | 100024 carries bit 4, and 217 not bit 16 |
+| energy saving | `eco_mode` (100507) | 217 carries bit 256 |
+
+It also greys unexpected events off the program, and anticipation and
+adaptive planning in manual ; Home Assistant keeps the switch.
+
+Anticipation and energy saving were already on these bits. Three change :
+
+- 100102, 100103 and 104050 are switches where the bit is, and the
+  diagnostics they were elsewhere (`ROOM_OPTIONS` in `capability.py`). #237's
+  rooms read 104050 at 1 with 100024 at 9 : no bit, no option in the app,
+  no switch here.
+- **Presence detection takes the app's rule, which overturns #273's.** That
+  one was a corpus rule, the switch on bit 16 of 217, and left rooms heated
+  by radiators alone. The app has it the other way : bit 16 is unexpected
+  events, which *replaces* presence detection. No room in the corpus passes
+  the app's test (100024 is 0 on the splits, 9 on #237, 47 with bit 16
+  here), so #237's radiator rooms lose the `presence_mode` switch and the
+  `activity` preset, and read `basic` where they read `none`. A room
+  reporting no 217 keeps both.
+- Powerful is left on what it was : 100004's bit is not what decides it
+  here today, and no report asks.
+
+### The reporter's own app (issue #291)
+
+The reporter's screenshots, 2026-12-11, are the first app screens seen for
+these rooms, and they agree with the reading on every point. The Options
+tab lists open window detection (on), unexpected events, heating
+anticipation and adaptive planning, and neither presence detection nor an
+eco mode : 217 reads 3103 there, bits 8 and 16 set and 256 not, and 100024
+reads 47. The program's legend gives presence 19.0, absence 15.5 and night
+17.0, which are 100198, 100196 and 100197 ; the week drawn has its absence
+on Wednesday and Thursday from 9:00 to 11:30, the `[540,2],[690,1]` of
+100336 and 100337.
+
+The diagnostics attached with them came from 2026.12.4, not from the build
+made for this : its manifest says so and the three levels carry their old
+names. So nothing here was written to that hardware yet.
+
+Restarted on the build (`2000.1.1b284`, second dump of the same evening),
+the rooms carry the flags as read : the four options and the lifestyle
+program available, presence detection not. The reporter then changed the
+levels from Home Assistant and reports that it works. Their screenshot
+shows absence at 15.0 and night at 16.5, where the dump read 15.5 and 17,
+and the room's own setpoint at 16.5 after the 23:15 night slot -- the
+radiator following the new level, since that setpoint is read from the
+cloud and never computed here. The dump itself predates those writes :
+its journal is empty and the three levels still carry October's dates.
+So the write is the reporter's word and one screenshot, not a dump read
+back ; the switches were not reported on.
+
+### Left alone
+
+Nothing reports the level a room is on ; it could only be computed from the
+week and the clock. `open_window_state` (104051) is on none of these rooms.
+
+Not checked on hardware : only the Navizone can be, and its rooms carry
+anticipation alone, as before.
+
+### What the reporter's app shows (issue #291)
+
+The same account, this time a whole dump with screenshots of the Android
+app beside it (2026-12-11). The Options tab of a room lists four switches
+and no other : open window detection (on), unexpected events, heating
+anticipation and adaptive planning (off) -- the four the bits above give
+(100024 at 47, 217 at 3103), reading what 104050, 100103, 100450 and 100102
+read. No presence detection, no energy saving, no powerful mode. The program
+screen draws Wednesday as presence from 06:30, absence from 09:00, presence
+from 11:30 and night from 23:00, which is 100336's
+`[[390,1],[540,2],[690,1],[1380,3]]`, and gives presence 19.0, absence 15.5
+and night 17.0, the three levels. So the reading of the app's code holds on
+a device for what it shows ; a write is still unseen.
+
+That dump is not a test of the build the issue names. The reporter wrote
+of trying 2000.1.1b284 ; the dump reads 2026.12.4 for the manifest and for
+the loaded integration, the rooms still mapped with `presence_mode`
+(100506) and the three levels as strings. Either the beta was not
+installed, or Home Assistant was not restarted after it : the dump does
+not say which. The fixture
+`divali_neo` is now made from it by `fixture_from_dump.py` ; the values are
+those of the hand-cleaned one but the two temperatures.
+
+### The reading has a module of its own (issue #285)
+
+`model.py` says what a device is, family by family ; a room is the one
+device that then says what it has, bit by bit, and that reading had grown
+into the middle of `apply_capabilities` with its eight constants. It is
+`magellan/room.py` now : the masks, the one-bit options as a table (flag,
+mask, bit), the rules that are more than one bit beside it, and
+`ROOM_OPTIONS`, which `capability.py` used to hold. `model.py` calls
+`apply_room` for a room and nothing else.
+
+A move, not a change : neither snapshot moved (2026-12-11). pyright
+covers the new file.
+
+The masks' members are named, an `IntFlag` per mask, with the labels the
+capability table already gave them, not the catalogue's own words ; and
+`OVERRIDES`, nineteen bare ids until then, names each model in a comment
+and says once what a group of them corrects. The table compares equal to
+the one it replaces.
+
+One thing the enums changed without meaning to, caught in review : an
+`IntFlag`'s complement stops at the members it names, so `~ELECTRIC_HEATERS`
+was 15 and a room reporting a generator past the catalogue's last (512)
+read as a heater. `heated_only` complements the plain integer again, and a
+test holds it. No dump reports such a value.
+
+Those enums are also where the capability table's labels for 217, 100023,
+100024 and 103026 come from (`bits_of`) : the members were listed twice,
+once to show a mask and once to read it, under two sets of names. The
+labels are the member names lower-cased, so the three tables compare equal
+to the tuples they replace and no state string moves.
+
+### A mask's members are written once (issue #288)
+
+The same had happened to the tank's mode list, `supported_dhw_modes`
+(105011) : its members were in `capability_table.py` as labels and in
+`const.py` as the modes a tank is offered, and the two disagreed on bit 4,
+`auto` on the sensor and `eco_plus` on the select. Neither is wrong. The
+catalogue names the member `Automatic`, and the value it stands for on 87
+`AutomaticSetpoint` (3) ; `eco_plus` is the option this integration has
+always shown for 87 at 3, the name automations and translations hold. So
+the member is `DhwMode.AUTO`, the label stays `auto`, and `DHW_MODE_MASKS`
+says in one place that the automatic mode is the option `eco_plus`.
+Renaming either would move a state string for no reading it corrects.
+
+The enums are in `magellan/masks.py`, the room's three and `DhwMode`, with
+`bits_of` and nothing else : `room.py` keeps the rules that read a room's
+masks, `tank.py` the table that reads the tank's (out of `const.py`, which
+scripts load on its own and so imports nothing), and the capability table
+labels 105011 and `available_dhw_modes` (168) from the same members. They
+were first left where they were read, a tank's mask labelled by a function
+of the room module ; the maintainer asked for one place (2026-12-12). Three
+rules in `tests/test_repo_rules.py` hold the rest : an `IntFlag` is defined
+once and no two list the same members ; a literal tuple of labelled bits
+whose bits are an enum's is refused ; and no code reads a bit as
+`& <integer>`. The one such read left, the write member of the catalogue's
+`accessType` in `diagnostics.py`, has a name. A named constant written
+beside an enum is not caught.
+
+The table's other masks stay literal tuples, and move to an enum when
+they are touched for another reason.
+
+### The modes and speeds have theirs too
+
+What was left in `apply_capabilities` after the room was the same kind of
+reading for another subject : `supported_system_operating_modes` (100022)
+narrowing the modes, `available_fan_speeds` (100800) and
+`air_circulation_supported_speeds` (350) picking a set of speeds. It is
+`magellan/air.py` (2026-12-12, on the maintainer's word), with
+`narrowed_modes` and `HVAC_MODE_MASKS` out of `const.py` ;
+`apply_capabilities` is the guard for a device not yet polled, the water
+circuit, then `apply_room` and `apply_air`, in the order they ran before.
+`model.py` is back to what a device is.
+
+`HVAC_MODE_BITS` goes to `masks.py` as the literal it was : its `auto` is
+6, two bits at once, and an enum iterates single bits only, so `bits_of`
+would lose it. A move alone ; neither snapshot changed.
+
+### The Alfea Extensa overrides came down (issue #287)
+
+Three of the nineteen entries of `OVERRIDES` were for heat pumps the
+vendor's app drives over Overkiz alone, `productId` 2 :
+
+| Model | Name in the catalogue | Where the `productId` is read |
+| ----- | --------------------- | ----------------------------- |
+| 76 | Alfea Extensa Duo AI | the catalogue |
+| 219 | Alfea Extensa Duo A.I. 3 R32 Thermor | the catalogue |
+| 211 | Alfea Extensa Duo A.I. 3 R32 | four payloads of one account, gduteil/cozytouch#12 (2024-06-25 to 09-29) ; the catalogue says 0 |
+
+They were written when the Magellan copy was the only thing this project
+showed of such a machine. It is not any more : the picker does not offer a
+PassAPC device, and one added earlier is removed once Overkiz shows the
+account's devices (*The Overkiz devices show as entities*). So the entries
+only acted on what is left in between, an old Magellan device on an account
+whose Overkiz session is refused, which every write already fails on. The
+maintainer's call (2026-12-12) : they go, and 211's `productId` is recorded
+in `LEARNED_FROM_DUMPS`, which is what keeps it a heat pump.
+
+What that device reads now, and read before :
+
+- **76** : its two zones keep their climates on the zone modes (7, 8), off
+  and heat. Zone 1 reads its temperature (117) where the override hid it ;
+  the exhaust temperature (116) shows ; the heating mode is no longer
+  pinned to manual.
+- **211 and 219** : the climates were read off capabilities 1 and 2 with
+  off, heat and auto. They are now read off 7 and 8 with off and heat, as
+  every other heat pump, so the two entities are new ones and the old pair
+  is gone. The exhaust temperature (116) shows, and the heating mode is no
+  longer pinned to manual. Whether 7 and 8 carry a mode on that machine is
+  not known : the catalogue names 8 a power on some products (*Id 8 is
+  deliberately not here*), and no capture of 211 is in this repository.
+
+That second point is a loss on the fallback device, taken knowingly : it is
+a mirror nothing can write to, and it leaves as soon as the Overkiz read
+holds. Nobody has reported being in that state.
+
+The snapshots moved for 76, 211 and 219 and nothing else. `OVERRIDES` is
+sixteen ids.
+
+Left, for lack of a dump : Naema 2 30 (227), Loria 3 Duo R32 (418), the
+Calypso Split (664, 754) and the Egeo (957, 1010). The Naema 3 (1444-1448)
+stay for another reason : 1444 and 1447 report `productId` 4, not a PassAPC
+product, and learning it would retype them from gas boiler to thermostat.
+
+### model.py reads from the top (issue #295)
+
+After #286 the file only said what a device is, and still had to be read
+from the bottom : `get_model_infos`, which is the order everything is
+applied in, came last, after 550 lines of tables. Four moves, no answer
+changed :
+
+- The module's docstring is that order, and the sections follow it : the
+  entry points, what the API's classification says, what the device
+  reports.
+- The list of flags it used to carry, with two missing, is gone ;
+  `ModelInfos` in `infos.py` already declares each one, and now says beside
+  it what its absence reads as.
+- `derive` did three things and composed a label only to cut it again on
+  `" (#"`. `kind_of` answers type, modes and flags, `name_of` the name, and
+  `derive` applies both.
+- `OVERRIDES` and `MODEL_NAMES` are data per model id and live in
+  `model_overrides.py`, as the catalogue and the product ids have their
+  file. For that file to stand below `model.py`, `CozytouchDeviceType`
+  moved to `infos.py` (which named it as a string to dodge the cycle), and
+  the mode tables both sides share went where their reading already is :
+  `OFF_HEAT`, `OFF_ONLY` and the two room tables to `air.py`,
+  `MANUAL_ECO_PROG` to `tank.py`. `model.py` still names them all, so no
+  import elsewhere changed. `MANUAL_ONLY` is deleted as dead code : #287
+  removed the Alfea overrides that were its only readers and left it.
+
+Neither snapshot moved (2026-12-12). pyright covers the new file.
+
+Left for its own pull request : one table per product type, in place of
+`PRODUCT_TYPES`, `DERIVED_TYPES`, `DERIVED_FLAGS`, `SLOT_LABELS` and the
+two winkable sets.
+
+### One row per product type (issue #295, the last point)
+
+What a `NAVI_HUB` is took five tables to read : `PRODUCT_TYPES` for its
+ids, `DERIVED_TYPES` for its type and modes, `DERIVED_FLAGS`, `SLOT_LABELS`
+and the two winkable sets. They are one table now, `PRODUCTS`, a row per
+product type : ids, type, modes, flags, the word and base of a device named
+after its position, whether it winks and whether a zone behind it does.
+
+A row with no type is a product that decides nothing, and the family the
+device declares answers : `REMOTE_CONTROL`, as before, and `ROOM`, which
+`ROOM_BEHIND` types by the interface it hangs off. `DERIVED_FLAGS` had a
+`ROOM` entry nothing read, a room's flags being `ROOM_ANYWHERE`'s ; it is
+not carried over.
+
+The same answers : neither snapshot moved (2026-12-12).

@@ -32,8 +32,8 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, declared, entry_over, set_up
 import pytest
 
+from custom_components.cozytouch_cloud.account.const import DOMAIN, UNIQUE_ID_PREFIX
 from custom_components.cozytouch_cloud.magellan import sensor as sensor_platform
-from custom_components.cozytouch_cloud.magellan.const import DOMAIN, UNIQUE_ID_PREFIX
 from custom_components.cozytouch_cloud.magellan.hub import Hub, as_epoch
 from custom_components.cozytouch_cloud.magellan.infos import ModelInfos
 from custom_components.cozytouch_cloud.magellan.sensor import (
@@ -61,7 +61,7 @@ def make_hub(capabilities, deviceId=DEVICE_ID):
     """A stand-in exposing only what the two readers touch."""
     return SimpleNamespace(
         _deviceId=deviceId,
-        _account=SimpleNamespace(devices=[
+        _client=SimpleNamespace(devices=[
             {"deviceId": DEVICE_ID, "capabilities": capabilities},
             # A sibling on the same account, whose dates must not leak into
             # this device's answer: one hub drives one device.
@@ -353,6 +353,7 @@ def diagnostics(capabilities):
     )
     hub = SimpleNamespace(
         _account=account,
+        _client=account,
         _deviceId=DEVICE_ID,
         _entry=SimpleNamespace(
             subentries={"sub-1": SimpleNamespace(data={"deviceId": DEVICE_ID})}

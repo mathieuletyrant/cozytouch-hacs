@@ -127,9 +127,13 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 # The absolute name is how tests and scripts reach the package ; inside it,
 # see the tidy-imports block below.
 "!custom_components/**" = ["TID251"]
+# `from ..account` is the one way up the Magellan half takes, and the rule
+# cannot tell it from `from ..overkiz` : tests/test_repo_rules.py does.
+"custom_components/cozytouch_cloud/magellan/**" = ["TID252"]
 
-# Two rules keep `magellan/` and `overkiz/` to their own folder : see
-# docs/decisions.md, *Two folders, and the lint seals both*.
+# Two rules keep `account/` and `overkiz/` to their own folder, and
+# `magellan/` off the absolute name : see docs/decisions.md, *Three folders,
+# and what seals them*.
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "parents"
 
@@ -143,10 +147,15 @@ convention = "pep257"
 # The typed core, not the tree -- the scope and its reasons are in
 # docs/decisions.md.
 include = [
+    "custom_components/cozytouch_cloud/magellan/air.py",
     "custom_components/cozytouch_cloud/magellan/capability.py",
     "custom_components/cozytouch_cloud/magellan/capability_table.py",
     "custom_components/cozytouch_cloud/magellan/infos.py",
+    "custom_components/cozytouch_cloud/magellan/masks.py",
     "custom_components/cozytouch_cloud/magellan/model.py",
+    "custom_components/cozytouch_cloud/magellan/model_overrides.py",
+    "custom_components/cozytouch_cloud/magellan/room.py",
+    "custom_components/cozytouch_cloud/magellan/tank.py",
 ]
 typeCheckingMode = "basic"
 # The floor's Python, not the pinned one: syntax the floor cannot parse has to

@@ -1,19 +1,6 @@
-"""Constants for the Atlantic Cozytouch integration."""
+"""Constants of the Magellan half : variable types, modes, program blocks."""
 
 from enum import IntEnum
-
-DOMAIN = "cozytouch_cloud"
-
-# The domain before cozytouch_cloud, still the prefix of every unique id so
-# that the entities moved across keep theirs. See docs/decisions.md, *A domain
-# of its own*.
-LEGACY_DOMAIN = "cozytouch"
-UNIQUE_ID_PREFIX = LEGACY_DOMAIN
-
-COZYTOUCH_ATLANTIC_API = "https://apis.groupe-atlantic.com"
-COZYTOUCH_CLIENT_ID = (
-    "Q3RfMUpWeVRtSUxYOEllZkE3YVVOQmpGblpVYToyRWNORHpfZHkzNDJVSnFvMlo3cFNKTnZVdjBh"
-)
 
 
 class CozytouchCapabilityVariableType(IntEnum):
@@ -139,60 +126,3 @@ SERVICE_VALUES = {
 # The value a service capability carries when a room is switched off, which
 # is the one service value that is the room's own. See docs/decisions.md.
 SERVICE_OFF = "0"
-
-HVAC_MODE_BITS = (
-    (1, "off"),
-    (6, "auto"),
-    (8, "cool"),
-    (16, "heat"),
-    (128, "fan"),
-    (256, "dry"),
-)
-
-# The same masks, keyed by the mode value 7 and 8 carry, so the modes a device
-# offers can be read off capability 100022 rather than written per model.
-# Derived rather than written out, so the two cannot drift apart ; a mode the
-# bit table does not name is absent here and narrows nothing.
-HVAC_MODE_MASKS = {
-    int(value): mask
-    for value, name in SERVICE_VALUES.items()
-    for mask, bitName in HVAC_MODE_BITS
-    if bitName == name
-}
-
-
-def narrowed_modes[T](modes: dict[int, T], supported: str | None) -> dict[int, T]:
-    """The model's modes, minus those capability 100022 says the unit lacks.
-
-    See docs/decisions.md.
-    """
-    if supported is None:
-        return modes
-
-    mask = int(float(supported))
-    narrowed = {
-        value: mode
-        for value, mode in modes.items()
-        if value not in HVAC_MODE_MASKS or HVAC_MODE_MASKS[value] & mask
-    }
-    return narrowed or modes
-
-
-# What 105011 declares, as (mask bit, value written to 87, option). The
-# other bits are states, never written to 87. See docs/decisions.md.
-DHW_MODE_MASKS = (
-    (1, 0, "manual"),
-    (2, 2, "eco_comfort_schedule"),
-    (4, 3, "eco_plus"),
-    (8, 4, "prog"),
-)
-
-
-def declared_dhw_modes(modes: dict[int, str], declared: str | None) -> dict[int, str]:
-    """The hot-water modes 105011 declares, the model's table where it is absent."""
-    if declared is None:
-        return modes
-
-    mask = int(float(declared))
-    found = {value: option for bit, value, option in DHW_MODE_MASKS if bit & mask}
-    return found or modes

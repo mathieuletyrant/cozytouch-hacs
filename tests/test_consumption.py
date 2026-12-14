@@ -21,12 +21,9 @@ from types import SimpleNamespace
 from _harness import declared, set_up
 import pytest
 
-from custom_components.cozytouch_cloud import diagnostics
-from custom_components.cozytouch_cloud.magellan import (
-    consumption,
-    sensor as sensor_platform,
-)
-from custom_components.cozytouch_cloud.magellan.account import CozytouchAccount
+from custom_components.cozytouch_cloud import diagnostics, sensor as sensor_platform
+from custom_components.cozytouch_cloud.account import consumption
+from custom_components.cozytouch_cloud.magellan.client import Client
 from homeassistant.components.sensor.const import (
     DEVICE_CLASS_STATE_CLASSES,
     SensorDeviceClass,
@@ -250,12 +247,102 @@ def test_a_series_that_stops_coming_makes_its_sensor_unavailable():
     assert water.native_value is None
 
 
+# ------------------------------------------------------------------ the rooms
+
+
+def by_room():
+    """Issue #291's shape : a series per room, each naming its zone, the
+    days in no order. The numbers are that dump's last days.
+    """
+
+    def series(zoneId, days):
+        return {
+            "type": 1,
+            "unit": 1,
+            "currency": 101,
+            "deviceId": None,
+            "zoneId": zoneId,
+            "consumptionPeriods": [
+                {"date": date, "mode": 0, "consumedQuantity": quantity, "cost": cost}
+                for date, quantity, cost in days
+            ],
+        }
+
+    return [
+        series(2002, [(LATEST, 3.4, 0.68), (LATEST - 86400, 7.8, 1.57)]),
+        series(2001, [(LATEST - 86400, 13.9, 2.8), (LATEST, 13.77, 2.78)]),
+    ]
+
+
+def entry_with_rooms(consumptions, zones):
+    """An entry whose subentries are devices standing in `zones`, by id."""
+    entry = entry_with(consumptions)
+    for subentry_id, zoneId in zones.items():
+        entry.subentries[subentry_id] = SimpleNamespace()
+        entry.runtime_data.hubs[subentry_id] = SimpleNamespace(
+            _deviceId=subentry_id,
+            _client=SimpleNamespace(
+                devices=[{"deviceId": subentry_id, "zoneId": zoneId}]
+            ),
+            get_capabilities_for_device=list,
+            get_last_modification_date=lambda: None,
+            get_last_poll=lambda: None,
+        )
+    return entry
+
+
+def room_readings(entry):
+    return {
+        entity.unique_id: entity.native_value
+        for entity in set_up(sensor_platform, entry)
+    }
+
+
+def test_a_zone_is_read_alone():
+    assert consumption.zones(by_room()) == {2001, 2002}
+    assert consumption.zones(answer()) == set()
+
+    day = consumption.latest_days(by_room(), 2001)[consumption.ELECTRICITY]
+    assert (day.total("quantity"), day.total("cost")) == (13.77, 2.78)
+    assert consumption.latest_days(by_room(), 9) == {}
+
+
+def test_a_room_reads_its_own_series_and_the_setup_their_sum():
+    entry = entry_with_rooms(by_room(), {"hub": 2000, "room1": 2001, "room2": 2002})
+
+    assert room_readings(entry) == {
+        "cozytouch_entry123_consumption_energy_today": 17.17,
+        "cozytouch_entry123_consumption_energy_cost_today": 3.46,
+        "cozytouch_room1_consumption_energy_today": 13.77,
+        "cozytouch_room1_consumption_energy_cost_today": 2.78,
+        "cozytouch_room2_consumption_energy_today": 3.4,
+        "cozytouch_room2_consumption_energy_cost_today": 0.68,
+    }
+
+
+def test_a_zone_two_added_devices_stand_in_is_given_to_neither():
+    """Invented : nothing says which of the two a series would be for."""
+    entry = entry_with_rooms(by_room(), {"a": 2001, "b": 2001})
+
+    assert sorted(room_readings(entry)) == [
+        "cozytouch_entry123_consumption_energy_cost_today",
+        "cozytouch_entry123_consumption_energy_today",
+    ]
+
+
+def test_a_setup_metered_as_a_whole_puts_nothing_on_a_device():
+    entry = entry_with_rooms(answer(), {"heater": 2001})
+
+    assert all("entry123" in unique_id for unique_id in room_readings(entry))
+
+
 # ------------------------------------------------------------------- the dump
 
 
 def test_the_dump_carries_the_answer_without_the_serial_numbers():
     account = SimpleNamespace(
         online=True,
+        outage_report=dict,
         write_refusals=[],
         writes=[],
         consumptions=answer(),
@@ -267,9 +354,11 @@ def test_the_dump_carries_the_answer_without_the_serial_numbers():
         # A tank, so the dump has no reason to ask the Overkiz server.
         devices=[{"deviceId": 1, "productId": 47}],
     )
-    account.may_be_on_overkiz = lambda: CozytouchAccount.may_be_on_overkiz(account)
+    account.may_be_on_overkiz = lambda: Client.may_be_on_overkiz(account)
     entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(account=account, hubs={}, overkiz=None),
+        runtime_data=SimpleNamespace(
+            account=account, magellan=account, hubs={}, overkiz=None
+        ),
         options={},
         data={},
         subentries={},

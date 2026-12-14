@@ -18,9 +18,9 @@ from _harness import declared
 import pytest
 
 from custom_components.cozytouch_cloud import _register_devices
+from custom_components.cozytouch_cloud.account.const import DOMAIN
 from custom_components.cozytouch_cloud.magellan import hub as hub_module
 from custom_components.cozytouch_cloud.magellan.binary_sensor import CloudConnectivity
-from custom_components.cozytouch_cloud.magellan.const import DOMAIN
 from custom_components.cozytouch_cloud.magellan.hub import (
     Hub,
     device_info_for,
@@ -35,7 +35,7 @@ ROOM_ID = 1001
 def make_hub(devices, deviceId, added=()):
     """A stand-in exposing only what get_via_device reads."""
     return SimpleNamespace(
-        _account=SimpleNamespace(devices=devices),
+        _client=SimpleNamespace(devices=devices),
         _deviceId=deviceId,
         _entry=SimpleNamespace(
             subentries={
@@ -287,6 +287,7 @@ def zone_hub():
 
     hub = object.__new__(Hub)
     hub._account = account
+    hub._client = account
     hub._deviceId = 1004
     hub._zoneId = 1030104
 

@@ -11,7 +11,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import consumption, tariff
 from .const import DOMAIN, UNIQUE_ID_PREFIX
-from .hub import CozytouchConfigEntry
+from .entry import CozytouchConfigEntry
 
 PRICE_KEYS = {
     tariff.BASE: "tariff_base_price",

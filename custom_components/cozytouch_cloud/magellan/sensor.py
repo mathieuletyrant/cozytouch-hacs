@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import dataclasses
-from dataclasses import dataclass
 import datetime
 import json
 import logging
@@ -30,17 +28,25 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from . import consumption, faults
+from ..account import consumption
+from ..account.const import UNIQUE_ID_PREFIX
+from ..account.consumption_entities import (
+    ConsumptionDescription,
+    CozytouchConsumptionSensor,
+    consumption_descriptions,
+)
+from ..account.entry import CozytouchConfigEntry
+from . import faults
 from .capability import describe_capability_value, read_setpoint
-from .const import DOMAIN, UNIQUE_ID_PREFIX, CozytouchCapabilityVariableType
+from .const import CozytouchCapabilityVariableType
 from .hub import (
-    CozytouchConfigEntry,
     CozytouchDeviceEntity,
     Hub,
     add_capability_entities,
+    device_info_for,
+    device_of,
 )
 from .infos import CapabilityCategory, CapabilityType
 
@@ -94,9 +100,10 @@ async def async_setup_entry(
         if dates:
             async_add_entities(dates, True, config_subentry_id=subentry_id)
 
-    # The setup's, not a device's, so under no subentry.
-    if consumed := consumption_sensors(config_entry):
-        async_add_entities(consumed, False)
+    # A room's own readings, under its device. The setup's are added by the
+    # root platform.
+    for subentry_id, consumed in zone_consumption_sensors(config_entry).items():
+        async_add_entities(consumed, False, config_subentry_id=subentry_id)
 
 
 class CozytouchSensor(SensorEntity, CozytouchDeviceEntity):
@@ -583,108 +590,53 @@ class CozytouchLastPollSensor(_CozytouchDeviceTimestampSensor):
         return self.coordinator.get_last_poll()
 
 
-@dataclass(frozen=True, kw_only=True)
-class ConsumptionDescription(SensorEntityDescription):
-    """One reading of the consumption endpoint : which series, which field.
+def zone_consumption_sensors(config_entry: CozytouchConfigEntry) -> dict[str, list]:
+    """A room's own readings, where the series name its zone : by subentry.
 
-    `mode` None is the whole day ; a tariff period otherwise.
-    """
-
-    series: int
-    field: str = "quantity"
-    mode: int | None = None
-
-
-CONSUMPTION_SENSORS = (
-    ConsumptionDescription(
-        key="energy_today",
-        translation_key="energy_today",
-        series=consumption.ELECTRICITY,
-        device_class=SensorDeviceClass.ENERGY,
-        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
-    ),
-    ConsumptionDescription(
-        key="energy_peak_today",
-        translation_key="energy_peak_today",
-        series=consumption.ELECTRICITY,
-        mode=consumption.PEAK,
-        device_class=SensorDeviceClass.ENERGY,
-        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
-        icon="mdi:weather-sunny",
-    ),
-    ConsumptionDescription(
-        key="energy_offpeak_today",
-        translation_key="energy_offpeak_today",
-        series=consumption.ELECTRICITY,
-        mode=consumption.OFFPEAK,
-        device_class=SensorDeviceClass.ENERGY,
-        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
-        icon="mdi:weather-night",
-    ),
-    ConsumptionDescription(
-        key="energy_cost_today",
-        translation_key="energy_cost_today",
-        series=consumption.ELECTRICITY,
-        field="cost",
-        device_class=SensorDeviceClass.MONETARY,
-    ),
-    ConsumptionDescription(
-        key="water_today",
-        translation_key="water_today",
-        series=consumption.WATER,
-        device_class=SensorDeviceClass.WATER,
-        native_unit_of_measurement=UnitOfVolume.LITERS,
-        suggested_display_precision=0,
-    ),
-)
-
-
-def consumption_sensors(config_entry: CozytouchConfigEntry) -> list:
-    """The daily readings the setup's first answer carries, and only those.
-
-    A tariff split only where the series has used one, and a cost only in a
-    currency somebody has seen. See docs/decisions.md.
+    Only for a zone one added device stands in. See docs/decisions.md.
     """
     runtime = config_entry.runtime_data
-    days = consumption.latest_days(runtime.account.consumptions)
+    metered = consumption.zones(runtime.account.consumptions)
+    if not metered:
+        return {}
 
-    sensors = []
-    for description in CONSUMPTION_SENSORS:
-        day = days.get(description.series)
-        if day is None:
-            continue
-        if description.mode is not None and not (
-            {consumption.PEAK, consumption.OFFPEAK} <= day.modes
-        ):
-            continue
-        if description.field == "cost":
-            if day.currency is None:
-                continue
-            description = dataclasses.replace(
-                description, native_unit_of_measurement=day.currency
-            )
+    subentries: dict[int, list[str]] = {}
+    for subentry_id in config_entry.subentries:
+        device = device_of(runtime.hubs[subentry_id])
+        if device is not None and device.get("zoneId") in metered:
+            subentries.setdefault(device["zoneId"], []).append(subentry_id)
 
-        sensors.append(
-            CozytouchConsumptionSensor(
-                runtime.coordinator, runtime.account, config_entry, description
-            )
+    return {
+        found[0]: sensors
+        for zoneId, found in subentries.items()
+        if len(found) == 1
+        and (sensors := _zone_sensors(config_entry, zoneId, found[0]))
+    }
+
+
+def _zone_sensors(
+    config_entry: CozytouchConfigEntry, zoneId: int, subentry_id: str
+) -> list:
+    """One zone's readings, on the device of `subentry_id`."""
+    runtime = config_entry.runtime_data
+    return [
+        CozytouchZoneConsumptionSensor(
+            runtime.coordinator,
+            runtime.account,
+            config_entry,
+            description,
+            zoneId,
+            runtime.hubs[subentry_id],
+            subentry_id,
         )
+        for description in consumption_descriptions(
+            runtime.account.consumptions, zoneId
+        )
+    ]
 
-    return sensors
 
-
-class CozytouchConsumptionSensor(CoordinatorEntity, SensorEntity):
-    """The day so far on one consumption series, for the whole setup.
-
-    TOTAL with the day's start as `last_reset`, which is what a daily bucket
-    is ; the cost has no other state class it may take. See
-    docs/decisions.md.
-    """
-
-    _attr_has_entity_name = True
-    _attr_should_poll = False
-    _attr_state_class = SensorStateClass.TOTAL
-    entity_description: ConsumptionDescription
+class CozytouchZoneConsumptionSensor(CozytouchConsumptionSensor):
+    """The day so far in one zone, on the device that stands in it."""
 
     def __init__(
         self,
@@ -692,52 +644,23 @@ class CozytouchConsumptionSensor(CoordinatorEntity, SensorEntity):
         account,
         config_entry: CozytouchConfigEntry,
         description: ConsumptionDescription,
+        zoneId: int | None,
+        hub: Hub,
+        subentry_id: str,
     ) -> None:
-        """Initialize the consumption sensor."""
-        super().__init__(coordinator)
-        self.entity_description = description
-        self._account = account
+        """Initialize the zone's consumption sensor."""
+        super().__init__(coordinator, account, config_entry, description)
+        self._zoneId = zoneId
+        self._hub = hub
+        self._device_uniq_id = subentry_id
         self._attr_unique_id = (
-            f"{UNIQUE_ID_PREFIX}_{config_entry.entry_id}_consumption_{description.key}"
-        )
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, config_entry.entry_id)},
-            manufacturer="Atlantic",
-            name=account.setup.get("name") or "Cozytouch",
-            model="Installation",
-        )
-
-    def _day(self) -> consumption.Day | None:
-        return consumption.latest_days(self._account.consumptions).get(
-            self.entity_description.series
+            f"{UNIQUE_ID_PREFIX}_{subentry_id}_consumption_{description.key}"
         )
 
     @property
-    def available(self) -> bool:
-        """Only while the latest answer still carries this series."""
-        return super().available and self._day() is not None
-
-    @property
-    def native_value(self) -> float | None:
-        """The day so far, whole or for one tariff period."""
-        day = self._day()
-        if day is None:
-            return None
-
-        description = self.entity_description
-        if description.mode is None:
-            return day.total(description.field)
-
-        return day.of_mode(description.field, description.mode)
-
-    @property
-    def last_reset(self) -> datetime.datetime | None:
-        """The start of the day the reading is for, as the API dates it."""
-        day = self._day()
-        if day is None:
-            return None
-
-        return datetime.datetime.fromtimestamp(day.date, tz=datetime.UTC)
+    def device_info(self) -> DeviceInfo:
+        """The device of the room, as its other entities declare it."""
+        return device_info_for(self._hub, self._device_uniq_id)
 
 
 def _unit(device_class, state_class, unit):

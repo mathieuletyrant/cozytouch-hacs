@@ -21,8 +21,8 @@ from types import SimpleNamespace
 import pytest
 
 from custom_components.cozytouch_cloud import config_flow as cf
-from custom_components.cozytouch_cloud.magellan import account as account_module
-from custom_components.cozytouch_cloud.magellan.account import (
+from custom_components.cozytouch_cloud.account import account as account_module
+from custom_components.cozytouch_cloud.account.account import (
     CannotConnect,
     CozytouchAccount,
     InvalidAuth,
@@ -117,6 +117,70 @@ def test_a_refused_password_is_not_a_connection_problem(monkeypatch):
         asyncio.run(account.connect())
 
     assert account.online is False
+
+
+def test_the_login_carries_the_scope_the_app_sends():
+    """`openid device_<unix seconds>`, read in the Android app. The rest of
+    the form is what every client of this endpoint sends.
+    """
+    form = account_module.token_form("someone@example.test", "old")
+
+    scope, device = form.pop("scope").split(" ")
+    assert scope == "openid"
+    assert device.startswith("device_")
+    assert device.removeprefix("device_").isdigit()
+    assert form == {
+        "grant_type": "password",
+        "username": "GA-PRIVATEPERSON/someone@example.test",
+        "password": "old",
+    }
+
+
+def test_a_refusal_is_logged_without_the_address(monkeypatch, caplog):
+    """The endpoint's description names the account ; a log gets pasted."""
+    answer = {
+        "error": "invalid_grant",
+        "error_description": (
+            "Authentication failed for GA-PRIVATEPERSON/someone@example.test"
+        ),
+    }
+    account, _ = make_account(
+        monkeypatch, {"/users/token": FakeResponse(answer, status=400)}
+    )
+
+    with pytest.raises(InvalidAuth):
+        asyncio.run(account.connect())
+
+    assert "HTTP 400" in caplog.text
+    assert "GA-PRIVATEPERSON/<email>" in caplog.text
+    assert "scope sent 'openid device_" in caplog.text
+    assert "someone@example.test" not in caplog.text
+
+
+def test_a_login_that_works_reports_no_token(monkeypatch, caplog):
+    """The same line at debug, with the scope granted and nothing secret."""
+    caplog.set_level("DEBUG")
+    answer = {**TOKEN_OK, "scope": "openid device_1"}
+    account, _ = make_account(
+        monkeypatch,
+        {"/users/token": FakeResponse(answer), "setupviewv2": FakeResponse([])},
+    )
+
+    asyncio.run(account.connect())
+
+    assert "scope granted 'openid device_1'" in caplog.text
+    assert TOKEN_OK["access_token"] not in caplog.text
+
+
+def test_the_report_says_how_the_address_was_typed():
+    report = account_module.login_report(
+        400, {"error": "invalid_grant"}, {"scope": "openid"}, " Some.One+x@example.test"
+    )
+
+    assert "capitals True" in report
+    assert "spaces around True" in report
+    assert "plus True" in report
+    assert "example.test" not in report
 
 
 def test_a_malformed_token_response_is_a_connection_problem(monkeypatch):

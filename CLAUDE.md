@@ -71,12 +71,14 @@ camelCase locals mirror the field names the Atlantic API itself uses, and
 `PLR2004` is not enabled because the numeric capability ids *are* the domain.
 Do not "fix" code to satisfy a rule the config deliberately drops.
 
-Two tidy-import rules keep `magellan/` and `overkiz/` to their own folder
-(no `from ..`, no absolute `custom_components.cozytouch_cloud`) ; only the root,
-which Home Assistant loads, imports both.
+`magellan/` and `overkiz/` import their own folder and `account/`, never
+each other ; `account/` imports itself alone ; only the root, which Home
+Assistant loads, names all three. `tests/test_repo_rules.py` holds that
+(`MAY_IMPORT`), and two tidy-import rules most of it (no absolute
+`custom_components.cozytouch_cloud`, no `from ..` in `overkiz/`).
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
-`model.py`, `capability.py`, `capability_table.py` — as `pyproject.toml` scopes it ; CI runs it in
+`model.py`, `model_overrides.py`, `room.py`, `tank.py`, `air.py`, `masks.py`, `capability.py`, `capability_table.py` — as `pyproject.toml` scopes it ; CI runs it in
 the pinned test venv (`.venv/bin/pyright`), and the scope's reasons are in
 `docs/decisions.md`.
 
@@ -121,15 +123,31 @@ a diagnostics dump -- no account involved -- and
 features to drive, before/after screenshots on a pull request, and what the
 fake does not simulate.
 
+## Nothing moved, family by family
+
+`scripts/test_ha/families.py compare` takes the same series of pictures and
+states from every device family -- the Navizone, Takao and Murao splits,
+radiators behind a hub, a heat pump, the water heaters -- with the base
+branch's integration and with the working tree's, and says which pages
+differ. Run it before every push that touches `custom_components/` or
+`scripts/test_ha/`, read each difference, and publish the images in a comment
+on the pull request : the `family-shots` skill is the walk-through. The `Families`
+workflow does the same on a pull request carrying the `family-shots`
+label, artifact included, and not on the others. A family is a
+fixture `scripts/test_ha/families/families.json` lists : a new one is made
+from a reporter's dump by `fixture_from_dump.py`, which strips names and
+ids ; the Navizone's was cleaned by hand and the Duralis is synthetic.
+
 ## Entries, subentries, identity
 
 An account is one config entry; each of its devices is a subentry of it. The
 subentry id is the identity a device is registered under and the prefix of
 every unique id built from it, so a device added twice or a subentry recreated
-is a new set of entities. `account.py` owns everything the account declares —
-the session, the token, the setup view, the device list — and `hub.py` is one
-coordinator per device on top of it. Both are under `magellan/`, with the
-tables, the model and each platform's entities ; `overkiz/` is the other
+is a new set of entities. `account/` owns what the account declares whatever
+its devices speak — the session, the token, the setup view, the poll,
+consumption, the tariffs. `magellan/client.py` holds the device list and the
+writes on that session, and `hub.py` is one coordinator per device on top of
+it, with the tables, the model and each platform's entities ; `overkiz/` is the other
 protocol ; the root holds what Home Assistant loads and one small file per
 platform that adds both halves' entities.
 
@@ -161,8 +179,8 @@ always the other half : **what the capabilities mean**.
    (`UPDATE_SNAPSHOTS=1 pytest tests/test_snapshot.py`) so the diff shows what
    the change did and nothing else.
 
-`model.py` is edited only when the device is genuinely wrong about itself, and
-then through `OVERRIDES` — nineteen ids, each one a measured difference
+`model.py` is not edited for a report. A device genuinely wrong about itself
+goes in `OVERRIDES`, in `model_overrides.py` — sixteen ids, each one a measured difference
 between what a branch used to answer and what the device declares, not a
 backlog of missing rows. `model_product_ids.py` holds `LEARNED_FROM_DUMPS`,
 where a `productId` the vendor's catalogue leaves at 0 is recorded from a live
@@ -244,6 +262,13 @@ no argument restated. A `noqa` still says which rule and why on the spot,
 because that one is about the line and nothing else.
 
 Comments never restate the code.
+
+A capability id never goes alone when writing to the maintainer or a
+reporter -- chat, pull request, issue : give its name beside it, the row's
+in `capability_table.py` (`presence_mode` (100506)), or Atlantic's from
+`scripts/capability_catalogue.jsonl` where no row names it. A mask's bit
+gets what it stands for the same way : `system_setpoint_mode` (217) bit 16,
+unexpected events.
 
 The older files predate this and still carry their reasoning inline :
 `pyproject.toml`, the requirements files, and the modules under

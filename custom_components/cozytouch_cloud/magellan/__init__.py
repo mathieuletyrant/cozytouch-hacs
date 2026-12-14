@@ -1,5 +1,5 @@
 """The Magellan half : the Cozytouch API, its devices and what they report.
 
-Nothing here imports `overkiz/`, and nothing there imports this. See
-docs/decisions.md.
+It stands on `account/` and imports nothing of `overkiz/`, which imports
+nothing of this. See docs/decisions.md.
 """

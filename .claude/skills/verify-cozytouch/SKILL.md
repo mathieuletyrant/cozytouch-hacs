@@ -53,6 +53,8 @@ npm install -g playwright && npx playwright install --with-deps chromium
      its three rooms (557-559), no absence set ;
    - `scripts/test_ha/water_heater.json` : a Duralis ACI HYB (393) whose
      setup reports consumption ;
+   - a family's fixture under `scripts/test_ha/families/` (Takao, Murao,
+     radiators, Riva, Alfea, Naema, Calypso : `families.json` says what each is) ;
    - a reporter's full diagnostics file, as it is, from the scratchpad ;
    - a reporter's **partial** dump (a hand-trimmed `devices` list, no setup
      or zones) : lay it over a fixture first --
@@ -128,6 +130,10 @@ node scripts/test_ha/screenshot.cjs "$PAGE" OUT.png --full            # a device
 node scripts/test_ha/screenshot.cjs "$PAGE" OUT.png --click "Pièce"   # its climate dialog
 ```
 
+- `--full` stops at the viewport on a device page, which scrolls inside
+  itself : `--whole` grows the viewport until the whole page shows.
+  `--steady` hides what moves on its own (activity log, history graphs,
+  relative times), for two shots meant to be compared.
 - `--click TEXT` clicks the first element showing exactly TEXT, repeatable ;
   an entity's name on its device page opens its more-info dialog. Leave
   `--full` off with a dialog open.
@@ -146,7 +152,7 @@ Proof standards :
 
 Evidence lives in `<scratchpad>/shots/`, never in the repository, and
 survives cleanup. It reaches the maintainer by `SendUserFile` in the
-conversation, or by uploads.sh on a pull request (below).
+conversation, or in the pictures' comment on the pull request (below).
 
 ### Before and after, on a pull request
 
@@ -158,63 +164,23 @@ against the reporter's dump and HA version when there is one :
 2. `git checkout <branch> -- custom_components/` (or check the branch out),
    `R restart`, the same shots as "after".
 3. `git checkout main -- custom_components/` to put the tree back.
-4. Upload the shots with [uploads.sh](https://uploads.sh). Its GitHub App
-   is installed on this repository, so `put --pr` keeps one attachments
-   comment of its own (`uploads-sh[bot]`) holding every shot of the pull
-   request : do not post a comment of yours. Nothing is committed, and it
-   works the same in a local session and in a Claude Code on the web one,
-   whose GitHub proxy refuses every native way to attach an image.
+4. Show them in the pull request's pictures comment, with the families' :
 
    ```bash
-   cd <scratchpad>/shots
-   uploads --json put before.png --pr <n> --repo mathieuletyrant/cozytouch-hacs \
-       --name <page>-before.png --state before --app web \
-       --meta "path=<page> | HA <version> | dump <fixture>" \
-       --meta ha=<version> --meta dump=<fixture> --width 430
-   uploads --json put after.png  --pr <n> --repo mathieuletyrant/cozytouch-hacs \
-       --name <page>-after.png  --state after  --app web \
-       --meta "path=<page> | HA <version> | dump <fixture>" \
-       --meta ha=<version> --meta dump=<fixture> --width 430
+   python3 scripts/test_ha/families.py compare
+   python3 scripts/test_ha/families.py publish --pr <n> --also <scratchpad>/shots
    ```
 
-   Every upload carries all it knows, because the bot's comment is the
-   whole record -- and that comment prints two things under each image :
-   `path` and `state`. So the context a reviewer needs goes into `path`,
-   one line : the page, the HA version, the dump, and how it was adapted
-   when it was (`dump navizone.json, rooms renamed`). It is printable ASCII
-   only (`|` as separator, no `·`), at most 512 characters. `--name` is
-   the key's leaf and the image's alt text, not a visible label ; the bot
-   ignores `--alt`. `ha` and `dump` are repeated as their own `--meta` so
-   they stay queryable. `--state` takes only `before`,
-   `after`, `empty`, `error` or `loading`. The answer's `comment` must
-   read `"via": "bot"` ; read the pull request's comments back once to see
-   the line under the image (#184, 2026-10-06). A `--pr` key is stable :
-   putting the same name again replaces the image in place, and the bot
-   updates its comment.
+   `family-shots`, *On the pull request*, says what that comment is.
+   Name the files for what they show (`room-eco-before.png`,
+   `room-eco-after.png`) : the name is the caption.
 
-   Only where the App is not installed does the bot's comment fail (as on
-   umbrel-community-app-store#228) : there, pass `--no-comment` and post
-   the answer's `embedUrl` yourself in an `<img>` tag, then read the
-   comment back. The web session's GitHub MCP tools have dropped the `!`
-   of a Markdown image here (#183, #184) and escaped an `<img>` there, so
-   fix a mangled one with `update_issue_comment`, never a second comment.
-
-   Before the pull request exists, a bare `uploads put` on the branch stages
-   the shot, and `uploads attach --promote` moves it once the PR is open.
-
-   **What it needs.** The `uploads` CLI (`npm install -g
-   @buildinternet/uploads`, which the session-start hook does on the web)
-   and a workspace token in `UPLOADS_TOKEN`. On the web, that variable is set
-   in the cloud environment's settings, never pasted into a conversation ;
-   `uploads whoami` says whether it is there. Without it, verify anyway,
-   describe what the shots show, and say they were not uploaded.
-
-   **Everything uploaded is public**, at a predictable URL, whatever the
-   repository's visibility. The fixtures are safe. A reporter's dump is
-   not : their room names and device ids show on the page. Photograph a
-   reporter's case only once the names are replaced (as `navizone.json`'s
-   were), or crop to what the comment is about -- and when in doubt, ask
-   the maintainer before uploading.
+   **The repository is public**, and so is everything pushed to it. The
+   fixtures are safe. A reporter's dump is not : their room names and device
+   ids show on the page. Photograph a reporter's case only once the names
+   are replaced (`scripts/test_ha/fixture_from_dump.py`), or send the shot
+   in the conversation instead -- and when in doubt, ask the maintainer
+   before pushing.
 
 ## What the fake does not know
 
@@ -224,8 +190,9 @@ are mirrored onto its rooms as 100261 and 100260, and a general stop sets
 every room to 7 = 0, 181 = 0, 166 = 1. The consumption endpoint serves the
 dump's `consumptions`, moved so the latest day is today. Its Overkiz side
 answers a login, an event listener (a command's state changes come back
-through it), one made-up setup (a heat pump, its sensors, a zone and
-a hot water tank, whatever the dump) and a logout, which a dump of a PassAPC account reads ;
+through it), the dump's own `overkizSetup` when a family's fixture carries
+one, and otherwise one made-up setup (a heat pump, its sensors, a zone and
+a hot water tank) and a logout, which a dump of a PassAPC account reads ;
 the same devices show as entities (`climate.zone_1`, `sensor.pompe_a_chaleur_*`)
 on a PassAPC account or one listing no device, and take the zone's and
 the heat pump's commands : the fake carries each out at once, writing the
@@ -245,9 +212,10 @@ R stop
 It stops the two processes this instance started, by the pids in
 `.test-ha/`, never by name. `.test-ha/` itself is wiped by the next
 `start`. The scratchpad shots and venvs stay. Never commit a reporter's
-dump : it names their rooms and their ids. A fixture worth keeping gets
-the treatment `navizone.json` got -- names and ids replaced -- and is
-checked for the originals before it is added.
+dump : it names their rooms and their ids. A fixture worth keeping goes
+through `scripts/test_ha/fixture_from_dump.py`, which replaces names and
+ids as `navizone.json`'s were and refuses to write while an original is
+still readable ; `family-shots`, *Add a family*.
 
 ## Helpers
 
@@ -255,5 +223,7 @@ checked for the originals before it is added.
 | ------ | ------------ |
 | `scripts/test_ha/run.py` | `setup`, `start [DUMP]`, `restart`, `stop`, `doctor`, `states [TEXT]`, `call DOMAIN.SERVICE [JSON]`, `device ENTITY_ID`, `journal`, `token` |
 | `scripts/test_ha/overlay_dump.py` | `PARTIAL.json OUT.json [--base FIXTURE]` : a partial dump made servable |
-| `scripts/test_ha/screenshot.cjs` | `PATH OUT.png [--click TEXT]... [--full] [--width N] [--height N]` |
+| `scripts/test_ha/screenshot.cjs` | `PATH OUT.png [--click TEXT]... [--full] [--whole] [--steady] [--width N] [--height N]`, or `--batch PLAN.json` |
+| `scripts/test_ha/families.py` | every family before and after a change : the `family-shots` skill |
+| `scripts/test_ha/fixture_from_dump.py` | `DUMP.json OUT.json --about TEXT` : a reporter's dump with names and ids replaced, fit to commit |
 | `scripts/test_ha/fake_atlantic.py` | the fake cloud ; `run.py` starts it, nothing else should |

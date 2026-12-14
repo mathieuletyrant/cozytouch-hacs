@@ -13,6 +13,11 @@ here. CLAUDE.md still wins on anything it covers.
 `scripts/check.sh`. CI runs the same three checks ; a push that has not passed
 them locally is a guess.
 
+When the push touches `custom_components/` or `scripts/test_ha/`, the
+`family-shots` skill after it : every device family photographed before and
+after, each difference explained in the PR body, the images published in a
+comment on it.
+
 ## Branches
 
 - A `claude/**` branch Claude created : bring `main` in by merge, not rebase,
@@ -36,7 +41,7 @@ them locally is a guess.
 ## Review comments
 
 - Nits, renames, a missing translation, a test : do them.
-- Anything touching `model.py` `OVERRIDES`, a capability's meaning, or the
+- Anything touching `OVERRIDES` (`model_overrides.py`), a capability's meaning, or the
   HA floor : reply with the evidence and ask. These are measured facts, not
   style, and a review is not a capture.
 - A reviewer proposing something MEMORY.md lists as *Rejected* : reply with

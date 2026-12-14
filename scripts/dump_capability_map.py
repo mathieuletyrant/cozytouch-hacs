@@ -57,11 +57,9 @@ PROBES = {
     CozytouchDeviceType.UNKNOWN: 999999,
 }
 
-# Model ids whose branch differs from the type's probe. 76 is the heat pump
-# that still reads its mode off 7/8 where 211 moved to 1/2, so probing only 211
-# would report 7 as unmapped for every heat pump. 1734 is an air conditioner
-# without the eco gate, and 2374 rebinds the setpoint bounds.
-EXTRA_MODELS = (76, 1734, 2374)
+# Model ids whose branch differs from the type's probe. 1734 is an air
+# conditioner without the eco gate, and 2374 rebinds the setpoint bounds.
+EXTRA_MODELS = (1734, 2374)
 
 # Every id the walk offers the mapping. The two ranges are where the vendor
 # puts them: a low block below 400 and a high block from 100000.

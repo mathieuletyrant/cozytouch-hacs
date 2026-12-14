@@ -1,627 +1,54 @@
-"""Atlantic Cozytouch device model mapping.
+"""What a device is : its type, its modes, its flags and its name.
 
-Mandatory :
-    * modelId : modelId of the device
-    * name : commercial name of the device.
-    * type : device type from CozytouchDeviceType enum.
-    * HVACModes : list of available HVAC value/mode pairs
+Read from the top, in the order `get_model_infos` applies it :
 
-Optional :
-    * currentTemperatureAvailable : enable current temperature availability
-      (default : True)
-    * currentTemperatureAvailableZ1 : enable current temperature availability
-      for Z1 (used for HEAT_PUMP, default : True)
-    * currentTemperatureAvailableZ2 : enable current temperature availability
-      for Z2 (used for HEAT_PUMP, default : True)
-    * exhaustTemperatureAvailable : enable exhaust temperature availability
-      (default : True)
-    * fanModes : list of value/mode pairs
-    * swingModes : list of value/mode pairs
-    * quietModeAvailable : enable quiet mode availability (default : False)
-    * swingModeAvailable : enable the swing switch (default : True)
-    * coolingAvailable : enable the cooling setpoint (default : True)
-    * powerfulModeAvailable : enable the powerful mode (default : True)
-    * heatingStatusAvailable : let 153 turn a room's heating into idle
-      (default : True)
-    * awayModeTemperatureAvailable : enable the absence setpoint (default : True)
-    * ecoModeAvailable : enable eco mode availability (default : True)
+1. a zone of a ducted heat pump is recognised by its name ;
+2. `derive` types the device from its `productId`, the `productId` of the
+   interface it hangs off, and `modelFamily` where Atlantic assigns none ;
+   `name_of` names it ;
+3. `apply_capabilities` lets what the device reports narrow that, each kind
+   of reading in its module (`room.py`, `air.py`) ;
+4. `OVERRIDES` puts back what a model gets wrong about itself ;
+5. `MODEL_NAMES` renames the six the catalogue does not carry.
 
+The fields are `ModelInfos`'s, in `infos.py`, with what each reads as when
+absent ; the two tables of 4 and 5 are data, in `model_overrides.py`. See
+docs/decisions.md.
 """
 
-from enum import StrEnum
+from dataclasses import dataclass, field
 
 from homeassistant.components.climate.const import (
     FAN_AUTO,
     FAN_HIGH,
     FAN_LOW,
     FAN_MEDIUM,
-    HVACMode,
 )
 
+from .air import AC_HVAC_MODES, CIRCUIT_HVAC_MODES, OFF_HEAT, OFF_ONLY, apply_air
 from .const import (
     AIR_CIRCULATION_SPEED_HIGH,
     AIR_CIRCULATION_SPEED_LOW,
     AIR_CIRCULATION_SPEED_MEDIUM,
-    HEATING_MODE_ECO_PLUS,
-    HEATING_MODE_MANUAL,
-    HEATING_MODE_PROG,
     SWING_MODE_DOWN,
     SWING_MODE_MIDDLE_DOWN,
     SWING_MODE_MIDDLE_UP,
     SWING_MODE_UP,
-    narrowed_modes,
 )
-from .infos import ModelInfos
+from .infos import CozytouchDeviceType, ModelInfos
 from .model_catalogue import MODEL_CATALOGUE
+from .model_overrides import MODEL_NAMES, OVERRIDES
 from .model_product_ids import PRODUCT_IDS
-
-
-class CozytouchDeviceType(StrEnum):
-    """Device types enum."""
-
-    UNKNOWN = "unknown"
-    THERMOSTAT = "thermostat"
-    GAZ_BOILER = "gaz_boiler"
-    HEAT_PUMP = "heat_pump"
-    WATER_HEATER = "water_heater"
-    TOWEL_RACK = "towel_rack"
-    RADIATOR = "radiator"
-    # A slot behind a gateway. The vendor builds one class for all of them and
-    # lets the capabilities decide what the screen offers, because nothing a
-    # slot reports says whether the room holds a radiator or an air
-    # conditioner. See docs/decisions.md.
-    ROOM = "room"
-    AC = "ac"
-    AC_CONTROLLER = "ac_controller"
-    HUB = "hub"
-    ZONE = "zone"
-
+from .room import apply_room
+from .tank import MANUAL_ECO_PROG
 
 # What the API calls a zone of a ducted heat pump. The name is the signal
 # rather than the model id, and it is the API's `name` and not `customName`
 # -- see docs/decisions.md.
 ZONE_NAME_PREFIX = "THZONE"
 
-# The mode tables the branches below share. A branch that declares a literal
-# instead is one whose hardware differs. Shared objects, never mutated.
-OFF_HEAT = {
-    0: HVACMode.OFF,
-    4: HVACMode.HEAT,
-}
 
-# The hubs and the Naviclim box, which report a mode and cannot heat.
-OFF_ONLY = {
-    0: HVACMode.OFF,
-}
-
-MANUAL_ECO_PROG = {
-    0: HEATING_MODE_MANUAL,
-    3: HEATING_MODE_ECO_PLUS,
-    4: HEATING_MODE_PROG,
-}
-
-MANUAL_ONLY = {
-    0: HEATING_MODE_MANUAL,
-}
-
-# What Atlantic's own app classifies on. `ProductType.java` in the decompiled
-# client holds these ranges ; the setup view sends the `productId` they index,
-# and `account.py` already stores it per device. See docs/decisions.md.
-PRODUCT_TYPES: dict[str, frozenset[int]] = {
-    "ROOM": frozenset((*range(26, 31), *range(97, 112))),
-    "AIR_CONDITIONER_UI": frozenset(range(31, 41)),
-    "TH_ZONE": frozenset(range(65, 95)),
-    "CESA_V2_MAIN_COMPONENT": frozenset({54}),
-    "CESA_V2_GENERATOR": frozenset(range(58, 62)),
-    "DHW": frozenset({47, 62}),
-    "AIR_CONDITIONER": frozenset({25}),
-    "NAVI_HUB": frozenset({63}),
-    "ZONI_CLIM_HUB": frozenset({96}),
-    "SPLIT_3S_HUB": frozenset({95}),
-    "DISCOVER_MASTER": frozenset({6, 44, 112, 113}),
-    "HDG2": frozenset({7}),
-    "DARWIN_BOILER": frozenset({4}),
-    "TD1": frozenset({53}),
-    "BD0": frozenset({41}),
-    "HE3Z": frozenset({64}),
-    "PASS_APC_BOILER": frozenset({1}),
-    "PASS_APC_HEAT_PUMP": frozenset({2}),
-    "PASS_APC_HYBRID": frozenset({3}),
-    "UNDERFLOOR_HEATER": frozenset({121}),
-    "CONSOLE": frozenset({122}),
-    "WALL_AIR_CONDITIONER": frozenset({123}),
-    "REMOTE_CONTROL": frozenset({124}),
-    # Not a ProductType of the vendor's : `fromProductId` answers UNKNOWN for
-    # 55-57 and its app builds an unknown device. The heating circuits of an
-    # Alfea are mapped here, so they need a name of their own.
-    "TESC": frozenset(range(55, 58)),
-}
-
-# The modes a room air conditioner offers, shared by the mapped branch and the
-# derivation below.
-AC_HVAC_MODES = {
-    0: HVACMode.OFF,
-    1: HVACMode.AUTO,
-    3: HVACMode.COOL,
-    4: HVACMode.HEAT,
-    7: HVACMode.FAN_ONLY,
-    8: HVACMode.DRY,
-}
-
-# The room control of a heating circuit : the app's OFF / ON / AUTO.
-CIRCUIT_HVAC_MODES = {
-    0: HVACMode.OFF,
-    1: HVACMode.AUTO,
-    4: HVACMode.HEAT,
-}
-
-# What each ProductType is, and the modes that go with it. Five tables cover
-# every mapped model, which is why this is a lookup and not a branch.
-DERIVED_TYPES: dict[str, tuple[CozytouchDeviceType, dict]] = {
-    "AIR_CONDITIONER_UI": (CozytouchDeviceType.AC_CONTROLLER, OFF_ONLY),
-    "TESC": (CozytouchDeviceType.ZONE, {}),
-    "TH_ZONE": (CozytouchDeviceType.ZONE, {}),
-    "CESA_V2_MAIN_COMPONENT": (CozytouchDeviceType.HEAT_PUMP, {}),
-    "CESA_V2_GENERATOR": (CozytouchDeviceType.HEAT_PUMP, {}),
-    "DHW": (CozytouchDeviceType.WATER_HEATER, OFF_HEAT),
-    "AIR_CONDITIONER": (CozytouchDeviceType.AC, AC_HVAC_MODES),
-    "NAVI_HUB": (CozytouchDeviceType.HUB, OFF_ONLY),
-    "ZONI_CLIM_HUB": (CozytouchDeviceType.HUB, OFF_ONLY),
-    "SPLIT_3S_HUB": (CozytouchDeviceType.HUB, OFF_ONLY),
-    "DISCOVER_MASTER": (CozytouchDeviceType.HUB, OFF_ONLY),
-    "HDG2": (CozytouchDeviceType.WATER_HEATER, OFF_HEAT),
-    "DARWIN_BOILER": (CozytouchDeviceType.THERMOSTAT, OFF_HEAT),
-    "TD1": (CozytouchDeviceType.TOWEL_RACK, OFF_HEAT),
-    "BD0": (CozytouchDeviceType.RADIATOR, OFF_HEAT),
-    "HE3Z": (CozytouchDeviceType.THERMOSTAT, OFF_HEAT),
-    "PASS_APC_BOILER": (CozytouchDeviceType.GAZ_BOILER, OFF_HEAT),
-    "PASS_APC_HEAT_PUMP": (CozytouchDeviceType.HEAT_PUMP, OFF_HEAT),
-    "PASS_APC_HYBRID": (CozytouchDeviceType.HEAT_PUMP, OFF_HEAT),
-    "UNDERFLOOR_HEATER": (CozytouchDeviceType.RADIATOR, OFF_HEAT),
-    "CONSOLE": (CozytouchDeviceType.AC, AC_HVAC_MODES),
-    "WALL_AIR_CONDITIONER": (CozytouchDeviceType.AC, AC_HVAC_MODES),
-}
-
-
-# The other half of the vendor's classification : `productId` says which part
-# of an appliance a device is, `modelFamily` says what it heats or cools. Both
-# are enums of Atlantic's own -- this is `ModelFamily.java`, every member of
-# it. It is read only after `productId`, which is what keeps a gateway from
-# being typed by the installation it fronts : the Navizone sends
-# `Air_Conditioning` and is a hub. See docs/decisions.md.
-#
-# `Heat_Interface_Unit` and `Double_Flow_Ventilation` are the two members left
-# out : nothing here is either, and guessing a type for hardware nobody has
-# reported is how a device ends up with entities it cannot drive.
-MODEL_FAMILIES: dict[str | None, CozytouchDeviceType] = {
-    "Air_Conditioning": CozytouchDeviceType.AC,
-    "Boiler": CozytouchDeviceType.GAZ_BOILER,
-    "Connectivity_Box": CozytouchDeviceType.HUB,
-    "Heat_Pump": CozytouchDeviceType.HEAT_PUMP,
-    "Hybrid_Heat_Pump": CozytouchDeviceType.HEAT_PUMP,
-    "Radiator": CozytouchDeviceType.RADIATOR,
-    "Thermodynamic_Water_Heater": CozytouchDeviceType.WATER_HEATER,
-    "Thermostat": CozytouchDeviceType.THERMOSTAT,
-    "Towel_Dryer": CozytouchDeviceType.TOWEL_RACK,
-    "Underfloor_Heater": CozytouchDeviceType.RADIATOR,
-    "Water_Heater": CozytouchDeviceType.WATER_HEATER,
-}
-
-
-# The flags a derived device needs beyond its type. A gateway fronting an air
-# conditioning installation reports the away mode itself -- capability 152 sits
-# on it and on nothing else -- but has no absence *setpoint*, which is what the
-# mapped gateway branches say too. Left off means `capability.py` takes the
-# flag as held, so a gateway missing from here grows a setpoint it cannot
-# drive. See docs/decisions.md.
-# A room inherits these from its gateway, so the eco suppression the mapped
-# rooms carry reaches a derived one too. On the gateway itself it says the same
-# thing and costs nothing : a box reports neither capability.
-_AC_GATEWAY = {"awayModeTemperatureAvailable": False}
-
-# Everything a room air conditioner carries beyond its type and its modes.
-_AC_ROOM = {
-    **_AC_GATEWAY,
-    "ecoModeAvailable": False,
-    "quietModeAvailable": True,
-    "AirCirculationSpeeds": {
-        1: AIR_CIRCULATION_SPEED_LOW,
-        2: AIR_CIRCULATION_SPEED_MEDIUM,
-        3: AIR_CIRCULATION_SPEED_HIGH,
-    },
-    "fanModes": {1: FAN_LOW, 2: FAN_MEDIUM, 3: FAN_HIGH, 5: FAN_AUTO},
-    "swingModes": {
-        1: SWING_MODE_UP,
-        2: SWING_MODE_MIDDLE_UP,
-        3: SWING_MODE_MIDDLE_DOWN,
-        4: SWING_MODE_DOWN,
-    },
-}
-
-# A water heater's modes, which every one of them reads the same way.
-_PROG = {"HeatingModes": MANUAL_ECO_PROG}
-
-# The half of an appliance that reports readings and drives nothing : it has no
-# mode capability at all, where everything else answers on 7 or 8.
-_NO_CLIMATE = {"HVACModesCapabilityId": set()}
-
-DERIVED_FLAGS: dict[str | None, dict] = {
-    "NAVI_HUB": _AC_GATEWAY,
-    "ZONI_CLIM_HUB": _AC_GATEWAY,
-    "SPLIT_3S_HUB": _AC_GATEWAY,
-    "AIR_CONDITIONER": _AC_ROOM,
-    "ROOM": _AC_ROOM,
-    "DHW": _PROG,
-    "HDG2": _PROG,
-    "CESA_V2_MAIN_COMPONENT": _NO_CLIMATE,
-    "CESA_V2_GENERATOR": _NO_CLIMATE,
-}
-
-# What a room is, given the interface it hangs off. Only the heating circuit
-# of an Alfea is told apart : behind every gateway a room is a room, which is
-# what the vendor's own client does -- one class for the lot, and the
-# capabilities decide what it offers. The gateway does not say whether the
-# room holds a radiator or an air conditioner ; the room's 103026 does, and
-# `apply_capabilities` reads it. See docs/decisions.md.
-ROOM_BEHIND: dict[str | None, tuple[CozytouchDeviceType, dict, str, dict]] = {
-    "CESA_V2_MAIN_COMPONENT": (
-        CozytouchDeviceType.THERMOSTAT,
-        CIRCUIT_HVAC_MODES,
-        "Heating circuit",
-        {},
-    ),
-}
-
-# Every other interface answers the same : a room.
-ROOM_ANYWHERE = (CozytouchDeviceType.ROOM, AC_HVAC_MODES, "Room", _AC_ROOM)
-
-
-def product_type(productId: int | None) -> str | None:
-    """The vendor's name for what a productId is, or None for one it skips."""
-    if productId is None:
-        return None
-    return next(
-        (name for name, ids in PRODUCT_TYPES.items() if productId in ids), None
-    )
-
-
-def driven_over_overkiz(productId: int | None) -> bool:
-    """Whether the vendor's app drives this device over Overkiz alone.
-
-    See docs/decisions.md.
-    """
-    return (product_type(productId) or "").startswith("PASS_APC")
-
-
-# The slots named after their position rather than after a product : the word
-# they are called by, and the productId their numbering counts from. Rooms are
-# not here because the interface they hang off decides their word too.
-SLOT_LABELS: dict[str, tuple[str, int]] = {
-    "AIR_CONDITIONER_UI": ("Air Conditioner User Interface", 30),
-    "TESC": ("Water circuit", 54),
-}
-
-
-def room_index(productId: int) -> int:
-    """The number a room is called by, counted inside its own block.
-
-    Atlantic numbers rooms `ROOM_0` to `ROOM_19` over two blocks, 26-30 and
-    97-111. The names here count from one inside each block, which is what the
-    branches did and what an existing install already shows.
-    """
-    return productId - 25 if productId <= 30 else productId - 96
-
-
-# Whether the vendor's own app offers this product the identify button. It is
-# not a capability the device reports : `GacomaDeviceFactory` picks a class
-# from the pair (own productId, parent's) and each class carries the answer as
-# a constant. See docs/decisions.md.
-WINKABLE_KINDS = frozenset({"BD0", "TD1", "AIR_CONDITIONER_UI"})
-WINKABLE_HUBS = frozenset({"NAVI_HUB", "ZONI_CLIM_HUB", "SPLIT_3S_HUB"})
-
-
-def winkable(kind: str | None, masterKind: str | None) -> bool:
-    """Whether capability 100078 is a control here rather than a reading."""
-    if kind == "TH_ZONE":
-        # Behind one of those hubs it is a TransverseUI, which winks ; behind
-        # anything else the factory builds nothing at all.
-        return masterKind in WINKABLE_HUBS
-    return kind in WINKABLE_KINDS
-
-
-def derive(
-    modelInfos: ModelInfos,
-    productId: int | None,
-    modelFamily: str | None,
-    masterKind: str | None,
-    zoneName: str | None,
-    fallbackName: str | None,
-) -> None:
-    """Fill in what a device says about itself, for an id no branch names.
-
-    The table stays the override layer : this only answers where it said
-    nothing. See docs/decisions.md.
-    """
-    kind = product_type(productId)
-    if winkable(kind, masterKind):
-        modelInfos.winkable = True
-    label = None
-    if kind == "ROOM" and productId is not None:
-        parent = masterKind
-        # No parent on the account : answered as an air conditioner, which is
-        # what the branch this replaced did. A room is a clim far more often
-        # than not, and refusing to answer would drop the entities of anyone
-        # whose gateway is not set up. See docs/decisions.md.
-        # A room carries its own flags, never its parent's : the interface of
-        # an Alfea has no climate capability and its circuits do, and letting
-        # one inherit the other emptied the circuit's modes. See
-        # docs/decisions.md.
-        deviceType, modes, label, flags = ROOM_BEHIND.get(parent, ROOM_ANYWHERE)
-        if label:
-            label += f" (#{room_index(productId)})"
-        else:
-            label = None
-    elif kind in DERIVED_TYPES:
-        deviceType, modes = DERIVED_TYPES[kind]
-        flags = DERIVED_FLAGS.get(kind, {})
-        if kind in SLOT_LABELS and productId is not None:
-            word, base = SLOT_LABELS[kind]
-            label = f"{word} (#{productId - base})"
-    else:
-        deviceType = MODEL_FAMILIES.get(modelFamily, CozytouchDeviceType.UNKNOWN)
-        modes, flags = OFF_HEAT, {}
-
-    modelInfos.type = deviceType
-    modelInfos.HVACModes = modes
-    for flag, held in flags.items():
-        setattr(modelInfos, flag, held)
-
-    if label is not None:
-        # Named after its room the way the mapped ones are, with the vendor's
-        # own index where the account names no zone.
-        modelInfos.name = f"{label.split(' (#')[0]} ({zoneName})" if zoneName else label
-    else:
-        # The catalogue names the product ; where it does not, the device does.
-        # Nobody should read "Unknown product" for hardware the API describes.
-        modelInfos.name = (
-            MODEL_CATALOGUE.get(modelInfos.modelId)
-            or fallbackName
-            or "Unknown product (" + str(modelInfos.modelId) + ")"
-        )
-
-
-OVERRIDES: dict[int, dict] = {
-    76: {
-        "HeatingModes": MANUAL_ONLY,
-        "currentTemperatureAvailableZ1": False,
-        "currentTemperatureAvailableZ2": True,
-        "exhaustTemperatureAvailable": False,
-    },
-    211: {
-        "HVACModesCapabilityId": {1, 2},
-        "HVACModes": {0: HVACMode.OFF, 1: HVACMode.HEAT, 2: HVACMode.AUTO},
-        "HeatingModes": MANUAL_ONLY,
-        "currentTemperatureAvailableZ1": True,
-        "currentTemperatureAvailableZ2": True,
-        "exhaustTemperatureAvailable": False,
-        "type": CozytouchDeviceType.HEAT_PUMP,
-    },
-    219: {
-        "HVACModesCapabilityId": {1, 2},
-        "HVACModes": {0: HVACMode.OFF, 1: HVACMode.HEAT, 2: HVACMode.AUTO},
-        "HeatingModes": MANUAL_ONLY,
-        "currentTemperatureAvailableZ1": True,
-        "currentTemperatureAvailableZ2": True,
-        "exhaustTemperatureAvailable": False,
-    },
-    227: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    418: {
-        "HVACModes": OFF_HEAT,
-        "currentTemperatureAvailableZ1": True,
-        "currentTemperatureAvailableZ2": False,
-        "exhaustTemperatureAvailable": True,
-        "overrideModeAvailable": True,
-        "type": CozytouchDeviceType.THERMOSTAT,
-    },
-    # The catalogue calls the Naviclim box an air conditioner, and the app
-    # agrees -- it is what makes a room behind it a clim. It drives one rather
-    # than being one, so nothing of the room tables belongs on it.
-    556: {
-        "AirCirculationSpeeds": None,
-        "HVACModes": OFF_ONLY,
-        "ecoModeAvailable": None,
-        "fanModes": None,
-        "quietModeAvailable": None,
-        "swingModes": None,
-        "type": CozytouchDeviceType.HUB,
-    },
-    664: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    754: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    957: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    1010: {
-        "HVACModes": OFF_HEAT,
-        "HeatingModes": MANUAL_ECO_PROG,
-        "type": CozytouchDeviceType.WATER_HEATER,
-    },
-    1444: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1445: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1446: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1447: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1448: {"HVACModes": OFF_HEAT, "type": CozytouchDeviceType.GAZ_BOILER},
-    1954: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
-    1955: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
-    1956: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
-    1957: {"HeatingModes": {0: "manual", 3: "eco_plus"}},
-}
-
-# The only names the vendor's catalogue does not carry. Everything else is
-# named by it : the names this project used to spell itself were often less
-# precise than the vendor's -- three Aeromax SPLIT 3 volumes shared one string
-# where the catalogue names each. See docs/decisions.md.
-MODEL_NAMES: dict[int, str] = {
-    236: "Sauter Phazy",
-    556: "Naviclim Hub",
-    1353: "Calypso Split Interface",
-    1376: "Domestic hot water",
-    1391: "Generator",
-    1763: "FLAT/S4 IOTHUB",
-}
-
-
-# The generators of 103026 that are electric heaters, I2G variants included.
-# A room declaring nothing else has no compressor, fan or louver to drive.
-# See docs/decisions.md.
-ELECTRIC_GENERATORS = 16 | 32 | 64 | 128 | 256
-_HEATER_MODES = frozenset({HVACMode.OFF, HVACMode.HEAT})
-
-
-# The split among 103026's generators, and the TEMPERATURE bit of 100024 the
-# app's room tile needs before it shows 117. See docs/decisions.md.
-SPLIT_GENERATOR = 8
-TEMPERATURE_OPTION = 1
-
-# The energy saving member of 217's control modes. See docs/decisions.md.
-ENERGY_SAVING_MODE = 256
-
-
-def read_mask(value: str | None) -> int | None:
-    """A bitmask capability as an int, None where it is absent or unreadable."""
-    if value is None:
-        return None
-    try:
-        return int(float(value))
-    except (ValueError, OverflowError):
-        return None
-
-
-def heated_only(thermalGenerator: str | None) -> bool:
-    """Whether a room's 103026 names electric heaters and nothing else."""
-    mask = read_mask(thermalGenerator)
-    return bool(mask) and not mask & ~ELECTRIC_GENERATORS
-
-
-# What 100800 and 350 declare : one value naming a whole set of speeds, the
-# same five sets on both. See docs/decisions.md.
-SPEED_SETS: dict[int, tuple[str, ...]] = {
-    0: ("low", "medium", "high"),
-    1: ("low", "high"),
-    2: ("low", "medium", "high", "auto"),
-    3: ("low", "high", "auto"),
-    4: ("auto",),
-}
-
-# Where each speed table's set is declared.
-_SPEED_SET_IDS = {"fanModes": 100800, "AirCirculationSpeeds": 350}
-
-
-def declared_speeds(table: dict[int, str], speedSet: str | None) -> dict[int, str]:
-    """The speeds of a table that the device's speed set names.
-
-    The table stays the vocabulary -- which value writes which speed -- and the
-    device picks from it. A set the device does not report, or one outside
-    0-4, leaves the table whole.
-    """
-    if speedSet is None:
-        return table
-    try:
-        names = SPEED_SETS.get(int(float(speedSet)))
-    except (ValueError, OverflowError):
-        return table
-    if names is None:
-        return table
-    return {value: speed for value, speed in table.items() if speed in names}
-
-
-def apply_capabilities(
-    modelInfos: ModelInfos, capabilities: dict[int, str]
-) -> None:
-    """Let the device have the last word about itself.
-
-    Three readings, all of them the device's own. It reports capability 100022
-    as a bitmask over the mode values, which is a complete answer and needs no
-    table ; if it reports none of the capabilities its modes would arrive on,
-    it has no modes at all whatever any table says ; and 100800 and 350 say
-    which of the fan and air-circulation speeds it runs. See docs/decisions.md.
-    """
-    # An empty list is a device whose capabilities have not arrived yet --
-    # `account.py` creates one that way and fills it on the first poll -- and
-    # not a device that reports nothing. Reading it as the latter drops the
-    # modes of every device between setup and the first poll.
-    if not capabilities:
-        return
-
-    # A heating circuit reports its own water side, which no room slot does,
-    # so it is offered as a device whether a room drives it or not (issues
-    # #110, #219). See docs/decisions.md.
-    if modelInfos.type is CozytouchDeviceType.ZONE and modelInfos.name.startswith(
-        "Water circuit"
-    ):
-        modelInfos.type = CozytouchDeviceType.THERMOSTAT
-        return
-
-    if modelInfos.type is CozytouchDeviceType.ROOM and heated_only(
-        capabilities.get(103026)
-    ):
-        # A room is a room, until it says what heats it. See docs/decisions.md.
-        modelInfos.HVACModes = {
-            value: mode
-            for value, mode in modelInfos.HVACModes.items()
-            if mode in _HEATER_MODES
-        }
-        modelInfos.pop("fanModes", None)
-        modelInfos.pop("swingModes", None)
-        modelInfos.quietModeAvailable = False
-        modelInfos.swingModeAvailable = False
-        modelInfos.coolingAvailable = False
-        modelInfos.powerfulModeAvailable = False
-
-    if modelInfos.type is CozytouchDeviceType.ROOM:
-        # What a split's room does not have. See docs/decisions.md (#224).
-        generators = read_mask(capabilities.get(103026)) or 0
-        if generators & SPLIT_GENERATOR and not generators & ELECTRIC_GENERATORS:
-            modelInfos.heatingStatusAvailable = False
-        options = read_mask(capabilities.get(100024))
-        if options is not None and not options & TEMPERATURE_OPTION:
-            modelInfos.currentTemperatureAvailable = False
-        # See docs/decisions.md (#246).
-        if "ecoModeAvailable" in modelInfos and not heated_only(
-            capabilities.get(103026)
-        ):
-            controlModes = read_mask(capabilities.get(217)) or 0
-            modelInfos.ecoModeAvailable = bool(controlModes & ENERGY_SAVING_MODE)
-
-    for key, capabilityId in _SPEED_SET_IDS.items():
-        if key not in modelInfos:
-            continue
-        speeds = declared_speeds(modelInfos[key], capabilities.get(capabilityId))
-        if speeds:
-            modelInfos[key] = speeds
-        else:
-            modelInfos.pop(key)
-
-    if not modelInfos.HVACModes:
-        return
-
-    if not modelInfos.HVACModesCapabilityId & capabilities.keys():
-        # Nothing carries a mode here, so there is no climate entity to build.
-        modelInfos.HVACModes = {}
-        return
-
-    modelInfos.HVACModes = narrowed_modes(
-        modelInfos.HVACModes, capabilities.get(100022)
-    )
+# The entry points.
 
 
 def get_device_model_infos(
@@ -732,3 +159,325 @@ def get_model_infos(
         modelInfos.name = MODEL_NAMES[modelId]
 
     return modelInfos
+
+
+# 2. What the API's own classification says.
+
+# The flags a derived device needs beyond its type. A gateway fronting an air
+# conditioning installation reports the away mode itself -- capability 152 sits
+# on it and on nothing else -- but has no absence *setpoint*, which is what the
+# mapped gateway branches say too. Left off means `capability.py` takes the
+# flag as held, so a gateway missing from here grows a setpoint it cannot
+# drive. See docs/decisions.md.
+# A room inherits these from its gateway, so the eco suppression the mapped
+# rooms carry reaches a derived one too. On the gateway itself it says the same
+# thing and costs nothing : a box reports neither capability.
+_AC_GATEWAY = {"awayModeTemperatureAvailable": False}
+
+# Everything a room air conditioner carries beyond its type and its modes.
+_AC_ROOM = {
+    **_AC_GATEWAY,
+    "ecoModeAvailable": False,
+    "quietModeAvailable": True,
+    "AirCirculationSpeeds": {
+        1: AIR_CIRCULATION_SPEED_LOW,
+        2: AIR_CIRCULATION_SPEED_MEDIUM,
+        3: AIR_CIRCULATION_SPEED_HIGH,
+    },
+    "fanModes": {1: FAN_LOW, 2: FAN_MEDIUM, 3: FAN_HIGH, 5: FAN_AUTO},
+    "swingModes": {
+        1: SWING_MODE_UP,
+        2: SWING_MODE_MIDDLE_UP,
+        3: SWING_MODE_MIDDLE_DOWN,
+        4: SWING_MODE_DOWN,
+    },
+}
+
+# A water heater's modes, which every one of them reads the same way.
+_PROG = {"HeatingModes": MANUAL_ECO_PROG}
+
+# The half of an appliance that reports readings and drives nothing : it has no
+# mode capability at all, where everything else answers on 7 or 8.
+_NO_CLIMATE = {"HVACModesCapabilityId": set()}
+
+
+@dataclass(frozen=True)
+class Product:
+    """One of the vendor's product types, and what a device of it is here.
+
+    `type` is None where the product decides nothing : a room is typed by
+    the interface it hangs off, anything else by the family it declares. `slot` is
+    for a device named after its position : the word it is called by and the
+    productId its numbering counts from. `winks` and `zones_wink` are the
+    identify button, on the product itself and on a zone behind it.
+    """
+
+    ids: frozenset[int]
+    type: CozytouchDeviceType | None = None
+    modes: dict = field(default_factory=dict)
+    flags: dict = field(default_factory=dict)
+    slot: tuple[str, int] | None = None
+    winks: bool = False
+    zones_wink: bool = False
+
+
+_T = CozytouchDeviceType
+
+# What Atlantic's own app classifies on, one row per product type : the ids
+# are the ranges of `ProductType.java` in the decompiled client, which the
+# setup view's `productId` indexes ; the rest is what this project makes of
+# it. The identify button is not a capability the device reports :
+# `GacomaDeviceFactory` picks a class from the pair (own productId,
+# parent's) and each class carries the answer as a constant. See
+# docs/decisions.md.
+PRODUCTS: dict[str, Product] = {
+    # A room is typed by the interface it hangs off : see ROOM_BEHIND.
+    "ROOM": Product(frozenset((*range(26, 31), *range(97, 112)))),
+    "AIR_CONDITIONER_UI": Product(
+        frozenset(range(31, 41)),
+        _T.AC_CONTROLLER,
+        OFF_ONLY,
+        slot=("Air Conditioner User Interface", 30),
+        winks=True,
+    ),
+    "TH_ZONE": Product(frozenset(range(65, 95)), _T.ZONE),
+    "CESA_V2_MAIN_COMPONENT": Product(
+        frozenset({54}), _T.HEAT_PUMP, flags=_NO_CLIMATE
+    ),
+    "CESA_V2_GENERATOR": Product(
+        frozenset(range(58, 62)), _T.HEAT_PUMP, flags=_NO_CLIMATE
+    ),
+    "DHW": Product(frozenset({47, 62}), _T.WATER_HEATER, OFF_HEAT, _PROG),
+    "AIR_CONDITIONER": Product(frozenset({25}), _T.AC, AC_HVAC_MODES, _AC_ROOM),
+    "NAVI_HUB": Product(
+        frozenset({63}), _T.HUB, OFF_ONLY, _AC_GATEWAY, zones_wink=True
+    ),
+    "ZONI_CLIM_HUB": Product(
+        frozenset({96}), _T.HUB, OFF_ONLY, _AC_GATEWAY, zones_wink=True
+    ),
+    "SPLIT_3S_HUB": Product(
+        frozenset({95}), _T.HUB, OFF_ONLY, _AC_GATEWAY, zones_wink=True
+    ),
+    "DISCOVER_MASTER": Product(frozenset({6, 44, 112, 113}), _T.HUB, OFF_ONLY),
+    "HDG2": Product(frozenset({7}), _T.WATER_HEATER, OFF_HEAT, _PROG),
+    "DARWIN_BOILER": Product(frozenset({4}), _T.THERMOSTAT, OFF_HEAT),
+    "TD1": Product(frozenset({53}), _T.TOWEL_RACK, OFF_HEAT, winks=True),
+    "BD0": Product(frozenset({41}), _T.RADIATOR, OFF_HEAT, winks=True),
+    "HE3Z": Product(frozenset({64}), _T.THERMOSTAT, OFF_HEAT),
+    "PASS_APC_BOILER": Product(frozenset({1}), _T.GAZ_BOILER, OFF_HEAT),
+    "PASS_APC_HEAT_PUMP": Product(frozenset({2}), _T.HEAT_PUMP, OFF_HEAT),
+    "PASS_APC_HYBRID": Product(frozenset({3}), _T.HEAT_PUMP, OFF_HEAT),
+    "UNDERFLOOR_HEATER": Product(frozenset({121}), _T.RADIATOR, OFF_HEAT),
+    "CONSOLE": Product(frozenset({122}), _T.AC, AC_HVAC_MODES),
+    "WALL_AIR_CONDITIONER": Product(frozenset({123}), _T.AC, AC_HVAC_MODES),
+    "REMOTE_CONTROL": Product(frozenset({124})),
+    # Not a ProductType of the vendor's : `fromProductId` answers UNKNOWN for
+    # 55-57 and its app builds an unknown device. The heating circuits of an
+    # Alfea are mapped here, so they need a name of their own.
+    "TESC": Product(frozenset(range(55, 58)), _T.ZONE, slot=("Water circuit", 54)),
+}
+
+
+# The other half of the vendor's classification : `productId` says which part
+# of an appliance a device is, `modelFamily` says what it heats or cools. Both
+# are enums of Atlantic's own -- this is `ModelFamily.java`, every member of
+# it. It is read only after `productId`, which is what keeps a gateway from
+# being typed by the installation it fronts : the Navizone sends
+# `Air_Conditioning` and is a hub. See docs/decisions.md.
+#
+# `Heat_Interface_Unit` and `Double_Flow_Ventilation` are the two members left
+# out : nothing here is either, and guessing a type for hardware nobody has
+# reported is how a device ends up with entities it cannot drive.
+MODEL_FAMILIES: dict[str | None, CozytouchDeviceType] = {
+    "Air_Conditioning": CozytouchDeviceType.AC,
+    "Boiler": CozytouchDeviceType.GAZ_BOILER,
+    "Connectivity_Box": CozytouchDeviceType.HUB,
+    "Heat_Pump": CozytouchDeviceType.HEAT_PUMP,
+    "Hybrid_Heat_Pump": CozytouchDeviceType.HEAT_PUMP,
+    "Radiator": CozytouchDeviceType.RADIATOR,
+    "Thermodynamic_Water_Heater": CozytouchDeviceType.WATER_HEATER,
+    "Thermostat": CozytouchDeviceType.THERMOSTAT,
+    "Towel_Dryer": CozytouchDeviceType.TOWEL_RACK,
+    "Underfloor_Heater": CozytouchDeviceType.RADIATOR,
+    "Water_Heater": CozytouchDeviceType.WATER_HEATER,
+}
+
+
+# What a room is, given the interface it hangs off. Only the heating circuit
+# of an Alfea is told apart : behind every gateway a room is a room, which is
+# what the vendor's own client does -- one class for the lot, and the
+# capabilities decide what it offers. The gateway does not say whether the
+# room holds a radiator or an air conditioner ; the room's 103026 does, and
+# `apply_capabilities` reads it. See docs/decisions.md.
+ROOM_BEHIND: dict[str | None, tuple[CozytouchDeviceType, dict, str, dict]] = {
+    "CESA_V2_MAIN_COMPONENT": (
+        CozytouchDeviceType.THERMOSTAT,
+        CIRCUIT_HVAC_MODES,
+        "Heating circuit",
+        {},
+    ),
+}
+
+# Every other interface answers the same : a room.
+ROOM_ANYWHERE = (CozytouchDeviceType.ROOM, AC_HVAC_MODES, "Room", _AC_ROOM)
+
+
+def product_type(productId: int | None) -> str | None:
+    """The vendor's name for what a productId is, or None for one it skips."""
+    if productId is None:
+        return None
+    return next(
+        (name for name, product in PRODUCTS.items() if productId in product.ids), None
+    )
+
+
+def driven_over_overkiz(productId: int | None) -> bool:
+    """Whether the vendor's app drives this device over Overkiz alone.
+
+    See docs/decisions.md.
+    """
+    return (product_type(productId) or "").startswith("PASS_APC")
+
+
+def room_index(productId: int) -> int:
+    """The number a room is called by, counted inside its own block.
+
+    Atlantic numbers rooms `ROOM_0` to `ROOM_19` over two blocks, 26-30 and
+    97-111. The names here count from one inside each block, which is what the
+    branches did and what an existing install already shows.
+    """
+    return productId - 25 if productId <= 30 else productId - 96
+
+
+def slot_of(kind: str | None) -> tuple[str, int] | None:
+    """The word and the base a product named after its position counts from."""
+    product = PRODUCTS.get(kind or "")
+    return product.slot if product else None
+
+
+def winkable(kind: str | None, masterKind: str | None) -> bool:
+    """Whether capability 100078 is a control here rather than a reading."""
+    if kind == "TH_ZONE":
+        # Behind one of those hubs it is a TransverseUI, which winks ; behind
+        # anything else the factory builds nothing at all.
+        master = PRODUCTS.get(masterKind or "")
+        return master is not None and master.zones_wink
+    product = PRODUCTS.get(kind or "")
+    return product is not None and product.winks
+
+
+def kind_of(
+    kind: str | None, modelFamily: str | None, masterKind: str | None
+) -> tuple[CozytouchDeviceType, dict, dict]:
+    """The type, the modes and the flags of a product type.
+
+    A product type no table names falls back on the family the device
+    declares, and on unknown where it declares none.
+    """
+    if kind == "ROOM":
+        # No parent on the account : answered as an air conditioner. A room is
+        # a clim far more often than not, and refusing to answer would drop
+        # the entities of anyone whose gateway is not set up.
+        # A room carries its own flags, never its parent's : the interface of
+        # an Alfea has no climate capability and its circuits do, and letting
+        # one inherit the other emptied the circuit's modes. See
+        # docs/decisions.md.
+        deviceType, modes, _, flags = ROOM_BEHIND.get(masterKind, ROOM_ANYWHERE)
+        return deviceType, modes, flags
+    product = PRODUCTS.get(kind or "")
+    if product is not None and product.type is not None:
+        return product.type, product.modes, product.flags
+    return MODEL_FAMILIES.get(modelFamily, CozytouchDeviceType.UNKNOWN), OFF_HEAT, {}
+
+
+def name_of(
+    modelId: int,
+    kind: str | None,
+    productId: int | None,
+    masterKind: str | None,
+    zoneName: str | None,
+    fallbackName: str | None,
+) -> str:
+    """What a device is called.
+
+    A slot is named after its room, with the vendor's own index where the
+    account names no zone. Anything else is named by the catalogue ; where
+    it is not, by the device : nobody should read "Unknown product" for
+    hardware the API describes.
+    """
+    word, index = None, 0
+    if kind == "ROOM" and productId is not None:
+        word = ROOM_BEHIND.get(masterKind, ROOM_ANYWHERE)[2]
+        index = room_index(productId)
+    elif (slot := slot_of(kind)) and productId is not None:
+        word, base = slot
+        index = productId - base
+    if word is not None:
+        return f"{word} ({zoneName})" if zoneName else f"{word} (#{index})"
+
+    return (
+        MODEL_CATALOGUE.get(modelId)
+        or fallbackName
+        or "Unknown product (" + str(modelId) + ")"
+    )
+
+
+def derive(
+    modelInfos: ModelInfos,
+    productId: int | None,
+    modelFamily: str | None,
+    masterKind: str | None,
+    zoneName: str | None,
+    fallbackName: str | None,
+) -> None:
+    """Fill in what the API's own classification says of a device.
+
+    See docs/decisions.md.
+    """
+    kind = product_type(productId)
+    if winkable(kind, masterKind):
+        modelInfos.winkable = True
+
+    modelInfos.type, modelInfos.HVACModes, flags = kind_of(
+        kind, modelFamily, masterKind
+    )
+    for flag, held in flags.items():
+        setattr(modelInfos, flag, held)
+
+    modelInfos.name = name_of(
+        modelInfos.modelId, kind, productId, masterKind, zoneName, fallbackName
+    )
+
+
+# 3. What the device reports.
+
+
+def apply_capabilities(
+    modelInfos: ModelInfos, capabilities: dict[int, str]
+) -> None:
+    """Let the device have the last word about itself.
+
+    What it is was settled above ; what it has is the device's own to say,
+    and each kind of saying has its module : a room's options in `room.py`,
+    the modes and speeds it runs in `air.py`. See docs/decisions.md.
+    """
+    # An empty list is a device whose capabilities have not arrived yet --
+    # `account.py` creates one that way and fills it on the first poll -- and
+    # not a device that reports nothing. Reading it as the latter drops the
+    # modes of every device between setup and the first poll.
+    if not capabilities:
+        return
+
+    # A heating circuit reports its own water side, which no room slot does,
+    # so it is offered as a device whether a room drives it or not (issues
+    # #110, #219). See docs/decisions.md.
+    if modelInfos.type is CozytouchDeviceType.ZONE and modelInfos.name.startswith(
+        "Water circuit"
+    ):
+        modelInfos.type = CozytouchDeviceType.THERMOSTAT
+        return
+
+    if modelInfos.type is CozytouchDeviceType.ROOM:
+        apply_room(modelInfos, capabilities)
+
+    apply_air(modelInfos, capabilities)

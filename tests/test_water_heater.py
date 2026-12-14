@@ -97,7 +97,7 @@ def test_the_ids_come_from_the_mode_row():
     entity = build(coordinator())
 
     assert entity._capability.setpointCapabilityId == 231
-    assert entity._capability.currentValueCapabilityId == 265
+    assert entity._capability.currentValueCapabilityIds == (265, 111)
 
 
 def test_prog_is_not_offered_to_a_tank_that_does_not_declare_it():
@@ -209,3 +209,46 @@ def test_the_tank_reports_celsius_under_the_name_home_assistant_reads():
     deprecated = {"_attr_temperature_unit", "current_temperature", "target_temperature"}
     if NATIVE_TEMPERATURES:
         assert deprecated.isdisjoint(vars(CozytouchWaterHeater))
+
+
+# The tank of an Alfea Extensa S Duo (model 1376 behind a 2303), issue #298's
+# dump of 2026-12-12 : no probe of its own, a mode its mask does not declare.
+EXTENSA_TANK = {
+    87: "2",
+    111: "55.16",
+    231: "55.0000000000000000000",
+    252: "65.0000000000000000000",
+    253: "47.0000000000000000000",
+    105011: "32001",
+}
+
+
+def reporting(values, modelId=LINEO):
+    """A coordinator answering `values` and nothing else."""
+    hub = coordinator(modelId)
+    hub.get_capability_value = lambda capabilityId, default="0": values.get(
+        capabilityId, default
+    )
+    return hub
+
+
+def test_a_tank_without_a_middle_probe_reads_its_water_on_111():
+    entity = updated(reporting(EXTENSA_TANK, 1376))
+
+    assert reading(entity, "current_temperature") == 55.16
+
+
+def test_the_middle_probe_is_read_before_111():
+    entity = updated(reporting({**READINGS, 111: "40.0"}))
+
+    assert reading(entity, "current_temperature") == 56.35
+
+
+def test_a_tank_in_a_mode_it_does_not_declare_still_reads_it():
+    """105011 = 32001 declares manual alone, and 87 reads 2 : the entity read
+    unknown, with manual as its only operation.
+    """
+    entity = updated(reporting(EXTENSA_TANK, 1376))
+
+    assert entity.current_operation == "eco_comfort_schedule"
+    assert entity.operation_list == ["manual", "eco_comfort_schedule"]
