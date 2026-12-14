@@ -22,8 +22,9 @@ overturn one, edit the line here in the same pull request.
   1040. Behind a hub a series is a room's, named by `zoneId` (#291, two
   rooms ; #237, eight ; #190, one) : the room's device gets its own energy
   and cost, the setup's stay their sum. `docs/decisions.md`, *Consumption*.
-- **The Overkiz plane is empty for us.** The token mints an Overkiz JWT, but
-  `enduserAPI/login` answers 401. `docs/api-surface.md`.
+- **The Overkiz plane is empty for the Navizone account.** The token mints
+  an Overkiz JWT, but `enduserAPI/login` answers 401 there ; it answers 200
+  where a device is on Overkiz (below). `docs/api-surface.md`.
 - **`productId` classifies a device, not `modelId`** -- the vendor app resolves
   on the pair (own `productId`, parent's `productId`). `docs/decisions.md`.
 - **100022 is the firmware family's mode mask, not the device's** ; 166 narrows
@@ -217,6 +218,14 @@ overturn one, edit the line here in the same pull request.
   component, zone, temperatures and three energy meters. A repair still
   points a marked device at the official integration ; controls stay
   writable. `docs/decisions.md`, *The Overkiz setup in the dump*.
+- **A water heater of its own is on Overkiz too** : a Sauter Pagosa's
+  account lists no Magellan device and logs in the same way
+  (gduteil/cozytouch#210, one heater, 2026-11). Told by `io:DHWModeState`
+  on a hot water device ; mode, setpoint (50-62, 55 in eco, none in auto),
+  boost as days then a flag, sensors, a water heater entity. Absence,
+  time slots and heating hours are read only ; nothing was sent to a
+  heater. The `pagosa` family is its fixture. `docs/decisions.md`, *A
+  water heater on no heat pump*.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across
   a domain change and an uninstall while an entry exists, so a release in

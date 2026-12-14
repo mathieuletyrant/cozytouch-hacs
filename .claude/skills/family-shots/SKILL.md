@@ -32,11 +32,12 @@ kind of installation :
 | `alfea_duo` | an Alfea Excellia Duo AI over Overkiz : heat pump, tank, zone (#229) |
 | `alfea_extensa` | a PassAPC heat pump and zone over Overkiz, no Magellan device at all (a tester's dump) |
 | `naema` | a Naema 2 Duo boiler, tank and zone, and a towel dryer, over Overkiz (#252) |
+| `pagosa` | a Sauter Pagosa thermodynamic water heater and its meter over Overkiz, no Magellan device (gduteil/cozytouch#210) |
 | `duralis` | an Atlantic Duralis ACI HYB water heater with consumption, synthetic |
 | `calypso` | a Calypso Split thermodynamic water heater beside a hub (#68) |
 | `thermostat` | a connected thermostat behind a CozyBox, its room holding an occupancy program (#278) |
 
-The three Overkiz families carry their account's own Overkiz setup, which
+The four Overkiz families carry their account's own Overkiz setup, which
 the fake cloud serves in place of its made-up heat pump : real devices,
 states and declared commands, addresses and names replaced.
 

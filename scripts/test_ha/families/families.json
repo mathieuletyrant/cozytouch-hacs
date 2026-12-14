@@ -66,6 +66,12 @@
   "what": "Naema 2 Duo 35 boiler (64), tank and zone, and a towel dryer, over Overkiz, issue #252"
  },
  {
+  "name": "pagosa",
+  "kind": "Water heater",
+  "dump": "pagosa.json",
+  "what": "Sauter Pagosa 270 L thermodynamic water heater and its energy meter over Overkiz, on an account with no Magellan device, from gduteil/cozytouch#210"
+ },
+ {
   "name": "duralis",
   "kind": "Water heater",
   "dump": "../water_heater.json",

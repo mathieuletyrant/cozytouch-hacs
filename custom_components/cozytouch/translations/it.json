@@ -262,6 +262,7 @@
             "tariff_peak_price": { "name": "Prezzo ore di punta" },
             "overkiz_absence_cooling": { "name": "Setpoint assenza (raffrescamento)" },
             "overkiz_absence_heating": { "name": "Setpoint assenza (riscaldamento)" },
+            "overkiz_boost_days": { "name": "Durata del boost" },
             "overkiz_comfort_cooling": { "name": "Setpoint comfort (raffrescamento)" },
             "overkiz_comfort_heating": { "name": "Setpoint comfort (riscaldamento)" },
             "overkiz_cooling_target": { "name": "Setpoint (raffrescamento)" },
@@ -271,6 +272,7 @@
             "overkiz_dhw_eco": { "name": "Setpoint eco acqua calda" },
             "overkiz_eco_cooling": { "name": "Setpoint eco (raffrescamento)" },
             "overkiz_eco_heating": { "name": "Setpoint eco (riscaldamento)" },
+            "overkiz_heater_target": { "name": "Setpoint" },
             "overkiz_heating_target": { "name": "Setpoint (riscaldamento)" }
         },
         "select": {
@@ -344,6 +346,14 @@
                     "peak_and_off_peak_scheduling": "Programmazione ore di punta e non",
                     "peak_and_off_peak_times": "Ore di punta e non di punta",
                     "stop": "Spento"
+                }
+            },
+            "overkiz_heater_mode": {
+                "name": "Modalità di riscaldamento",
+                "state": {
+                    "auto_mode": "Automatica",
+                    "manual_eco_active": "Manuale, eco",
+                    "manual_eco_inactive": "Manuale"
                 }
             },
             "overkiz_operating_mode": {
@@ -521,6 +531,9 @@
             "overkiz_absence_end": { "name": "Fine assenza" },
             "overkiz_absence_heating": { "name": "Setpoint assenza (riscaldamento)" },
             "overkiz_absence_start": { "name": "Inizio assenza" },
+            "overkiz_away_duration": { "name": "Durata dell'assenza" },
+            "overkiz_boost_remaining": { "name": "Boost rimanente" },
+            "overkiz_booster_time": { "name": "Tempo di funzionamento integrazione elettrica" },
             "overkiz_comfort_cooling": { "name": "Setpoint comfort (raffrescamento)" },
             "overkiz_comfort_heating": { "name": "Setpoint comfort (riscaldamento)" },
             "overkiz_cooling_mode": {
@@ -588,6 +601,15 @@
             "overkiz_energy_heating": { "name": "Energia riscaldamento" },
             "overkiz_energy_total": { "name": "Energia totale" },
             "overkiz_error_code": { "name": "Codice di errore" },
+            "overkiz_heat_pump_time": { "name": "Tempo di funzionamento pompa di calore" },
+            "overkiz_heater_mode": {
+                "name": "Modalità di riscaldamento",
+                "state": {
+                    "auto_mode": "Automatica",
+                    "manual_eco_active": "Manuale, eco",
+                    "manual_eco_inactive": "Manuale"
+                }
+            },
             "overkiz_heating_mode": {
                 "name": "Modalità di riscaldamento",
                 "state": {
@@ -614,6 +636,7 @@
                     "stop": "Spento"
                 }
             },
+            "overkiz_heating_slots": { "name": "Fasce orarie" },
             "overkiz_operating_mode": {
                 "name": "Modalità di funzionamento",
                 "state": {
@@ -623,8 +646,17 @@
                     "stop": "Spento"
                 }
             },
+            "overkiz_operating_range": {
+                "name": "Ore di riscaldamento",
+                "state": {
+                    "pac24h_elec24h": "24 ore su 24",
+                    "pac_prog_elec_prog": "Nelle fasce orarie"
+                }
+            },
             "overkiz_outside_temperature": { "name": "Temp. esterna" },
+            "overkiz_tank_capacity": { "name": "Capacità del serbatoio" },
             "overkiz_target_temperature": { "name": "Setpoint" },
+            "overkiz_water_temperature": { "name": "Temperatura dell'acqua" },
             "override_remain_time_z2":        { "name": "Tempo rimanente della deroga Z2" },
             "override_setpoint_activation_z2": { "name": "Deroga attiva Z2" },
             "peak_electricity_price":         { "name": "Prezzo dell'elettricità nelle ore di punta" },
@@ -925,6 +957,15 @@
                     "eco_plus": "Eco+",
                     "manual":   "Manuale",
                     "prog":     "Prog"
+                }
+            },
+            "overkiz_heater": {
+                "name": "Scaldacqua",
+                "state": {
+                    "auto_mode": "Automatica",
+                    "boost": "Boost",
+                    "manual_eco_active": "Manuale, eco",
+                    "manual_eco_inactive": "Manuale"
                 }
             },
             "overkiz_hot_water": {

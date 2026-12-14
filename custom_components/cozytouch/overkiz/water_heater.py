@@ -13,6 +13,7 @@ from homeassistant.components.water_heater import (
     WaterHeaterEntityFeature,
 )
 from homeassistant.const import ATTR_TEMPERATURE, STATE_OFF, STATE_ON, UnitOfTemperature
+from homeassistant.exceptions import HomeAssistantError
 
 from . import writes
 from .commands import Command
@@ -27,6 +28,8 @@ PROFILE = "io:PassAPCDHWProfileState"
 TARGET = "core:TargetDHWTemperatureState"
 COMFORT = "core:ComfortTargetDHWTemperatureState"
 ECO = "core:EcoTargetDHWTemperatureState"
+
+WATER = "core:TemperatureState"
 
 BOOSTED = "boost"
 # The bounds are ours : see docs/decisions.md.
@@ -173,10 +176,133 @@ class OverkizWaterHeater(OverkizEntity, WaterHeaterEntity):
         await self._send([(Command.SET_DHW_ON_OFF_STATE, ["off"])])
 
 
-def build_water_heaters(coordinator: OverkizCoordinator) -> list[OverkizWaterHeater]:
-    """One per tank that says whether it is on."""
+class OverkizHeater(OverkizEntity, WaterHeaterEntity):
+    """A water heater of its own : its mode, its boost, its one setpoint.
+
+    See docs/decisions.md, *A water heater on no heat pump*.
+    """
+
+    _attr_translation_key = "overkiz_heater"
+    _attr_min_temp = writes.HEATER_LOWEST
+    _attr_target_temperature_step = 1
+
+    def __init__(self, coordinator: OverkizCoordinator, url: str) -> None:
+        """Bind to the heater."""
+        super().__init__(coordinator, url, url, "water_heater")
+
+    def _takes(self, command: str) -> bool:
+        device = self.device
+        return bool(device) and command in commands(device)
+
+    @property
+    def supported_features(self) -> WaterHeaterEntityFeature:
+        """What this heater takes a command for."""
+        features = WaterHeaterEntityFeature(0)
+        if self._takes(Command.SET_DHW_MODE):
+            features |= WaterHeaterEntityFeature.OPERATION_MODE
+        if self._takes(Command.SET_TARGET_TEMPERATURE):
+            features |= WaterHeaterEntityFeature.TARGET_TEMPERATURE
+        return features
+
+    @property
+    def max_temp(self) -> float:
+        """What the mode it is in takes."""
+        device = self.device
+        return writes.heater_highest(device) if device else writes.HEATER_HIGHEST
+
+    @property
+    def operation_list(self) -> list[str]:
+        """The three modes, then the boost where it takes one."""
+        device = self.device
+        offered = [option(mode) for mode in writes.HEATER_MODES]
+        if device and writes.heater_takes_boost(device):
+            offered.append(BOOSTED)
+        return offered
+
+    @property
+    def current_operation(self) -> str | None:
+        """The boost before the mode."""
+        device = self.device
+        if device is None:
+            return None
+        if writes.heater_is_boosted(device):
+            return BOOSTED
+        mode = state(device, writes.HEATER_MODE)
+        return option(mode) if isinstance(mode, str) else None
+
+    def _read(self, name: str) -> float | None:
+        device = self.device
+        return state(device, name) if device else None
+
+    if NATIVE_TEMPERATURES:
+        _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+
+        @property
+        def native_target_temperature(self) -> float | None:
+            """What the heater heats to."""
+            return self._read(writes.HEATER_TARGET)
+
+        @property
+        def native_current_temperature(self) -> float | None:
+            """The water, as the heater reads it."""
+            return self._read(WATER)
+
+    else:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
+
+        @property
+        def target_temperature(self) -> float | None:
+            """What the heater heats to."""
+            return self._read(writes.HEATER_TARGET)
+
+        @property
+        def current_temperature(self) -> float | None:
+            """The water, as the heater reads it."""
+            return self._read(WATER)
+
+    async def _send(self, steps) -> None:
+        device = self.device or {}
+        try:
+            sequence = steps(device)
+        except writes.NotPossible as err:
+            raise HomeAssistantError(f"Not possible: {err}") from err
+        await self.coordinator.async_execute(
+            {self._url: sequence}, {self._url: self._refreshes()}
+        )
+
+    async def async_set_temperature(self, **kwargs: Any) -> None:
+        """Write the setpoint, a whole number."""
+        temperature = kwargs[ATTR_TEMPERATURE]
+        await self._send(lambda d: writes.heater_set_temperature(d, temperature))
+
+    async def async_set_operation_mode(self, operation_mode: str) -> None:
+        """Start the boost, or end it and choose the mode."""
+        days = self.coordinator.boost_days.get(self._url)
+
+        def steps(device: dict) -> list[writes.Step]:
+            if operation_mode == BOOSTED:
+                return writes.heater_boost(device, True, days)
+            mode = next(
+                m for m in writes.HEATER_MODES if option(m) == operation_mode
+            )
+            ended = (
+                writes.heater_boost(device, False)
+                if writes.heater_is_boosted(device)
+                else []
+            )
+            return [*ended, *writes.heater_set_mode(device, mode)]
+
+        await self._send(steps)
+
+
+def build_water_heaters(coordinator: OverkizCoordinator) -> list[WaterHeaterEntity]:
+    """One per tank that says whether it is on, one per heater of its own."""
     return [
         OverkizWaterHeater(coordinator, url)
         for url, device in coordinator.data.items()
         if is_hot_water(device) and state(device, ON_OFF) is not None
+    ] + [
+        OverkizHeater(coordinator, url)
+        for url, device in coordinator.data.items()
+        if writes.is_heater(device)
     ]
