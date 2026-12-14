@@ -176,3 +176,12 @@ However, given your responsiveness to previous reports and the ongoing transitio
 I would, of course, be happy to test a future implementation or a dedicated beta on my three Takao units and provide feedback, logs and diagnostics.
 
 Thanks again for your excellent work on this integration!
+
+---
+
+mathieuletyrant :
+
+Funny, I just published https://status.cozytouch.workers.dev because I had a downtime during 9 minutes.
+Also we can discus on Discord if you want: https://discord.com/invite/DyVCfaaT9w
+
+
