@@ -23,18 +23,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.magellan import (
+from custom_components.cozytouch.account import (
     account as account_module,
-    hub as hub_module,
-    issues as issues_module,
+    coordinator as coordinator_module,
+    outage as outage_module,
 )
-from custom_components.cozytouch.magellan.account import (
+from custom_components.cozytouch.account.account import (
     OUTAGE_BACKOFF,
     OUTAGE_GRACE,
     CozytouchAccount,
     CozytouchUnavailable,
 )
-from custom_components.cozytouch.magellan.hub import AccountCoordinator, Hub
+from custom_components.cozytouch.account.coordinator import AccountCoordinator
+from custom_components.cozytouch.magellan.client import Client
+from custom_components.cozytouch.magellan.hub import Hub
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
@@ -158,6 +160,7 @@ def connected(monkeypatch):
     )
     monkeypatch.setattr(account_module, "async_get_clientsession", lambda hass: session)
     account = CozytouchAccount(SimpleNamespace(), "someone@example.test", "pw")
+    account.client = Client(account)
     assert asyncio.run(account.connect()) is True
     asyncio.run(account.refresh_consumptions())
     session.requests.clear()
@@ -171,6 +174,7 @@ def coordinator_over(account, devices):
     coordinator._settle_unsubs = []
     coordinator.hass = None
     coordinator._entry = None
+    coordinator._published = None
     return coordinator
 
 
@@ -269,7 +273,7 @@ def test_the_devices_keep_their_values_within_the_grace(monkeypatch):
     assert device.errors == []
     # Told, so the connectivity sensor reads the outage.
     assert device.refreshed == 1
-    assert account.devices[0]["capabilities"][0]["value"] == "18"
+    assert account.client.devices[0]["capabilities"][0]["value"] == "18"
 
 
 def test_past_the_grace_every_device_goes_unavailable(monkeypatch):
@@ -338,6 +342,7 @@ def test_a_targeted_refresh_holds_too(monkeypatch):
     account, session = connected(monkeypatch)
     session.answers["/magellan/capabilities/"] = GATEWAY_TIMEOUT
     hub = object.__new__(Hub)
+    hub._client = account.client
     hub._account = account
     hub._deviceId = 1
 
@@ -352,6 +357,7 @@ def test_a_targeted_refresh_past_the_grace_fails(monkeypatch):
     account.last_poll -= timedelta(seconds=OUTAGE_GRACE + 1)
     session.answers["/magellan/capabilities/"] = NoAnswer()
     hub = object.__new__(Hub)
+    hub._client = account.client
     hub._account = account
     hub._deviceId = 1
 
@@ -426,9 +432,9 @@ def coordinator_with_status(monkeypatch, account, status):
         asked.append(hass)
         return status
 
-    monkeypatch.setattr(hub_module, "async_cloud_status", cloud_status)
-    monkeypatch.setattr(hub_module, "async_raise_outage", raised.append)
-    monkeypatch.setattr(hub_module, "async_clear_outage", cleared.append)
+    monkeypatch.setattr(coordinator_module, "async_cloud_status", cloud_status)
+    monkeypatch.setattr(coordinator_module, "async_raise_outage", raised.append)
+    monkeypatch.setattr(coordinator_module, "async_clear_outage", cleared.append)
     coordinator = coordinator_over(account, {"a": Device()})
     coordinator.hass = "hass"
     return coordinator, asked, raised, cleared
@@ -486,9 +492,9 @@ def test_the_status_page_down_costs_nothing(monkeypatch):
             calls.append(url)
             return NoAnswer()
 
-    monkeypatch.setattr(issues_module, "async_get_clientsession", lambda hass: Down())
+    monkeypatch.setattr(outage_module, "async_get_clientsession", lambda hass: Down())
 
-    assert asyncio.run(issues_module.async_cloud_status("hass")) is None
+    assert asyncio.run(outage_module.async_cloud_status("hass")) is None
     assert calls == ["https://status.cozytouch.workers.dev/api/status"]
 
 

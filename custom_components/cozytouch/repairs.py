@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import issue_registry as ir
 
-from .magellan.const import DOMAIN
+from .account.const import DOMAIN
 from .move import async_prepare_move
 
 

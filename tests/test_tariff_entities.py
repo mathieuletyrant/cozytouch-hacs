@@ -11,8 +11,8 @@ from types import SimpleNamespace
 import pytest
 from test_tariff import SETUP
 
-from custom_components.cozytouch.magellan import tariff, tariff_entities
-from custom_components.cozytouch.magellan.tariff_entities import (
+from custom_components.cozytouch.account import tariff, tariff_entities
+from custom_components.cozytouch.account.tariff_entities import (
     TariffPlan,
     TariffPrice,
     tariff_plans,
