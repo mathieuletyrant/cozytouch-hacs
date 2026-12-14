@@ -20,6 +20,7 @@ these say.
 """
 
 import asyncio
+from datetime import timedelta
 import json
 from types import SimpleNamespace
 
@@ -30,6 +31,7 @@ from custom_components.cozytouch_cloud.magellan import (
     hub as hub_module,
 )
 from custom_components.cozytouch_cloud.magellan.account import (
+    OUTAGE_GRACE,
     RATE_LIMIT_BACKOFF,
     CozytouchAccount,
     CozytouchRateLimited,
@@ -186,6 +188,9 @@ class FakeHub:
     def async_set_update_error(self, err):
         self.errors.append(err)
 
+    def async_update_listeners(self):
+        self.refreshed = getattr(self, "refreshed", 0) + 1
+
 
 def coordinator_over(account, hubs):
     """An AccountCoordinator with nothing but what a poll reads."""
@@ -269,8 +274,12 @@ def test_a_failed_poll_takes_every_device_with_it(monkeypatch):
 
 
 def test_a_timed_out_poll_says_what_timed_out(monkeypatch):
-    """This logged "...setup view: , forcing reconnect" for three hours."""
+    """This logged "...setup view: , forcing reconnect" for three hours.
+
+    Read past the grace, where the failure reaches the entities.
+    """
     account, session = connected(monkeypatch)
+    account.last_poll -= timedelta(seconds=OUTAGE_GRACE + 1)
     session._answers["setupviewv2"] = FakeTimeout()
 
     with pytest.raises(UpdateFailed) as raised:

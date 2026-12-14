@@ -168,6 +168,12 @@ overturn one, edit the line here in the same pull request.
   leaves it while it has an enabled entry. Test HA, 2026-12-10.
   `docs/decisions.md`, *Beside gduteil/cozytouch*.
 
+- **An unanswered request is an outage, not a session to rebuild** : a 5xx
+  or a timeout keeps the token, waits 60/120/240/300 s, and holds the values
+  ten minutes from the last read ; a 401 still logs in. The repair needs the
+  status page to agree (#307, 2026-12-14 outage). `docs/decisions.md`, *An
+  unanswered request keeps the session*.
+
 - **The energy price is the setup's, at `/magellan/tariffs`** : the list
   keeps every tariff, `active` marks those in force ; mode 0 base, 1 peak,
   2 off-peak, price per kWh, slots as seconds since midnight (dump of

@@ -973,6 +973,10 @@
             "title": "Des capacités ne sont pas encore nommées",
             "description": "{devices} appareil(s) de ce compte remontent {count} identifiants de capacité que l'intégration ne nomme pas, ils n'arrivent donc pas du tout dans Home Assistant : {ids}.\n\nC'est un manque dans le mappage, pas un défaut du matériel, et rien n'est cassé. Si vous souhaitez qu'ils soient lus, ouvrez un ticket en joignant votre fichier de diagnostic (page de l'appareil, trois points, Télécharger les diagnostics). Le fichier contient ce que chacun de vos appareils remonte, et ce que le catalogue de capacités d'Atlantic dit des identifiants qu'il connaît — soit l'essentiel du travail.\n\nCet avis disparaît de lui-même dès que le mappage rattrape son retard."
         },
+        "atlantic_outage": {
+            "title": "Le cloud Cozytouch d'Atlantic est en panne",
+            "description": "Les serveurs d'Atlantic ne répondent plus, pour tout le monde et pas seulement pour cette installation ([page de statut]({status_page})).\n\nVos appareils continuent de fonctionner avec leurs réglages. Home Assistant garde les dernières valeurs lues pendant 10 minutes, puis les marque indisponibles, et réinterroge le cloud tout seul, de moins en moins souvent.\n\nIl n'y a rien à faire ici : cet avis disparaît de lui-même dès qu'Atlantic répond de nouveau."
+        },
         "unknown_model": {
             "title": "{device_name} est un modèle que cette intégration ne connaît pas",
             "fix_flow": {

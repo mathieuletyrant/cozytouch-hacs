@@ -973,6 +973,10 @@
             "title": "Algunas capacidades aún no tienen nombre",
             "description": "{devices} dispositivo(s) de esta cuenta informan de {count} identificadores de capacidad que la integración no nombra, por lo que no llegan a Home Assistant: {ids}.\n\nEs una laguna del mapeo, no un fallo del aparato, y no hay nada roto. Si desea que se lean, abra una incidencia adjuntando su archivo de diagnóstico (página del dispositivo, tres puntos, Descargar diagnósticos). El archivo contiene lo que informa cada uno de sus aparatos y lo que el catálogo de capacidades de Atlantic dice de los identificadores que conoce, que es la mayor parte del trabajo.\n\nEste aviso desaparece solo en cuanto el mapeo se pone al día."
         },
+        "atlantic_outage": {
+            "title": "La nube Cozytouch de Atlantic no funciona",
+            "description": "Los servidores de Atlantic no responden, para todos y no solo para esta instalación ([página de estado]({status_page})).\n\nSus dispositivos siguen funcionando con sus propios ajustes. Home Assistant mantiene los últimos valores leídos durante 10 minutos, luego los marca como no disponibles, y vuelve a consultar la nube por sí solo, cada vez con menos frecuencia.\n\nNo hay nada que hacer aquí: este aviso desaparece solo en cuanto Atlantic vuelva a responder."
+        },
         "unknown_model": {
             "title": "{device_name} es un modelo que esta integración no conoce",
             "fix_flow": {

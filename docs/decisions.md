@@ -3017,8 +3017,8 @@ limitation that is left.
 
 ### A 429 backs off without dropping the connection
 
-`_note_rate_limited` deliberately does not touch `online`. Every other failure
-here drops the connection so the next poll re-authenticates, which for a 429 is
+`_note_rate_limited` deliberately does not touch `online`. Most other failures
+here drop the connection so the next poll re-authenticates, which for a 429 is
 exactly backwards : the token is fine, and reconnecting spends a
 `POST /users/token` and a `GET setupviewv2` on an account that just asked for
 *fewer* requests. Repeated failed logins are also the one thing that can lock an
@@ -3038,6 +3038,47 @@ WSO2 API Manager, which `docs/api-surface.md` identifies as the gateway, is the
 likely source, and those headers are what would say what the limit actually is —
 the one thing no capture has ever established about `rateLimit`. The first
 person to see a 429 is holding the only evidence there is.
+
+### An unanswered request keeps the session, and the values for ten minutes
+
+On 14 December 2026, from 09:15:46 to 09:24:51, Atlantic's backend timed out
+and answered 504 behind its gateway : the gateway itself answered at once (401
+without a token), the official app showed a server error, and the status page
+had the same view. Every failed poll here dropped `online`, so each next one
+was a `POST /users/token` and a `GET setupviewv2` -- a login every 75 seconds
+into a cloud that was down -- and every entity went unavailable on the first
+miss. #307 asked for the same three things this does.
+
+A 5xx, a timeout or no connection now goes through `_note_outage`, which leaves
+`online` and the token alone, as a 429 does : nothing says the session is the
+problem, and a login is the one request that can lock an account. It waits
+`OUTAGE_BACKOFF` before asking again -- 60, 120, 240, then 300 s, spread by a
+tenth either way so installations that failed together do not come back
+together -- and `connect()` honours the same wait, so a token that expires
+mid-outage does not restart the loop. A 401 still drops the session and
+`invalid_grant` still asks for reauth ; a 5xx from the login is an outage, never
+a refused password.
+
+The entities keep their last values for `OUTAGE_GRACE`, ten minutes counted from
+the last setup view read rather than from the number of failures, so a long
+outage cannot be held by failing slowly. Ten rather than the five #307 offered :
+the one outage measured lasted nine. Nothing is held when nothing was ever read,
+which is a start during an outage. Past the grace every device goes unavailable
+as before. Writes are untouched : a value held is never a write confirmed.
+
+The `Cozytouch` connectivity sensor turns off at the first failure, though the
+other entities hold, and carries the count, the last error, since when and the
+next try as attributes ; the dump carries the same under `outage`. The log
+says it twice per outage, when it starts and when Atlantic answers again.
+
+The `atlantic_outage` repair is raised only when
+https://status.cozytouch.workers.dev agrees the outage is Atlantic's : a poll
+that fails alone could be the installation's own network, and telling somebody
+Atlantic is down when their router is would be worse than saying nothing. The
+page is the maintainer's own unofficial probe (a Cloudflare Worker that signs
+in and reads a setup every minute). It is asked only while polls fail, at most
+every `STATUS_INTERVAL`, and its silence costs nothing ; the notice goes at the
+first successful poll. `tests/test_outage.py` pins all of it.
 
 ### `invalid_grant` is the only answer that means the password is wrong
 
