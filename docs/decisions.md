@@ -7067,3 +7067,39 @@ device declares answers : `REMOTE_CONTROL`, as before, and `ROOM`, which
 not carried over.
 
 The same answers : neither snapshot moved (2026-12-12).
+
+## Two bits no source names : 311 bit 32 and 100002 bit 64 (issue #209)
+
+Both show as `unknown (N)`, which is what an unnamed bit is for. This is
+where the search stands, so the next reader of a dump does not repeat it.
+Corpus of 2026-11-10 : 9958 readings, 60 model ids, 385 capability ids.
+
+**`dhw_smart_grid_request_capabilities` (311), bit 32.** Two tanks read
+33 : 1642 (TD 270 VS ATE 1200M TYB V5S) and 1669 (THE CV5 AEROMAX PREMIUM
+WH 100L NP). Others read 1 (1368, 1369, 1371, 1376) or 30 (236, 390,
+1365). The catalogue's `DHW_SmartGridRequestCapabilities` stops at 16. The
+Android app (3.34.0) has no member for 311 and never uses the number ;
+the iOS app (3.34.0) names no smart-grid capability. The apps' only
+smart-grid notion is bit 8192 of the hot-water masks, which is not 311 :
+no client reads it, the bit comes from firmware.
+
+What the two tanks share against the seven others : the V5 generation,
+standalone on their own Wi-Fi (219, 88, 98, 121, 381 of their own),
+308 and 309 reported and 313 not, every smart-grid reading idle, firmware
+2.5.3 and 2.7.3. Two tanks are a correlation, not a meaning. What would
+settle it : a dump of a V5 tank before and after enabling the app's
+Flexibility offer or wiring its smart-grid input.
+
+**`ventilation_options_supported` (100002), bit 64.** 111 on 557-561 and
+1734-1737 ; 11 on 1382, 1577, 1588, 1837, 1862. The catalogue's
+`ROOM_stEstimationsCapabilities` names 1, 2, 4 and 32, and 8 and 16 as
+Reserved ; the Android app names 1, 2, 4 and 32. 64 is in neither. Its
+dynamic twin, 100024, never sets it (0, 1, 9, 11).
+
+Bit 8 is set on every 11 and 111 reading. It is now `reserved` in
+`Estimation`, the catalogue's word, so a known bit is not counted as
+unknown ; what it does is no better known than 64's. Nothing reads it.
+
+Neither row changes otherwise. Look again when the app's capability enum
+gains a member for 311, or when the catalogue's row for either id moves :
+the `Catalogue` workflow opens an issue on that diff.
