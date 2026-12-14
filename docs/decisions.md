@@ -4256,9 +4256,10 @@ It is a fan now, and the ids live on the row rather than in the platform:
     ),
 
 `fan.py` knows no capability id at all, so a second device whose fan is some
-other pair of ids costs a row and no code. The duration is deliberately not on
-that row: a Home Assistant fan has no notion of one, so 102021 stays the
-`DURATION_SELECT` it was, beside the fan rather than inside it.
+other pair of ids costs a row and no code. A Home Assistant fan has no notion
+of a duration, so 102021 stays the `DURATION_SELECT` it was, beside the fan
+rather than inside it ; its ids joined the row later, for the start alone
+(*A start writes its duration first, as the app's launch does*).
 
 The speeds come from the model (`AirCirculationSpeeds`), which is what turns
 the API's `1`, `2`, `3` into the 0-100 Home Assistant speaks -- 33, 66, 100.
@@ -4281,6 +4282,44 @@ What this costs: an automation pointing at the old switch stops working, and
 says nothing when it does. That is the same trade 2.2 made for the per-day
 program sensors, and the reason the entity is removed rather than left to rot
 is that an unavailable entity is a worse silence than a missing one.
+
+### A start writes its duration first, as the app's launch does
+
+Seen on the maintainer's Navizone, 2026-12-14 : the duration select had read
+unknown for days (102021 off the grid), the fan was turned on from Home
+Assistant, and the three rooms ran air circulation with 00:00 on their timer.
+Choosing 03:00 afterwards wrote 102021 = 180 and the countdown (102023) started
+from it.
+
+The Android app cannot get there. Its `LaunchAirMixingUseCase` takes a speed
+and minutes, and writes the duration (`AIR_MIXING_DURATION`, 102021) before
+anything else. Its default, `IAirMixingFeature.getDefaultDuration`, is twice
+the step (102022) kept between the minimum (102025) and the maximum (102026)
+-- 30 minutes on the 15-300 grid every room reporting 102021 declares ; the
+app's fallbacks are 15 for the step and the minimum, 14400 for the maximum.
+
+So a start -- `turn_on`, or a speed asked of a stopped fan -- writes 102021
+first : the device's own duration when it holds one, the app's default when
+it holds 0, nothing or something that is not a number. The ids are on the row,
+so `fan.py` still names none. A device that does not report 102021 starts as
+it did, and a speed changed on a running fan writes no duration.
+
+### Where the app shows air circulation
+
+Read from the same decompiled app : `GacomaTransverseRoom.getComposableSteeringScreens`
+adds the air circulation screen only when the room's thermal ambiance scope
+(358) reads true and its *available* air-mixing modes (102006) carry the fan
+bit, 128. Where 358 is false, it shows a fan screen instead when the
+available services carry `Service.FAN`, 128 too. The older fragment path
+(`getDevicesInRoom`, deprecated) asked only whether the *supported* modes
+(102005) carry the fan.
+
+The maintainer's rooms read 358 = 1, 102005 = 413 (fan supported) and
+102006 = 285 (no fan), 102006 unchanged since August. So the current app
+shows them no air circulation, which is what the maintainer saw on
+2026-12-14, and nothing Home Assistant wrote caused it. Home Assistant keeps
+the fan : the room accepts the writes and runs it. When the app last showed
+it, and in which version, is not known.
 
 ## `custom_components/cozytouch/llm.py`
 
