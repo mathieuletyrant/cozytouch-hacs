@@ -7096,10 +7096,10 @@ Flexibility offer or wiring its smart-grid input.
 Reserved ; the Android app names 1, 2, 4 and 32. 64 is in neither. Its
 dynamic twin, 100024, never sets it (0, 1, 9, 11).
 
-Bit 8 is set on every 11 and 111 reading. It is now `reserved` in
-`Estimation`, the catalogue's word, so a known bit is not counted as
-unknown ; what it does is no better known than 64's. Nothing reads it.
+Bit 8 is set on every 11 and 111 reading, and the catalogue calls it
+Reserved. That names no function, so it stays `unknown (8)` with 64,
+rather than a label that explains nothing (maintainer, 2026-12-14).
 
-Neither row changes otherwise. Look again when the app's capability enum
+Neither row changes. Look again when the app's capability enum
 gains a member for 311, or when the catalogue's row for either id moves :
 the `Catalogue` workflow opens an issue on that diff.

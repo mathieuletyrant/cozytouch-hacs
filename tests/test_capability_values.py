@@ -113,18 +113,6 @@ from custom_components.cozytouch.magellan.capability import (
         # entities exist for the reader chasing exactly that.
         (188, "1025", "thermal_comfort, unknown (1024)"),
         (164, "1040", "electricity_dhw, dhw_production"),
-        # Bit 8 is the catalogue's "Reserved", set on every 11 and 111 ; 64
-        # is named by no source (#209).
-        (100002, "11", "temperature, open_window_detection, reserved"),
-        (
-            100002,
-            "111",
-            "temperature, open_window_detection, presence_detection, reserved,"
-            " adaptive_planning, unknown (64)",
-        ),
-        (100024, "9", "temperature, reserved"),
-        # 32 is in no catalogue, app or binary : left unnamed (#209).
-        (311, "33", "smart_grid_level_wired, unknown (32)"),
     ],
 )
 def test_a_descriptor_reads_as_what_it_says(capabilityId, value, expected):

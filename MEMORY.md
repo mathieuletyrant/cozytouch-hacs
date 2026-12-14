@@ -275,8 +275,9 @@ overturn one, edit the line here in the same pull request.
   build ; needs one refused account's answer, and when it was created.
   `docs/decisions.md`, *The login carries the app's scope*.
 - **311 bit 32 and 100002 bit 64 are named by no source** (catalogue,
-  Android and iOS 3.34.0 ; #209). 100002's bit 8 is the catalogue's
-  `reserved`. Needs a V5 tank's dump before and after the Flexibility offer.
+  Android and iOS 3.34.0 ; #209), nor 100002's bit 8 beyond the
+  catalogue's "Reserved" : all stay `unknown (N)`. Needs a V5 tank's dump
+  before and after the Flexibility offer.
   `docs/decisions.md`, *Two bits no source names*.
 - A room slot (557-561) is a room index behind a gateway, not a product ; read
   the gateway's model via `masterDeviceId` before touching `model.py`.
