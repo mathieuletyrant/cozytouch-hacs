@@ -6893,6 +6893,16 @@ screenshots until then, was removed the same day at the maintainer's
 word : a token to hold in every environment, and a third party between a
 picture and its pull request.
 
+A changed page is published under a number, `changed/1.png`, its name
+kept in the caption. On #315 (2026-12-14) the comment came back with two
+of its three changed pages as escaped text, the tag wrapped in backticks :
+`atlanticelectricaltoweldryer.png` and
+`pagosa--water_heater_pagosa_chauffe_eau.png`, while `pagosa.png` and
+every sheet showed. The script wrote the same tag for all three ; what
+rewrote two is between `gh api` and GitHub, unread. A Markdown image
+fared worse, every one rewritten. Short names came back whole, and that
+is all that is known : the length is the guess, not a finding.
+
 The job is green on a difference : most pull requests mean to show
 somewhere. `--check` is for the ones that must not.
 

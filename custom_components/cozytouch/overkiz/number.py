@@ -138,7 +138,6 @@ NUMBERS = (
         65,
         whole=True,
     ),
-    # A water heater's one setpoint : its main control, so no category.
     OverkizNumberDescription(
         key=writes.HEATER_TARGET,
         command=Command.SET_TARGET_TEMPERATURE,

@@ -33,7 +33,7 @@ from .entity import OverkizEntity
 from .number import number_for
 from .select import select_for
 from .switch import switch_for
-from .writes import is_heater
+from .writes import HEATER_BOOST_DAYS, is_heater
 
 ENERGY_UNITS = {
     "core:ElectricalEnergyInWh": UnitOfEnergy.WATT_HOUR,
@@ -104,7 +104,7 @@ SLOTS = "io:ProgrammingSlotsState"
 NO_SLOT = "00:00"
 HEATER = (
     SensorEntityDescription(
-        key="core:BoostModeDurationState",
+        key=HEATER_BOOST_DAYS,
         translation_key="overkiz_boost_remaining",
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.DAYS,

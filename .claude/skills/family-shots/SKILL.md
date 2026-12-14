@@ -70,7 +70,7 @@ It writes `.test-ha-families/` (ignored by git), and prints `report.md` :
 | ---- | ---------- |
 | `report.md` | a row per family, with its kind : `identical`, `changed`, or `failed` |
 | `<family>/sheet-<n>.png` | every page of the family after the change, side by side on one wide image, framed and named, a new image past 15 000 px |
-| `<family>/changed/<page>.png` | a page that moved : before left, after right, red frame |
+| `<family>/changed/<page>.png` | a page that moved : before left, after right, red frame ; published as `changed/<n>.png` |
 | `<family>/states.diff` | entities that appeared, left, or changed state or attributes |
 
 ## Read the result
