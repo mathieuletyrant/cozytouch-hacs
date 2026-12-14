@@ -15,6 +15,7 @@ from .const import program_days
 from .infos import CapabilityCategory, CapabilityInfos, CapabilityType, ModelInfos
 from .model import CozytouchDeviceType
 from .room import ROOM_OPTIONS
+from .tank import HEATING_RANGE
 
 
 # The API's own families split the electric heaters in two -- Radiator and
@@ -315,6 +316,12 @@ def get_capability_infos(
         if modelInfos.get(ROOM_OPTIONS.get(capabilityId, ""), False):
             capability.type = CapabilityType.SWITCH
             capability.category = CapabilityCategory.SENSOR
+            del capability.enabled_by_default
+        if capabilityId == HEATING_RANGE and "dhwHeatingRanges" in modelInfos:
+            capability.type = CapabilityType.SELECT
+            capability.category = CapabilityCategory.SENSOR
+            capability.modelList = "dhwHeatingRanges"
+            capability.icon = "mdi:calendar-clock"
             del capability.enabled_by_default
         if hidden_by_a_calendar(capabilityId, availableCapabilityIds):
             capability.enabled_by_default = False

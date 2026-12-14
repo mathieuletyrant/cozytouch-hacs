@@ -301,6 +301,16 @@
                     "prog": "Prog"
                 }
             },
+            "dhw_operating_mode":
+            {
+                "name": "Warmwasser-Betriebsart",
+                "state":
+                {
+                    "heat": "Dauerhaft",
+                    "scheduled_heat": "In den Zeitfenstern",
+                    "off_peak_heat": "Nebenzeiten"
+                }
+            },
             "system_service":
             {
                 "name": "Systemdienst",

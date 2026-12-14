@@ -301,6 +301,16 @@
                     "prog": "Prog"
                 }
             },
+            "dhw_operating_mode":
+            {
+                "name": "Modo de funcionamiento ACS",
+                "state":
+                {
+                    "heat": "Permanente",
+                    "scheduled_heat": "En las franjas horarias",
+                    "off_peak_heat": "Horas valle"
+                }
+            },
             "system_service":
             {
                 "name": "Servicio del sistema",

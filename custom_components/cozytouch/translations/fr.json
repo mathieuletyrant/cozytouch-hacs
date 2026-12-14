@@ -301,6 +301,16 @@
                     "prog": "Prog"
                 }
             },
+            "dhw_operating_mode":
+            {
+                "name": "Mode de fonctionnement eau chaude",
+                "state":
+                {
+                    "heat": "Permanente",
+                    "scheduled_heat": "Sur les plages horaires",
+                    "off_peak_heat": "Heures creuses"
+                }
+            },
             "system_service":
             {
                 "name": "Service du système",

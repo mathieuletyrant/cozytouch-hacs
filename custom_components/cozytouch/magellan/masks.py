@@ -57,6 +57,17 @@ class SetpointMode(IntFlag):
     SCHEDULED_ABSENCE = 2048
 
 
+class DhwHeatingRange(IntFlag):
+    """When a tank may heat : `supported_dhw_system_operating_modes` (105012)
+    and `dhw_system_operating_mode` (223).
+    """
+
+    HEAT = 1
+    SCHEDULED_HEAT = 2
+    OFF_PEAK_HEAT = 4
+    SELF_CONSUMPTION_HEAT = 8
+
+
 class DhwMode(IntFlag):
     """What a tank can do : `supported_dhw_modes` (105011) and
     `available_dhw_modes` (168), named as the vendor's catalogue names them.

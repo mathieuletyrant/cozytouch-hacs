@@ -24,7 +24,15 @@ from .infos import (
     ModelInfos,
     TimestampInfos,
 )
-from .masks import HVAC_MODE_BITS, DhwMode, Estimation, Generator, SetpointMode, bits_of
+from .masks import (
+    HVAC_MODE_BITS,
+    DhwHeatingRange,
+    DhwMode,
+    Estimation,
+    Generator,
+    SetpointMode,
+    bits_of,
+)
 from .model import CozytouchDeviceType
 
 # Both report the same ids and mean the same things by them, so the rows that
@@ -53,12 +61,7 @@ _CONTROL_MODE_BITS = bits_of(SetpointMode)
 
 _DHW_MODE_BITS = bits_of(DhwMode)
 
-_DHW_HEATING_TYPE_BITS = (
-    (1, "heat"),
-    (2, "scheduled_heat"),
-    (4, "off_peak_heat"),
-    (8, "self_consumption_heat"),
-)
+_DHW_HEATING_TYPE_BITS = bits_of(DhwHeatingRange)
 
 _AIR_CIRCULATION_MODE_BITS = (
     (1, "off"),

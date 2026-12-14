@@ -301,6 +301,16 @@
                     "prog": "Prog"
                 }
             },
+            "dhw_operating_mode":
+            {
+                "name": "DHW Operating Mode",
+                "state":
+                {
+                    "heat": "Permanent",
+                    "scheduled_heat": "During the time ranges",
+                    "off_peak_heat": "Off-peak hours"
+                }
+            },
             "system_service":
             {
                 "name": "System service",

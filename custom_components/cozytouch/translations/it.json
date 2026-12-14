@@ -301,6 +301,16 @@
                     "prog": "Prog"
                 }
             },
+            "dhw_operating_mode":
+            {
+                "name": "Modalità di funzionamento ACS",
+                "state":
+                {
+                    "heat": "Permanente",
+                    "scheduled_heat": "Nelle fasce orarie",
+                    "off_peak_heat": "Ore vuote"
+                }
+            },
             "system_service":
             {
                 "name": "Servizio del sistema",
