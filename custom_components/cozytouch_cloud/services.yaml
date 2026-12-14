@@ -54,7 +54,9 @@ set_schedule:
               selector:
                 time:
             temperature:
-              required: true
+              # Not required : a slot of an occupancy week carries a state
+              # in its place.
+              required: false
               label: Temperature
               selector:
                 number:
@@ -68,6 +70,17 @@ set_schedule:
                   # Without this a slider is drawn, since min and max are
                   # both given -- unusable inside a slot row.
                   mode: box
+            state:
+              required: false
+              label: State
+              selector:
+                select:
+                  translation_key: occupancy_state
+                  options:
+                    - presence
+                    - night
+                    - absence
+                    - forced_absence
     periods:
       required: false
       example: |

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.core import HomeAssistant
 
 from .account.account import device_urls
@@ -18,6 +18,9 @@ from .overkiz.dump import Addresses, async_setup_dump, describe_writes
 
 # The catalogue's own encoding of what a value is. Numbers in the payload,
 # words in the dump, because a dump is read by a person.
+# The member of the catalogue's `accessType` that says a value takes a write.
+ACCESS_WRITE = 4
+
 CAPABILITY_TYPES = {
     1: "int",
     2: "float",
@@ -44,6 +47,25 @@ TO_REDACT = {
     "deviceUrl",
 }
 
+# Capabilities whose value is redacted too : Home Assistant redacts by key,
+# and these sit under their id. The serial numbers (94, 98, 335), the
+# Wi-Fi's name (219) and the Zigbee address (100044). See docs/decisions.md.
+CAPABILITIES_TO_REDACT = frozenset({94, 98, 219, 335, 100044})
+
+
+def redact_capabilities(dump: dict) -> dict:
+    """The dump with the values of `CAPABILITIES_TO_REDACT` taken out.
+
+    One the device sends empty stays empty : that it is not fed is worth
+    reading.
+    """
+    for device in dump.get("devices", []):
+        values = device["capabilities"]["values"]
+        for capabilityId in CAPABILITIES_TO_REDACT & values.keys():
+            if values[capabilityId] is not None:
+                values[capabilityId] = REDACTED
+    return dump
+
 
 def describe(row: dict) -> dict:
     """One catalogue row, cut down to what a reader of a dump needs.
@@ -57,10 +79,10 @@ def describe(row: dict) -> dict:
         "name": row.get("name"),
         "description": row.get("description"),
         "type": CAPABILITY_TYPES.get(row.get("type"), row.get("type")),
-        # Bit 4 of accessType. Whether a value can be written is the first
-        # question asked about an unmapped id, and guessing it wrong is how a
-        # control that writes into the void gets shipped.
-        "writable": bool((row.get("accessType") or 0) & 4),
+        # Whether a value can be written is the first question asked about
+        # an unmapped id, and guessing it wrong is how a control that writes
+        # into the void gets shipped.
+        "writable": bool((row.get("accessType") or 0) & ACCESS_WRITE),
     }
 
     for field in ("unit", "min", "max", "resolution"):
@@ -216,7 +238,8 @@ async def async_get_config_entry_diagnostics(
                 runtime.overkiz.writes if runtime.overkiz else [], addresses
             ),
             **_with_what_atlantic_says(
-                describe_account(runtime.magellan, entry), catalogue
+                redact_capabilities(describe_account(runtime.magellan, entry)),
+                catalogue,
             ),
         },
         TO_REDACT,

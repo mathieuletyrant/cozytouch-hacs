@@ -147,10 +147,15 @@ convention = "pep257"
 # The typed core, not the tree -- the scope and its reasons are in
 # docs/decisions.md.
 include = [
+    "custom_components/cozytouch_cloud/magellan/air.py",
     "custom_components/cozytouch_cloud/magellan/capability.py",
     "custom_components/cozytouch_cloud/magellan/capability_table.py",
     "custom_components/cozytouch_cloud/magellan/infos.py",
+    "custom_components/cozytouch_cloud/magellan/masks.py",
     "custom_components/cozytouch_cloud/magellan/model.py",
+    "custom_components/cozytouch_cloud/magellan/model_overrides.py",
+    "custom_components/cozytouch_cloud/magellan/room.py",
+    "custom_components/cozytouch_cloud/magellan/tank.py",
 ]
 typeCheckingMode = "basic"
 # The floor's Python, not the pinned one: syntax the floor cannot parse has to

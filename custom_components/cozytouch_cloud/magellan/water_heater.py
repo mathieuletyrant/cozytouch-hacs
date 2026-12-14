@@ -12,10 +12,10 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from ..account.const import UNIQUE_ID_PREFIX
 from ..account.entry import CozytouchConfigEntry
-from .const import declared_dhw_modes
 from .hub import Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
+from .tank import declared_dhw_modes
 
 DEFAULT_MIN_TEMPERATURE = 50.0
 DEFAULT_MAX_TEMPERATURE = 65.0
@@ -98,6 +98,7 @@ class CozytouchWaterHeater(WaterHeaterEntity, CozytouchSensor):
                 self.coordinator.get_capability_value(
                     capability.dhwModesCapabilityId, None
                 ),
+                self.coordinator.get_capability_value(capability.capabilityId, None),
             )
         self._modes: dict[int, str] = modes
         self._attr_operation_list = list(modes.values())
@@ -135,11 +136,18 @@ class CozytouchWaterHeater(WaterHeaterEntity, CozytouchSensor):
             return self._target
 
     def _read(self, key: str) -> float | None:
-        """The reading of the id the row wires under `key`, if any."""
-        capabilityId = self._capability.get(key)
-        if capabilityId is None:
+        """The reading of the id the row wires under `key`, if any.
+
+        Several ids are read in the row's order, the first one reported.
+        """
+        wired = self._capability.get(key)
+        if wired is None:
             return None
-        return _as_float(self.coordinator.get_capability_value(capabilityId, None))
+        for capabilityId in wired if isinstance(wired, tuple) else (wired,):
+            value = _as_float(self.coordinator.get_capability_value(capabilityId, None))
+            if value is not None:
+                return value
+        return None
 
     @callback
     def _handle_coordinator_update(self) -> None:
@@ -151,7 +159,7 @@ class CozytouchWaterHeater(WaterHeaterEntity, CozytouchSensor):
             self._attr_max_temp = highest
 
         self._target = self._read("setpointCapabilityId")
-        self._current = self._read("currentValueCapabilityId")
+        self._current = self._read("currentValueCapabilityIds")
 
         mode = _as_float(
             self.coordinator.get_capability_value(self._capability.capabilityId, None)

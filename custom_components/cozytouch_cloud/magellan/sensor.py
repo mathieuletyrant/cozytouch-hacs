@@ -26,15 +26,28 @@ from homeassistant.const import (
     UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from ..account import consumption
 from ..account.const import UNIQUE_ID_PREFIX
+from ..account.consumption_entities import (
+    ConsumptionDescription,
+    CozytouchConsumptionSensor,
+    consumption_descriptions,
+)
 from ..account.entry import CozytouchConfigEntry
 from . import faults
 from .capability import describe_capability_value, read_setpoint
 from .const import CozytouchCapabilityVariableType
-from .hub import CozytouchDeviceEntity, Hub, add_capability_entities
+from .hub import (
+    CozytouchDeviceEntity,
+    Hub,
+    add_capability_entities,
+    device_info_for,
+    device_of,
+)
 from .infos import CapabilityCategory, CapabilityType
 
 _LOGGER = logging.getLogger(__name__)
@@ -86,6 +99,11 @@ async def async_setup_entry(
 
         if dates:
             async_add_entities(dates, True, config_subentry_id=subentry_id)
+
+    # A room's own readings, under its device. The setup's are added by the
+    # root platform.
+    for subentry_id, consumed in zone_consumption_sensors(config_entry).items():
+        async_add_entities(consumed, False, config_subentry_id=subentry_id)
 
 
 class CozytouchSensor(SensorEntity, CozytouchDeviceEntity):
@@ -570,6 +588,79 @@ class CozytouchLastPollSensor(_CozytouchDeviceTimestampSensor):
     def native_value(self) -> datetime.datetime | None:
         """When the account's setup view last answered, as an aware datetime."""
         return self.coordinator.get_last_poll()
+
+
+def zone_consumption_sensors(config_entry: CozytouchConfigEntry) -> dict[str, list]:
+    """A room's own readings, where the series name its zone : by subentry.
+
+    Only for a zone one added device stands in. See docs/decisions.md.
+    """
+    runtime = config_entry.runtime_data
+    metered = consumption.zones(runtime.account.consumptions)
+    if not metered:
+        return {}
+
+    subentries: dict[int, list[str]] = {}
+    for subentry_id in config_entry.subentries:
+        device = device_of(runtime.hubs[subentry_id])
+        if device is not None and device.get("zoneId") in metered:
+            subentries.setdefault(device["zoneId"], []).append(subentry_id)
+
+    return {
+        found[0]: sensors
+        for zoneId, found in subentries.items()
+        if len(found) == 1
+        and (sensors := _zone_sensors(config_entry, zoneId, found[0]))
+    }
+
+
+def _zone_sensors(
+    config_entry: CozytouchConfigEntry, zoneId: int, subentry_id: str
+) -> list:
+    """One zone's readings, on the device of `subentry_id`."""
+    runtime = config_entry.runtime_data
+    return [
+        CozytouchZoneConsumptionSensor(
+            runtime.coordinator,
+            runtime.account,
+            config_entry,
+            description,
+            zoneId,
+            runtime.hubs[subentry_id],
+            subentry_id,
+        )
+        for description in consumption_descriptions(
+            runtime.account.consumptions, zoneId
+        )
+    ]
+
+
+class CozytouchZoneConsumptionSensor(CozytouchConsumptionSensor):
+    """The day so far in one zone, on the device that stands in it."""
+
+    def __init__(
+        self,
+        coordinator,
+        account,
+        config_entry: CozytouchConfigEntry,
+        description: ConsumptionDescription,
+        zoneId: int | None,
+        hub: Hub,
+        subentry_id: str,
+    ) -> None:
+        """Initialize the zone's consumption sensor."""
+        super().__init__(coordinator, account, config_entry, description)
+        self._zoneId = zoneId
+        self._hub = hub
+        self._device_uniq_id = subentry_id
+        self._attr_unique_id = (
+            f"{UNIQUE_ID_PREFIX}_{subentry_id}_consumption_{description.key}"
+        )
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """The device of the room, as its other entities declare it."""
+        return device_info_for(self._hub, self._device_uniq_id)
 
 
 def _unit(device_class, state_class, unit):

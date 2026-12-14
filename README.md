@@ -11,6 +11,7 @@ Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-41bdf5?logo=homeassistant&logoColor=white)
 [![Custom repository](https://img.shields.io/badge/Marketplace%20%2F%20HACS-custom%20repository-41bdf5)](#-installation)
 [![Discord](https://img.shields.io/badge/Discord-join-5865f2?logo=discord&logoColor=white)](https://discord.gg/DyVCfaaT9w)
+[![Cozytouch cloud](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.cozytouch.workers.dev%2Fapi%2Fbadge)](https://status.cozytouch.workers.dev)
 
 </div>
 
@@ -91,6 +92,10 @@ three comfort periods a day, eco outside them. It shows as a calendar, the
 card edits its periods, and `cozytouch_cloud.set_schedule` takes `periods`
 there instead of `slots`.
 
+A thermostat that keeps occupancy states (presence, absence, night) in
+place of temperatures takes a `state` per slot, and the card offers the
+three as a choice.
+
 ![The schedule card, one program open and one closed.](docs/images/schedule-card.png)
 
 📖 Everything in [docs/scheduling.md](docs/scheduling.md).
@@ -158,4 +163,4 @@ owned the hardware:
 The consumption sensors come from [@mmnlfrrr](https://github.com/mmnlfrrr)'s
 fork, which worked out the endpoint on a Duralis ACI HYB.
 
-🛠️ Developing: [CLAUDE.md](CLAUDE.md) · 🧭 Decisions: [docs/decisions.md](docs/decisions.md) · 🔌 API: [docs/api-surface.md](docs/api-surface.md)
+🛠️ Developing: [CLAUDE.md](CLAUDE.md) · 🧭 Decisions: [docs/decisions.md](docs/decisions.md) · 🔌 API: [docs/api-surface.md](docs/api-surface.md) · ⚖️ Licence: [MIT](LICENSE)

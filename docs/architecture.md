@@ -21,6 +21,10 @@ plus a numeric capability id become a Home Assistant entity**. Two halves
 carry all of it:
 
 - `model.py` — what the API says about a device → what it is and what it can do
+  (`room.py` beside it : what a room behind a hub offers, read off its masks ;
+  `tank.py` : the same for a tank's modes ; `air.py` : the modes and
+  speeds a device runs ; `masks.py` : the masks themselves, each member
+  written once)
 - `capability.py` — `capabilityId` (+ the model's answer) → what entity to build
 
 The first half is read from the payload, the way the vendor's own client reads
@@ -38,13 +42,13 @@ device list and writes to it, the hub, the capability tables, the model, and
 each platform's entities. `overkiz/` is Atlantic's other protocol, with its
 own client, coordinator and entities.
 The package root is what Home Assistant loads from there -- `__init__`, the
-config flow, the services, diagnostics, the take-over of an old entry, the
-triggers, the voice tools -- and one small file per platform that adds the Magellan entities,
-then the Overkiz ones and the setup's. A protocol imports its own folder and
-`account/`, never the other protocol ; `account/` imports itself alone.
-`tests/test_repo_rules.py` holds it, the linter most of it. A file named
-below without a folder is under `magellan/`, but for `account.py` and
-`coordinator.py`, which are under `account/`.
+config flow, the services, diagnostics, repairs, the take-over of an old
+entry, the triggers, the voice tools -- and one small file per platform that
+adds the Magellan entities, then the Overkiz ones and the setup's. A protocol
+imports its own folder and `account/`, never the other protocol ; `account/`
+imports itself alone. `tests/test_repo_rules.py` holds it, the linter most
+of it. A file named below without a folder is under `magellan/`, but for
+`account.py` and `coordinator.py`, which are under `account/`.
 
 ## The shape of a running install
 
@@ -103,7 +107,9 @@ they read `GET /magellan/setups/{id}/consumptions` through the account, every
 15 minutes, are entities of `AccountCoordinator` rather than of a hub, and
 sit on a device of their own named after the setup -- asked for only when
 no device declares an empty 164, and built only when the first answer
-carries a series (`docs/decisions.md`, *Consumption*).
+carries a series (`docs/decisions.md`, *Consumption*). A series that names
+a room's zone is also read on its own, as the same sensors on that room's
+device, under its subentry.
 The other three are per device.
 
 `binary_sensor` builds exactly one per subentry, a connectivity sensor
@@ -297,7 +303,7 @@ Three tables take part, and only one of them decides anything :
                      │     └──────────────────────────┘
                      ▼               │
           ┌───────────────────────────┐
-          │ PRODUCT_TYPES (model.py)  │  decides what the
+          │ PRODUCTS (model.py)       │  decides what the
           │ productId → kind          │  device is
           │ else modelFamily          │
           └───────────────────────────┘
@@ -314,7 +320,7 @@ Three tables take part, and only one of them decides anything :
                      ▼
           capabilities narrow the modes,
           then OVERRIDES and MODEL_NAMES
-          have the last word
+          (model_overrides.py) have the last word
 ```
 
 Then the device gets the last word on its modes. `narrow_by_capabilities`
@@ -322,10 +328,10 @@ reads capability 100022, a bitmask over the mode values, and narrows the
 table's modes to what the unit supports ; and if the device reports none of
 the capabilities its modes would arrive on, it has none, whatever any table
 says. An empty capability list means *not known yet* rather than *reports
-nothing* — `account.py` creates a device that way and fills it on the first
-poll.
+nothing* — `magellan/client.py` creates a device that way and fills it on
+the first poll.
 
-`OVERRIDES` is what is left : nineteen model ids where the device is wrong
+`OVERRIDES` is what is left : sixteen model ids where the device is wrong
 about itself or cannot say. Each one is a measured difference between what a
 branch used to answer and what the derivation gives, so the set is the honest
 size of what this project knows and the API does not. `MODEL_NAMES` is six
@@ -343,7 +349,7 @@ thing people do.
 
 A zone reports two capabilities, neither of which resolves to anything, and no
 climate capability. So it is **ignored, not surfaced**:
-`CozytouchAccount.device_summaries` leaves it out of what the config flow
+`Client.device_summaries` leaves it out of what the config flow
 offers, and `get_diagnostics` leaves it out of the dump. Adding one would
 create a device with an empty page behind it. The raw setup view still holds
 them and the `dump_json` option writes it out, which is the way back if
@@ -378,10 +384,10 @@ whole id range and assert which ids declare each flag, which is the only place
 that catches it.
 
 `HVACModesCapabilityId` is the subtlest entry. It says which capability id
-carries the mode for this product: `{7, 8}` by default, `{1, 2}` for the Alfea
-Extensa Duo A.I. 3 R32, and empty for the half of an appliance that drives
-nothing. The same physical function, a different number, on two models of the
-same product family.
+carries the mode for this product: `{7, 8}` by default, and empty for the
+half of an appliance that drives nothing. `{1, 2}` was the Alfea Extensa Duo
+A.I. 3 R32's until its override came down (issue #287) ; no model names it
+now.
 
 `zoneName` is threaded in for one purpose: a room is named `Room (Salon)`
 rather than `Room (#1)` when the zone is known. `Hub.get_model_infos` resolves
@@ -432,7 +438,9 @@ It also runs the other way. A device can report two ids for the same thing —
 222 and 226 both carry the away-mode window — so the mapping names each as a
 `capabilityDuplicate` of the other, and `get_capabilities_for_device` drops
 whichever arrives second. One window, one pair of entities, whichever id the
-hardware happens to use.
+hardware happens to use. A duplicate can also go one way : 100260 names 222,
+222 does not name it back, and 100260 is dropped wherever it sits in the
+payload.
 
 The fourth argument, `availableCapabilityIds`, is what the device actually
 reports. It exists because a model id is reused across hardware that does not
@@ -572,6 +580,11 @@ reads one back in the shape the first one takes. A day is a
 the days are seven consecutive capability ids — 196 for heating Monday, 203
 for cooling Monday. A day need not start at 00:00 : before its first slot the
 previous day's last setpoint holds, as the Cozytouch app writes it (#210).
+
+That is one shape of three. `program.py` has a class per shape --
+`SetpointWeek`, `PeriodWeek` for a week of comfort periods, `OccupancyWeek`
+for a week of states -- and `held_program` says which one a device keeps ;
+the services ask the class, and `get_schedule` answers its `kind`.
 
 The padding is the one thing to get right in both directions: `[0, 0]` ends
 the day, but a genuine midnight slot carries a setpoint, so a pair of zeroes

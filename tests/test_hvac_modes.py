@@ -12,7 +12,7 @@ if either of them moves.
 
 import pytest
 
-from custom_components.cozytouch_cloud.magellan.const import (
+from custom_components.cozytouch_cloud.magellan.air import (
     HVAC_MODE_MASKS,
     narrowed_modes,
 )

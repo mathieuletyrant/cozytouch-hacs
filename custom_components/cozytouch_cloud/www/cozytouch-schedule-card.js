@@ -17,8 +17,8 @@ const DAYS = [
   "sunday",
 ];
 
-// The device stores ten slots a day, unused ones being [0,0]. Mirrors
-// MAX_SLOTS in services.py; the service refuses anything longer anyway.
+// What a day holds when get_schedule does not say : it answers `limit` for
+// every program made of slots, and the service refuses anything longer.
 const MAX_SLOTS = 10;
 
 /* The day names are the browser's, in Home Assistant's language :
@@ -59,7 +59,9 @@ const STRINGS = {
         periodsFull: "A day holds three periods at most",
         noRoom: "The day is in comfort from end to end already",
         heating: "Heating program", cooling: "Cooling program",
-        hot_water: "Hot water program" },
+        hot_water: "Hot water program",
+        presence: "Presence", absence: "Absence", night: "Night",
+        forced_absence: "Forced absence" },
   fr: { save: "Enregistrer", reload: "Recharger", loading: "Chargement…",
         comfort: "Confort", eco: "Éco",
         noComfort: "Éco toute la journée",
@@ -75,7 +77,9 @@ const STRINGS = {
         periodsFull: "Un jour ne tient que trois périodes",
         noRoom: "La journée est déjà en confort d'un bout à l'autre",
         heating: "Programme chauffage", cooling: "Programme refroidissement",
-        hot_water: "Programme eau chaude" },
+        hot_water: "Programme eau chaude",
+        presence: "Présence", absence: "Absence", night: "Nuit",
+        forced_absence: "Absence forcée" },
   es: { save: "Guardar", reload: "Recargar", loading: "Cargando…",
         comfort: "Confort", eco: "Eco",
         noComfort: "Eco todo el día",
@@ -91,7 +95,9 @@ const STRINGS = {
         periodsFull: "Un día admite tres periodos como máximo",
         noRoom: "El día ya está en confort de principio a fin",
         heating: "Programa de calefacción", cooling: "Programa de refrigeración",
-        hot_water: "Programa de agua caliente" },
+        hot_water: "Programa de agua caliente",
+        presence: "Presencia", absence: "Ausencia", night: "Noche",
+        forced_absence: "Ausencia forzada" },
   de: { save: "Speichern", reload: "Neu laden", loading: "Wird geladen…",
         comfort: "Komfort", eco: "Eco",
         noComfort: "Den ganzen Tag Eco",
@@ -107,7 +113,9 @@ const STRINGS = {
         periodsFull: "Ein Tag fasst höchstens drei Zeiträume",
         noRoom: "Der Tag ist bereits durchgehend im Komfort",
         heating: "Heizprogramm", cooling: "Kühlprogramm",
-        hot_water: "Warmwasserprogramm" },
+        hot_water: "Warmwasserprogramm",
+        presence: "Anwesend", absence: "Abwesend", night: "Nacht",
+        forced_absence: "Erzwungene Abwesenheit" },
   it: { save: "Salva", reload: "Ricarica", loading: "Caricamento…",
         comfort: "Comfort", eco: "Eco",
         noComfort: "Eco tutto il giorno",
@@ -123,7 +131,9 @@ const STRINGS = {
         periodsFull: "Un giorno tiene al massimo tre periodi",
         noRoom: "La giornata è già in comfort dall'inizio alla fine",
         heating: "Programma di riscaldamento", cooling: "Programma di raffrescamento",
-        hot_water: "Programma acqua calda" },
+        hot_water: "Programma acqua calda",
+        presence: "Presenza", absence: "Assenza", night: "Notte",
+        forced_absence: "Assenza forzata" },
 };
 
 const STYLE = `
@@ -184,6 +194,9 @@ const STYLE = `
     .slot input[type=time], .slot input[type=number] {
       field-sizing: content; width: auto; }
   }
+  .slot select { appearance: none; border: none; background: transparent;
+                 font: inherit; color: inherit; padding: 0; margin-left: 6px;
+                 cursor: pointer; }
   .slot input[type=number]::-webkit-inner-spin-button,
   .slot input[type=number]::-webkit-outer-spin-button { appearance: none; }
   .slot .unit { padding-right: 2px; }
@@ -277,9 +290,9 @@ export const writeSlot = (slots, index, change) => {
  * empty, holding whatever was already in charge there : adding one should
  * change nothing until somebody sets it to something. Before the first slot
  * that is `carried`, the previous day's last setpoint. */
-export const addSlot = (slots, carried = null) => {
-  if (slots.length >= MAX_SLOTS) {
-    throw refuse("full", `A day holds ${MAX_SLOTS} slots at most`);
+export const addSlot = (slots, carried = null, limit = MAX_SLOTS) => {
+  if (slots.length >= limit) {
+    throw refuse("full", `A day holds ${limit} slots at most`);
   }
 
   const starts = slots.map((slot) => toMinutes(slot.time)).sort((a, b) => a - b);
@@ -302,9 +315,15 @@ export const addSlot = (slots, carried = null) => {
     }
   }
 
+  // The slot in charge there is copied whole, so whatever get_schedule put
+  // on it beside a temperature comes along. `carried` may be such a slot.
+  const held = slots.reduce(
+    (found, slot) => (toMinutes(slot.time) <= at ? slot : found),
+    carried !== null && typeof carried === "object" ? carried : null
+  );
   return checked([
     ...slots,
-    { time: toClock(at), temperature: inChargeAt(slots, at, carried) },
+    held ? { ...held, time: toClock(at) } : { time: toClock(at), temperature: carried },
   ]);
 };
 
@@ -441,10 +460,10 @@ class CozytouchScheduleCard extends CardBase {
         return_response: true,
       });
       const answer = result.response[this._config.entity];
-      // A heat pump keeping comfort periods answers `periods`, not `days`.
-      this._periods = "periods" in answer;
-      // Only a zone the integration can write says so : see docs/decisions.md.
-      this._readOnly = this._periods && answer.writable !== true;
+      this._periods = answer.kind === "periods";
+      this._readOnly = answer.writable !== true;
+      this._limit = answer.limit || MAX_SLOTS;
+      this._levels = answer.levels || [];
       this._days = (this._periods ? answer.periods : answer.days) || {};
     } catch (err) {
       this._status = `error|${this._say(err)}`;
@@ -458,7 +477,7 @@ class CozytouchScheduleCard extends CardBase {
   _say(err) {
     const template = err.code && this._t[err.code];
     return template
-      ? template.replace("%s", MAX_SLOTS)
+      ? template.replace("%s", this._limit)
       : err.message || String(err);
   }
 
@@ -466,7 +485,9 @@ class CozytouchScheduleCard extends CardBase {
     if (this._periods) return [];
     const seen = new Set();
     for (const slots of Object.values(this._days || {})) {
-      for (const slot of slots) seen.add(slot.temperature);
+      for (const slot of slots) {
+        if (slot.temperature !== null) seen.add(slot.temperature);
+      }
     }
     return [...seen].sort((a, b) => a - b);
   }
@@ -475,7 +496,9 @@ class CozytouchScheduleCard extends CardBase {
    * than through the spectrum, and across the setpoints the program actually
    * uses rather than the config's min and max. See docs/decisions.md. */
   _colour(temperature) {
-    if (temperature === null) return "var(--divider-color)";
+    if (temperature === null || temperature === undefined) {
+      return "var(--divider-color)";
+    }
 
     const COLD = [124, 165, 214];
     const MID = [240, 213, 138];
@@ -566,7 +589,11 @@ class CozytouchScheduleCard extends CardBase {
         <span>${comfort ? this._t.comfort : this._t.eco}</span>
       </div>`;
     }
-    const temperature = inChargeAt(slots, minute, this._carriedInto(day));
+    const temperature = inChargeAt(
+      slots,
+      minute,
+      this._carriedInto(day)?.temperature ?? null
+    );
     if (temperature === null) return "";
     return `<div class="now" style="background:${this._colour(temperature)}">
       <span class="at">${toClock(minute)}</span>
@@ -574,11 +601,36 @@ class CozytouchScheduleCard extends CardBase {
     </div>`;
   }
 
-  /* What the day before `day` ends on, which holds until `day`'s first slot. */
+  /* The slot the day before `day` ends on, which holds until `day`'s first. */
   _carriedInto(day) {
     if (this._periods) return null;
     const previous = this._days?.[DAYS[(DAYS.indexOf(day) + 6) % 7]];
-    return previous?.length ? previous[previous.length - 1].temperature : null;
+    return previous?.length ? previous[previous.length - 1] : null;
+  }
+
+  /* What a slot asks for : a temperature to type, or one of the levels the
+   * program answered when its slots carry a state. */
+  _value(day, index, slot) {
+    if (slot.state === undefined) {
+      return `<input type="number" value="${slot.temperature}"
+                 min="${this._config.min}" max="${this._config.max}"
+                 step="${this._config.step}"
+                 data-day="${day}" data-index="${index}" data-field="temperature">
+          <span class="unit">°</span>`;
+    }
+    const states = this._levels.map((level) => level.state);
+    if (!states.includes(slot.state)) states.push(slot.state);
+    const options = states.map((state) => {
+      const level = this._levels.find((found) => found.state === state);
+      const degrees =
+        level && level.temperature !== null
+          ? ` · ${level.temperature.toLocaleString(this._language)}°`
+          : "";
+      return `<option value="${state}" ${state === slot.state ? "selected" : ""}
+                >${this._t[state] || state}${degrees}</option>`;
+    });
+    return `<select data-day="${day}" data-index="${index}" data-field="state"
+              >${options.join("")}</select>`;
   }
 
   _empty(kind, message) {
@@ -657,11 +709,7 @@ class CozytouchScheduleCard extends CardBase {
                   style="background:${this._colour(slot.temperature)}">
           <input type="time" value="${slot.time}"
                  data-day="${day}" data-index="${index}" data-field="time">
-          <input type="number" value="${slot.temperature}"
-                 min="${this._config.min}" max="${this._config.max}"
-                 step="${this._config.step}"
-                 data-day="${day}" data-index="${index}" data-field="temperature">
-          <span class="unit">°</span>
+          ${this._value(day, index, slot)}
           ${
             fixed
               ? ""
@@ -672,13 +720,13 @@ class CozytouchScheduleCard extends CardBase {
       })
       .join("");
 
-    const full = slots.length >= MAX_SLOTS;
+    const full = slots.length >= this._limit;
     return `<div class="day">
       <div class="name">${this._labels[day]}</div>
       <div class="slots">
         ${chips}
         <button class="add" data-add="${day}" ${full ? "disabled" : ""}
-                title="${full ? this._t.full.replace("%s", MAX_SLOTS) : this._t.add}"
+                title="${full ? this._t.full.replace("%s", this._limit) : this._t.add}"
                 >+</button>
       </div>
     </div>`;
@@ -687,7 +735,7 @@ class CozytouchScheduleCard extends CardBase {
   _bind() {
     const root = this._shadow;
 
-    root.querySelectorAll("input[data-field]").forEach((el) =>
+    root.querySelectorAll("[data-field]").forEach((el) =>
       el.addEventListener("change", () => {
         const { day, index, field } = el.dataset;
         const value = field === "temperature" ? Number(el.value) : el.value;
@@ -695,7 +743,14 @@ class CozytouchScheduleCard extends CardBase {
         // without the slot the user is still editing.
         if (field !== "temperature" && !value) return this._render();
         const write = this._periods ? writePeriod : writeSlot;
-        this._apply(day, (held) => write(held, Number(index), { [field]: value }));
+        // A state comes with the temperature its level answered, which is
+        // what the slot is coloured by.
+        const level = this._levels.find((found) => found.state === value);
+        const change =
+          field === "state"
+            ? { state: value, temperature: level ? level.temperature : null }
+            : { [field]: value };
+        this._apply(day, (held) => write(held, Number(index), change));
       })
     );
 
@@ -716,7 +771,7 @@ class CozytouchScheduleCard extends CardBase {
         this._apply(el.dataset.add, (held) =>
           this._periods
             ? addPeriod(held)
-            : addSlot(held, this._carriedInto(el.dataset.add))
+            : addSlot(held, this._carriedInto(el.dataset.add), this._limit)
         )
       )
     );

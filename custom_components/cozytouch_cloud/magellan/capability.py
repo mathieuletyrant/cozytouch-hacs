@@ -14,6 +14,7 @@ from .capability_table import (
 from .const import program_days
 from .infos import CapabilityCategory, CapabilityInfos, CapabilityType, ModelInfos
 from .model import CozytouchDeviceType
+from .room import ROOM_OPTIONS
 
 
 # The API's own families split the electric heaters in two -- Radiator and
@@ -109,7 +110,10 @@ def _wire_presets(
     modelInfos: ModelInfos,
     availableCapabilityIds: set[int],
 ) -> None:
-    if 100506 in availableCapabilityIds:
+    if (
+        modelInfos.get("presenceModeAvailable", True)
+        and 100506 in availableCapabilityIds
+    ):
         capability.activityCapabilityId = 100506
     if (
         modelInfos.get("ecoModeAvailable", True)
@@ -308,6 +312,10 @@ def get_capability_infos(
             # its device classes decide rather than the device. See
             # docs/decisions.md.
             capability.type = CapabilityType.SWITCH
+        if modelInfos.get(ROOM_OPTIONS.get(capabilityId, ""), False):
+            capability.type = CapabilityType.SWITCH
+            capability.category = CapabilityCategory.SENSOR
+            del capability.enabled_by_default
         if hidden_by_a_calendar(capabilityId, availableCapabilityIds):
             capability.enabled_by_default = False
 

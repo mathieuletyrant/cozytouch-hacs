@@ -29,6 +29,19 @@ from .const import COZYTOUCH_ATLANTIC_API, COZYTOUCH_CLIENT_ID
 
 _LOGGER = logging.getLogger(__name__)
 
+
+def token_form(username: str, password: str) -> dict[str, str]:
+    """The fields of a password login, scope as the app sends it.
+
+    See docs/decisions.md.
+    """
+    return {
+        "grant_type": "password",
+        "scope": f"openid device_{int(datetime.now(UTC).timestamp())}",
+        "username": "GA-PRIVATEPERSON/" + username,
+        "password": password,
+    }
+
 # Timeout for all HTTP requests. Without this, a hung Atlantic API server
 # will stall a poll forever, blocking every subsequent one.
 REQUEST_TIMEOUT = ClientTimeout(total=30)
@@ -387,16 +400,10 @@ class CozytouchAccount:
 
     async def _authenticate(self) -> None:
         """POST /users/token, and remember when it stops being good."""
+        form = token_form(self._username, self._password)
         async with self._session.post(
             COZYTOUCH_ATLANTIC_API + "/users/token",
-            data=FormData(
-                {
-                    "grant_type": "password",
-                    "scope": "openid",
-                    "username": "GA-PRIVATEPERSON/" + self._username,
-                    "password": self._password,
-                }
-            ),
+            data=FormData(form),
             headers={
                 "Authorization": f"Basic {COZYTOUCH_CLIENT_ID}",
                 "Content-Type": "application/x-www-form-urlencoded",
@@ -409,17 +416,19 @@ class CozytouchAccount:
                 raise CozytouchUnavailable(f"HTTP {response.status} from the login")
 
             token = await response.json()
+            report = login_report(response.status, token, form, self._username)
 
             # The one answer that means the credentials are wrong ; anything
             # else malformed is a bad response. See docs/decisions.md.
             if token.get("error") == "invalid_grant":
+                _LOGGER.warning("The token endpoint refused the login: %s", report)
                 raise InvalidAuth
 
-            if "token_type" not in token:
+            if "token_type" not in token or "access_token" not in token:
+                _LOGGER.warning("The token endpoint sent no token: %s", report)
                 raise CannotConnect
 
-            if "access_token" not in token:
-                raise CannotConnect
+            _LOGGER.debug("Logged in: %s", report)
 
             self._access_token = token["access_token"]
             # Track token expiry; fall back to 1 hour if not provided
@@ -814,6 +823,25 @@ class CozytouchAccount:
                 return zone["name"]
 
         return None
+
+
+def login_report(
+    status: int, answer: dict[str, Any], form: dict[str, str], username: str
+) -> str:
+    """What a login was answered, fit to paste : no address, no token.
+
+    See docs/decisions.md.
+    """
+    described = str(answer.get("error_description", "")).replace(username, "<email>")
+    return (
+        f"HTTP {status}, error {answer.get('error')!r}, description {described!r}, "
+        f"fields {sorted(answer)}, scope sent {form['scope']!r}, "
+        f"scope granted {answer.get('scope')!r}, "
+        f"expires in {answer.get('expires_in')!r}, "
+        f"address typed with capitals {username != username.lower()}, "
+        f"with spaces around {username != username.strip()}, "
+        f"with a plus {'+' in username}"
+    )
 
 
 class CannotConnect(exceptions.HomeAssistantError):

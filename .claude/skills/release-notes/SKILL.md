@@ -47,6 +47,7 @@ heading and with a rule between them :
 ### ✨ New
 
 - **The thing** and what the reader now sees, in one line or two.
+  *Concerns: the ranges it was seen on.*
 
 ### 🔧 Fixed
 
@@ -89,12 +90,19 @@ Write to one person who owns the hardware. "Your boiler", not "users'
 boilers". Say what they will see in Home Assistant, in the words the
 Home Assistant UI uses.
 
-Say what changed by the kind of thing, never by the hardware. The
-integration reads what a device declares rather than knowing models, so a
-change reaches every device of that shape : "a room heated by a radiator",
-"a hot water tank", "a heating circuit" -- not a model name, a range, a
-model id, a capability id or an issue number. Which unit a finding was
-checked on belongs in the pull request and `docs/decisions.md`, not here.
+Say what changed by the kind of thing first : "a room heated by a
+radiator", "a hot water tank", "a heating circuit". The integration reads
+what a device declares rather than knowing models, so a change reaches
+every device of that shape.
+
+Then say whose hardware it is, on a last line of the bullet in italics :
+`*Concerns: Kelud and Riva 5 radiators.*`, `*Concerne : …*` in French. A
+reader in HACS looks for their own device before anything else, and a
+bullet that names none tells them nothing (maintainer, 2026-12-12). Name
+the ranges the change was seen on, by the name on the box and the gateway
+they hang off -- never a model id, a capability id or an issue number --
+and `everyone` where it is everyone. The evidence stays in the pull
+request and `docs/decisions.md`.
 Concrete beats vague ("no longer offers a cool mode" beats "improved
 support"), but concrete means what the reader sees, not where it came from.
 
@@ -108,7 +116,7 @@ language, above `In short`.
 
 ## Length
 
-A line or two per bullet, eight bullets at most per language. More means
+A line or two per bullet and its `Concerns` line, eight bullets at most per language. More means
 two of them are the same change, or one of them is internal.
 
 ## Finish

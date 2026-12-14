@@ -17,8 +17,10 @@ is the walk-through.
     python scripts/test_ha/run.py journal          # what the fake received
     python scripts/test_ha/run.py doctor           # is this instance ours, up
 
-`start` keeps the ports (TEST_HA_PORT, TEST_FAKE_PORT) and the interpreter
-(HA_PYTHON) in TEST_HA_DIR/instance.json for every later command.
+`start` keeps the ports (TEST_HA_PORT, TEST_FAKE_PORT), the interpreter
+(HA_PYTHON) and the integration's folder (TEST_HA_SOURCE, the working tree's
+unless another checkout's is named) in TEST_HA_DIR/instance.json for every
+later command.
     python scripts/test_ha/run.py token            # a fresh access token
 
 DUMP defaults to `navizone.json` beside this file : a HUB Navizone and its
@@ -57,6 +59,13 @@ SAVED = json.loads(INSTANCE.read_text()) if INSTANCE.exists() else {}
 PYTHON = os.environ.get("HA_PYTHON") or SAVED.get(
     "python", str(VENV / "bin" / "python")
 )
+SOURCE = pathlib.Path(
+    os.environ.get("TEST_HA_SOURCE")
+    or SAVED.get("source", ROOT / "custom_components" / "cozytouch_cloud")
+).resolve()
+# cozytouch_cloud since 2027.1, cozytouch before : the base of a comparison
+# can be either side of the rename.
+DOMAIN = json.loads((SOURCE / "manifest.json").read_text())["domain"]
 HA_PORT = int(os.environ.get("TEST_HA_PORT") or SAVED.get("ha_port", 8123))
 HA_URL = f"http://127.0.0.1:{HA_PORT}"
 FAKE_PORT = int(os.environ.get("TEST_FAKE_PORT") or SAVED.get("fake_port", 8765))
@@ -84,6 +93,7 @@ default_config:
 logger:
   default: warning
   logs:
+    custom_components.cozytouch: debug
     custom_components.cozytouch_cloud: debug
 """
 
@@ -190,18 +200,29 @@ def kill(name):
 
 
 def copy_integration():
-    """The working tree's integration, talking to the fake instead of Atlantic."""
-    target = CONFIG / "custom_components" / "cozytouch_cloud"
-    shutil.rmtree(target, ignore_errors=True)
+    """The integration from SOURCE, talking to the fake instead of Atlantic."""
+    target = CONFIG / "custom_components" / DOMAIN
+    shutil.rmtree(CONFIG / "custom_components", ignore_errors=True)
     shutil.copytree(
-        ROOT / "custom_components" / "cozytouch_cloud",
+        SOURCE,
         target,
         ignore=shutil.ignore_patterns("__pycache__"),
     )
-    const = target / "account" / "const.py"
-    text = const.read_text()
-    if REAL_API not in text:
-        raise SystemExit("account/const.py no longer names the API address")
+    # account/ since #274, magellan/ before : the base of a comparison can be
+    # either side of the move.
+    const = next(
+        (
+            path
+            for path in (
+                target / "account" / "const.py",
+                target / "magellan" / "const.py",
+            )
+            if path.exists()
+        ),
+        None,
+    )
+    if const is None or REAL_API not in (text := const.read_text()):
+        raise SystemExit("no const.py names the API address any more")
     const.write_text(text.replace(REAL_API, FAKE_URL))
 
     client = target / "overkiz" / "client.py"
@@ -283,7 +304,7 @@ def add_account():
     flow = request(
         "POST",
         "/api/config/config_entries/flow",
-        {"handler": "cozytouch_cloud"},
+        {"handler": DOMAIN},
         token=token,
     )
     step = request(
@@ -348,6 +369,7 @@ def start(dump):
                 "fake_port": FAKE_PORT,
                 "dump": str(pathlib.Path(dump).resolve()),
                 "python": PYTHON,
+                "source": str(SOURCE),
             }
         )
     )
@@ -439,9 +461,9 @@ def doctor():
     version = request("GET", "/api/config", token=token)["version"]
     print("home assistant:", version, HA_URL)
     entries = request(
-        "GET", "/api/config/config_entries/entry?domain=cozytouch_cloud", token=token
+        "GET", f"/api/config/config_entries/entry?domain={DOMAIN}", token=token
     )
-    print("cozytouch_cloud entry:", ", ".join(e["state"] for e in entries) or "NONE")
+    print(f"{DOMAIN} entry:", ", ".join(e["state"] for e in entries) or "NONE")
     print("dump:", SAVED["dump"])
     served = request("GET", "/fake/journal", base=FAKE_URL)
     print("fake:", FAKE_URL, len(served), "requests")

@@ -240,3 +240,37 @@ test("a day in comfort from end to end has no room for another period", () => {
   ];
   assert.throws(() => addPeriod(whole), { code: "noRoom" });
 });
+
+/* A program of states : get_schedule puts a `state` on each slot beside the
+ * temperature its level asks for, and the card carries both along. */
+const STATES = [
+  { time: "06:00", state: "presence", temperature: 19 },
+  { time: "22:00", state: "night", temperature: 17 },
+];
+
+test("a slot added to a program of states takes the state in charge there", () => {
+  assert.deepEqual(addSlot(STATES)[1], {
+    time: "14:00",
+    state: "presence",
+    temperature: 19,
+  });
+});
+
+test("before the first slot it takes the slot carried from the day before", () => {
+  const late = [{ time: "20:00", state: "night", temperature: 17 }];
+  const carried = { time: "22:00", state: "absence", temperature: 16 };
+  assert.deepEqual(addSlot(late, carried)[0], {
+    time: "10:00",
+    state: "absence",
+    temperature: 16,
+  });
+});
+
+test("the limit is the one the program answered", () => {
+  assert.throws(() => addSlot(STATES, null, 2), { code: "full" });
+});
+
+test("a state is changed with the temperature it stands for", () => {
+  const next = writeSlot(STATES, 0, { state: "absence", temperature: 16 });
+  assert.deepEqual(next[0], { time: "06:00", state: "absence", temperature: 16 });
+});

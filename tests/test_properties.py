@@ -19,6 +19,7 @@ from hypothesis import assume, given, strategies as st
 
 from custom_components.cozytouch_cloud.account.coordinator import poll_interval
 from custom_components.cozytouch_cloud.magellan import faults
+from custom_components.cozytouch_cloud.magellan.air import SPEED_SETS, declared_speeds
 from custom_components.cozytouch_cloud.magellan.calendar import CozytouchProgramCalendar
 from custom_components.cozytouch_cloud.magellan.capability import (
     THERMOSTAT_PROG_IDS,
@@ -29,12 +30,7 @@ from custom_components.cozytouch_cloud.magellan.capability_table import CAPABILI
 from custom_components.cozytouch_cloud.magellan.client import Client
 from custom_components.cozytouch_cloud.magellan.const import PROGRAM_DAYS
 from custom_components.cozytouch_cloud.magellan.hub import as_epoch
-from custom_components.cozytouch_cloud.magellan.model import (
-    SPEED_SETS,
-    declared_speeds,
-    get_model_infos,
-    read_mask,
-)
+from custom_components.cozytouch_cloud.magellan.model import get_model_infos
 from custom_components.cozytouch_cloud.magellan.program import (
     MAX_SLOTS,
     apply_period,
@@ -43,6 +39,7 @@ from custom_components.cozytouch_cloud.magellan.program import (
     parse_periods,
     parse_slots,
 )
+from custom_components.cozytouch_cloud.magellan.room import read_mask
 from custom_components.cozytouch_cloud.magellan.sensor import decode_error_code
 from custom_components.cozytouch_cloud.services import DAY_GROUPS, expand_days
 

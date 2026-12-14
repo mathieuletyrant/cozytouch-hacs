@@ -1,4 +1,8 @@
-"""What the setup consumed today, as sensors on the installation's device."""
+"""What the setup consumed today, as sensors on the installation's device.
+
+A room's own readings are the Magellan half's, on the room's device : see
+`magellan/sensor.py`. See docs/decisions.md.
+"""
 
 from __future__ import annotations
 
@@ -77,16 +81,18 @@ CONSUMPTION_SENSORS = (
 )
 
 
-def consumption_sensors(config_entry: CozytouchConfigEntry) -> list:
-    """The daily readings the setup's first answer carries, and only those.
+def consumption_descriptions(
+    consumptions, zoneId: int | None = None
+) -> list[ConsumptionDescription]:
+    """The daily readings an answer carries, and only those.
 
     A tariff split only where the series has used one, and a cost only in a
-    currency somebody has seen. See docs/decisions.md.
+    currency somebody has seen. The setup's, or one zone's. See
+    docs/decisions.md.
     """
-    runtime = config_entry.runtime_data
-    days = consumption.latest_days(runtime.account.consumptions)
+    days = consumption.latest_days(consumptions, zoneId)
 
-    sensors = []
+    descriptions = []
     for description in CONSUMPTION_SENSORS:
         day = days.get(description.series)
         if day is None:
@@ -101,14 +107,20 @@ def consumption_sensors(config_entry: CozytouchConfigEntry) -> list:
             description = dataclasses.replace(
                 description, native_unit_of_measurement=day.currency
             )
+        descriptions.append(description)
 
-        sensors.append(
-            CozytouchConsumptionSensor(
-                runtime.coordinator, runtime.account, config_entry, description
-            )
+    return descriptions
+
+
+def consumption_sensors(config_entry: CozytouchConfigEntry) -> list:
+    """The setup's daily readings, on the installation's device."""
+    runtime = config_entry.runtime_data
+    return [
+        CozytouchConsumptionSensor(
+            runtime.coordinator, runtime.account, config_entry, description
         )
-
-    return sensors
+        for description in consumption_descriptions(runtime.account.consumptions)
+    ]
 
 
 class CozytouchConsumptionSensor(CoordinatorEntity, SensorEntity):
@@ -145,8 +157,10 @@ class CozytouchConsumptionSensor(CoordinatorEntity, SensorEntity):
             model="Installation",
         )
 
+    _zoneId: int | None = None
+
     def _day(self) -> consumption.Day | None:
-        return consumption.latest_days(self._account.consumptions).get(
+        return consumption.latest_days(self._account.consumptions, self._zoneId).get(
             self.entity_description.series
         )
 

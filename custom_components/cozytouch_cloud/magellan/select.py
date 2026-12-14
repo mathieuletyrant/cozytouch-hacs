@@ -10,11 +10,13 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from ..account.const import UNIQUE_ID_PREFIX
 from ..account.entry import CozytouchConfigEntry
+from .air import narrowed_modes
 from .capability import describe_capability_value
-from .const import SERVICE_VALUES, declared_dhw_modes, narrowed_modes
+from .const import SERVICE_VALUES
 from .hub import CozytouchDeviceEntity, Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
+from .tank import declared_dhw_modes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -94,6 +96,7 @@ class CozytouchSelect(SelectEntity, CozytouchSensor):
                 self.coordinator.get_capability_value(
                     capability.dhwModesCapabilityId, None
                 ),
+                self.coordinator.get_capability_value(capability.capabilityId, None),
             )
 
         self._choices = list(self._list.values())
