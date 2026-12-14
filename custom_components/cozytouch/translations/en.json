@@ -303,11 +303,11 @@
             },
             "dhw_operating_mode":
             {
-                "name": "DHW Operating Mode",
+                "name": "Heating Allowed",
                 "state":
                 {
-                    "heat": "Permanent",
-                    "scheduled_heat": "During the time ranges",
+                    "heat": "Always",
+                    "scheduled_heat": "During custom time slots",
                     "off_peak_heat": "Off-peak hours"
                 }
             },

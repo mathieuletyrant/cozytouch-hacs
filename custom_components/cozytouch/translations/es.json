@@ -303,11 +303,11 @@
             },
             "dhw_operating_mode":
             {
-                "name": "Modo de funcionamiento ACS",
+                "name": "Calentamiento permitido",
                 "state":
                 {
-                    "heat": "Permanente",
-                    "scheduled_heat": "En las franjas horarias",
+                    "heat": "Siempre",
+                    "scheduled_heat": "En franjas personalizadas",
                     "off_peak_heat": "Horas valle"
                 }
             },

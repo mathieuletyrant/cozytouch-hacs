@@ -303,11 +303,11 @@
             },
             "dhw_operating_mode":
             {
-                "name": "Mode de fonctionnement eau chaude",
+                "name": "Chauffe autorisée",
                 "state":
                 {
-                    "heat": "Permanente",
-                    "scheduled_heat": "Sur les plages horaires",
+                    "heat": "En permanence",
+                    "scheduled_heat": "Sur les plages personnalisées",
                     "off_peak_heat": "Heures creuses"
                 }
             },

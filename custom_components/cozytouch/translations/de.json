@@ -303,11 +303,11 @@
             },
             "dhw_operating_mode":
             {
-                "name": "Warmwasser-Betriebsart",
+                "name": "Heizen erlaubt",
                 "state":
                 {
-                    "heat": "Dauerhaft",
-                    "scheduled_heat": "In den Zeitfenstern",
+                    "heat": "Immer",
+                    "scheduled_heat": "In eigenen Zeitfenstern",
                     "off_peak_heat": "Nebenzeiten"
                 }
             },

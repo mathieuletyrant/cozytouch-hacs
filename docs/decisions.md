@@ -7118,6 +7118,11 @@ tank's main screen and its ranges screen, and writes only 0 and 1, never 2.
 The Lineo 1959 (2026-11-12) agrees : 105012 = 3, 230 = 0, and the app shows
 the two choices with permanent heating selected, its ranges filled anyway.
 
+The app presents it as when heating is allowed, not as a mode, and so do
+the labels here : "Heating Allowed", always or during custom time slots.
+Called a mode, it read as a second hot-water mode beside 87's (maintainer,
+2026-12-14).
+
 So 230 is a select, enabled and in the main section, wherever 105012
 declares both (`apply_tank` in `tank.py`, read in `capability.py`) : 3, 7,
 11 and 15 in the corpus. Its options are the two the app writes ; off-peak
