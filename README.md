@@ -15,9 +15,29 @@ Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 
 </div>
 
-Atlantic runs two protocols behind the Cozytouch brand, Magellan and Overkiz,
-and the Cozytouch mobile app speaks both. So does this integration: one
-login, and each device goes through the protocol the app uses for it.
+## 🎯 Is it for you?
+
+**If your device is in the Cozytouch app, yes.** Atlantic Cozytouch, Thermor
+Cozytouch or Sauter Cozytouch : it is the same cloud behind the three, and
+the aim is that whatever the app shows and drives, Home Assistant does too.
+
+| Your device | Today |
+| ----------- | ----- |
+| Air conditioner, radiator, towel rail, water heater or heat pump behind a Cozytouch bridge or its own Wi-Fi | Works, controls included, even a model nobody reported yet. |
+| Heat pump, boiler or hybrid with its zones and tank ; a thermodynamic water heater on its own | Works, controls included. |
+| Anything else the app shows | Connects and shows its sensors. Its controls come with the first owner who asks. |
+
+One login for all of it : Atlantic runs two protocols behind the Cozytouch
+brand, Magellan and Overkiz, and the app speaks both. So does this
+integration, each device going through the protocol the app uses for it.
+
+**Something missing, wrong, or not showing at all ?**
+[Open a device report](#-something-missing-or-wrong) : a diagnostics file
+and a few screenshots of your app are what it takes, and that is how every
+device here was added.
+
+Not covered : what the Cozytouch app itself does not drive, and local
+control without Atlantic's cloud.
 
 > [!IMPORTANT]
 > **2027.1 becomes Cozytouch Cloud**, with its own name and logo.
@@ -25,27 +45,6 @@ login, and each device goes through the protocol the app uses for it.
 > - **Now**: install 2026.12. Nothing else to do.
 > - **When 2027.1 is out**: open **Settings → Repairs** and follow the notice. Your devices, entities and history are kept.
 > - **Never** click *Update* on 2027.1, and never *Delete and uninstall*.
-
-## 🎯 What it aims to cover
-
-**Whatever the Cozytouch app drives**, whichever of the group's brands made
-it : if a device shows in the app, the goal is that it shows here with the
-same controls.
-
-How far that goes today depends on the protocol behind the device :
-
-| Protocol | Today |
-| -------- | ----- |
-| **Magellan** | Every device is typed from what it declares, so one nobody reported yet still arrives with its entities. |
-| **Overkiz** | Family by family. Heat pumps, boilers and hybrids with their zones and tank are covered, and a water heater of its own. Another kind of device connects and shows its sensors, without its controls yet. |
-
-A device with missing controls is not out of scope, it is not done yet : a
-family is added when somebody who owns one opens a
-[device report](#-something-missing-or-wrong), because a diagnostics file
-and a tester are what make it right.
-
-What it does not aim at : devices the Cozytouch app does not drive, and
-anything outside Atlantic's cloud (no local control).
 
 ## ✨ Features
 
