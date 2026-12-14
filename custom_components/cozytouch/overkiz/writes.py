@@ -185,8 +185,116 @@ def hot_water_refreshes(tank: dict) -> list[Step]:
     )
 
 
+# A water heater of its own : see docs/decisions.md, *A water heater on no
+# heat pump*.
+HEATER_MODE = "io:DHWModeState"
+HEATER_TARGET = "core:TargetTemperatureState"
+HEATER_FLAGS = "core:OperatingModeState"
+HEATER_BOOST_DAYS = "core:BoostModeDurationState"
+HEATER_AWAY = "io:AwayModeDurationState"
+HEATER_AUTO = "autoMode"
+HEATER_ECO = "manualEcoActive"
+HEATER_MODES = (HEATER_AUTO, "manualEcoInactive", HEATER_ECO)
+# Measured on one heater, by another integration.
+HEATER_LOWEST, HEATER_HIGHEST, HEATER_HIGHEST_IN_ECO = 50, 62, 55
+BOOST_DAYS = (1, 7)
+
+
+def is_heater(device: dict) -> bool:
+    """Whether a tank is a water heater of its own, with its own modes."""
+    return is_hot_water(device) and state(device, HEATER_MODE) is not None
+
+
+def heater_is_away(heater: dict) -> bool:
+    """Whether an absence runs : the flag, unless the duration says over."""
+    flags = state(heater, HEATER_FLAGS)
+    on = isinstance(flags, dict) and flags.get("absence") == "on"
+    return on and str(state(heater, HEATER_AWAY)) != "0"
+
+
+def heater_is_boosted(heater: dict) -> bool:
+    """Whether the heater is on its boost."""
+    flags = state(heater, HEATER_FLAGS)
+    return isinstance(flags, dict) and flags.get("relaunch") == "on"
+
+
+def heater_takes_boost(heater: dict) -> bool:
+    """Whether a water heater is boosted by a flag and a number of days."""
+    return (
+        is_heater(heater)
+        and isinstance(state(heater, HEATER_FLAGS), dict)
+        and {Command.SET_CURRENT_OPERATING_MODE, Command.SET_BOOST_MODE_DURATION}
+        <= commands(heater)
+    )
+
+
+def heater_highest(heater: dict) -> int:
+    """The highest setpoint the heater takes in the mode it is in."""
+    in_eco = state(heater, HEATER_MODE) == HEATER_ECO
+    return HEATER_HIGHEST_IN_ECO if in_eco else HEATER_HIGHEST
+
+
+def _not_away(heater: dict) -> None:
+    if heater_is_away(heater):
+        raise NotPossible("an absence is running, and nothing else is taken")
+
+
+def heater_set_mode(heater: dict, mode: str) -> list[Step]:
+    """One of the heater's three modes."""
+    _not_away(heater)
+    return [(Command.SET_DHW_MODE, [mode])]
+
+
+def heater_set_temperature(heater: dict, temperature: float) -> list[Step]:
+    """The setpoint, whole degrees, which the automatic mode picks itself."""
+    _not_away(heater)
+    if state(heater, HEATER_MODE) == HEATER_AUTO:
+        raise NotPossible("the automatic mode picks the temperature itself")
+    highest = heater_highest(heater)
+    if not HEATER_LOWEST <= temperature <= highest:
+        raise NotPossible(
+            f"this mode takes {HEATER_LOWEST} to {highest} degrees"
+        )
+    return [(Command.SET_TARGET_TEMPERATURE, [int(temperature)])]
+
+
+def _flags(heater: dict, boosted: bool) -> dict[str, str]:
+    """Both flags, as the command wants them, the absence as it stands."""
+    return {
+        "relaunch": "on" if boosted else "off",
+        "absence": "on" if heater_is_away(heater) else "off",
+    }
+
+
+def heater_boost(heater: dict, on: bool, days: int | None = None) -> list[Step]:
+    """Start the boost for some days, or end it."""
+    if not on:
+        return [(Command.SET_CURRENT_OPERATING_MODE, [_flags(heater, False)])]
+    _not_away(heater)
+    low, high = BOOST_DAYS
+    return [
+        (Command.SET_BOOST_MODE_DURATION, [min(max(days or low, low), high)]),
+        (Command.SET_CURRENT_OPERATING_MODE, [_flags(heater, True)]),
+    ]
+
+
+def heater_refreshes(heater: dict) -> list[Step]:
+    """What a water heater of its own is asked to read again."""
+    return _declared(
+        heater,
+        [
+            Command.REFRESH_DHW_MODE,
+            Command.REFRESH_TARGET_TEMPERATURE,
+            Command.REFRESH_BOOST_MODE_DURATION,
+            Command.REFRESH_CURRENT_OPERATING_MODE,
+        ],
+    )
+
+
 def refreshes(device: dict, main: dict | None) -> list[Step]:
     """The refreshes that follow a change to a device, by what it is."""
+    if is_heater(device):
+        return heater_refreshes(device)
     if is_hot_water(device):
         return hot_water_refreshes(device)
     if is_zone(device):

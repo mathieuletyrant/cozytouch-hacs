@@ -15,9 +15,12 @@ Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 
 </div>
 
-Atlantic runs two protocols behind the Cozytouch brand, Magellan and Overkiz,
-and the Cozytouch mobile app speaks both. So does this integration: one
-login, and each device goes through the protocol the app uses for it.
+## 🎯 Is it for you?
+
+**If your device is in the Atlantic, Thermor or Sauter Cozytouch app, yes.**
+Most arrive with their controls ; a few show their sensors only, until
+somebody who owns one asks. Missing or wrong ?
+[Open a device report](#-something-missing-or-wrong).
 
 > [!IMPORTANT]
 > **2027.1 becomes Cozytouch Cloud**, with its own name and logo.

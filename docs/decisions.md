@@ -3990,6 +3990,53 @@ No logic changed and the snapshots did not move ; nothing was run on
 hardware. Loggers move with the modules (`…account.account`,
 `…magellan.client`).
 
+**A water heater on no heat pump.** A Sauter Pagosa, a thermodynamic water
+heater, is on the Overkiz side alone : its account's setup view lists no
+device, the same login answers 200, and the setup holds the heater
+(`io:AtlanticDomesticHotWaterProductionV3IOComponent`, a
+`WaterHeatingSystem`) and its energy meter. Nobody here owns one. All of
+it is read off gduteil/cozytouch#210, which carries a fork tuned on one
+heater (Daelle84/Pagosa) and a recording of its setup, now the `pagosa`
+family ; Home Assistant's own overkiz integration drives the V2 of the
+same component with the same commands. Before this the heater showed a
+temperature called "outside", a setpoint and its energy, and nothing to
+change.
+
+It is told by `io:DHWModeState` on a hot water device, never by its name,
+so another heater of that shape gets the same entities. What it gets :
+
+- its mode, `setDHWMode` among `autoMode`, `manualEcoInactive` and
+  `manualEcoActive` ;
+- its one setpoint, `setTargetTemperature`, whole degrees, 50 to 62 and
+  55 at most in eco, refused here in the automatic mode : the fork's
+  bounds, measured on that heater, and the official integration's 50-62 ;
+- its boost : `setBoostModeDuration` then `setCurrentOperatingMode` with
+  `relaunch: on`, ended by the flag alone. The command carries both flags
+  of `core:OperatingModeState`, so the absence goes out as it stands. The
+  days (1 to 7) are kept in Home Assistant, as the override's hours are :
+  the heater reads 0 with no boost running, and 0 is refused ;
+- sensors : the water, the days of boost left, the absence's duration,
+  the two time slots on one line, the heating hours, the capacity, and
+  the two running times, off by default and without a unit (the official
+  integration says seconds, which 8362 for a heat pump's whole life is
+  not) ;
+- a water heater entity over the same writes.
+
+After every change the heater is asked to read its mode, its setpoint,
+its boost and its flags again, where it declares the refresh ; the fork
+asks for one or two of them by change. An absence is the flag unless
+`io:AwayModeDurationState` reads `0` : the flag stayed on for hours after
+one ended there. During one, nothing is written but the end of a boost.
+
+Left out, each for want of a heater to try it on : starting an absence
+(the fork writes the setup's period and two commands, one of them refused
+even from the app), writing the time slots (both in one command, the
+heater renumbering them) and the heating hours. That fork also met a 429
+on the full setup read every 240 s, a day long ; the setup is read once a
+session and daily here, and a 429 is still not told apart from any other
+refusal. Sent to the fake cloud only (2026-12-14) : nothing here has
+reached a heater.
+
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
 main component's controllable name or widget, the app's own test. Read in
@@ -6845,6 +6892,16 @@ was more to hold than the pictures are worth. uploads.sh, which carried
 screenshots until then, was removed the same day at the maintainer's
 word : a token to hold in every environment, and a third party between a
 picture and its pull request.
+
+A changed page is published under a number, `changed/1.png`, its name
+kept in the caption. On #315 (2026-12-14) the comment came back with two
+of its three changed pages as escaped text, the tag wrapped in backticks :
+`atlanticelectricaltoweldryer.png` and
+`pagosa--water_heater_pagosa_chauffe_eau.png`, while `pagosa.png` and
+every sheet showed. The script wrote the same tag for all three ; what
+rewrote two is between `gh api` and GitHub, unread. A Markdown image
+fared worse, every one rewritten. Short names came back whole, and that
+is all that is known : the length is the guess, not a finding.
 
 The job is green on a difference : most pull requests mean to show
 somewhere. `--check` is for the ones that must not.

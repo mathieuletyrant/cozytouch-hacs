@@ -262,6 +262,7 @@
             "tariff_peak_price": { "name": "Preis Hochtarif" },
             "overkiz_absence_cooling": { "name": "Abwesenheits-Sollwert (Kühlen)" },
             "overkiz_absence_heating": { "name": "Abwesenheits-Sollwert (Heizen)" },
+            "overkiz_boost_days": { "name": "Boost-Dauer" },
             "overkiz_comfort_cooling": { "name": "Komfort-Sollwert (Kühlen)" },
             "overkiz_comfort_heating": { "name": "Komfort-Sollwert (Heizen)" },
             "overkiz_cooling_target": { "name": "Sollwert (Kühlen)" },
@@ -271,6 +272,7 @@
             "overkiz_dhw_eco": { "name": "Warmwasser-Eco-Sollwert" },
             "overkiz_eco_cooling": { "name": "Eco-Sollwert (Kühlen)" },
             "overkiz_eco_heating": { "name": "Eco-Sollwert (Heizen)" },
+            "overkiz_heater_target": { "name": "Sollwert" },
             "overkiz_heating_target": { "name": "Sollwert (Heizen)" }
         },
         "select": {
@@ -344,6 +346,14 @@
                     "peak_and_off_peak_scheduling": "Programmierung Hoch- und Niedertarif",
                     "peak_and_off_peak_times": "Hoch- und Niedertarifzeiten",
                     "stop": "Aus"
+                }
+            },
+            "overkiz_heater_mode": {
+                "name": "Heizmodus",
+                "state": {
+                    "auto_mode": "Automatisch",
+                    "manual_eco_active": "Manuell, Eco",
+                    "manual_eco_inactive": "Manuell"
                 }
             },
             "overkiz_operating_mode": {
@@ -521,6 +531,9 @@
             "overkiz_absence_end": { "name": "Ende der Abwesenheit" },
             "overkiz_absence_heating": { "name": "Abwesenheits-Sollwert (Heizen)" },
             "overkiz_absence_start": { "name": "Beginn der Abwesenheit" },
+            "overkiz_away_duration": { "name": "Abwesenheitsdauer" },
+            "overkiz_boost_remaining": { "name": "Boost-Restzeit" },
+            "overkiz_booster_time": { "name": "Laufzeit Elektro-Zusatzheizung" },
             "overkiz_comfort_cooling": { "name": "Komfort-Sollwert (Kühlen)" },
             "overkiz_comfort_heating": { "name": "Komfort-Sollwert (Heizen)" },
             "overkiz_cooling_mode": {
@@ -588,6 +601,15 @@
             "overkiz_energy_heating": { "name": "Energie Heizen" },
             "overkiz_energy_total": { "name": "Energie gesamt" },
             "overkiz_error_code": { "name": "Fehlercode" },
+            "overkiz_heat_pump_time": { "name": "Laufzeit Wärmepumpe" },
+            "overkiz_heater_mode": {
+                "name": "Heizmodus",
+                "state": {
+                    "auto_mode": "Automatisch",
+                    "manual_eco_active": "Manuell, Eco",
+                    "manual_eco_inactive": "Manuell"
+                }
+            },
             "overkiz_heating_mode": {
                 "name": "Heizmodus",
                 "state": {
@@ -614,6 +636,7 @@
                     "stop": "Aus"
                 }
             },
+            "overkiz_heating_slots": { "name": "Zeitfenster" },
             "overkiz_operating_mode": {
                 "name": "Betriebsart",
                 "state": {
@@ -623,8 +646,17 @@
                     "stop": "Aus"
                 }
             },
+            "overkiz_operating_range": {
+                "name": "Heizzeiten",
+                "state": {
+                    "pac24h_elec24h": "Rund um die Uhr",
+                    "pac_prog_elec_prog": "In den Zeitfenstern"
+                }
+            },
             "overkiz_outside_temperature": { "name": "Außentemp." },
+            "overkiz_tank_capacity": { "name": "Speichervolumen" },
             "overkiz_target_temperature": { "name": "Sollwert" },
+            "overkiz_water_temperature": { "name": "Wassertemperatur" },
             "override_remain_time_z2":        { "name": "Restzeit der Übersteuerung Z2" },
             "override_setpoint_activation_z2": { "name": "Übersteuerung aktiv Z2" },
             "peak_electricity_price":         { "name": "Strompreis Hochtarif" },
@@ -925,6 +957,15 @@
                     "eco_plus": "Eco+",
                     "manual":   "Manuell",
                     "prog":     "Prog"
+                }
+            },
+            "overkiz_heater": {
+                "name": "Warmwasserbereiter",
+                "state": {
+                    "auto_mode": "Automatisch",
+                    "boost": "Boost",
+                    "manual_eco_active": "Manuell, Eco",
+                    "manual_eco_inactive": "Manuell"
                 }
             },
             "overkiz_hot_water": {

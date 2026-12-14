@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
+from homeassistant.exceptions import HomeAssistantError
 
 from . import absence, writes
 from .commands import Command
@@ -112,9 +113,45 @@ class OverkizAbsenceSwitch(OverkizEntity, SwitchEntity):
         await absence.async_cancel(self.coordinator, self._url)
 
 
+class OverkizHeaterBoost(OverkizEntity, SwitchEntity):
+    """A water heater's boost, for the days the number beside it holds."""
+
+    _attr_translation_key = "overkiz_boost"
+
+    def __init__(self, coordinator: OverkizCoordinator, url: str) -> None:
+        """Under the water heater's own tile."""
+        super().__init__(coordinator, url, url, "boost")
+
+    @property
+    def is_on(self) -> bool | None:
+        """Whether the heater says it is boosted."""
+        device = self.device
+        return writes.heater_is_boosted(device) if device else None
+
+    async def _write(self, on: bool) -> None:
+        device = self.device or {}
+        try:
+            sequence = writes.heater_boost(
+                device, on, self.coordinator.boost_days.get(self._url)
+            )
+        except writes.NotPossible as err:
+            raise HomeAssistantError(f"Not possible: {err}") from err
+        await self.coordinator.async_execute(
+            {self._url: sequence}, {self._url: self._refreshes()}
+        )
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Start the boost."""
+        await self._write(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """End the boost."""
+        await self._write(False)
+
+
 def build_switches(
     coordinator: OverkizCoordinator,
-) -> list[OverkizSwitch | OverkizAbsenceSwitch]:
+) -> list[SwitchEntity]:
     """One switch per on/off state a device takes the command for."""
     return [
         OverkizSwitch(coordinator, url, description)
@@ -125,4 +162,8 @@ def build_switches(
         OverkizAbsenceSwitch(coordinator, url)
         for url, device in coordinator.data.items()
         if absence.is_dated_here(device)
+    ] + [
+        OverkizHeaterBoost(coordinator, url)
+        for url, device in coordinator.data.items()
+        if writes.heater_takes_boost(device)
     ]

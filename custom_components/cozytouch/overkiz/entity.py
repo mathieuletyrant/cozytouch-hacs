@@ -31,7 +31,10 @@ def device_info(coordinator: OverkizCoordinator, url: str) -> DeviceInfo:
 
     info = DeviceInfo(
         identifiers={(coordinator.domain, url)},
-        manufacturer=attribute(main, "core:Manufacturer"),
+        manufacturer=(
+            writes.is_heater(main) and state(main, "core:ManufacturerNameState")
+        )
+        or attribute(main, "core:Manufacturer"),
         model=state(main, "core:ProductModelNameState"),
         sw_version=attribute(main, "core:FirmwareRevision"),
     )

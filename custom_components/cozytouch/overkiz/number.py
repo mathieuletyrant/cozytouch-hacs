@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from homeassistant.components.number import (
@@ -12,6 +13,7 @@ from homeassistant.components.number import (
     RestoreNumber,
 )
 from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
+from homeassistant.exceptions import HomeAssistantError
 
 from . import writes
 from .commands import Command
@@ -28,6 +30,8 @@ class OverkizNumberDescription(NumberEntityDescription):
     # A second state and command sent in the same group, as the app does.
     together: tuple[str, str] | None = None
     whole: bool = False
+    # Which devices it is for, where the state's name alone does not say.
+    applies: Callable[[dict], bool] | None = None
 
 
 # The bounds are ours : see docs/decisions.md.
@@ -134,6 +138,19 @@ NUMBERS = (
         65,
         whole=True,
     ),
+    OverkizNumberDescription(
+        key=writes.HEATER_TARGET,
+        command=Command.SET_TARGET_TEMPERATURE,
+        translation_key="overkiz_heater_target",
+        device_class=NumberDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        native_min_value=writes.HEATER_LOWEST,
+        native_max_value=writes.HEATER_HIGHEST,
+        native_step=1,
+        mode=NumberMode.BOX,
+        whole=True,
+        applies=writes.is_heater,
+    ),
 )
 
 
@@ -144,6 +161,7 @@ def number_for(device: dict, key: str) -> OverkizNumberDescription | None:
             description.key == key
             and description.command in commands(device)
             and state(device, key) is not None
+            and (description.applies is None or description.applies(device))
         ):
             return description
     return None
@@ -170,12 +188,25 @@ class OverkizNumber(OverkizEntity, NumberEntity):
         device = self.device
         return state(device, self.entity_description.key) if device else None
 
+    @property
+    def native_max_value(self) -> float:
+        """The description's, but for a water heater, whose mode moves it."""
+        device = self.device
+        if device and self.entity_description.key == writes.HEATER_TARGET:
+            return writes.heater_highest(device)
+        return super().native_max_value
+
     async def async_set_native_value(self, value: float) -> None:
         """Write it, with the one the app sends beside it where it does."""
         description = self.entity_description
         device = self.device
         written = int(value) if description.whole else value
         sequence: list[writes.Step] = [(description.command, [written])]
+        if description.key == writes.HEATER_TARGET and device:
+            try:
+                sequence = writes.heater_set_temperature(device, value)
+            except writes.NotPossible as err:
+                raise HomeAssistantError(f"Not possible: {err}") from err
 
         if description.together and device:
             other_state, other_command = description.together
@@ -226,6 +257,41 @@ class OverkizOverrideHours(OverkizEntity, RestoreNumber):
         self.async_write_ha_state()
 
 
+class OverkizBoostDays(OverkizEntity, RestoreNumber):
+    """How long a boost started from Home Assistant lasts.
+
+    Kept here, as the override's hours are : see docs/decisions.md.
+    """
+
+    _attr_translation_key = "overkiz_boost_days"
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_unit_of_measurement = UnitOfTime.DAYS
+    _attr_native_min_value, _attr_native_max_value = writes.BOOST_DAYS
+    _attr_native_step = 1
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, coordinator: OverkizCoordinator, url: str) -> None:
+        """The water heater's own, under its tile."""
+        super().__init__(coordinator, url, url, "boost_days")
+
+    @property
+    def native_value(self) -> float | None:
+        """The days chosen, one until somebody chooses."""
+        return self.coordinator.boost_days.get(self._url, writes.BOOST_DAYS[0])
+
+    async def async_added_to_hass(self) -> None:
+        """Take back what was chosen before the restart."""
+        await super().async_added_to_hass()
+        last = await self.async_get_last_number_data()
+        if last and last.native_value is not None:
+            self.coordinator.boost_days[self._url] = int(last.native_value)
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Keep it for the next boost ; nothing is sent now."""
+        self.coordinator.boost_days[self._url] = int(value)
+        self.async_write_ha_state()
+
+
 def build_numbers(coordinator: OverkizCoordinator) -> list[NumberEntity]:
     """Every setpoint a device takes, and each zone's override duration."""
     numbers: list[NumberEntity] = []
@@ -237,4 +303,6 @@ def build_numbers(coordinator: OverkizCoordinator) -> list[NumberEntity]:
         )
         if is_zone(device) and Command.SET_DEROGATION_TIME in commands(device):
             numbers.append(OverkizOverrideHours(coordinator, url))
+        if writes.heater_takes_boost(device):
+            numbers.append(OverkizBoostDays(coordinator, url))
     return numbers

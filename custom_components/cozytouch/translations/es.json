@@ -262,6 +262,7 @@
             "tariff_peak_price": { "name": "Precio horas punta" },
             "overkiz_absence_cooling": { "name": "Consigna de ausencia (refrigeración)" },
             "overkiz_absence_heating": { "name": "Consigna de ausencia (calefacción)" },
+            "overkiz_boost_days": { "name": "Duración del boost" },
             "overkiz_comfort_cooling": { "name": "Consigna confort (frío)" },
             "overkiz_comfort_heating": { "name": "Consigna confort (calor)" },
             "overkiz_cooling_target": { "name": "Consigna (frío)" },
@@ -271,6 +272,7 @@
             "overkiz_dhw_eco": { "name": "Consigna eco de agua caliente" },
             "overkiz_eco_cooling": { "name": "Consigna eco (frío)" },
             "overkiz_eco_heating": { "name": "Consigna eco (calor)" },
+            "overkiz_heater_target": { "name": "Consigna" },
             "overkiz_heating_target": { "name": "Consigna (calor)" }
         },
         "select": {
@@ -344,6 +346,14 @@
                     "peak_and_off_peak_scheduling": "Programación horas punta y valle",
                     "peak_and_off_peak_times": "Horas punta y valle",
                     "stop": "Apagado"
+                }
+            },
+            "overkiz_heater_mode": {
+                "name": "Modo de calentamiento",
+                "state": {
+                    "auto_mode": "Automático",
+                    "manual_eco_active": "Manual, eco",
+                    "manual_eco_inactive": "Manual"
                 }
             },
             "overkiz_operating_mode": {
@@ -521,6 +531,9 @@
             "overkiz_absence_end": { "name": "Fin de ausencia" },
             "overkiz_absence_heating": { "name": "Consigna de ausencia (calefacción)" },
             "overkiz_absence_start": { "name": "Inicio de ausencia" },
+            "overkiz_away_duration": { "name": "Duración de la ausencia" },
+            "overkiz_boost_remaining": { "name": "Boost restante" },
+            "overkiz_booster_time": { "name": "Tiempo de marcha apoyo eléctrico" },
             "overkiz_comfort_cooling": { "name": "Consigna confort (frío)" },
             "overkiz_comfort_heating": { "name": "Consigna confort (calor)" },
             "overkiz_cooling_mode": {
@@ -588,6 +601,15 @@
             "overkiz_energy_heating": { "name": "Energía de calefacción" },
             "overkiz_energy_total": { "name": "Energía total" },
             "overkiz_error_code": { "name": "Código de error" },
+            "overkiz_heat_pump_time": { "name": "Tiempo de marcha bomba de calor" },
+            "overkiz_heater_mode": {
+                "name": "Modo de calentamiento",
+                "state": {
+                    "auto_mode": "Automático",
+                    "manual_eco_active": "Manual, eco",
+                    "manual_eco_inactive": "Manual"
+                }
+            },
             "overkiz_heating_mode": {
                 "name": "Modo de calefacción",
                 "state": {
@@ -614,6 +636,7 @@
                     "stop": "Apagado"
                 }
             },
+            "overkiz_heating_slots": { "name": "Franjas horarias" },
             "overkiz_operating_mode": {
                 "name": "Modo de funcionamiento",
                 "state": {
@@ -623,8 +646,17 @@
                     "stop": "Apagado"
                 }
             },
+            "overkiz_operating_range": {
+                "name": "Horas de calentamiento",
+                "state": {
+                    "pac24h_elec24h": "Las 24 horas",
+                    "pac_prog_elec_prog": "En las franjas horarias"
+                }
+            },
             "overkiz_outside_temperature": { "name": "Temp. exterior" },
+            "overkiz_tank_capacity": { "name": "Capacidad del depósito" },
             "overkiz_target_temperature": { "name": "Consigna" },
+            "overkiz_water_temperature": { "name": "Temperatura del agua" },
             "override_remain_time_z2":        { "name": "Tiempo restante de anulación Z2" },
             "override_setpoint_activation_z2": { "name": "Anulación activa Z2" },
             "peak_electricity_price":         { "name": "Precio de la electricidad en horas punta" },
@@ -925,6 +957,15 @@
                     "eco_plus": "Eco+",
                     "manual":   "Manual",
                     "prog":     "Prog"
+                }
+            },
+            "overkiz_heater": {
+                "name": "Calentador de agua",
+                "state": {
+                    "auto_mode": "Automático",
+                    "boost": "Boost",
+                    "manual_eco_active": "Manual, eco",
+                    "manual_eco_inactive": "Manual"
                 }
             },
             "overkiz_hot_water": {
