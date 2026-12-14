@@ -5,8 +5,8 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .account.entry import CozytouchConfigEntry
 from .magellan import binary_sensor as magellan
-from .magellan.hub import CozytouchConfigEntry
 
 
 async def async_setup_entry(

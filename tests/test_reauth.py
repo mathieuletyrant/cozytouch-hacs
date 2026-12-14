@@ -21,8 +21,8 @@ from types import SimpleNamespace
 import pytest
 
 from custom_components.cozytouch import config_flow as cf
-from custom_components.cozytouch.magellan import account as account_module
-from custom_components.cozytouch.magellan.account import (
+from custom_components.cozytouch.account import account as account_module
+from custom_components.cozytouch.account.account import (
     CannotConnect,
     CozytouchAccount,
     InvalidAuth,

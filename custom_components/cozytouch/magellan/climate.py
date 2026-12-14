@@ -23,9 +23,11 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from ..account.const import DOMAIN
+from ..account.entry import CozytouchConfigEntry
 from .air import narrowed_modes
-from .const import DOMAIN, SERVICE_OFF
-from .hub import CozytouchConfigEntry, Hub, add_capability_entities
+from .const import SERVICE_OFF
+from .hub import Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
 

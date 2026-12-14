@@ -20,12 +20,8 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .magellan.const import (
-    DOMAIN,
-    PROGRAM_BLOCKS,
-    PROGRAM_DAYS,
-    WRITABLE_PROGRAM_BLOCKS,
-)
+from .account.const import DOMAIN
+from .magellan.const import PROGRAM_BLOCKS, PROGRAM_DAYS, WRITABLE_PROGRAM_BLOCKS
 from .magellan.program import (
     MAX_SLOTS,
     OCCUPANCY_STATES,
