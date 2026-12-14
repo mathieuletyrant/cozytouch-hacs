@@ -1,0 +1,102 @@
+--- before
++++ after
+@@ -1,10 +1,51 @@
+ {
+  "pagosa (None)": {
+-  "sensor.pagosa_consigne": {
++  "number.pagosa_consigne": {
+    "@device_class": "temperature",
+    "@friendly_name": "Pagosa Consigne",
+-   "@state_class": "measurement",
++   "@max": 62,
++   "@min": 50,
++   "@mode": "box",
++   "@step": 1,
+    "@unit_of_measurement": "°C",
+    "state": "50"
++  },
++  "number.pagosa_duree_du_boost": {
++   "@friendly_name": "Pagosa Durée du boost",
++   "@max": 7,
++   "@min": 1,
++   "@mode": "box",
++   "@step": 1,
++   "@unit_of_measurement": "d",
++   "state": "1"
++  },
++  "select.pagosa_mode_de_chauffe": {
++   "@friendly_name": "Pagosa Mode de chauffe",
++   "@options": [
++    "auto_mode",
++    "manual_eco_inactive",
++    "manual_eco_active"
++   ],
++   "state": "auto_mode"
++  },
++  "sensor.pagosa_boost_restant": {
++   "@device_class": "duration",
++   "@friendly_name": "Pagosa Boost restant",
++   "@unit_of_measurement": "d",
++   "state": "0"
++  },
++  "sensor.pagosa_capacite_du_ballon": {
++   "@device_class": "volume_storage",
++   "@friendly_name": "Pagosa Capacité du ballon",
++   "@unit_of_measurement": "L",
++   "state": "270"
++  },
++  "sensor.pagosa_creneaux_horaires": {
++   "@friendly_name": "Pagosa Créneaux horaires",
++   "state": "02:00-07:00, 14:00-18:00"
++  },
++  "sensor.pagosa_duree_d_absence": {
++   "@friendly_name": "Pagosa Durée d'absence",
++   "state": "0"
+   },
+   "sensor.pagosa_energie": {
+@@ -15,10 +56,43 @@
+    "state": "4461.402"
+   },
+-  "sensor.pagosa_temp_exterieure": {
++  "sensor.pagosa_plage_de_chauffe": {
++   "@device_class": "enum",
++   "@friendly_name": "Pagosa Plage de chauffe",
++   "@options": [
++    "pac24h_elec24h",
++    "pac_prog_elec_prog"
++   ],
++   "state": "pac_prog_elec_prog"
++  },
++  "sensor.pagosa_temperature_de_l_eau": {
+    "@device_class": "temperature",
+-   "@friendly_name": "Pagosa Temp. extérieure",
++   "@friendly_name": "Pagosa Température de l'eau",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "52"
++  },
++  "switch.pagosa_boost_eau_chaude": {
++   "@friendly_name": "Pagosa Boost eau chaude",
++   "state": "off"
++  },
++  "water_heater.pagosa_chauffe_eau": {
++   "@current_temperature": 52,
++   "@friendly_name": "Pagosa Chauffe-eau",
++   "@max_temp": 62,
++   "@min_temp": 50,
++   "@operation_list": [
++    "auto_mode",
++    "manual_eco_inactive",
++    "manual_eco_active",
++    "boost"
++   ],
++   "@operation_mode": "auto_mode",
++   "@supported_features": 3,
++   "@target_temp_high": null,
++   "@target_temp_low": null,
++   "@target_temp_step": 1,
++   "@temperature": 50,
++   "@temperature_unit": "°C",
++   "state": "auto_mode"
+   }
+  }
