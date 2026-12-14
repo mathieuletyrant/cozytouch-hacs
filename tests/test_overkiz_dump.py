@@ -294,6 +294,7 @@ def make_entry(devices, jwt="a-jwt"):
 
     account = SimpleNamespace(
         online=True,
+        outage_report=dict,
         write_refusals=[],
         writes=[],
         consumptions=[

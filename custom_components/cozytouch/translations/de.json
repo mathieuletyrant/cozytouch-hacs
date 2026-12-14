@@ -978,6 +978,10 @@
             "title": "Einige Fähigkeiten sind noch nicht benannt",
             "description": "{devices} Gerät(e) dieses Kontos melden {count} Fähigkeits-Kennungen, die die Integration nicht benennt; sie erreichen Home Assistant daher überhaupt nicht: {ids}.\n\nDas ist eine Lücke in der Zuordnung, kein Fehler der Hardware, und nichts ist kaputt. Wenn Sie möchten, dass sie gelesen werden, öffnen Sie ein Issue und hängen Sie Ihre Diagnosedatei an (Geräteseite, drei Punkte, Diagnose herunterladen). Die Datei enthält, was jedes Ihrer Geräte meldet, und was Atlantics eigener Fähigkeitskatalog über die ihm bekannten Kennungen sagt — also den größten Teil der Arbeit.\n\nDieser Hinweis verschwindet von selbst, sobald die Zuordnung aufgeholt hat."
         },
+        "atlantic_outage": {
+            "title": "Die Cozytouch-Cloud von Atlantic ist ausgefallen",
+            "description": "Die Server von Atlantic antworten nicht, für alle und nicht nur für diese Installation ([Statusseite]({status_page})).\n\nIhre Geräte laufen mit ihren eigenen Einstellungen weiter. Home Assistant zeigt 10 Minuten lang die zuletzt gelesenen Werte an, markiert sie dann als nicht verfügbar und fragt die Cloud selbstständig erneut ab, immer seltener.\n\nHier ist nichts zu tun: Dieser Hinweis verschwindet von selbst, sobald Atlantic wieder antwortet."
+        },
         "unknown_model": {
             "title": "{device_name} ist ein Modell, das diese Integration nicht kennt",
             "fix_flow": {

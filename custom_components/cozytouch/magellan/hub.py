@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
+import time
 from types import SimpleNamespace
 from typing import Any
 
@@ -28,12 +29,18 @@ from .account import (
     CozytouchAccount,
     CozytouchApiError,
     CozytouchRateLimited,
+    CozytouchUnavailable,
 )
 from .capability import get_capability_infos
 from .capability_table import CAPABILITIES
 from .const import DOMAIN
 from .infos import CapabilityCategory, CapabilityInfos, CapabilityType
-from .issues import async_check_faults
+from .issues import (
+    async_check_faults,
+    async_clear_outage,
+    async_cloud_status,
+    async_raise_outage,
+)
 from .model import get_device_model_infos, get_model_infos
 
 _LOGGER = logging.getLogger(__name__)
@@ -46,6 +53,10 @@ POLL_INTERVAL = 60
 # first read is immediate : both planes carry the new value the moment the
 # execution completes, measured. See docs/decisions.md.
 WRITE_SETTLE_DELAY = 15
+
+# How often a failing account asks the status page whether the outage is
+# Atlantic's, in seconds. See docs/decisions.md.
+STATUS_INTERVAL = 300
 
 
 # What each away switch writes, read off the table so that a switch mapped
@@ -113,6 +124,9 @@ class AccountCoordinator(DataUpdateCoordinator):
     from here. See docs/decisions.md.
     """
 
+    # When the status page may be asked again, on the monotonic clock.
+    _status_due: float = 0.0
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -169,8 +183,10 @@ class AccountCoordinator(DataUpdateCoordinator):
 
         if not self._account.online:
             if not await self._account.connect_or_auth_failed():
-                self._publish_error(UpdateFailed("Cannot connect to Atlantic"))
-                raise UpdateFailed("Cannot connect to Atlantic Cozytouch API")
+                await self._unanswered(
+                    UpdateFailed("Cannot connect to Atlantic Cozytouch API")
+                )
+                return
 
             # connect() reads the setup view itself, so this round is done.
             await self._account.refresh_consumptions()
@@ -184,6 +200,9 @@ class AccountCoordinator(DataUpdateCoordinator):
             # Not an UpdateFailed : see docs/decisions.md.
             _LOGGER.debug("Poll skipped, backing off : %s", err)
             return
+        except CozytouchUnavailable as err:
+            await self._unanswered(UpdateFailed(str(err)))
+            return
         except CozytouchApiError as err:
             self._publish_error(UpdateFailed(str(err)))
             raise UpdateFailed(str(err)) from err
@@ -194,8 +213,47 @@ class AccountCoordinator(DataUpdateCoordinator):
         await self._account.refresh_tariffs()
         await self._publish()
 
+    async def _unanswered(self, err: UpdateFailed) -> None:
+        """A poll that got no answer : hold the last values, or give up.
+
+        Within `OUTAGE_GRACE` of the last read the entities keep their values
+        and only the connectivity sensors move ; past it, or with nothing ever
+        read, every device goes unavailable as before. See docs/decisions.md.
+        """
+        await self._check_status_page()
+
+        if self._account.holding():
+            _LOGGER.debug("Holding the last values : %s", err)
+            for hub in self._hubs.values():
+                hub.async_update_listeners()
+            return
+
+        self._publish_error(err)
+        raise err
+
+    async def _check_status_page(self) -> None:
+        """Raise the outage notice when the status page says it is Atlantic's.
+
+        Only while polls fail, at most every `STATUS_INTERVAL`, and only when
+        something did fail to answer. See docs/decisions.md.
+        """
+        if self.hass is None or not self._account.failures:
+            return
+
+        now = time.monotonic()
+        if now < self._status_due:
+            return
+        self._status_due = now + STATUS_INTERVAL
+
+        if await async_cloud_status(self.hass) == "outage":
+            async_raise_outage(self.hass)
+
     async def _publish(self) -> None:
         """Tell every hub its device has a fresh capability list."""
+        if self.hass is not None:
+            async_clear_outage(self.hass)
+        self._status_due = 0.0
+
         for hub in self._hubs.values():
             await hub.async_account_updated()
 
@@ -407,6 +465,12 @@ class Hub(DataUpdateCoordinator):
         except CozytouchRateLimited:
             # Throttled, not broken : keep the values and stay available.
             return
+        except CozytouchUnavailable as err:
+            # Unanswered, not refused : the account decides. See
+            # docs/decisions.md.
+            if self._account.holding():
+                return
+            raise UpdateFailed(str(err)) from err
         except CozytouchApiError as err:
             raise UpdateFailed(str(err)) from err
 

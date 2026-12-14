@@ -13,6 +13,7 @@ import copy
 from datetime import UTC, datetime
 import json
 import logging
+import random
 from typing import Any
 
 from aiohttp import ClientError, ClientTimeout, ContentTypeError, FormData
@@ -62,6 +63,16 @@ EXECUTION_POLL_INTERVAL = 2
 # How long to stop asking after a 429 that does not say. A guess, deliberately
 # long -- see docs/decisions.md.
 RATE_LIMIT_BACKOFF = 300.0
+
+# How long to wait after Atlantic did not answer -- a 5xx, a timeout, no
+# connection -- by how many requests failed in a row ; the last step repeats.
+# Spread by a tenth either way. See docs/decisions.md.
+OUTAGE_BACKOFF = (60.0, 120.0, 240.0, 300.0)
+OUTAGE_JITTER = 0.1
+
+# How long the last values stand in for a cloud that stopped answering, from
+# the last setup view read, in seconds. See docs/decisions.md.
+OUTAGE_GRACE = 600.0
 
 # How many refused writes the diagnostics dump carries. See docs/decisions.md.
 WRITE_REFUSALS_KEPT = 20
@@ -195,6 +206,13 @@ class CozytouchAccount:
         # Set by a 429, and honoured by every caller before it spends a
         # request. 0 = not throttled.
         self._backoff_until: float = 0
+        # Atlantic not answering, which is not a session to rebuild : how many
+        # requests failed in a row, the last one's reason, since when, and
+        # when to ask again. See docs/decisions.md.
+        self.failures = 0
+        self.last_error: str | None = None
+        self.failing_since: datetime | None = None
+        self._outage_until: float = 0
 
         self.online = False
         self.setup: dict = {}
@@ -263,6 +281,93 @@ class CozytouchAccount:
         """Seconds left before this account may ask Atlantic for anything."""
         return max(0.0, self._backoff_until - datetime.now(UTC).timestamp())
 
+    @property
+    def outage_remaining(self) -> float:
+        """Seconds left before asking a cloud that stopped answering again."""
+        return max(0.0, self._outage_until - datetime.now(UTC).timestamp())
+
+    @property
+    def reachable(self) -> bool:
+        """Whether the session is up and Atlantic answered the last request."""
+        return self.online and not self.failures
+
+    def holding(self) -> bool:
+        """Whether the last values still stand in for a cloud not answering.
+
+        Only during an outage, only once something was read, and only for
+        `OUTAGE_GRACE` after that read. See docs/decisions.md.
+        """
+        if not self.failures or self.last_poll is None:
+            return False
+
+        age = (datetime.now(UTC) - self.last_poll).total_seconds()
+        return age < OUTAGE_GRACE
+
+    def outage_report(self) -> dict[str, Any]:
+        """The outage as the diagnostics dump carries it."""
+        return {
+            "failures": self.failures,
+            "lastError": self.last_error,
+            "failingSince": self.failing_since.isoformat()
+            if self.failing_since
+            else None,
+            "nextTryIn": round(self.outage_remaining),
+            "holding": self.holding(),
+        }
+
+    def _note_outage(self, what: str, reason: str) -> float:
+        """Count a request Atlantic did not answer, and wait before the next.
+
+        Leaves `online` and the token alone : nothing says the session is the
+        problem, and a login is the one request that can lock an account.
+        Logged once per outage. See docs/decisions.md.
+        """
+        now = datetime.now(UTC)
+        self.failures += 1
+        self.last_error = f"{what}: {reason}"
+        if self.failing_since is None:
+            self.failing_since = now
+
+        step = OUTAGE_BACKOFF[min(self.failures, len(OUTAGE_BACKOFF)) - 1]
+        delay = step * random.uniform(1 - OUTAGE_JITTER, 1 + OUTAGE_JITTER)  # noqa: S311 (a spread, not a secret)
+        self._outage_until = now.timestamp() + delay
+
+        if self.failures == 1:
+            _LOGGER.warning(
+                "Atlantic did not answer %s (%s) ; keeping the last values and"
+                " the session, asking again in %.0fs",
+                what,
+                reason,
+                delay,
+            )
+        else:
+            _LOGGER.debug(
+                "Atlantic still not answering %s (%s, %d in a row) ; next try"
+                " in %.0fs",
+                what,
+                reason,
+                self.failures,
+                delay,
+            )
+
+        return delay
+
+    def _note_answered(self) -> None:
+        """Atlantic answered : forget the outage, saying so once."""
+        if self.failures:
+            _LOGGER.info(
+                "Atlantic answers again, after %d failed requests over %s",
+                self.failures,
+                str(datetime.now(UTC) - self.failing_since).split(".")[0]
+                if self.failing_since
+                else "?",
+            )
+
+        self.failures = 0
+        self.last_error = None
+        self.failing_since = None
+        self._outage_until = 0
+
     def _note_rate_limited(self, response, what: str) -> float:
         """Stop asking for a while, and write down everything the 429 said.
 
@@ -310,6 +415,13 @@ class CozytouchAccount:
             )
             return False
 
+        if self.outage_remaining:
+            _LOGGER.debug(
+                "Not reconnecting for another %.0fs, Atlantic not answering",
+                self.outage_remaining,
+            )
+            return False
+
         async with self._connect_lock:
             if self.online:
                 return True
@@ -323,8 +435,11 @@ class CozytouchAccount:
             except CozytouchRateLimited:
                 # The backoff armed above is what stops the next caller.
                 self.online = False
+            except CozytouchUnavailable as err:
+                self._note_outage("a reconnect", str(err))
+                self.online = False
             except (TimeoutError, ClientError) as err:
-                _LOGGER.warning("connect: network error: %s", why(err))
+                self._note_outage("a reconnect", why(err))
                 self.online = False
 
         return self.online
@@ -354,6 +469,11 @@ class CozytouchAccount:
             },
             timeout=REQUEST_TIMEOUT,
         ) as response:
+            # A server error says nothing about the password. See
+            # docs/decisions.md.
+            if response.status >= 500:
+                raise CozytouchUnavailable(f"HTTP {response.status} from the login")
+
             token = await response.json()
             report = login_report(response.status, token, form, self._username)
 
@@ -389,6 +509,9 @@ class CozytouchAccount:
                     "Rate limited by the setup view", retry_after
                 )
 
+            if response.status >= 500:
+                raise CozytouchUnavailable(f"HTTP {response.status}")
+
             json_data = await response.json()
 
             # An empty list or an error dict would blow up on json_data[0]
@@ -410,6 +533,7 @@ class CozytouchAccount:
             )
 
             self.last_poll = datetime.now(UTC)
+            self._note_answered()
 
     async def refresh_setup(self) -> None:
         """Re-read the setup view, which is the poll.
@@ -421,15 +545,28 @@ class CozytouchAccount:
                 "Still backing off from a 429", self.backoff_remaining
             )
 
+        if self.outage_remaining:
+            raise CozytouchUnavailable(
+                f"Atlantic not answering ({self.last_error}), next try in"
+                f" {self.outage_remaining:.0f}s"
+            )
+
         try:
             await self._read_setup()
         except CannotConnect as err:
             self.online = False
             raise CozytouchApiError("Unusable setup view, forcing reconnect") from err
+        except CozytouchUnavailable as err:
+            delay = self._note_outage("the setup view", str(err))
+            raise CozytouchUnavailable(
+                f"Atlantic did not answer the setup view ({err}), next try in"
+                f" {delay:.0f}s"
+            ) from err
         except (TimeoutError, ClientError) as err:
-            self.online = False
-            raise CozytouchApiError(
-                f"Network error reading the setup view: {why(err)}, forcing reconnect"
+            delay = self._note_outage("the setup view", why(err))
+            raise CozytouchUnavailable(
+                f"Atlantic did not answer the setup view ({why(err)}), next try"
+                f" in {delay:.0f}s"
             ) from err
 
     def check_token(self) -> None:
@@ -894,6 +1031,12 @@ class CozytouchAccount:
                         "Rate limited by the capabilities endpoint", retry_after
                     )
 
+                if response.status >= 500:
+                    self._note_outage("the capabilities", f"HTTP {response.status}")
+                    raise CozytouchUnavailable(
+                        f"HTTP {response.status} from the capabilities endpoint"
+                    )
+
                 if response.status != 200:
                     self.online = False
                     raise CozytouchApiError(
@@ -918,17 +1061,11 @@ class CozytouchAccount:
 
                 return json_data
 
-        except TimeoutError as err:
-            self.online = False
-            raise CozytouchApiError(
-                f"Timeout fetching capabilities for device {deviceId},"
-                " forcing reconnect"
-            ) from err
-        except ClientError as err:
-            self.online = False
-            raise CozytouchApiError(
-                "Network error fetching capabilities for device"
-                f" {deviceId}: {why(err)}, forcing reconnect"
+        except (TimeoutError, ClientError) as err:
+            self._note_outage("the capabilities", why(err))
+            raise CozytouchUnavailable(
+                f"Atlantic did not answer the capabilities of device {deviceId}"
+                f" ({why(err)})"
             ) from err
 
     def store_capabilities(self, deviceId: int, capabilities: list) -> None:
@@ -1188,6 +1325,13 @@ class InvalidAuth(exceptions.HomeAssistantError):
 
 class CozytouchApiError(exceptions.HomeAssistantError):
     """Error to indicate a call to the Cozytouch API did not answer usefully."""
+
+
+class CozytouchUnavailable(CozytouchApiError):
+    """Error to indicate Atlantic did not answer : a 5xx, a timeout, no route.
+
+    Leaves `online` and the token alone, like a 429. See docs/decisions.md.
+    """
 
 
 class CozytouchRateLimited(CozytouchApiError):
