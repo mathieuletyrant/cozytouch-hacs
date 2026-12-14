@@ -72,19 +72,13 @@ class CozytouchSwitch(SwitchEntity, CozytouchSensor):
 
     async def async_turn_on(self):
         """Turn On method."""
-        await self.coordinator.set_capability_value(
-            self._capability.capabilityId,
-            self._value_on,
-        )
-        await self.coordinator.async_request_refresh()
+        await self.coordinator.write([(self._capability.capabilityId, self._value_on)])
 
     async def async_turn_off(self):
         """Turn Off method."""
-        await self.coordinator.set_capability_value(
-            self._capability.capabilityId,
-            self._value_off,
+        await self.coordinator.write(
+            [(self._capability.capabilityId, self._value_off)]
         )
-        await self.coordinator.async_request_refresh()
 
     async def async_toggle(self) -> None:
         """Toggle the power on the zone."""

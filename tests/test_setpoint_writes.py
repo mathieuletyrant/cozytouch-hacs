@@ -6,9 +6,13 @@ duration, in the vendor app's order (#237). The read-back comes once, after
 all of them. A read between them lands while the cloud
 still holds the programme's setpoint, publishes it, and the debouncer holds
 the second read back for its cooldown -- the dial jumps back to the old value
-for about ten seconds before settling (Navizone room, 2026-10-03). The
-entities are driven unbound against a stand-in, the way test_mode_writes.py
-drives the fan and swing.
+for about ten seconds before settling (Navizone room, 2026-10-03).
+
+Which steps a change is, case by case, is tests/test_writes.py, and what a
+refusal does to them tests/test_write_execution.py. What is left here is the
+entity's own : which target a setpoint goes to, and the preset it shows once
+the writes landed and not before. The entities are driven unbound against a
+stand-in, the way test_mode_writes.py drives the fan and swing.
 """
 
 import asyncio
@@ -66,8 +70,7 @@ def climate(preset, hvac_mode=HVACMode.COOL):
             capabilityId, "60"
         ),
     )
-    coordinator.set_setpoint = partial(Hub.set_setpoint, coordinator)
-    coordinator._write_twice = partial(Hub._write_twice, coordinator)
+    coordinator.write = partial(Hub.write, coordinator)
 
     fake = SimpleNamespace(
         _capability=capability,
@@ -75,7 +78,7 @@ def climate(preset, hvac_mode=HVACMode.COOL):
         _attr_hvac_mode=hvac_mode,
         coordinator=coordinator,
     )
-    fake._write_preset = partial(CozytouchClimate._write_preset, fake)
+    fake._show_override = partial(CozytouchClimate._show_override, fake)
     fake.async_set_preset_mode = partial(
         CozytouchClimate.async_set_preset_mode, fake
     )
@@ -96,55 +99,6 @@ def test_a_setpoint_under_the_programme_overrides_it_then_reads_back_once():
     assert fake._attr_preset_mode == PRESET_OVERRIDE
 
 
-def refusing(fake, writes, times):
-    """Refuse the override (51) the first `times` times it is written."""
-    record = fake.coordinator.set_capability_value
-    left = [times]
-
-    async def refuse(capabilityId, value):
-        await record(capabilityId, value)
-        if capabilityId == 51 and left[0]:
-            left[0] -= 1
-            raise HomeAssistantError("not carried out")
-
-    fake.coordinator.set_capability_value = refuse
-
-
-def test_an_override_write_that_fails_once_is_written_again():
-    """The 157 POST timed out once on the #237 Sauter room and the whole
-    override was lost. The app writes each step a second time (3.35.0,
-    `IDerogationFeature`).
-    """
-    fake, writes = climate(PRESET_PROG)
-    refusing(fake, writes, 1)
-
-    run(CozytouchClimate.async_set_temperature(fake, temperature=23.0))
-
-    assert writes == [(51, "1"), (51, "1"), (41, "23.0"), (53, "60"), "refresh"]
-    assert fake._attr_preset_mode == PRESET_OVERRIDE
-
-
-def test_an_override_write_that_fails_twice_stops_the_sequence():
-    """As in the app : past the second try, the setpoint and duration are
-    not written over a programme that never left.
-    """
-    fake, writes = climate(PRESET_PROG)
-    refusing(fake, writes, 2)
-
-    with pytest.raises(HomeAssistantError, match="not carried out"):
-        run(CozytouchClimate.async_set_temperature(fake, temperature=23.0))
-
-    assert writes == [(51, "1"), (51, "1")]
-
-
-def test_a_setpoint_already_overriding_writes_the_setpoint_alone():
-    fake, writes = climate(PRESET_OVERRIDE)
-
-    run(CozytouchClimate.async_set_temperature(fake, temperature=23.0))
-
-    assert writes == [(41, "23.0"), "refresh"]
-
-
 def test_a_heating_setpoint_goes_to_the_shared_target():
     fake, writes = climate(PRESET_BASIC, hvac_mode=HVACMode.HEAT)
 
@@ -160,15 +114,6 @@ def test_choosing_the_override_preset_still_reads_back_on_its_own():
 
     assert writes == [(51, "1"), (53, "60"), "refresh"]
     assert fake._attr_preset_mode == PRESET_OVERRIDE
-
-
-def test_back_to_the_programme_clears_the_override():
-    fake, writes = climate(PRESET_OVERRIDE)
-
-    run(CozytouchClimate.async_set_preset_mode(fake, PRESET_PROG))
-
-    assert writes == [(50, "1"), (51, "0"), "refresh"]
-    assert fake._attr_preset_mode == PRESET_PROG
 
 
 # --- back to manual, on a heater with presence detection and a programme ---
@@ -241,26 +186,3 @@ def test_a_refused_write_does_not_cut_the_preset_short():
 
     assert writes == [(60, "0"), (50, "0"), (51, "0"), "refresh"]
     assert fake._attr_preset_mode == PRESET_PROG
-
-
-def test_activity_leaves_the_programme_too():
-    """Issue #237, on the beta : prog -> activity changed nothing, since a
-    programme at 1 reads back as prog whatever activity says.
-    """
-    fake, writes = climate(PRESET_PROG)
-    fake._capability.activityCapabilityId = 60
-
-    run(CozytouchClimate.async_set_preset_mode(fake, PRESET_ACTIVITY))
-
-    assert writes == [(60, "1"), (50, "0"), (51, "0"), "refresh"]
-
-
-def test_leaving_an_override_never_writes_its_remaining_time():
-    """159 is read-only : the Sauter rooms of #237 answer 403 to it, every
-    time, and the catalogue gives it accessType 3.
-    """
-    fake, writes = climate(PRESET_OVERRIDE)
-
-    run(CozytouchClimate.async_set_preset_mode(fake, PRESET_PROG))
-
-    assert all(write[0] != 52 for write in writes if write != "refresh")

@@ -46,8 +46,7 @@ class FakeHub:
     async def async_request_refresh(self):
         self.refreshes += 1
 
-    set_setpoint = Hub.set_setpoint
-    _write_twice = Hub._write_twice
+    write = Hub.write
 
 
 def build(cls, hub, **capability_fields):

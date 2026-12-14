@@ -1215,10 +1215,9 @@ Home Assistant's debouncer : the first refresh runs at once, and the second,
 asked for right after the setpoint write, waits out the ten-second cooldown.
 Nothing was wrong on the cloud side ; the read was early.
 
-So the preset writes are `_write_preset`, which leaves the read-back to its
-caller, and the setpoint asks for one refresh once both writes are done.
-Choosing a preset on its own still refreshes as before.
-`tests/test_setpoint_writes.py` pins the order.
+So a change is read back once, after its last write : `Hub.write` takes
+every step of it and asks for the one refresh, for a setpoint as for a
+preset. `tests/test_write_execution.py` pins that.
 
 ### A setpoint under the programme is written in the app's order
 
@@ -1234,7 +1233,7 @@ or written with the value it already holds, starts no countdown there.
 Whether the app's own 360 matters, against our rewrite of the current
 value, is not known.
 
-So `Hub.set_setpoint` writes it in the app's order, and both the thermostat
+So `writes.setpoint` answers it in the app's order, and both the thermostat
 and the room's setpoint number go through it. The number used to write 40
 alone, which the programme took back at its next slot ; rows 40 and 177 now
 carry the programme's ids (`_ROOM_PROGRAMME`), and the thermostat's come
@@ -1283,7 +1282,7 @@ writes around it went through. The error toast came from that one refusal.
 ### A preset change writes every capability, even past a refusal
 
 A preset can take five writes, each its own execution, and the first one
-refused used to raise out of `_write_preset` with the rest unsent : a heater
+refused used to raise with the rest unsent : a heater
 asked to leave its programme could end with activity off and the programme
 still running. So each write is attempted, the first refusal is raised once
 they all have been -- as the absence does across devices -- and the preset
@@ -2570,6 +2569,61 @@ the first refusal is raised once they all have been.
 What the cloud answers for a write to an offline device -- a refused POST, an
 execution in error, or one left waiting -- has not been captured ; all three
 end in the same refusal here.
+
+### A write is its steps, carried out in one place
+
+Writing was something each entity had to know how to do : one
+`set_capability_value` per capability, in order, then one
+`async_request_refresh`, at the end and nowhere else. Twenty-five sites in
+nine files carried it (2026-12-13), and three failure rules had grown
+apart from each other, each beside the one caller that needed it.
+
+It is two things now, as on the Overkiz side (`overkiz/writes.py` and
+`async_execute`) :
+
+- **the steps**, `magellan/writes.py` : which capabilities a change
+  writes and in what order, as a list, nothing sent. Four changes carry a
+  decision and have a function : a setpoint under a programme, a fan or
+  swing mode beside its switch, a preset, a fan's speed. A single write is
+  a list of one, written where it is ;
+- **the execution**, `Hub.write`, on the device's coordinator : the
+  steps, one of three rules, then the read of the device, and through it
+  the account's settle.
+
+A rule says what a refused step does to the rest, and each is the one its
+callers already had : `STOP` for nearly everything, `ALL` for a preset
+(above, *A preset change writes every capability*), `TWICE` for an
+override, as the app retries (*A setpoint under the programme is written
+in the app's order*). The app
+retries every write ; writing everything twice here would double the wait
+on each refusal, fifteen seconds a time, and nothing measured asks for it.
+
+`landed` is what the entity assumes once its writes went through -- the
+preset it shows. It runs before the read because the read publishes the
+entity, and the handler leaves some presets as it finds them.
+
+Left out on purpose : the absence's mirror writes, which swallow their
+refusals (the Navizone refuses them and still turns programmed) and would
+be a fourth rule with one caller ; and a step naming a capability the
+device does not list, which still returns without a word.
+
+`Hub` is the device's coordinator, one per device whether a hub stands
+before it or not ; the class is to be renamed in its own pull request
+(maintainer, 2026-12-13).
+
+### The device is read after a refused write too
+
+A sequence that stopped at a refusal used to leave without a read : a fan
+mode whose quiet switch was turned off and whose speed was then refused,
+or an override started and its setpoint refused twice, left the card on
+what it showed before, which the device no longer held. Only the preset
+read back whatever happened. So `Hub.write` asks for the read in a
+`finally`, under each of its three rules. It costs one GET on a path that
+already failed.
+
+Pinned by `tests/test_write_execution.py`, on a stand-in. The fake cloud
+of `scripts/test_ha/` accepts every write, so no family shows it, and it
+has been seen on no hardware (2026-12-13).
 
 ### The dump carries the last refused writes
 

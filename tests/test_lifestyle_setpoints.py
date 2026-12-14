@@ -24,6 +24,7 @@ import asyncio
 import pytest
 
 from custom_components.cozytouch.magellan.capability import get_capability_infos
+from custom_components.cozytouch.magellan.hub import Hub
 from custom_components.cozytouch.magellan.infos import (
     CapabilityCategory,
     CapabilityInfos,
@@ -114,6 +115,8 @@ class Coordinator:
 
     async def async_request_refresh(self):
         pass
+
+    write = Hub.write
 
 
 def number(capabilityId, values):

@@ -2,9 +2,10 @@
 
 Fan and swing share one write path, and so do the away mode's two dates, so
 a slip in either shows up on every device that has them. A date sends the
-window only while the absence is on ; off, it waits for the switch. Nothing else in the
-suite calls these writes. The entities are driven unbound against a stand-in,
-the way test_hvac_action.py drives the update.
+window only while the absence is on ; off, it waits for the switch. Which
+steps a fan or swing mode is, case by case, is tests/test_writes.py ; here
+is that the climate hands each its own capabilities. The entities are driven
+unbound against a stand-in, the way test_hvac_action.py drives the update.
 """
 
 import asyncio
@@ -49,19 +50,12 @@ def climate(**capabilityIds):
         ),
     )
     fake._write_mode = partial(CozytouchClimate._write_mode, fake)
+    fake.coordinator.write = partial(Hub.write, fake.coordinator)
     return fake, writes
 
 
 def run(coroutine):
     asyncio.run(coroutine)
-
-
-def test_a_fan_speed_switches_quiet_off_then_writes_the_speed():
-    fake, writes = climate(**FAN)
-
-    run(CozytouchClimate.async_set_fan_mode(fake, "high"))
-
-    assert writes == [(30, "0"), (31, "3"), "refresh"]
 
 
 def test_quiet_is_written_to_its_own_capability_alone():
@@ -70,30 +64,6 @@ def test_quiet_is_written_to_its_own_capability_alone():
     run(CozytouchClimate.async_set_fan_mode(fake, FAN_QUIET))
 
     assert writes == [(30, "1"), "refresh"]
-
-
-def test_a_fan_speed_without_a_quiet_capability_writes_only_the_speed():
-    fake, writes = climate(fanModeCapabilityId=31)
-
-    run(CozytouchClimate.async_set_fan_mode(fake, "low"))
-
-    assert writes == [(31, "1"), "refresh"]
-
-
-def test_a_fan_speed_the_table_does_not_name_writes_no_speed():
-    fake, writes = climate(**FAN)
-
-    run(CozytouchClimate.async_set_fan_mode(fake, "turbo"))
-
-    assert writes == [(30, "0"), "refresh"]
-
-
-def test_a_swing_position_switches_swing_off_then_writes_the_position():
-    fake, writes = climate(**SWING)
-
-    run(CozytouchClimate.async_set_swing_mode(fake, "down"))
-
-    assert writes == [(40, "0"), (41, "4"), "refresh"]
 
 
 def test_swing_on_is_written_to_its_own_capability_alone():
