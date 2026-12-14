@@ -17,27 +17,10 @@ Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 
 ## 🎯 Is it for you?
 
-**If your device is in the Cozytouch app, yes.** Atlantic Cozytouch, Thermor
-Cozytouch or Sauter Cozytouch : it is the same cloud behind the three, and
-the aim is that whatever the app shows and drives, Home Assistant does too.
-
-| Your device | Today |
-| ----------- | ----- |
-| Air conditioner, radiator, towel rail, water heater or heat pump behind a Cozytouch bridge or its own Wi-Fi | Works, controls included, even a model nobody reported yet. |
-| Heat pump, boiler or hybrid with its zones and tank ; a thermodynamic water heater on its own | Works, controls included. |
-| Anything else the app shows | Connects and shows its sensors. Its controls come with the first owner who asks. |
-
-One login for all of it : Atlantic runs two protocols behind the Cozytouch
-brand, Magellan and Overkiz, and the app speaks both. So does this
-integration, each device going through the protocol the app uses for it.
-
-**Something missing, wrong, or not showing at all ?**
-[Open a device report](#-something-missing-or-wrong) : a diagnostics file
-and a few screenshots of your app are what it takes, and that is how every
-device here was added.
-
-Not covered : what the Cozytouch app itself does not drive, and local
-control without Atlantic's cloud.
+**If your device is in the Atlantic, Thermor or Sauter Cozytouch app, yes.**
+Most arrive with their controls ; a few show their sensors only, until
+somebody who owns one asks. Missing or wrong ?
+[Open a device report](#-something-missing-or-wrong).
 
 > [!IMPORTANT]
 > **2027.1 becomes Cozytouch Cloud**, with its own name and logo.
