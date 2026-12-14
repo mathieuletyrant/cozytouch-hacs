@@ -50,16 +50,18 @@ def capability_infos(speeds):
     )
 
 
-def make_fan(on=True, speed="2", speeds=SPEEDS, duration="120"):
+def make_fan(on=True, speed="2", speeds=SPEEDS, duration="120", grid=True):
     """A fan over a device reporting the given switch, speed and duration.
 
-    A duration of None is a device that does not report 102021 at all.
+    A duration of None is a device that does not report 102021 at all ;
+    `grid` False, one reporting the duration without its step and bounds.
     """
     written = []
     values = {AIR_CIRCULATION: "1" if on else "0", AIR_CIRCULATION_SPEED: speed}
     if duration is not None:
         values[AIR_CIRCULATION_DURATION] = duration
-        values.update(DURATION_GRID)
+        if grid:
+            values.update(DURATION_GRID)
 
     async def set_capability_value(capabilityId, value):
         written.append((capabilityId, value))
@@ -176,6 +178,14 @@ def test_a_start_without_a_duration_writes_the_apps_default_first():
     timer. The app's default is two steps inside the bounds : 30 minutes.
     """
     fan = make_fan(on=False, duration="0")
+    asyncio.run(fan.async_turn_on())
+
+    assert fan.written == [(AIR_CIRCULATION_DURATION, "30"), (AIR_CIRCULATION, "1")]
+
+
+def test_without_a_grid_the_default_is_the_apps_fallback():
+    """The app's fallbacks : a step and a minimum of 15, so 30 again."""
+    fan = make_fan(on=False, duration="0", grid=False)
     asyncio.run(fan.async_turn_on())
 
     assert fan.written == [(AIR_CIRCULATION_DURATION, "30"), (AIR_CIRCULATION, "1")]

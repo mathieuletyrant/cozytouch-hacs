@@ -4256,9 +4256,10 @@ It is a fan now, and the ids live on the row rather than in the platform:
     ),
 
 `fan.py` knows no capability id at all, so a second device whose fan is some
-other pair of ids costs a row and no code. The duration is deliberately not on
-that row: a Home Assistant fan has no notion of one, so 102021 stays the
-`DURATION_SELECT` it was, beside the fan rather than inside it.
+other pair of ids costs a row and no code. A Home Assistant fan has no notion
+of a duration, so 102021 stays the `DURATION_SELECT` it was, beside the fan
+rather than inside it ; its ids joined the row later, for the start alone
+(*A start writes its duration first, as the app's launch does*).
 
 The speeds come from the model (`AirCirculationSpeeds`), which is what turns
 the API's `1`, `2`, `3` into the 0-100 Home Assistant speaks -- 33, 66, 100.
