@@ -11,9 +11,11 @@ PROG greyed out : 105011 = 7941 declares manual and auto, not prog.
 """
 
 import asyncio
+from functools import partial
 from types import SimpleNamespace
 
 from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 from custom_components.cozytouch_cloud.magellan.infos import CapabilityType
 from custom_components.cozytouch_cloud.magellan.model import get_model_infos
 from custom_components.cozytouch_cloud.magellan.water_heater import (
@@ -47,7 +49,7 @@ def coordinator(modelId=LINEO, **overrides):
         return None
 
     modelInfos = get_model_infos(modelId, None, None)
-    return SimpleNamespace(
+    hub = SimpleNamespace(
         get_capability_value=lambda capabilityId, default="0": values.get(
             capabilityId, default
         ),
@@ -58,6 +60,8 @@ def coordinator(modelId=LINEO, **overrides):
         written=written,
         modelInfos=modelInfos,
     )
+    hub.write = partial(Hub.write, hub)
+    return hub
 
 
 def build(hub, capabilityId=87):

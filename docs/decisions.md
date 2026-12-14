@@ -1215,10 +1215,9 @@ Home Assistant's debouncer : the first refresh runs at once, and the second,
 asked for right after the setpoint write, waits out the ten-second cooldown.
 Nothing was wrong on the cloud side ; the read was early.
 
-So the preset writes are `_write_preset`, which leaves the read-back to its
-caller, and the setpoint asks for one refresh once both writes are done.
-Choosing a preset on its own still refreshes as before.
-`tests/test_setpoint_writes.py` pins the order.
+So a change is read back once, after its last write : `Hub.write` takes
+every step of it and asks for the one refresh, for a setpoint as for a
+preset. `tests/test_write_execution.py` pins that.
 
 ### A setpoint under the programme is written in the app's order
 
@@ -1234,7 +1233,7 @@ or written with the value it already holds, starts no countdown there.
 Whether the app's own 360 matters, against our rewrite of the current
 value, is not known.
 
-So `Hub.set_setpoint` writes it in the app's order, and both the thermostat
+So `writes.setpoint` answers it in the app's order, and both the thermostat
 and the room's setpoint number go through it. The number used to write 40
 alone, which the programme took back at its next slot ; rows 40 and 177 now
 carry the programme's ids (`_ROOM_PROGRAMME`), and the thermostat's come
@@ -1283,7 +1282,7 @@ writes around it went through. The error toast came from that one refusal.
 ### A preset change writes every capability, even past a refusal
 
 A preset can take five writes, each its own execution, and the first one
-refused used to raise out of `_write_preset` with the rest unsent : a heater
+refused used to raise with the rest unsent : a heater
 asked to leave its programme could end with activity off and the programme
 still running. So each write is attempted, the first refusal is raised once
 they all have been -- as the absence does across devices -- and the preset
@@ -2570,6 +2569,61 @@ the first refusal is raised once they all have been.
 What the cloud answers for a write to an offline device -- a refused POST, an
 execution in error, or one left waiting -- has not been captured ; all three
 end in the same refusal here.
+
+### A write is its steps, carried out in one place
+
+Writing was something each entity had to know how to do : one
+`set_capability_value` per capability, in order, then one
+`async_request_refresh`, at the end and nowhere else. Twenty-five sites in
+nine files carried it (2026-12-13), and three failure rules had grown
+apart from each other, each beside the one caller that needed it.
+
+It is two things now, as on the Overkiz side (`overkiz/writes.py` and
+`async_execute`) :
+
+- **the steps**, `magellan/writes.py` : which capabilities a change
+  writes and in what order, as a list, nothing sent. Four changes carry a
+  decision and have a function : a setpoint under a programme, a fan or
+  swing mode beside its switch, a preset, a fan's speed. A single write is
+  a list of one, written where it is ;
+- **the execution**, `Hub.write`, on the device's coordinator : the
+  steps, one of three rules, then the read of the device, and through it
+  the account's settle.
+
+A rule says what a refused step does to the rest, and each is the one its
+callers already had : `STOP` for nearly everything, `ALL` for a preset
+(above, *A preset change writes every capability*), `TWICE` for an
+override, as the app retries (*A setpoint under the programme is written
+in the app's order*). The app
+retries every write ; writing everything twice here would double the wait
+on each refusal, fifteen seconds a time, and nothing measured asks for it.
+
+`landed` is what the entity assumes once its writes went through -- the
+preset it shows. It runs before the read because the read publishes the
+entity, and the handler leaves some presets as it finds them.
+
+Left out on purpose : the absence's mirror writes, which swallow their
+refusals (the Navizone refuses them and still turns programmed) and would
+be a fourth rule with one caller ; and a step naming a capability the
+device does not list, which still returns without a word.
+
+`Hub` is the device's coordinator, one per device whether a hub stands
+before it or not ; the class is to be renamed in its own pull request
+(maintainer, 2026-12-13).
+
+### The device is read after a refused write too
+
+A sequence that stopped at a refusal used to leave without a read : a fan
+mode whose quiet switch was turned off and whose speed was then refused,
+or an override started and its setpoint refused twice, left the card on
+what it showed before, which the device no longer held. Only the preset
+read back whatever happened. So `Hub.write` asks for the read in a
+`finally`, under each of its three rules. It costs one GET on a path that
+already failed.
+
+Pinned by `tests/test_write_execution.py`, on a stand-in. The fake cloud
+of `scripts/test_ha/` accepts every write, so no family shows it, and it
+has been seen on no hardware (2026-12-13).
 
 ### The dump carries the last refused writes
 
@@ -7058,7 +7112,8 @@ were first left where they were read, a tank's mask labelled by a function
 of the room module ; the maintainer asked for one place (2026-12-12). Three
 rules in `tests/test_repo_rules.py` hold the rest : an `IntFlag` is defined
 once and no two list the same members ; a literal tuple of labelled bits
-whose bits are an enum's is refused ; and no code reads a bit as
+whose bits and labels are an enum's is refused (labels too since #207,
+where two masks share four bits) ; and no code reads a bit as
 `& <integer>`. The one such read left, the write member of the catalogue's
 `accessType` in `diagnostics.py`, has a name. A named constant written
 beside an enum is not caught.
@@ -7175,3 +7230,75 @@ device declares answers : `REMOTE_CONTROL`, as before, and `ROOM`, which
 not carried over.
 
 The same answers : neither snapshot moved (2026-12-12).
+
+## Two bits no source names : 311 bit 32 and 100002 bit 64 (issue #209)
+
+Both show as `unknown (N)`, which is what an unnamed bit is for. This is
+where the search stands, so the next reader of a dump does not repeat it.
+Corpus of 2026-11-10 : 9958 readings, 60 model ids, 385 capability ids.
+
+**`dhw_smart_grid_request_capabilities` (311), bit 32.** Two tanks read
+33 : 1642 (TD 270 VS ATE 1200M TYB V5S) and 1669 (THE CV5 AEROMAX PREMIUM
+WH 100L NP). Others read 1 (1368, 1369, 1371, 1376) or 30 (236, 390,
+1365). The catalogue's `DHW_SmartGridRequestCapabilities` stops at 16. The
+Android app (3.34.0) has no member for 311 and never uses the number ;
+the iOS app (3.34.0) names no smart-grid capability. The apps' only
+smart-grid notion is bit 8192 of the hot-water masks, which is not 311 :
+no client reads it, the bit comes from firmware.
+
+What the two tanks share against the seven others : the V5 generation,
+standalone on their own Wi-Fi (219, 88, 98, 121, 381 of their own),
+308 and 309 reported and 313 not, every smart-grid reading idle, firmware
+2.5.3 and 2.7.3. Two tanks are a correlation, not a meaning. What would
+settle it : a dump of a V5 tank before and after enabling the app's
+Flexibility offer or wiring its smart-grid input.
+
+**`ventilation_options_supported` (100002), bit 64.** 111 on 557-561 and
+1734-1737 ; 11 on 1382, 1577, 1588, 1837, 1862. The catalogue's
+`ROOM_stEstimationsCapabilities` names 1, 2, 4 and 32, and 8 and 16 as
+Reserved ; the Android app names 1, 2, 4 and 32. 64 is in neither. Its
+dynamic twin, 100024, never sets it (0, 1, 9, 11).
+
+Bit 8 is set on every 11 and 111 reading. It is now `reserved` in
+`Estimation`, the catalogue's word, so a known bit is not counted as
+unknown ; what it does is no better known than 64's. Nothing reads it.
+
+Neither row changes otherwise. Look again when the app's capability enum
+gains a member for 311, or when the catalogue's row for either id moves :
+the `Catalogue` workflow opens an issue on that diff.
+
+## A tank's heating range is a choice where it has one (issue #207)
+
+`dhw_operating_mode` (230) says when a tank may heat : permanently (0),
+inside the time ranges 245-251 (1), off-peak (2). On a tank whose hot-water
+modes (105011) declare no prog, it is the only way the schedule is turned
+on or off, and it was a disabled diagnostic here.
+
+What the Android app does (3.34.0, members and values only) : it offers the
+choice where `supported_dhw_system_operating_modes` (105012) declares bit 1
+and bit 2, and none where it declares bit 1 alone ; it writes 230 from the
+tank's main screen and its ranges screen, and writes only 0 and 1, never 2.
+The Lineo 1959 (2026-11-12) agrees : 105012 = 3, 230 = 0, and the app shows
+the two choices with permanent heating selected, its ranges filled anyway.
+
+The app presents it as when heating is allowed, not as a mode, and so do
+the labels here : "Heating Allowed", always or during custom time slots.
+Called a mode, it read as a second hot-water mode beside 87's (maintainer,
+2026-12-14).
+
+So 230 is a select, enabled and in the main section, wherever 105012
+declares both (`apply_tank` in `tank.py`, read in `capability.py`) : 3, 7,
+11 and 15 in the corpus. Its options are the two the app writes ; off-peak
+is never offered, and reads as itself while a tank holds it, which no
+capture shows. Where 105012 is 1 or absent, 230 stays the reading it was.
+The masks of 105012 and 223 became `DhwHeatingRange`, which shares its four
+bits with `dhw_panel_capabilities` (336) : the repository rule against a
+mask listed twice now matches labels as well as bits.
+
+Limits. Nobody has written 230 from here : the write is the app's, read in
+its code, and the issue asks one owner of a 3, 7, 11 or 15 tank to write
+0 then 1 and see the tank and the app follow before the merge. The app
+does something else for a tank of 100 L or less when it switches to the
+time ranges, not read ; such a tank (1669 is one) gets the same select,
+untested. An install that had enabled the diagnostic keeps that sensor in
+its registry, unavailable, until it is deleted.

@@ -35,6 +35,12 @@ def test_every_family_names_a_whole_dump():
             assert device["capabilities"]["values"], (family["name"], device["name"])
 
 
+def test_every_family_says_what_kind_of_device_it_is():
+    """The Kind column of the report : what a reader scans for first."""
+    for family in MANIFEST:
+        assert family.get("kind", "").strip(), family["name"]
+
+
 def test_family_names_are_unique_and_plain():
     names = [family["name"] for family in MANIFEST]
     assert len(names) == len(set(names))

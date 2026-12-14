@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from datetime import datetime
 import logging
 from types import SimpleNamespace
@@ -34,6 +34,7 @@ from .capability_table import CAPABILITIES
 from .client import API_DECLARED_FIELDS, Client
 from .infos import CapabilityCategory, CapabilityInfos, CapabilityType
 from .model import get_device_model_infos, get_model_infos
+from .writes import Rule, Step
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -573,38 +574,38 @@ class Hub(DataUpdateCoordinator):
         dev = device_of(self, deviceId)
         return dev.get("isAvailable") if dev else None
 
-    async def set_setpoint(self, capability, setpointId: int, value: str) -> bool:
-        """Write a setpoint ; under the programme, as an override.
+    async def write(
+        self,
+        steps: Iterable[Step],
+        rule: Rule = Rule.STOP,
+        landed: Callable[[], None] | None = None,
+    ) -> None:
+        """Carry a change out, then read the device back.
 
-        The programme's ids are the entity's own. In the vendor app's order :
-        the override, the setpoint, then the duration, each tried twice. True
-        when an override was started. See docs/decisions.md.
+        The steps go out in order, one execution each ; `rule` says what a
+        refusal does to the rest, and `landed` runs once they are all
+        written, before the read. The read comes whatever happened. See
+        docs/decisions.md.
         """
-        progId = capability.get("progCapabilityId")
-        overrideId = capability.get("progOverrideCapabilityId")
-        if (
-            progId is None
-            or overrideId is None
-            or self.get_capability_value(progId, None) != "1"
-            or self.get_capability_value(overrideId, None) != "0"
-        ):
-            await self.set_capability_value(setpointId, value)
-            return False
-
-        await self._write_twice(overrideId, "1")
-        await self._write_twice(setpointId, value)
-        if (durationId := capability.get("progOverrideTotalTimeCapabilityId")) and (
-            duration := self.get_capability_value(durationId, None)
-        ) is not None:
-            await self._write_twice(durationId, duration)
-        return True
-
-    async def _write_twice(self, capabilityId: int, value: str):
-        """Write once more before giving up, as the app does. See docs/decisions.md."""
+        refusals: list[HomeAssistantError] = []
         try:
-            await self.set_capability_value(capabilityId, value)
-        except HomeAssistantError:
-            await self.set_capability_value(capabilityId, value)
+            for capabilityId, value in steps:
+                try:
+                    await self.set_capability_value(capabilityId, value)
+                except HomeAssistantError as err:
+                    if rule is Rule.TWICE:
+                        await self.set_capability_value(capabilityId, value)
+                    elif rule is Rule.ALL:
+                        refusals.append(err)
+                    else:
+                        raise
+
+            if not refusals and landed is not None:
+                landed()
+        finally:
+            await self.async_request_refresh()
+        if refusals:
+            raise refusals[0]
 
     async def set_capability_value(self, capabilityId: int, value: str):
         """Set value for a device capability, or say why it did not land.

@@ -177,17 +177,15 @@ class CozytouchWaterHeater(WaterHeaterEntity, CozytouchSensor):
         if temperature is None:
             return
         temperature = max(self.min_temp, min(float(temperature), self.max_temp))
-        await self.coordinator.set_capability_value(
-            self._capability.setpointCapabilityId, str(temperature)
+        await self.coordinator.write(
+            [(self._capability.setpointCapabilityId, str(temperature))]
         )
-        await self.coordinator.async_request_refresh()
 
     async def async_set_operation_mode(self, operation_mode: str) -> None:
         """Write the mode the mode select writes."""
         for value, mode in self._modes.items():
             if mode == operation_mode:
-                await self.coordinator.set_capability_value(
-                    self._capability.capabilityId, str(value)
+                await self.coordinator.write(
+                    [(self._capability.capabilityId, str(value))]
                 )
-                await self.coordinator.async_request_refresh()
                 return

@@ -313,6 +313,16 @@
                     "prog": "Prog"
                 }
             },
+            "dhw_operating_mode":
+            {
+                "name": "Riscaldamento consentito",
+                "state":
+                {
+                    "heat": "Sempre",
+                    "scheduled_heat": "Nelle fasce personalizzate",
+                    "off_peak_heat": "Ore vuote"
+                }
+            },
             "system_service":
             {
                 "name": "Servizio del sistema",

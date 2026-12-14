@@ -126,3 +126,9 @@ SERVICE_VALUES = {
 # The value a service capability carries when a room is switched off, which
 # is the one service value that is the room's own. See docs/decisions.md.
 SERVICE_OFF = "0"
+
+# The presets Home Assistant does not name : a room off its programme, on it,
+# and on it with a setpoint of its own for a while.
+PRESET_BASIC = "basic"
+PRESET_PROG = "prog"
+PRESET_OVERRIDE = "override"

@@ -243,6 +243,15 @@ each hub's first poll only refreshes values. Only the account's `connect()`
 raises `ConfigEntryNotReady`, so one flaky device leaves its own entities stale
 instead of failing a setup its siblings share.
 
+**A write is steps, then one read.** An entity hands `Hub.write` the
+*steps* of a change -- capability ids and values, in order -- and a *rule*
+for what a refused step does to the rest : stop, try them all, or write
+each twice. The coordinator carries them out and reads the device back
+once, whatever happened, which is the *read-back* ; the account then reads
+itself twice for the siblings, the *settle*. The changes that take several
+steps in an order that matters are answered by `magellan/writes.py`, which
+sends nothing. No entity asks for a refresh after a write.
+
 **Writes are not fire-and-forget.** `set_capability_value` POSTs to
 `writecapability`, gets an execution id back, then polls
 `/magellan/executions/{id}` — once immediately, then up to five more times at
@@ -661,8 +670,8 @@ HTTP layer -- a `FakeSession` answering from a script -- and covers one path
 end to end: what the token endpoint said, what `connect()` raises, what setup
 and the poll make of it, and what the dialog does with the password somebody
 types. `tests/test_regressions.py` covers the connect lock and what the setup
-view fills in. Token expiry, the write-execution polling and the away-mode PUT
-are still documented and unverified. That is the largest hole left in the
+view fills in. `tests/test_polling.py` covers the write-execution polling.
+Token expiry and the away-mode PUT are still documented and unverified. That is the largest hole left in the
 suite; `FakeSession` is the thing to extend when closing it.
 
 `tests/test_floor.py` is what makes the second CI job mean something: it

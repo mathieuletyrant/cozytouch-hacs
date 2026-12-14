@@ -313,6 +313,16 @@
                     "prog": "Prog"
                 }
             },
+            "dhw_operating_mode":
+            {
+                "name": "Heizen erlaubt",
+                "state":
+                {
+                    "heat": "Immer",
+                    "scheduled_heat": "In eigenen Zeitfenstern",
+                    "off_peak_heat": "Nebenzeiten"
+                }
+            },
             "system_service":
             {
                 "name": "Systemdienst",

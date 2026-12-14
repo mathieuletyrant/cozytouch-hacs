@@ -516,8 +516,8 @@ def compare(args: argparse.Namespace) -> int:
         list(pool.map(take, tasks[1:]))
 
     lines = [
-        "| Family | What it is | Pages | Verdict |",
-        "| ------ | ---------- | ----- | ------- |",
+        "| Family | Kind | What it is | Pages | Verdict |",
+        "| ------ | ---- | ---------- | ----- | ------- |",
     ]
     details, moved, summary = [], False, []
     for family in chosen:
@@ -555,10 +555,14 @@ def compare(args: argparse.Namespace) -> int:
                     details.append(f"```diff\n{diff}\n```\n")
             else:
                 verdict = "identical"
-        lines.append(f"| `{name}` | {family['what']} | {len(pages)} | {verdict} |")
+        lines.append(
+            f"| `{name}` | {family['kind']} | {family['what']} | {len(pages)} "
+            f"| {verdict} |"
+        )
         summary.append(
             {
                 "name": name,
+                "kind": family["kind"],
                 "what": family["what"],
                 "pages": pages,
                 "changed": changed,
@@ -706,7 +710,8 @@ def publish(args: argparse.Namespace) -> int:
         )
         lines += [
             f"<details{' open' if verdict != 'identical' else ''}>",
-            f"<summary><b>{family['name']}</b> : {verdict}, "
+            f"<summary><b>{family['name']}</b> ({family.get('kind', '?')}) : "
+            f"{verdict}, "
             f"{len(family['pages'])} pages</summary>",
             "",
         ]
@@ -751,7 +756,7 @@ def main() -> int:
 
     if args.command == "list":
         for family in families():
-            print(f"{family['name']:<14}{family['what']}")
+            print(f"{family['name']:<18}{family['kind']:<28}{family['what']}")
         return 0
     return compare(args) if args.command == "compare" else publish(args)
 

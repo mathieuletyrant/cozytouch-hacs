@@ -16,5 +16,5 @@
     "iot_class": "cloud_polling",
     "issue_tracker": "https://github.com/mathieuletyrant/cozytouch-hacs/issues",
     "requirements": [],
-    "version": "2027.1.3b240"
+    "version": "2027.1.4b240"
 }

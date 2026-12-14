@@ -107,11 +107,9 @@ class CozytouchSelect(SelectEntity, CozytouchSensor):
         """Change the selected option."""
         for value in self._list:
             if self._list[value] == option:
-                await self.coordinator.set_capability_value(
-                    self._capability.capabilityId,
-                    str(value),
+                await self.coordinator.write(
+                    [(self._capability.capabilityId, str(value))]
                 )
-                await self.coordinator.async_request_refresh()
                 break
 
     def get_value(self) -> str:
@@ -208,11 +206,9 @@ class CozytouchDurationSelect(SelectEntity, CozytouchSensor):
 
     async def async_select_option(self, option: str) -> None:
         """Write the minutes the option stands for."""
-        await self.coordinator.set_capability_value(
-            self._capability.capabilityId,
-            str(parse_duration(option)),
+        await self.coordinator.write(
+            [(self._capability.capabilityId, str(parse_duration(option)))]
         )
-        await self.coordinator.async_request_refresh()
 
 
 class CozytouchSystemServiceSelect(CozytouchDeviceEntity, SelectEntity):
@@ -270,10 +266,9 @@ class CozytouchSystemServiceSelect(CozytouchDeviceEntity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         """Write the service ; every room of the system follows."""
-        await self.coordinator.set_capability_value(
-            self._capability.capabilityId, self._values[option]
+        await self.coordinator.write(
+            [(self._capability.capabilityId, self._values[option])]
         )
-        await self.coordinator.async_request_refresh()
 
 
 def _app_order(option: str) -> int:

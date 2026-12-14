@@ -35,6 +35,7 @@ class Estimation(IntFlag):
     TEMPERATURE = 1
     OPEN_WINDOW_DETECTION = 2
     PRESENCE_DETECTION = 4
+    RESERVED = 8  # the catalogue's own name ; see docs/decisions.md
     ADAPTIVE_PLANNING = 32
 
 
@@ -54,6 +55,17 @@ class SetpointMode(IntFlag):
     ENERGY_SAVING = 256
     ABSENCE = 1024
     SCHEDULED_ABSENCE = 2048
+
+
+class DhwHeatingRange(IntFlag):
+    """When a tank may heat : `supported_dhw_system_operating_modes` (105012)
+    and `dhw_system_operating_mode` (223).
+    """
+
+    HEAT = 1
+    SCHEDULED_HEAT = 2
+    OFF_PEAK_HEAT = 4
+    SELF_CONSUMPTION_HEAT = 8
 
 
 class DhwMode(IntFlag):

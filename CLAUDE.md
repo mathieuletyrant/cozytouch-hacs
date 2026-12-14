@@ -78,7 +78,7 @@ Assistant loads, names all three. `tests/test_repo_rules.py` holds that
 `custom_components.cozytouch_cloud`, no `from ..` in `overkiz/`).
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
-`model.py`, `model_overrides.py`, `room.py`, `tank.py`, `air.py`, `masks.py`, `capability.py`, `capability_table.py` — as `pyproject.toml` scopes it ; CI runs it in
+`model.py`, `model_overrides.py`, `room.py`, `tank.py`, `air.py`, `masks.py`, `capability.py`, `capability_table.py`, `writes.py` — as `pyproject.toml` scopes it ; CI runs it in
 the pinned test venv (`.venv/bin/pyright`), and the scope's reasons are in
 `docs/decisions.md`.
 
