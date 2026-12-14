@@ -35,6 +35,7 @@ class Estimation(IntFlag):
     TEMPERATURE = 1
     OPEN_WINDOW_DETECTION = 2
     PRESENCE_DETECTION = 4
+    RESERVED = 8  # the catalogue's own name ; see docs/decisions.md
     ADAPTIVE_PLANNING = 32
 
 
