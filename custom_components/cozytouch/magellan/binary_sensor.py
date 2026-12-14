@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -12,8 +13,9 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
-from .hub import CozytouchConfigEntry, CozytouchDeviceEntity, Hub, device_fields
+from ..account.const import DOMAIN
+from ..account.entry import CozytouchConfigEntry
+from .hub import CozytouchDeviceEntity, Hub, device_fields
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -62,9 +64,26 @@ class CloudConnectivity(CozytouchDeviceEntity, BinarySensorEntity):
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator."""
-        self._attr_is_on = self.coordinator.online
+        """Handle updated data from the coordinator.
+
+        Off as soon as Atlantic stops answering, though the other entities
+        keep their values a while. See docs/decisions.md.
+        """
+        self._attr_is_on = self.coordinator.account.reachable
         self.async_write_ha_state()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Why it is off and for how long, while Atlantic is not answering."""
+        account = self.coordinator.account
+        return {
+            "consecutive_failures": account.failures,
+            "last_error": account.last_error,
+            "failing_since": account.failing_since.isoformat()
+            if account.failing_since
+            else None,
+            "next_try_in": round(account.outage_remaining) or None,
+        }
 
 
 class DeviceAvailability(CozytouchDeviceEntity, BinarySensorEntity):

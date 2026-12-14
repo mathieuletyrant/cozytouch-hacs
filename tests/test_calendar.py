@@ -28,12 +28,12 @@ from types import SimpleNamespace
 from _harness import SUBENTRY_ID, declared, entry_over, set_up
 import pytest
 
+from custom_components.cozytouch.account.const import DOMAIN
 from custom_components.cozytouch.magellan import calendar as calendar_platform
 from custom_components.cozytouch.magellan.calendar import (
     PROGRAM_BLOCKS,
     CozytouchProgramCalendar,
 )
-from custom_components.cozytouch.magellan.const import DOMAIN
 from custom_components.cozytouch.magellan.hub import Hub
 from custom_components.cozytouch.magellan.infos import ModelInfos
 from homeassistant.exceptions import HomeAssistantError

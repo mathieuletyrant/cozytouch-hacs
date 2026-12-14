@@ -70,7 +70,7 @@ def test_the_room_pair_is_mapped_as_timestamps():
 def timestamps_reported(modelId, capabilityIds):
     """The timestamp pairs the hub turns into entities for one device."""
     hub = object.__new__(Hub)
-    hub._account = SimpleNamespace(
+    hub._client = SimpleNamespace(
         devices=[
             {
                 "deviceId": 1,

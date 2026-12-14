@@ -26,9 +26,9 @@ from types import SimpleNamespace
 from _harness import declared, entry_over, set_up
 import pytest
 
+from custom_components.cozytouch.account.const import DOMAIN
 from custom_components.cozytouch.magellan import sensor as sensor_platform
 from custom_components.cozytouch.magellan.binary_sensor import CloudConnectivity
-from custom_components.cozytouch.magellan.const import DOMAIN
 from custom_components.cozytouch.magellan.hub import SOFTWARE_VERSION_CAPABILITY_ID, Hub
 from custom_components.cozytouch.magellan.infos import CapabilityInfos, ModelInfos
 from custom_components.cozytouch.magellan.sensor import CozytouchSensor
@@ -170,7 +170,7 @@ def hub_reporting(capabilities):
     """
     hub = SimpleNamespace(
         _deviceId=DEVICE_ID,
-        _account=SimpleNamespace(
+        _client=SimpleNamespace(
             devices=[{"deviceId": DEVICE_ID, "capabilities": capabilities}]
         ),
     )

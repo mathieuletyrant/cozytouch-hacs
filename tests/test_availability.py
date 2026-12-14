@@ -9,7 +9,7 @@ cloud is down" and "this device is down" stay tellable apart.
 
 `get_is_available` is called unbound against a stand-in, the way
 tests/test_freshness.py calls the other device-field readers: it touches
-`_account.devices` and `_deviceId` and nothing a real coordinator would bring.
+`_client.devices` and `_deviceId` and nothing a real coordinator would bring.
 """
 
 from types import SimpleNamespace
@@ -31,7 +31,7 @@ def make_hub(isAvailable, deviceId=DEVICE_ID, other=False):
         this.pop("isAvailable", None)
     return SimpleNamespace(
         _deviceId=deviceId,
-        _account=SimpleNamespace(
+        _client=SimpleNamespace(
             devices=[
                 this,
                 # A sibling whose availability must not leak into this answer:
@@ -59,7 +59,7 @@ def test_a_missing_field_is_unknown_not_a_guessed_state():
     """
     hub = SimpleNamespace(
         _deviceId=DEVICE_ID,
-        _account=SimpleNamespace(devices=[{"deviceId": DEVICE_ID}]),
+        _client=SimpleNamespace(devices=[{"deviceId": DEVICE_ID}]),
     )
     assert Hub.get_is_available(hub) is None
 
@@ -68,7 +68,7 @@ def test_a_sibling_availability_does_not_leak():
     """One hub answers for its own device only."""
     hub = SimpleNamespace(
         _deviceId=DEVICE_ID,
-        _account=SimpleNamespace(
+        _client=SimpleNamespace(
             devices=[
                 {"deviceId": DEVICE_ID, "isAvailable": False},
                 {"deviceId": OTHER_DEVICE_ID, "isAvailable": True},
@@ -81,7 +81,7 @@ def test_a_sibling_availability_does_not_leak():
 def test_a_device_not_on_the_account_reads_none():
     hub = SimpleNamespace(
         _deviceId=999,
-        _account=SimpleNamespace(
+        _client=SimpleNamespace(
             devices=[{"deviceId": DEVICE_ID, "isAvailable": True}]
         ),
     )

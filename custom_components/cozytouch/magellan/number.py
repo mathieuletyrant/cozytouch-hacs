@@ -10,11 +10,11 @@ from homeassistant.const import UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
-from .hub import CozytouchConfigEntry, Hub, add_capability_entities
+from ..account.const import DOMAIN
+from ..account.entry import CozytouchConfigEntry
+from .hub import Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
-from .tariff_entities import tariff_prices
 from .writes import setpoint
 
 _LOGGER = logging.getLogger(__name__)
@@ -36,10 +36,6 @@ async def async_setup_entry(
             CapabilityType.LEVEL_SETPOINT_NUMBER: LevelSetpointNumber,
         },
     )
-
-    # The setup's, not a device's, so under no subentry.
-    if entities := tariff_prices(config_entry):
-        async_add_entities(entities, False)
 
 
 

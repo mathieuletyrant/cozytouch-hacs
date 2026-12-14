@@ -11,6 +11,7 @@ Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-41bdf5?logo=homeassistant&logoColor=white)
 [![Custom repository](https://img.shields.io/badge/Marketplace%20%2F%20HACS-custom%20repository-41bdf5)](#-installation)
 [![Discord](https://img.shields.io/badge/Discord-join-5865f2?logo=discord&logoColor=white)](https://discord.gg/DyVCfaaT9w)
+[![Cozytouch cloud](https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.cozytouch.workers.dev%2Fapi%2Fbadge)](https://status.cozytouch.workers.dev)
 
 </div>
 

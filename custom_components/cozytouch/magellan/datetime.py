@@ -9,8 +9,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from ..account.entry import CozytouchConfigEntry
 from .const import CozytouchCapabilityVariableType
-from .hub import CozytouchConfigEntry, Hub, add_capability_entities
+from .hub import Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
 
