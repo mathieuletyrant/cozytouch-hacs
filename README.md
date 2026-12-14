@@ -1,0 +1,43 @@
+## Device families, before and after
+
+Integration at `adf9e7c` (before) against `dbb089a` (after), Home Assistant 2026.11.1, fake cloud.
+
+| Family | Kind | What it is | Pages | Verdict |
+| ------ | ---- | ---------- | ----- | ------- |
+| `navizone` | Air conditioner | HUB Navizone (1758) and three ducted rooms (557-559), the maintainer's own | 7 | identical |
+| `takao` | Air conditioner | Hub IO Atlantic (2449) and three Takao M2 split rooms, issue #246 | 7 | identical |
+| `murao` | Air conditioner | Hub IO Atlantic (2449) and two Murao Access split rooms, issue #224 | 5 | identical |
+| `sauter_radiators` | Radiator | Hub IO Sauter (2447) and ten rooms of Sauter radiators (Malao, Ipala, Alutu), issue #237 | 22 | identical |
+| `divali_neo` | Radiator | HUB Atlantic Cozytouch (1457) and two rooms of Divali Neo radiators on the lifestyle program, a consumption series per room, issue #291 | 6 | identical |
+| `riva` | Radiator | Two Thermor Riva 5 radiators (1560) on their own, issue #233 | 4 | identical |
+| `alfea_s` | Heat pump | Alfea Excellia S heat pump (1691), water circuits and room, issue #110 | 6 | identical |
+| `extensa_s_duo` | Heat pump, hot-water tank, towel rail | Alfea Extensa S Duo heat pump (2303) over Magellan, its water circuit, room and tank (1376), and a MARAPI 2 towel rail (2416), issue #298 | 10 | identical |
+| `alfea_duo` | Heat pump, hot-water tank | Alfea Excellia Duo AI (73) over Overkiz : heat pump, tank, heating and cooling zone, issue #229 | 6 | identical |
+| `alfea_extensa` | Heat pump | PassAPC heat pump and zone over Overkiz, on an account with no Magellan device, a tester's dump | 4 | identical |
+| `naema` | Boiler, hot-water tank, towel rail | Naema 2 Duo 35 boiler (64), tank and zone, and a towel dryer, over Overkiz, issue #252 | 6 | identical |
+| `duralis` | Water heater | Atlantic Duralis ACI HYB water heater (393) with consumption, synthetic | 2 | identical |
+| `calypso` | Water heater | Calypso Split thermodynamic water heater (1369) beside a Hub IO Sauter, issue #68 | 12 | **changed** : 1 page(s), states |
+| `thermostat` | Thermostat | CozyBox (2449), a room (557) holding an occupancy program and its connected thermostat (1505), issue #278 | 4 | identical |
+
+### calypso
+
+Pages : `calypso_split_vs_270l.png`
+
+```diff
+--- before
++++ after
+@@ -34,4 +34,13 @@
+    "@unit_of_measurement": "°C",
+    "state": "50.0"
++  },
++  "select.calypso_split_vs_270l_chauffe_autorisee": {
++   "@friendly_name": "Calypso SPLIT VS 270L Chauffe autorisée",
++   "@icon": "mdi:calendar-clock",
++   "@options": [
++    "heat",
++    "scheduled_heat"
++   ],
++   "state": "scheduled_heat"
+   },
+   "select.calypso_split_vs_270l_mode_eau_chaude": {
+```

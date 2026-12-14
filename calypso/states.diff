@@ -1,0 +1,16 @@
+--- before
++++ after
+@@ -34,4 +34,13 @@
+    "@unit_of_measurement": "°C",
+    "state": "50.0"
++  },
++  "select.calypso_split_vs_270l_chauffe_autorisee": {
++   "@friendly_name": "Calypso SPLIT VS 270L Chauffe autorisée",
++   "@icon": "mdi:calendar-clock",
++   "@options": [
++    "heat",
++    "scheduled_heat"
++   ],
++   "state": "scheduled_heat"
+   },
+   "select.calypso_split_vs_270l_mode_eau_chaude": {
