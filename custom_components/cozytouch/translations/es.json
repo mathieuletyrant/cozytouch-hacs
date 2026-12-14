@@ -301,6 +301,16 @@
                     "prog": "Prog"
                 }
             },
+            "dhw_operating_mode":
+            {
+                "name": "Calentamiento permitido",
+                "state":
+                {
+                    "heat": "Siempre",
+                    "scheduled_heat": "En franjas personalizadas",
+                    "off_peak_heat": "Horas valle"
+                }
+            },
             "system_service":
             {
                 "name": "Servicio del sistema",

@@ -212,14 +212,19 @@ def _labelled_bits(node):
 def test_a_mask_that_has_an_enum_is_not_listed_again(path):
     """A literal tuple of bits beside an enum of the same bits is the second
     list : `bits_of` the enum instead.
+
+    Matched on the labels as well : two masks can use the same four bits,
+    as `dhw_panel_capabilities` (336) and the heating ranges (105012) do.
     """
     enums = {
-        frozenset(members): name for _, name, members in INT_FLAGS if len(members) > 1
+        frozenset((value, label.lower()) for value, label in members.items()): name
+        for _, name, members in INT_FLAGS
+        if len(members) > 1
     }
     again = [
-        f"line {node.lineno} lists {enums[frozenset(bits)]} again"
+        f"line {node.lineno} lists {enums[frozenset(bits.items())]} again"
         for node in ast.walk(SOURCES[path])
-        if (bits := _labelled_bits(node)) and frozenset(bits) in enums
+        if (bits := _labelled_bits(node)) and frozenset(bits.items()) in enums
     ]
     assert again == []
 

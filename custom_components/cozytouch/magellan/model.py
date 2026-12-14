@@ -40,7 +40,7 @@ from .model_catalogue import MODEL_CATALOGUE
 from .model_overrides import MODEL_NAMES, OVERRIDES
 from .model_product_ids import PRODUCT_IDS
 from .room import apply_room
-from .tank import MANUAL_ECO_PROG
+from .tank import MANUAL_ECO_PROG, apply_tank
 
 # What the API calls a zone of a ducted heat pump. The name is the signal
 # rather than the model id, and it is the API's `name` and not `customName`
@@ -459,7 +459,8 @@ def apply_capabilities(
 
     What it is was settled above ; what it has is the device's own to say,
     and each kind of saying has its module : a room's options in `room.py`,
-    the modes and speeds it runs in `air.py`. See docs/decisions.md.
+    the modes and speeds it runs in `air.py`, a tank's heating range in
+    `tank.py`. See docs/decisions.md.
     """
     # An empty list is a device whose capabilities have not arrived yet --
     # `account.py` creates one that way and fills it on the first poll -- and
@@ -481,3 +482,4 @@ def apply_capabilities(
         apply_room(modelInfos, capabilities)
 
     apply_air(modelInfos, capabilities)
+    apply_tank(modelInfos, capabilities)
