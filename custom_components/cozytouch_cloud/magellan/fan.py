@@ -16,13 +16,9 @@ from homeassistant.util.percentage import (
     percentage_to_ordered_list_item,
 )
 
-from .const import UNIQUE_ID_PREFIX
-from .hub import (
-    CozytouchConfigEntry,
-    CozytouchDeviceEntity,
-    Hub,
-    add_capability_entities,
-)
+from ..account.const import UNIQUE_ID_PREFIX
+from ..account.entry import CozytouchConfigEntry
+from .hub import CozytouchDeviceEntity, Hub, add_capability_entities
 from .infos import CapabilityType
 
 

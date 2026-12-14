@@ -20,7 +20,7 @@ from types import MappingProxyType, SimpleNamespace
 import pytest
 
 from custom_components.cozytouch_cloud import config_flow, migration
-from custom_components.cozytouch_cloud.magellan.const import DOMAIN, LEGACY_DOMAIN
+from custom_components.cozytouch_cloud.account.const import DOMAIN, LEGACY_DOMAIN
 from homeassistant.config_entries import ConfigEntryDisabler, ConfigEntryState
 
 OLD = "OLDENTRY"

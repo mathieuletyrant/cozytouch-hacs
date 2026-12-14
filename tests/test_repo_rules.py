@@ -158,7 +158,8 @@ def _imports(path):
                 yield ".".join([*base, *module, *([alias.name] if alias else [])])
 
 
-HALVES = ("magellan", "overkiz")
+# What each folder may import of the package, besides itself.
+MAY_IMPORT = {"account": (), "magellan": ("account",), "overkiz": ("account",)}
 
 
 @pytest.mark.parametrize(
@@ -166,14 +167,16 @@ HALVES = ("magellan", "overkiz")
 )
 def test_the_two_protocols_keep_to_their_own_folders(path):
     """A module under `magellan/` or `overkiz/` imports its own folder and
-    nothing else of the package ; only the root, which Home Assistant loads,
-    names both. So a change to one protocol cannot break the other.
+    `account/`, which imports neither ; only the root, which Home Assistant
+    loads, names both protocols. So a change to one cannot break the other.
     """
     home = path.relative_to(PACKAGE).parts[0]
-    if home not in HALVES:
+    if home not in MAY_IMPORT:
         return
     assert not [
-        module for module in _imports(path) if module.split(".")[0] != home
+        module
+        for module in _imports(path)
+        if module.split(".")[0] not in (home, *MAY_IMPORT[home])
     ]
 
 

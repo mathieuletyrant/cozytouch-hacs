@@ -25,13 +25,8 @@ from homeassistant.helpers import (
 from homeassistant.helpers.service import async_set_service_schema
 from homeassistant.util import dt as dt_util
 
-from .magellan.const import (
-    DOMAIN,
-    LEGACY_DOMAIN,
-    PROGRAM_BLOCKS,
-    PROGRAM_DAYS,
-    WRITABLE_PROGRAM_BLOCKS,
-)
+from .account.const import DOMAIN, LEGACY_DOMAIN
+from .magellan.const import PROGRAM_BLOCKS, PROGRAM_DAYS, WRITABLE_PROGRAM_BLOCKS
 from .magellan.program import (
     MAX_SLOTS,
     build_matrix,

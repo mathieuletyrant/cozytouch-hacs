@@ -5,8 +5,8 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .account.entry import CozytouchConfigEntry
 from .magellan import calendar as magellan
-from .magellan.hub import CozytouchConfigEntry
 from .overkiz.calendar import build_calendars
 
 

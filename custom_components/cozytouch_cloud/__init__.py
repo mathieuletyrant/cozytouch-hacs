@@ -14,21 +14,14 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 import homeassistant.helpers.config_validation as cv
 
-from .magellan.account import CozytouchAccount
-from .magellan.const import (
-    DOMAIN,
-    LEGACY_DOMAIN,
-    PROGRAM_BLOCKS,
-    UNIQUE_ID_PREFIX,
-    program_block,
-)
-from .magellan.hub import (
-    AccountCoordinator,
-    CozytouchConfigEntry,
-    CozytouchRuntimeData,
-    Hub,
-    device_fields,
-)
+from .account.account import CozytouchAccount
+from .account.const import DOMAIN, LEGACY_DOMAIN, UNIQUE_ID_PREFIX
+from .account.coordinator import AccountCoordinator
+from .account.entry import CozytouchConfigEntry, CozytouchRuntimeData
+from .magellan.client import Client
+from .magellan.const import PROGRAM_BLOCKS, program_block
+from .magellan.hub import Hub, device_fields
+from .magellan.issues import async_check_faults
 from .magellan.model import driven_over_overkiz
 from .migration import async_legacy_runs, async_take_over
 from .overkiz.coordinator import OverkizCoordinator
@@ -231,17 +224,19 @@ async def _async_entry_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def _async_overkiz(
-    hass: HomeAssistant, entry: CozytouchConfigEntry, account: CozytouchAccount
+    hass: HomeAssistant, entry: CozytouchConfigEntry, client: Client
 ) -> OverkizCoordinator | None:
     """The account's Overkiz side, None where that server has nothing for it.
 
     Asked once per setup, and dropped on a first read that fails rather than
     failing the entry. See docs/decisions.md.
     """
-    if not account.may_be_on_overkiz():
+    if not client.may_be_on_overkiz():
         return None
 
-    overkiz = OverkizCoordinator(hass, entry, DOMAIN, account.fetch_overkiz_jwt)
+    overkiz = OverkizCoordinator(
+        hass, entry, DOMAIN, client.account.fetch_overkiz_jwt
+    )
     await overkiz.async_refresh()
     if not overkiz.last_update_success:
         await overkiz.async_close()
@@ -252,7 +247,7 @@ async def _async_overkiz(
 
 
 def _retire_overkiz_devices(
-    hass: HomeAssistant, entry: CozytouchConfigEntry, account: CozytouchAccount
+    hass: HomeAssistant, entry: CozytouchConfigEntry, client: Client
 ) -> None:
     """Remove the devices added here that the Overkiz side now shows.
 
@@ -260,7 +255,7 @@ def _retire_overkiz_devices(
     See docs/decisions.md.
     """
     products = {
-        device.get("deviceId"): device.get("productId") for device in account.devices
+        device.get("deviceId"): device.get("productId") for device in client.devices
     }
     for subentry_id, subentry in list(entry.subentries.items()):
         if driven_over_overkiz(products.get(subentry.data["deviceId"])):
@@ -276,8 +271,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     await async_take_over(hass, entry)
     account = CozytouchAccount(hass, entry.data["username"], entry.data["password"])
     account.set_dump_json(_setting(entry, "dump_json"))
+    client = Client(account)
 
-    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
     legacy_runs = await async_legacy_runs(hass)
     async_register_services(hass, old_names=not legacy_runs)
     await _async_serve_card(hass, old_url=not legacy_runs)
@@ -287,9 +282,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     if not await account.connect_or_auth_failed():
         raise ConfigEntryNotReady("Cannot connect to Atlantic Cozytouch API")
 
-    overkiz = await _async_overkiz(hass, entry, account)
+    overkiz = await _async_overkiz(hass, entry, client)
     if overkiz is not None and overkiz.shows_devices():
-        _retire_overkiz_devices(hass, entry, account)
+        _retire_overkiz_devices(hass, entry, client)
 
     # After the retirement above : removing a subentry fires this listener,
     # and a reload in the middle of a setup is not wanted.
@@ -300,7 +295,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     for subentry_id, subentry in entry.subentries.items():
         hub = Hub(
             hass,
-            account,
+            client,
             subentry.data["deviceId"],
             config_entry=entry,
             subentry_id=subentry_id,
@@ -308,8 +303,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
         hub.set_create_entities_for_unknown_entities(create_unknown)
         hubs[subentry_id] = hub
 
-    coordinator = AccountCoordinator(hass, account, entry, hubs)
-    entry.runtime_data = CozytouchRuntimeData(account, hubs, coordinator, overkiz)
+    coordinator = AccountCoordinator(
+        hass,
+        account,
+        entry,
+        hubs,
+        published=lambda: async_check_faults(hass, entry),
+    )
+    entry.runtime_data = CozytouchRuntimeData(
+        account, hubs, coordinator, overkiz, client
+    )
 
     # async_refresh, not async_config_entry_first_refresh : connect() has
     # already read the capabilities, so a failing poll must not fail a setup

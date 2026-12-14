@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch_cloud.magellan.const import DOMAIN
+from custom_components.cozytouch_cloud.account.const import DOMAIN
 from custom_components.cozytouch_cloud.magellan.hub import Hub
 from homeassistant.exceptions import HomeAssistantError
 
@@ -27,7 +27,7 @@ DEVICE_ID = 27431459
 COMPONENT = Path(__file__).parent.parent / "custom_components/cozytouch_cloud"
 LANGUAGES = [COMPONENT / "strings.json", *sorted(COMPONENT.glob("translations/*.json"))]
 REASONS = ["cloud_unreachable", "device_offline", "write_not_completed"]
-# What a tariff entity refuses, raised in magellan/tariff.py.
+# What a tariff entity refuses, raised in account/tariff.py.
 TARIFF_REASONS = ["tariff_never_set", "tariff_no_hours", "tariff_other_plan"]
 
 
@@ -46,7 +46,7 @@ def make_hub(written, online=True, isAvailable=True):
     hub = SimpleNamespace(
         online=online,
         _deviceId=DEVICE_ID,
-        _account=SimpleNamespace(devices=[device], write_capability=write_capability),
+        _client=SimpleNamespace(devices=[device], write_capability=write_capability),
     )
     hub.get_is_available = partial(Hub.get_is_available, hub)
     return hub, device

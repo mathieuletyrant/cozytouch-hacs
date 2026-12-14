@@ -10,8 +10,10 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import UNIQUE_ID_PREFIX, declared_dhw_modes
-from .hub import CozytouchConfigEntry, Hub, add_capability_entities
+from ..account.const import UNIQUE_ID_PREFIX
+from ..account.entry import CozytouchConfigEntry
+from .const import declared_dhw_modes
+from .hub import Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
 

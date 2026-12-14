@@ -31,9 +31,9 @@ from custom_components.cozytouch_cloud import (
     _covered_prog_unique_ids,
     async_migrate_entry,
 )
+from custom_components.cozytouch_cloud.account.const import UNIQUE_ID_PREFIX
 from custom_components.cozytouch_cloud.magellan import sensor as sensor_platform
 from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
-from custom_components.cozytouch_cloud.magellan.const import UNIQUE_ID_PREFIX
 from custom_components.cozytouch_cloud.magellan.infos import (
     CapabilityCategory,
     CapabilityInfos,
