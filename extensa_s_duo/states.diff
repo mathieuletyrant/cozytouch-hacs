@@ -1,0 +1,16 @@
+--- before
++++ after
+@@ -1,5 +1,5 @@
+ {
+  "alfea_extensa_s (Alfea Extensa S Duo)": {
+-  "binary_sensor.alfea_extensa_s_cozytouch_2": {
++  "binary_sensor.alfea_extensa_s_cozytouch": {
+    "@consecutive_failures": 0,
+    "@device_class": "connectivity",
+@@ -129,5 +129,5 @@
+  },
+  "alfea_extensa_s-bis (Alfea Extensa S Duo)": {
+-  "binary_sensor.alfea_extensa_s_cozytouch": {
++  "binary_sensor.alfea_extensa_s_cozytouch_2": {
+    "@consecutive_failures": 0,
+    "@device_class": "connectivity",
