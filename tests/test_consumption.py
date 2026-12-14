@@ -342,6 +342,7 @@ def test_a_setup_metered_as_a_whole_puts_nothing_on_a_device():
 def test_the_dump_carries_the_answer_without_the_serial_numbers():
     account = SimpleNamespace(
         online=True,
+        outage_report=dict,
         write_refusals=[],
         writes=[],
         consumptions=answer(),

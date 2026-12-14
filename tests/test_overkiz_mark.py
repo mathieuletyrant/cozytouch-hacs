@@ -83,6 +83,7 @@ def test_the_dump_keeps_the_stand_in_and_redacts_the_series(monkeypatch):
     monkeypatch.setattr(diagnostics, "describe_account", lambda account, entry: {})
     account = SimpleNamespace(
         online=True,
+        outage_report=dict,
         write_refusals=[],
         writes=[],
         consumptions=NAEMA,

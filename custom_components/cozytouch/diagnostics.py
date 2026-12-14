@@ -211,6 +211,9 @@ async def async_get_config_entry_diagnostics(
                 },
             },
             "online": runtime.account.online,
+            # Atlantic not answering, as the connectivity sensor shows it.
+            # See docs/decisions.md.
+            "outage": runtime.account.outage_report(),
             # Oldest first, so a report carries what the log would have said.
             # See docs/decisions.md.
             "writeRefusals": list(runtime.account.write_refusals),
