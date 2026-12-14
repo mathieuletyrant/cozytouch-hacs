@@ -254,6 +254,10 @@ class Hub(DataUpdateCoordinator):
 
         if not self._account.online:
             if not await self._account.connect_or_auth_failed():
+                # Waiting out an outage, as the poll does. See
+                # docs/decisions.md.
+                if self._account.holding():
+                    return
                 raise UpdateFailed("Cannot connect to Atlantic Cozytouch API")
 
             # A reconnect re-reads the setup view, so this round is done.

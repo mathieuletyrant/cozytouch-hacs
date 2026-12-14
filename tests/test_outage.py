@@ -352,6 +352,26 @@ def test_a_targeted_refresh_holds_too(monkeypatch):
     assert account.online is True
 
 
+def test_a_targeted_refresh_holds_when_the_token_expired_mid_outage(monkeypatch):
+    """The refresh a write asks for, with the session dropped by an expiry.
+
+    The reconnect is refused while the outage lasts ; the poll holds the
+    values then, and so must the refresh (AI review on #309).
+    """
+    account, session = connected(monkeypatch)
+    session.answers["setupviewv2"] = GATEWAY_TIMEOUT
+    poll(coordinator_over(account, {"a": Device()}))
+    account.online = False
+    hub = object.__new__(Hub)
+    hub._client = account.client
+    hub._account = account
+    hub._deviceId = 1
+
+    asyncio.run(Hub._async_update_data(hub))
+
+    assert session.logins() == []
+
+
 def test_a_targeted_refresh_past_the_grace_fails(monkeypatch):
     account, session = connected(monkeypatch)
     account.last_poll -= timedelta(seconds=OUTAGE_GRACE + 1)
