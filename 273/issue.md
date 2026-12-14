@@ -68,3 +68,33 @@ I did what you suggested, and applied the same logic to two other buttons:
 - Schedule Anticipation is hidden on rooms that do not declare it
 
 After updating, the three old switches will show as unavailable: you can delete them by hand.
+
+---
+
+minimicro34 :
+
+Hi Mathieu,
+
+I've just updated to Cozytouch Cloud `2027.1.2b307`.
+
+I noticed that the changes from #275 have not been carried over to the Cloud branch yet.
+
+On my three Takao M2 units, the following switches are still available:
+
+- Presence Mode
+- Boost Mode
+- Schedule Anticipation
+
+The `activity` preset is also still available on all three climate entities.
+
+I compared the source code of `2026.12.6` and `2027.1.2b307`. The following capability filtering flags are missing from the Cloud version:
+
+- `presenceModeAvailable`
+- `boostModeAvailable`
+- `anticipationAvailable`
+
+Could you also bring the #275 changes into the Cozytouch Cloud branch?
+
+Apart from that, the new beta is working well on my installation.
+
+Thanks again for your quick work! 🙂
