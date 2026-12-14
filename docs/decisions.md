@@ -6950,7 +6950,8 @@ were first left where they were read, a tank's mask labelled by a function
 of the room module ; the maintainer asked for one place (2026-12-12). Three
 rules in `tests/test_repo_rules.py` hold the rest : an `IntFlag` is defined
 once and no two list the same members ; a literal tuple of labelled bits
-whose bits are an enum's is refused ; and no code reads a bit as
+whose bits and labels are an enum's is refused (labels too since #207,
+where two masks share four bits) ; and no code reads a bit as
 `& <integer>`. The one such read left, the write member of the catalogue's
 `accessType` in `diagnostics.py`, has a name. A named constant written
 beside an enum is not caught.
@@ -7103,3 +7104,39 @@ unknown ; what it does is no better known than 64's. Nothing reads it.
 Neither row changes otherwise. Look again when the app's capability enum
 gains a member for 311, or when the catalogue's row for either id moves :
 the `Catalogue` workflow opens an issue on that diff.
+
+## A tank's heating range is a choice where it has one (issue #207)
+
+`dhw_operating_mode` (230) says when a tank may heat : permanently (0),
+inside the time ranges 245-251 (1), off-peak (2). On a tank whose hot-water
+modes (105011) declare no prog, it is the only way the schedule is turned
+on or off, and it was a disabled diagnostic here.
+
+What the Android app does (3.34.0, members and values only) : it offers the
+choice where `supported_dhw_system_operating_modes` (105012) declares bit 1
+and bit 2, and none where it declares bit 1 alone ; it writes 230 from the
+tank's main screen and its ranges screen, and writes only 0 and 1, never 2.
+The Lineo 1959 (2026-11-12) agrees : 105012 = 3, 230 = 0, and the app shows
+the two choices with permanent heating selected, its ranges filled anyway.
+
+The app presents it as when heating is allowed, not as a mode, and so do
+the labels here : "Heating Allowed", always or during custom time slots.
+Called a mode, it read as a second hot-water mode beside 87's (maintainer,
+2026-12-14).
+
+So 230 is a select, enabled and in the main section, wherever 105012
+declares both (`apply_tank` in `tank.py`, read in `capability.py`) : 3, 7,
+11 and 15 in the corpus. Its options are the two the app writes ; off-peak
+is never offered, and reads as itself while a tank holds it, which no
+capture shows. Where 105012 is 1 or absent, 230 stays the reading it was.
+The masks of 105012 and 223 became `DhwHeatingRange`, which shares its four
+bits with `dhw_panel_capabilities` (336) : the repository rule against a
+mask listed twice now matches labels as well as bits.
+
+Limits. Nobody has written 230 from here : the write is the app's, read in
+its code, and the issue asks one owner of a 3, 7, 11 or 15 tank to write
+0 then 1 and see the tank and the app follow before the merge. The app
+does something else for a tank of 100 L or less when it switches to the
+time ranges, not read ; such a tank (1669 is one) gets the same select,
+untested. An install that had enabled the diagnostic keeps that sensor in
+its registry, unavailable, until it is deleted.

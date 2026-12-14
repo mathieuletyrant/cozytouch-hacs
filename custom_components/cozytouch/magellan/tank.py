@@ -6,7 +6,8 @@ room's. See docs/decisions.md.
 """
 
 from .const import HEATING_MODE_ECO_PLUS, HEATING_MODE_MANUAL, HEATING_MODE_PROG
-from .masks import DhwMode
+from .infos import ModelInfos
+from .masks import DhwHeatingRange, DhwMode
 
 # What a tank offers when it declares nothing. Shared, never mutated.
 MANUAL_ECO_PROG = {
@@ -51,3 +52,26 @@ def declared_dhw_modes(
     if option is None or value in offered:
         return offered
     return dict(sorted({**offered, value: option}.items()))
+
+
+# `dhw_operating_mode` (230) : when the tank may heat, the choice the app's
+# "Chauffe autorisée" offers. `supported_dhw_system_operating_modes` (105012)
+# says whether there is a choice. See docs/decisions.md.
+HEATING_RANGE = 230
+SUPPORTED_HEATING_RANGES = 105012
+
+# The two values the app writes. Off-peak (2) is never written : it stays a
+# state the select can show. See docs/decisions.md.
+HEATING_RANGE_CHOICES = {0: "heat", 1: "scheduled_heat"}
+_BOTH = DhwHeatingRange.HEAT | DhwHeatingRange.SCHEDULED_HEAT
+
+
+def apply_tank(modelInfos: ModelInfos, capabilities: dict[int, str]) -> None:
+    """Offer the heating range as a choice where 105012 declares both."""
+    try:
+        declared = int(float(capabilities.get(SUPPORTED_HEATING_RANGES) or ""))
+    except (ValueError, OverflowError):
+        return
+
+    if declared & _BOTH == _BOTH:
+        modelInfos.dhwHeatingRanges = dict(HEATING_RANGE_CHOICES)

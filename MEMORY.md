@@ -76,6 +76,11 @@ overturn one, edit the line here in the same pull request.
   autorisée" choice, 0 permanently, 1 during the slots (245-251) ; 105012
   reads 3 there. 2026-11-12, app beside a dump. `docs/decisions.md`, *The
   hot-water modes come from 105011*.
+- **230 is a select where 105012 declares bits 1 and 2** (#207) : options
+  0 permanent and 1 the time ranges, the two the app writes (Android
+  3.34.0) ; 2 off-peak is shown, never offered. No write from here yet :
+  the merge waits for one owner's test. `docs/decisions.md`, *A tank's
+  heating range is a choice*.
 - **A tank can hold a mode 105011 does not declare** : #298's 1376 behind
   an Alfea Extensa S Duo (2303, Magellan) reads 87 = 2 with 105011 = 32001,
   manual alone. The mode held at start is offered ; its current temperature

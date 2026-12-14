@@ -301,6 +301,16 @@
                     "prog": "Prog"
                 }
             },
+            "dhw_operating_mode":
+            {
+                "name": "Heating Allowed",
+                "state":
+                {
+                    "heat": "Always",
+                    "scheduled_heat": "During custom time slots",
+                    "off_peak_heat": "Off-peak hours"
+                }
+            },
             "system_service":
             {
                 "name": "System service",

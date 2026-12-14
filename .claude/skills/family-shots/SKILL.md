@@ -67,7 +67,7 @@ It writes `.test-ha-families/` (ignored by git), and prints `report.md` :
 
 | File | What it is |
 | ---- | ---------- |
-| `report.md` | a row per family : `identical`, `changed`, or `failed` |
+| `report.md` | a row per family, with its kind : `identical`, `changed`, or `failed` |
 | `<family>/sheet-<n>.png` | every page of the family after the change, side by side on one wide image, framed and named, a new image past 15 000 px |
 | `<family>/changed/<page>.png` | a page that moved : before left, after right, red frame |
 | `<family>/states.diff` | entities that appeared, left, or changed state or attributes |
@@ -139,7 +139,9 @@ capabilities, and refuses to write while an original is still readable in
 the result. A PassAPC account brings its Overkiz setup with it : from the
 dump's own `overkizSetup`, or with `--overkiz FILE` from the official
 `overkiz` integration's diagnostics of the same account. Read the fixture's diff anyway before committing it. Then add
-its entry to `families.json` and its row to the table above, and run
+its entry to `families.json` -- `name`, `kind` (what a reader scans for :
+air conditioner, radiator, heat pump, water heater...), `dump`, `what` --
+and its row to the table above, and run
 `compare --family <name> --base HEAD --check` twice : a family whose two
 series differ with no change between them is not ready.
 

@@ -148,6 +148,8 @@ class ModelInfos(AttributeDict):
     fanModes: dict[int, str]
     swingModes: dict[int, str]
     AirCirculationSpeeds: dict[int, str]
+    # Where 105012 offers both : permanent heating or inside the time ranges.
+    dhwHeatingRanges: dict[int, str]
 
     # The optional flags, present only on the models that declare them, each
     # with what its absence reads as.
