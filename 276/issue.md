@@ -120,3 +120,24 @@ Thanks for the quick fix and for confirming both hypotheses!
 I’ll test the next beta and confirm the results after a normal Home Assistant restart.
 
 I’ll leave the installation unchanged until then. Thanks again for your responsiveness! 🙏
+
+---
+
+minimicro34 :
+
+Hi Mathieu,
+
+I've updated to Cozytouch Cloud `2027.1.2b307` and restarted Home Assistant Core `2026.12.2`.
+
+I can confirm that:
+
+- The `Failed to load services.yaml for integration: cozytouch` error is gone.
+- The three Overkiz deprecation warnings reported in #270 are also gone.
+- All four devices and all 275 previously enabled entities are preserved.
+- The integration is working normally.
+
+The Marketplace domain mismatch error is still present, as expected, until the first stable release under `cozytouch_cloud`.
+
+The fix from #277 is therefore validated on my installation.
+
+Thanks again! 🙂
