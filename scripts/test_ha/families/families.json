@@ -1,71 +1,85 @@
 [
  {
   "name": "navizone",
+  "kind": "Air conditioner",
   "dump": "../navizone.json",
   "what": "HUB Navizone (1758) and three ducted rooms (557-559), the maintainer's own"
  },
  {
   "name": "takao",
+  "kind": "Air conditioner",
   "dump": "takao.json",
   "what": "Hub IO Atlantic (2449) and three Takao M2 split rooms, issue #246"
  },
  {
   "name": "murao",
+  "kind": "Air conditioner",
   "dump": "murao.json",
   "what": "Hub IO Atlantic (2449) and two Murao Access split rooms, issue #224"
  },
  {
   "name": "sauter_radiators",
+  "kind": "Radiator",
   "dump": "sauter_radiators.json",
   "what": "Hub IO Sauter (2447) and ten rooms of Sauter radiators (Malao, Ipala, Alutu), issue #237"
  },
  {
   "name": "divali_neo",
+  "kind": "Radiator",
   "dump": "divali_neo.json",
   "what": "HUB Atlantic Cozytouch (1457) and two rooms of Divali Neo radiators on the lifestyle program, a consumption series per room, issue #291"
  },
  {
   "name": "riva",
+  "kind": "Radiator",
   "dump": "riva.json",
   "what": "Two Thermor Riva 5 radiators (1560) on their own, issue #233"
  },
  {
   "name": "alfea_s",
+  "kind": "Heat pump",
   "dump": "alfea_s.json",
   "what": "Alfea Excellia S heat pump (1691), water circuits and room, issue #110"
  },
  {
   "name": "extensa_s_duo",
+  "kind": "Heat pump, tank, towel rail",
   "dump": "extensa_s_duo.json",
   "what": "Alfea Extensa S Duo heat pump (2303) over Magellan, its water circuit, room and tank (1376), and a MARAPI 2 towel rail (2416), issue #298"
  },
  {
   "name": "alfea_duo",
+  "kind": "Heat pump, tank",
   "dump": "alfea_duo.json",
   "what": "Alfea Excellia Duo AI (73) over Overkiz : heat pump, tank, heating and cooling zone, issue #229"
  },
  {
   "name": "alfea_extensa",
+  "kind": "Heat pump",
   "dump": "alfea_extensa.json",
   "what": "PassAPC heat pump and zone over Overkiz, on an account with no Magellan device, a tester's dump"
  },
  {
   "name": "naema",
+  "kind": "Boiler, tank, towel rail",
   "dump": "naema.json",
   "what": "Naema 2 Duo 35 boiler (64), tank and zone, and a towel dryer, over Overkiz, issue #252"
  },
  {
   "name": "duralis",
+  "kind": "Water heater",
   "dump": "../water_heater.json",
   "what": "Atlantic Duralis ACI HYB water heater (393) with consumption, synthetic"
  },
  {
   "name": "calypso",
+  "kind": "Water heater",
   "dump": "calypso.json",
   "what": "Calypso Split thermodynamic water heater (1369) beside a Hub IO Sauter, issue #68"
  },
  {
   "name": "thermostat",
+  "kind": "Thermostat",
   "dump": "thermostat.json",
   "what": "CozyBox (2449), a room (557) holding an occupancy program and its connected thermostat (1505), issue #278"
  }
