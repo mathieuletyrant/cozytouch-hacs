@@ -20,7 +20,7 @@ from ..account.const import DOMAIN
 from ..account.entry import CozytouchConfigEntry
 from .hub import CozytouchDeviceEntity, Hub, add_capability_entities
 from .infos import CapabilityType
-from .writes import fan_speed
+from .writes import fan_duration, fan_speed
 
 
 # config flow setup
@@ -77,6 +77,10 @@ class CozytouchFan(CozytouchDeviceEntity, FanEntity):
         if self._speeds and self._speed_capabilityId is not None:
             self._attr_supported_features |= FanEntityFeature.SET_SPEED
 
+    def _duration(self):
+        """The duration a start writes first, as the app's launch does."""
+        return fan_duration(self._capability, self.coordinator.get_capability_value)
+
     @property
     def _has_speeds(self) -> bool:
         """Whether this device lets a speed be asked for at all."""
@@ -132,7 +136,10 @@ class CozytouchFan(CozytouchDeviceEntity, FanEntity):
         )
         await self.coordinator.write(
             fan_speed(
-                speed, (self._capability.capabilityId, self._value_on), self.is_on
+                speed,
+                (self._capability.capabilityId, self._value_on),
+                self.is_on,
+                self._duration(),
             )
         )
 
@@ -147,7 +154,9 @@ class CozytouchFan(CozytouchDeviceEntity, FanEntity):
             await self.async_set_percentage(percentage)
             return
 
-        await self.coordinator.write([(self._capability.capabilityId, self._value_on)])
+        start = (self._capability.capabilityId, self._value_on)
+        duration = self._duration()
+        await self.coordinator.write([duration, start] if duration else [start])
 
     async def async_turn_off(self, **kwargs) -> None:
         """Stop the fan."""

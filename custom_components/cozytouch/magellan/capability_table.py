@@ -3063,6 +3063,12 @@ CAPABILITIES: dict[int, Entity] = {
         extra={
             "speedCapabilityId": 102004,
             "modelList": "AirCirculationSpeeds",
+            # A start writes the duration first, as the app's launch does.
+            # See docs/decisions.md.
+            "durationCapabilityId": 102021,
+            "durationStepCapabilityId": 102022,
+            "durationMinCapabilityId": 102025,
+            "durationMaxCapabilityId": 102026,
         },
     ),
     102025: Entity(
