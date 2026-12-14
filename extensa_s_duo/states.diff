@@ -1,0 +1,74 @@
+--- before
++++ after
+@@ -2,6 +2,10 @@
+  "alfea_extensa_s (Alfea Extensa S Duo)": {
+   "binary_sensor.alfea_extensa_s_cozytouch_2": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "Alfea Extensa S Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -126,6 +130,10 @@
+  "alfea_extensa_s-bis (Alfea Extensa S Duo)": {
+   "binary_sensor.alfea_extensa_s_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "Alfea Extensa S Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -190,6 +198,10 @@
+  "dhw_0_default (Domestic hot water)": {
+   "binary_sensor.dhw_0_default_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "DHW_0 DEFAULT Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -327,6 +339,10 @@
+   },
+   "binary_sensor.marapi_2_750w_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "MARAPI 2 750W Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -610,6 +626,10 @@
+   },
+   "binary_sensor.room_0_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_0 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -830,6 +850,10 @@
+  "tesc_0_default (Water circuit (Pièce 1))": {
+   "binary_sensor.tesc_0_default_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "TESC_0 DEFAULT Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },

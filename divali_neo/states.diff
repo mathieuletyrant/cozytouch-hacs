@@ -1,0 +1,35 @@
+--- before
++++ after
+@@ -7,6 +7,10 @@
+   },
+   "binary_sensor.hub_cozytouch_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "HUB Cozytouch Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -78,6 +82,10 @@
+  "room_0 (Room (Pièce 1))": {
+   "binary_sensor.room_0_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_0 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -321,6 +329,10 @@
+  "room_1 (Room (Pièce 2))": {
+   "binary_sensor.room_1_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_1 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },

@@ -1,0 +1,62 @@
+--- before
++++ after
+@@ -2,6 +2,10 @@
+  "alfea_excellia_s (ALFEA EXCELLIA S)": {
+   "binary_sensor.alfea_excellia_s_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ALFEA EXCELLIA S Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -119,6 +123,10 @@
+  "generator_0_default (Generator)": {
+   "binary_sensor.generator_0_default_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "GENERATOR_0 DEFAULT Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -188,6 +196,10 @@
+   },
+   "binary_sensor.room_0_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_0 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -373,6 +385,10 @@
+  "tesc_0_default (Water circuit (Pièce 1))": {
+   "binary_sensor.tesc_0_default_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "TESC_0 DEFAULT Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -409,6 +425,10 @@
+  "tesc_1_default (Water circuit (Pièce 2))": {
+   "binary_sensor.tesc_1_default_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "TESC_1 DEFAULT Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },

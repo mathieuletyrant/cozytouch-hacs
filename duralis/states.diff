@@ -1,0 +1,13 @@
+--- before
++++ after
+@@ -68,6 +68,10 @@
+   },
+   "binary_sensor.water_heater_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "WATER_HEATER Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },

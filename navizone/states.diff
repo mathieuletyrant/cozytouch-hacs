@@ -1,0 +1,46 @@
+--- before
++++ after
+@@ -2,6 +2,10 @@
+  "hub (HUB Navizone)": {
+   "binary_sensor.hub_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "HUB Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -73,6 +77,10 @@
+  "room_0 (Room (Chambre parentale))": {
+   "binary_sensor.room_0_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_0 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -320,6 +328,10 @@
+  "room_1 (Room (Bureau))": {
+   "binary_sensor.room_1_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_1 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -567,6 +579,10 @@
+  "room_2 (Room (Chambre enfant))": {
+   "binary_sensor.room_2_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_2 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },

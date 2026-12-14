@@ -1,0 +1,86 @@
+--- before
++++ after
+@@ -2,6 +2,10 @@
+  "calypso_split_vs_270l (Calypso SPLIT VS 270L)": {
+   "binary_sensor.calypso_split_vs_270l_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "Calypso SPLIT VS 270L Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -279,6 +283,10 @@
+  "cozybox (Hub IO Sauter)": {
+   "binary_sensor.cozybox_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "CozyBox Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -360,6 +368,10 @@
+   },
+   "binary_sensor.discover_default_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "DISCOVER DEFAULT Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -460,6 +472,10 @@
+  "room_0 (Room (Pièce 1))": {
+   "binary_sensor.room_0_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_0 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -660,6 +676,10 @@
+  "room_1 (Room (Pièce 2))": {
+   "binary_sensor.room_1_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_1 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -860,6 +880,10 @@
+  "room_2 (Room (Pièce 3))": {
+   "binary_sensor.room_2_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_2 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -1060,6 +1084,10 @@
+  "room_3 (Room (Pièce 4))": {
+   "binary_sensor.room_3_cozytouch": {
+-   "@device_class": "connectivity",
++   "@consecutive_failures": 0,
++   "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_3 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },

@@ -1,0 +1,123 @@
+--- before
++++ after
+@@ -2,6 +2,10 @@
+  "cozybox (Hub IO Sauter)": {
+   "binary_sensor.cozybox_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "CozyBox Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -78,6 +82,10 @@
+  "room_0 (Room (Pièce 1))": {
+   "binary_sensor.room_0_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_0 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -287,6 +295,10 @@
+  "room_1 (Room (Pièce 2))": {
+   "binary_sensor.room_1_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_1 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -530,6 +542,10 @@
+  "room_2 (Room (Pièce 3))": {
+   "binary_sensor.room_2_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_2 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -773,6 +789,10 @@
+  "room_3 (Room (Pièce 4))": {
+   "binary_sensor.room_3_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_3 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -1007,6 +1027,10 @@
+  "room_4 (Room (Pièce 5))": {
+   "binary_sensor.room_4_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_4 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -1241,6 +1265,10 @@
+  "room_5 (Room (Pièce 6))": {
+   "binary_sensor.room_5_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_5 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -1441,6 +1469,10 @@
+  "room_6 (Room (Pièce 7))": {
+   "binary_sensor.room_6_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_6 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -1675,6 +1707,10 @@
+  "room_7 (Room (Pièce 8))": {
+   "binary_sensor.room_7_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_7 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -1909,6 +1945,10 @@
+  "room_8 (Room (Pièce 9))": {
+   "binary_sensor.room_8_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_8 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
+@@ -2143,6 +2183,10 @@
+  "room_9 (Room (Pièce 10))": {
+   "binary_sensor.room_9_cozytouch": {
++   "@consecutive_failures": 0,
+    "@device_class": "connectivity",
++   "@failing_since": null,
+    "@friendly_name": "ROOM_9 Cozytouch",
++   "@last_error": null,
++   "@next_try_in": null,
+    "state": "on"
+   },
