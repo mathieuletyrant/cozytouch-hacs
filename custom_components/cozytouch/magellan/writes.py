@@ -20,20 +20,16 @@ from homeassistant.components.climate.const import (
 
 from .const import PRESET_BASIC, PRESET_OVERRIDE, PRESET_PROG
 
-# A capability id and the value it takes.
 Step = tuple[int, Any]
 # The coordinator's `get_capability_value` : an id, and what an absent one reads.
 Read = Callable[..., Any]
 
 
 class Rule(Enum):
-    """What a refused step does to the steps after it."""
+    """What a refused step does to the steps after it. See docs/decisions.md."""
 
-    # The rest is not written.
     STOP = "stop"
-    # Every step is tried, and the first refusal raised once they all were.
     ALL = "all"
-    # The step is written once more, and the rest dropped if that fails too.
     TWICE = "twice"
 
 
