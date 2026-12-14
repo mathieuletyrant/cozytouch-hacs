@@ -6950,7 +6950,8 @@ were first left where they were read, a tank's mask labelled by a function
 of the room module ; the maintainer asked for one place (2026-12-12). Three
 rules in `tests/test_repo_rules.py` hold the rest : an `IntFlag` is defined
 once and no two list the same members ; a literal tuple of labelled bits
-whose bits are an enum's is refused ; and no code reads a bit as
+whose bits and labels are an enum's is refused (labels too since #207,
+where two masks share four bits) ; and no code reads a bit as
 `& <integer>`. The one such read left, the write member of the catalogue's
 `accessType` in `diagnostics.py`, has a name. A named constant written
 beside an enum is not caught.
