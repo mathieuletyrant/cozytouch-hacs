@@ -16,8 +16,9 @@ from homeassistant.util.percentage import (
     percentage_to_ordered_list_item,
 )
 
-from ..const import DOMAIN
-from ..hub import CozytouchConfigEntry, Hub
+from ...account.const import DOMAIN
+from ...account.entry import CozytouchConfigEntry
+from ..hub import Hub
 from ..infos import CapabilityType
 from ..writes import fan_speed
 from .entity import CozytouchDeviceEntity, add_capability_entities

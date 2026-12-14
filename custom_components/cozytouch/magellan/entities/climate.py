@@ -23,10 +23,12 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from ...account.const import DOMAIN
+from ...account.entry import CozytouchConfigEntry
 from .. import writes
 from ..air import narrowed_modes
-from ..const import DOMAIN, PRESET_BASIC, PRESET_OVERRIDE, PRESET_PROG, SERVICE_OFF
-from ..hub import CozytouchConfigEntry, Hub
+from ..const import PRESET_BASIC, PRESET_OVERRIDE, PRESET_PROG, SERVICE_OFF
+from ..hub import Hub
 from ..infos import CapabilityType
 from ..writes import Rule
 from .entity import add_capability_entities

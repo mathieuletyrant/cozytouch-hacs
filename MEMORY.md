@@ -171,8 +171,9 @@ overturn one, edit the line here in the same pull request.
   added without one. A PassAPC device added on the Magellan side is removed
   once Overkiz shows the account's devices, and the picker no longer
   offers one : one device, one protocol, no transition (maintainer,
-  2026-12-10). `magellan/` and `overkiz/` each import their own folder
-  only ; the root, which Home Assistant loads, names both (#263).
+  2026-12-10). `magellan/` and `overkiz/` import their own folder and
+  `account/` (login, poll, consumption, tariffs ; 2026-12-14, #274), never each
+  other ; the root, which Home Assistant loads, names all three (#263).
   `docs/decisions.md`, *The Overkiz devices show as entities*.
 - **Overkiz writes follow the app ; setpoints, zone mode, heat pump mode
   and the weekly program are read back on hardware** (Alfea Extensa, dump
@@ -216,6 +217,12 @@ overturn one, edit the line here in the same pull request.
   a domain change and an uninstall while an entry exists, so a release in
   between (`move.py`) hands the entry over first. `docs/decisions.md`, *A
   domain of its own*.
+
+- **An unanswered request is an outage, not a session to rebuild** : a 5xx
+  or a timeout keeps the token, waits 60/120/240/300 s, and holds the values
+  ten minutes from the last read ; a 401 still logs in. The repair needs the
+  status page to agree (#307, 2026-12-14 outage). `docs/decisions.md`, *An
+  unanswered request keeps the session*.
 
 - **The energy price is the setup's, at `/magellan/tariffs`** : the list
   keeps every tariff, `active` marks those in force ; mode 0 base, 1 peak,
@@ -295,13 +302,14 @@ overturn one, edit the line here in the same pull request.
   `Hub` is the device's coordinator, not a gateway : to be renamed in its
   own pull request (maintainer, 2026-12-13). `docs/decisions.md`, *A
   write is its steps, carried out in one place*.
-- **An entity class lives in `magellan/entities/` or `overkiz/entities/`**,
-  never beside the protocol, and the protocol never imports it : two rules
+- **An entity class lives in its folder's `entities/`** (`account/`,
+  `magellan/`, `overkiz/`), never beside the protocol, and that folder's
+  protocol never imports it : two rules
   of `tests/test_repo_rules.py`. Same role, same file name on both sides ;
   still to rename, each in its own pull request : `hub.py` as
   `coordinator.py`, the Magellan absence as `absence.py`,
   `overkiz/schedule.py` into `program.py` (maintainer, 2026-12-13).
-  `docs/decisions.md`, *Two folders, two floors each*.
+  `docs/decisions.md`, *Each folder has a floor for its entities*.
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
@@ -322,7 +330,7 @@ overturn one, edit the line here in the same pull request.
 - Releases are the maintainer's call : never run the release workflow, tag or
   `gh release create`.
 - Anything that logs into the real account is run by the maintainer, not by an
-  agent. A refused login is what can lock the account ; match `account.py`'s
+  agent. A refused login is what can lock the account ; match `account/account.py`'s
   token request byte for byte before pointing a script at it.
 - Research findings live under `docs/research/` (how the apps were read,
   the corpus) ; the local `research/` folder is gone. Never commit the APK,

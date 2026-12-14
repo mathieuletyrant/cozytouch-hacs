@@ -35,31 +35,38 @@ Everything else is plumbing around those two.
 
 ## Where the code is
 
-Three layers. `magellan/` is the Cozytouch API : the account, the hub, the
-capability tables, the model. `overkiz/` is Atlantic's other protocol, with
-its own client and coordinator. Each has an `entities/` folder, one file
-per platform : that is what shows in Home Assistant, and the folder above
-it is how Atlantic is spoken to and what is understood of it. The package
-root is what Home Assistant loads from there -- `__init__`, the config
-flow, the services, diagnostics, repairs, the triggers, the voice tools --
-and one small file per platform that adds the Magellan entities, then the
-Overkiz ones. A half imports its own folder and nothing else, and its
-protocol never imports its entities ; `tests/test_repo_rules.py` holds
-both. A file named below without a folder is under `magellan/`, a
-platform's under `magellan/entities/`.
+Four places. `account/` is what belongs to no protocol : the login, the
+token, the session, the setup view, the poll, consumption and the tariffs.
+`magellan/` is the Cozytouch API on top of it : the client that holds the
+device list and writes to it, the hub, the capability tables, the model.
+`overkiz/` is Atlantic's other protocol, with its own client and
+coordinator. Each of the three has an `entities/` folder, one file per
+platform : that is what shows in Home Assistant, and the folder above it
+is how Atlantic is spoken to and what is understood of it.
+The package root is what Home Assistant loads from there -- `__init__`, the
+config flow, the services, diagnostics, repairs, the triggers, the voice
+tools -- and one small file per platform that adds the Magellan entities,
+then the Overkiz ones and the setup's. A protocol imports its own folder and
+`account/`, never the other protocol ; `account/` imports itself alone ; no
+folder imports its own `entities/`.
+`tests/test_repo_rules.py` holds it, the linter most of it. A file named
+below without a folder is under `magellan/`, a platform's under
+`magellan/entities/`, but for `account.py` and `coordinator.py`, which are
+under `account/`.
 
-| Looking for | `magellan/` | `overkiz/` |
-| ----------- | ----------- | ---------- |
-| Who talks to the cloud | `account.py` | `client.py` |
-| Who reads and writes a device | `hub.py` | `coordinator.py` |
-| What a device is | `model.py` and its three data files | `devices.py` |
-| What it offers, off its masks | `room.py`, `tank.py`, `air.py`, `masks.py` | `devices.py` |
-| What a capability or a state means | `capability.py`, `capability_table.py`, `infos.py` | `entities/sensor.py` |
-| What a change writes | `writes.py` | `writes.py`, `commands.py` |
-| The weekly program | `program.py` | `program.py`, `schedule.py` |
-| The absence | `hub.py` | `absence.py` |
-| Consumption, price, faults | `consumption.py`, `tariff.py`, `faults.py`, `issues.py` | |
-| What shows in Home Assistant | `entities/` | `entities/` |
+| Looking for | `account/` | `magellan/` | `overkiz/` |
+| ----------- | ---------- | ----------- | ---------- |
+| Who talks to the cloud | `account.py` | `client.py` | `client.py` |
+| Who polls, who reads and writes a device | `coordinator.py` | `hub.py` | `coordinator.py` |
+| What a device is | | `model.py` and its three data files | `devices.py` |
+| What it offers, off its masks | | `room.py`, `tank.py`, `air.py`, `masks.py` | `devices.py` |
+| What a capability or a state means | | `capability.py`, `capability_table.py`, `infos.py` | `entities/sensor.py` |
+| What a change writes | | `writes.py` | `writes.py`, `commands.py` |
+| The weekly program | | `program.py` | `program.py`, `schedule.py` |
+| The absence | `account.py` | `hub.py` | `absence.py` |
+| Consumption, price, outage | `consumption.py`, `tariff.py`, `outage.py` | | |
+| Faults | | `faults.py`, `issues.py` | |
+| What shows in Home Assistant | `entities/` | `entities/` | `entities/` |
 
 ## The shape of a running install
 
@@ -84,8 +91,9 @@ config entry (the account) ──> CozytouchAccount
                                 │
                                 ├─ setup     address, zones count, rateLimit…
                                 ├─ zones     zone id → name, refreshed on every setup view
-                                └─ devices   every device on the account, each with the
-                                             capability list the setup view gave for it
+                                └─ Client (magellan/client.py), handed every setup view
+                                     └─ devices   every device on the account, each with
+                                                  the capability list the view gave for it
                                 │
                        AccountCoordinator ── the only thing on a clock
                                 │  refresh_setup(), then tells every hub
@@ -199,9 +207,11 @@ reason to swallow it.
 
 ## The account and the hub
 
-`account.py` is the HTTP client and everything the account declares.
-`hub.py` is the account coordinator, a `DataUpdateCoordinator` per device, and
-the mapping accessors the platforms call. Worth knowing before changing either:
+`account/account.py` is the session and everything the account declares ;
+`account/coordinator.py` is the poll. `client.py` is the Magellan routes on
+that session : the device list, the capability reads and the writes.
+`hub.py` is a `DataUpdateCoordinator` per device and the mapping accessors
+the platforms call. Worth knowing before changing either:
 
 **Reconnect is driven by `account.online`.** Almost every failure path clears
 it and raises `UpdateFailed`; the next poll sees it False and calls
@@ -345,8 +355,8 @@ reads capability 100022, a bitmask over the mode values, and narrows the
 table's modes to what the unit supports ; and if the device reports none of
 the capabilities its modes would arrive on, it has none, whatever any table
 says. An empty capability list means *not known yet* rather than *reports
-nothing* — `account.py` creates a device that way and fills it on the first
-poll.
+nothing* — `magellan/client.py` creates a device that way and fills it on
+the first poll.
 
 `OVERRIDES` is what is left : sixteen model ids where the device is wrong
 about itself or cannot say. Each one is a measured difference between what a
@@ -366,7 +376,7 @@ thing people do.
 
 A zone reports two capabilities, neither of which resolves to anything, and no
 climate capability. So it is **ignored, not surfaced**:
-`CozytouchAccount.device_summaries` leaves it out of what the config flow
+`Client.device_summaries` leaves it out of what the config flow
 offers, and `get_diagnostics` leaves it out of the dump. Adding one would
 create a device with an empty page behind it. The raw setup view still holds
 them and the `dump_json` option writes it out, which is the way back if

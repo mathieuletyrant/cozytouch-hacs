@@ -734,7 +734,7 @@ keeps in its settings.
 Every branch in `model.py` that tests a model id range against the device tree
 -- `557 <= modelId <= 561`, `1734-1737`, `TESC_SLOTS`, `GENERATOR_SLOT`, the
 two `ALFEA_*_INTERFACES` -- is a reconstruction of a field the API already
-sends and `account.py` already stores. The Android app reads that field and
+sends and `magellan/client.py` already stores. The Android app reads that field and
 nothing else.
 
 `GacomaDeviceFactory.createDevice` (decompiled; `docs/research/methods.md`) takes the
@@ -770,7 +770,7 @@ values it covers. The ones this integration meets :
 The Navizone capture (`scripts/test_ha/navizone.json`) shows the field
 arriving per device, beside two more the setup view sends : 1758 is
 `productId` 96 with `modelFamily` `Air_Conditioning`, its rooms are 26, 27, 28,
-and its zones 65, 66, 67. `API_DECLARED_FIELDS` in `account.py` already keeps
+and its zones 65, 66, 67. `API_DECLARED_FIELDS` in `magellan/client.py` already keeps
 `longName`, `modelFamily` and `productRange` -- the comment above it says
 "carried to the diagnostics dump, read by nothing", and that is exactly what
 happened. `productId` is not even in the list.
@@ -2996,7 +2996,7 @@ reads which key came back ; reading `days` blind, it threw on an Alfea
 before this. The four raw sensors are named and go diagnostic, off by
 default, as the per-day sensors did once a calendar covered them.
 
-## `custom_components/cozytouch/magellan/account.py`
+## `custom_components/cozytouch/account/account.py`
 
 ### The account owns the session, the token and the setup view
 
@@ -3073,8 +3073,8 @@ limitation that is left.
 
 ### A 429 backs off without dropping the connection
 
-`_note_rate_limited` deliberately does not touch `online`. Every other failure
-here drops the connection so the next poll re-authenticates, which for a 429 is
+`_note_rate_limited` deliberately does not touch `online`. Most other failures
+here drop the connection so the next poll re-authenticates, which for a 429 is
 exactly backwards : the token is fine, and reconnecting spends a
 `POST /users/token` and a `GET setupviewv2` on an account that just asked for
 *fewer* requests. Repeated failed logins are also the one thing that can lock an
@@ -3094,6 +3094,47 @@ WSO2 API Manager, which `docs/api-surface.md` identifies as the gateway, is the
 likely source, and those headers are what would say what the limit actually is —
 the one thing no capture has ever established about `rateLimit`. The first
 person to see a 429 is holding the only evidence there is.
+
+### An unanswered request keeps the session, and the values for ten minutes
+
+On 14 December 2026, from 09:15:46 to 09:24:51, Atlantic's backend timed out
+and answered 504 behind its gateway : the gateway itself answered at once (401
+without a token), the official app showed a server error, and the status page
+had the same view. Every failed poll here dropped `online`, so each next one
+was a `POST /users/token` and a `GET setupviewv2` -- a login every 75 seconds
+into a cloud that was down -- and every entity went unavailable on the first
+miss. #307 asked for the same three things this does.
+
+A 5xx, a timeout or no connection now goes through `_note_outage`, which leaves
+`online` and the token alone, as a 429 does : nothing says the session is the
+problem, and a login is the one request that can lock an account. It waits
+`OUTAGE_BACKOFF` before asking again -- 60, 120, 240, then 300 s, spread by a
+tenth either way so installations that failed together do not come back
+together -- and `connect()` honours the same wait, so a token that expires
+mid-outage does not restart the loop. A 401 still drops the session and
+`invalid_grant` still asks for reauth ; a 5xx from the login is an outage, never
+a refused password.
+
+The entities keep their last values for `OUTAGE_GRACE`, ten minutes counted from
+the last setup view read rather than from the number of failures, so a long
+outage cannot be held by failing slowly. Ten rather than the five #307 offered :
+the one outage measured lasted nine. Nothing is held when nothing was ever read,
+which is a start during an outage. Past the grace every device goes unavailable
+as before. Writes are untouched : a value held is never a write confirmed.
+
+The `Cozytouch` connectivity sensor turns off at the first failure, though the
+other entities hold, and carries the count, the last error, since when and the
+next try as attributes ; the dump carries the same under `outage`. The log
+says it twice per outage, when it starts and when Atlantic answers again.
+
+The `atlantic_outage` repair is raised only when
+https://status.cozytouch.workers.dev agrees the outage is Atlantic's : a poll
+that fails alone could be the installation's own network, and telling somebody
+Atlantic is down when their router is would be worse than saying nothing. The
+page is the maintainer's own unofficial probe (a Cloudflare Worker that signs
+in and reads a setup every minute). It is asked only while polls fail, at most
+every `STATUS_INTERVAL`, and its silence costs nothing ; the notice goes at the
+first successful poll. `tests/test_outage.py` pins all of it.
 
 ### `invalid_grant` is the only answer that means the password is wrong
 
@@ -3918,39 +3959,70 @@ is left at the root with Magellan in it : `services.py` (the schedule and
 absence actions resolve a hub), `llm.py`, `device_trigger.py`,
 `config_flow.py` and `diagnostics.py`. They can come down one at a time.
 
-**Two folders, two floors each** (maintainer, 2026-12-13). Thirty-two
-files stood side by side in `magellan/` and nineteen in `overkiz/`, and
-nothing in the list said which were Home Assistant's and which were
-Atlantic's : `climate.py` the entity beside `model.py` the catalogue. So
-each half has two floors. `entities/` is what shows in Home Assistant, one
-file per platform ; the half's own folder is how Atlantic is spoken to and
-what is understood of it -- account or client, coordinator, model, tables,
-writes, program. "Imports nothing of Home Assistant" is not the line :
+**Three folders, and what seals them.** `magellan/` held what belongs to no
+protocol : the domain and API address, the login and token, the poll and
+its outage handling, consumption, the tariffs, the entry's runtime data. An
+account driven over Overkiz alone uses all of it and no capability. It is
+now `account/` (#274, redone on `main` with #309, maintainer, 2026-12-14),
+and the rule is : a protocol imports its own folder and `account/`,
+`account/` imports itself, the root names all three.
+
+The account was cut in two. `account/account.py` keeps the session, the
+token, the outage backoff, the setup view, zones, consumption, tariffs, the
+absence and the Overkiz JWT. `magellan/client.py` is the device list, the
+capability reads, the writes and their trail, the fault tables and the
+catalogue, on the account's session. The account knows no client : it hands
+each setup view to whoever asked through `on_setup_view`, and asks
+`consumption_declared`, which answers None until the client replaces it. The
+poll moved with it (`account/coordinator.py`), the status page and its
+notice too (`account/outage.py`) ; the fault check it ran after publishing
+is a callable the root passes in. The runtime data names the client
+`magellan`. The setup's entities (consumption, tariffs) are added by the
+root's platform files, after both protocols' ; a room's own consumption
+stays a Magellan entity on the room's device, built on the account's sensor.
+
+ruff has no rule for "the parent, but only this sibling", so `TID252` is
+lifted for `magellan/` alone and `tests/test_repo_rules.py`'s `MAY_IMPORT`
+is what holds the whole rule. `overkiz/` reaches nothing of `account/` yet
+and keeps `TID252` ; the domain and the JWT are still passed in.
+
+No logic changed and the snapshots did not move ; nothing was run on
+hardware. Loggers move with the modules (`…account.account`,
+`…magellan.client`).
+
+**Each folder has a floor for its entities** (maintainer, 2026-12-13,
+redone on the three folders above, 2026-12-14). Twenty-eight files stood
+side by side in `magellan/` and nineteen in `overkiz/`, and nothing in the
+list said which were Home Assistant's and which were Atlantic's :
+`climate.py` the entity beside `model.py` the catalogue. So each of the
+three folders has `entities/`, what shows in Home Assistant, one file per
+platform ; the folder above it is how Atlantic is spoken to and what is
+understood of it -- account or client, coordinator, model, tables, writes,
+program. "Imports nothing of Home Assistant" is not the line :
 `account.py` uses its HTTP session and `room.py` its mode names. The line
 is the entity.
 
-What moved : the eleven Magellan platform files and the nine Overkiz ones,
-`tariff_entities.py` as `entities/tariff.py`, and out of `hub.py` the two
-things only entities use, `CozytouchDeviceEntity` and
+What moved : the ten Magellan platform files and the nine Overkiz ones,
+`account/tariff_entities.py` and `account/consumption_entities.py` as
+`account/entities/tariff.py` and `consumption.py`, and out of `hub.py`
+the two things only entities use, `CozytouchDeviceEntity` and
 `add_capability_entities`, now `magellan/entities/entity.py` beside
 Overkiz's. `device_fields` stays in `hub.py` : setup registers the devices
-from it before any platform runs. No logic changed ; neither snapshot
-moved (2026-12-13) ; thirteen families are identical, and `extensa_s_duo`
-differs by the swap it shows between two runs of the same code, its two
-same-named devices trading the `_2` of their connectivity sensor. A logger set
-on `…cozytouch.magellan.climate` is now `…magellan.entities.climate`.
+from it before any platform runs. No logic changed and neither snapshot
+moved. A logger set on `…cozytouch.magellan.climate` is now
+`…magellan.entities.climate`.
 
-An entity reaches its protocol by `from ..`, so `TID252` is off and the
-seal above is `tests/test_repo_rules.py` alone, from the syntax tree, with
-two rules added : a half's protocol never imports its own `entities/`, and
-a module defining an entity class sits there. `TID251` still bans the
-absolute name.
+An entity reaches its own folder by `from ..`, so `TID252` is lifted for
+the three `entities/` folders as it is for `magellan/`, and
+`tests/test_repo_rules.py` holds two more rules from the syntax tree : a
+folder never imports its own `entities/`, and a module defining an entity
+class sits there.
 
 Same role, same name is the rule from here on. Still to come, each in its
 own pull request : `hub.py` as `coordinator.py` with the class renamed,
 the Magellan absence as `absence.py`, `overkiz/schedule.py` folded into
-`program.py`. `account.py` and `client.py`, `model.py` and `devices.py`
-keep their names : they are not the same roles.
+`program.py`. `client.py` now answers on both sides ; `model.py` and
+`devices.py` keep their names, not being the same role.
 
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
@@ -4515,7 +4587,7 @@ own : the grid could only ever write on the hour.
 Edits are local until *Save*, and only the touched days are written. A day
 edited back to what it already was is not marked dirty. Writing on every
 keystroke would be an API call per chip, against an API that answers a poll
-with 429 often enough that `hub.py` has a backoff for it.
+with 429 often enough that `account/account.py` has a backoff for it.
 
 ### The card's own language
 
@@ -5922,7 +5994,7 @@ difference was never in the capability.
 
 `PENDING_WRITE_GRACE` holds a confirmed write for sixty seconds, so the value
 a user set does not flicker back while the cloud catches up. It was applied
-in `_apply_pending_writes`, called only from `update_devices_from_json_data`
+in `_apply_pending_writes`, called only from `read_setup_view`
 -- the account-wide setup view. The targeted refresh a write triggers goes
 `fetch_capabilities` -> `store_capabilities`, which replaced the device's
 capabilities wholesale and never replayed the hold.

@@ -33,8 +33,8 @@ from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.trigger import TriggerActionType, TriggerInfo
 from homeassistant.helpers.typing import ConfigType
 
+from .account.const import DOMAIN
 from .magellan.const import (
-    DOMAIN,
     PRESET_BASIC,
     PRESET_OVERRIDE,
     PRESET_PROG,

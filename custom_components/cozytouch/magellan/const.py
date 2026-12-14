@@ -1,13 +1,6 @@
-"""Constants for the Atlantic Cozytouch integration."""
+"""Constants of the Magellan half : variable types, modes, program blocks."""
 
 from enum import IntEnum
-
-DOMAIN = "cozytouch"
-
-COZYTOUCH_ATLANTIC_API = "https://apis.groupe-atlantic.com"
-COZYTOUCH_CLIENT_ID = (
-    "Q3RfMUpWeVRtSUxYOEllZkE3YVVOQmpGblpVYToyRWNORHpfZHkzNDJVSnFvMlo3cFNKTnZVdjBh"
-)
 
 
 class CozytouchCapabilityVariableType(IntEnum):

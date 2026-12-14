@@ -70,8 +70,6 @@ ignore = [
              # answers for one id", not "Answer what the mapping ...". The
              # house style in CLAUDE.md is that a comment says why a value is
              # what it is, and the docstrings follow it.
-    "TID252",  # `from ..` is how a half's entities reach their protocol ; what
-               # a file may import is held by tests/test_repo_rules.py.
     "RUF001",  # the ambiguous characters it finds are deliberate typography:
                # `×` in the generated capability table, matching the prose in
                # docs/architecture.md.
@@ -129,9 +127,19 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 # The absolute name is how tests and scripts reach the package ; inside it,
 # see the tidy-imports block below.
 "!custom_components/**" = ["TID251"]
+# `from ..account` is the one way up the Magellan half takes, and the rule
+# cannot tell it from `from ..overkiz` : tests/test_repo_rules.py does.
+"custom_components/cozytouch/magellan/**" = ["TID252"]
+# `from ..` is how a folder's entities reach the folder itself ; what they
+# may import is held by the same test.
+"custom_components/cozytouch/*/entities/**" = ["TID252"]
 
-# What keeps `magellan/` and `overkiz/` to their own folder : see
-# docs/decisions.md, *Two folders, two floors each*.
+# Two rules keep `account/` and `overkiz/` to their own folder, and
+# `magellan/` off the absolute name : see docs/decisions.md, *Three folders,
+# and what seals them*.
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "parents"
+
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "custom_components.cozytouch".msg = "Import the package's own modules relatively : an absolute name is how one protocol's folder could reach the other unseen."
 

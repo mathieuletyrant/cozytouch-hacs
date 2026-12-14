@@ -120,7 +120,7 @@ def fake_hub(value, table=TABLE, modelId=56):
 
     hub = SimpleNamespace(
         _faults={},
-        _account=SimpleNamespace(fetch_fault_table=fetch_fault_table),
+        _client=SimpleNamespace(fetch_fault_table=fetch_fault_table),
         get_capability_value=lambda capabilityId, default=None: (
             value if capabilityId == 303 else None
         ),

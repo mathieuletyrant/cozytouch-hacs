@@ -71,11 +71,13 @@ camelCase locals mirror the field names the Atlantic API itself uses, and
 `PLR2004` is not enabled because the numeric capability ids *are* the domain.
 Do not "fix" code to satisfy a rule the config deliberately drops.
 
-`magellan/` and `overkiz/` each keep to their own folder : no absolute
-`custom_components.cozytouch` (ruff), and no import of the other half or
-of the root (`tests/test_repo_rules.py`) ; only the root, which Home
-Assistant loads, imports both. Inside a half, `entities/` reaches its
-protocol by `from ..`, and the protocol never imports `entities/`.
+`magellan/` and `overkiz/` import their own folder and `account/`, never
+each other ; `account/` imports itself alone ; only the root, which Home
+Assistant loads, names all three. `tests/test_repo_rules.py` holds that
+(`MAY_IMPORT`), and two tidy-import rules most of it (no absolute
+`custom_components.cozytouch`, no `from ..` in `overkiz/`).
+Inside a folder, `entities/` reaches the rest by `from ..`, and the rest
+never imports `entities/`.
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
 `model.py`, `model_overrides.py`, `room.py`, `tank.py`, `air.py`, `masks.py`, `capability.py`, `capability_table.py`, `writes.py` — as `pyproject.toml` scopes it ; CI runs it in
@@ -143,15 +145,16 @@ ids ; the Navizone's was cleaned by hand and the Duralis is synthetic.
 An account is one config entry; each of its devices is a subentry of it. The
 subentry id is the identity a device is registered under and the prefix of
 every unique id built from it, so a device added twice or a subentry recreated
-is a new set of entities. `account.py` owns everything the account declares —
-the session, the token, the setup view, the device list — and `hub.py` is one
-coordinator per device on top of it. Both are under `magellan/`, with the
-tables and the model ; `overkiz/` is the other protocol. Each has an
-`entities/` folder, one file per platform : what shows in Home Assistant
-goes there, and how Atlantic is spoken to and understood stays above it.
-The root holds what Home Assistant loads and one small file per platform
-that adds both halves' entities. `docs/architecture.md`, *Where the code
-is*, has the table of which file answers what on each side.
+is a new set of entities. `account/` owns what the account declares whatever
+its devices speak — the session, the token, the setup view, the poll,
+consumption, the tariffs. `magellan/client.py` holds the device list and the
+writes on that session, and `hub.py` is one coordinator per device on top of
+it, with the tables and the model ; `overkiz/` is the other protocol. Each
+of the three has an `entities/` folder, one file per platform : what shows
+in Home Assistant goes there, and how Atlantic is spoken to and understood
+stays above it. The root holds what Home Assistant loads and one small file
+per platform that adds every folder's entities. `docs/architecture.md`,
+*Where the code is*, has the table of which file answers what on each side.
 
 ## Answering a device report
 

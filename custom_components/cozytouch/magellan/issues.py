@@ -10,8 +10,8 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 
-from .account import device_urls
-from .const import DOMAIN
+from ..account.account import device_urls
+from ..account.const import DOMAIN
 
 ISSUE_TRACKER = "https://github.com/mathieuletyrant/cozytouch-hacs/issues"
 
@@ -34,8 +34,6 @@ UNNAMED_ISSUE = "unnamed_capabilities"
 # integration. See docs/decisions.md.
 OVERKIZ_ISSUE = "overkiz_{subentry_id}"
 OVERKIZ_INTEGRATION = "https://www.home-assistant.io/integrations/overkiz/"
-
-
 
 def async_check_faults(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Raise, or clear, an issue per fault the account's devices report.

@@ -21,10 +21,9 @@ from types import SimpleNamespace
 from _harness import declared, set_up
 import pytest
 
-from custom_components.cozytouch import diagnostics
-from custom_components.cozytouch.magellan import consumption
-from custom_components.cozytouch.magellan.account import CozytouchAccount
-from custom_components.cozytouch.magellan.entities import sensor as sensor_platform
+from custom_components.cozytouch import diagnostics, sensor as sensor_platform
+from custom_components.cozytouch.account import consumption
+from custom_components.cozytouch.magellan.client import Client
 from homeassistant.components.sensor.const import (
     DEVICE_CLASS_STATE_CLASSES,
     SensorDeviceClass,
@@ -282,7 +281,7 @@ def entry_with_rooms(consumptions, zones):
         entry.subentries[subentry_id] = SimpleNamespace()
         entry.runtime_data.hubs[subentry_id] = SimpleNamespace(
             _deviceId=subentry_id,
-            _account=SimpleNamespace(
+            _client=SimpleNamespace(
                 devices=[{"deviceId": subentry_id, "zoneId": zoneId}]
             ),
             get_capabilities_for_device=list,
@@ -343,6 +342,7 @@ def test_a_setup_metered_as_a_whole_puts_nothing_on_a_device():
 def test_the_dump_carries_the_answer_without_the_serial_numbers():
     account = SimpleNamespace(
         online=True,
+        outage_report=dict,
         write_refusals=[],
         writes=[],
         consumptions=answer(),
@@ -354,9 +354,11 @@ def test_the_dump_carries_the_answer_without_the_serial_numbers():
         # A tank, so the dump has no reason to ask the Overkiz server.
         devices=[{"deviceId": 1, "productId": 47}],
     )
-    account.may_be_on_overkiz = lambda: CozytouchAccount.may_be_on_overkiz(account)
+    account.may_be_on_overkiz = lambda: Client.may_be_on_overkiz(account)
     entry = SimpleNamespace(
-        runtime_data=SimpleNamespace(account=account, hubs={}, overkiz=None),
+        runtime_data=SimpleNamespace(
+            account=account, magellan=account, hubs={}, overkiz=None
+        ),
         options={},
         data={},
         subentries={},

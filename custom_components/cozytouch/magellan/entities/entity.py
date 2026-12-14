@@ -7,7 +7,8 @@ from collections.abc import Callable
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from ..hub import CozytouchConfigEntry, device_info_for
+from ...account.entry import CozytouchConfigEntry
+from ..hub import device_info_for
 from ..infos import CapabilityType
 
 
