@@ -7283,9 +7283,17 @@ The masks of 105012 and 223 became `DhwHeatingRange`, which shares its four
 bits with `dhw_panel_capabilities` (336) : the repository rule against a
 mask listed twice now matches labels as well as bits.
 
-Limits. Nobody has written 230 from here : the write is the app's, read in
-its code, and the issue asks one owner of a 3, 7, 11 or 15 tank to write
-0 then 1 and see the tank and the app follow before the merge. The app
+The owner's test the issue asked for had been made already, on the tracker
+this repository came from (#321) : a Lineo Connecté 120 L, 2026-10-18, 230
+written 0 then 1 through `set_capability_value`. Both read back, and the
+app showed each once closed and reopened. 2 was not tried, as the app never
+writes it. The same owner had first chosen Prog in the mode select : the
+app then showed neither Manual nor Eco+ and the tank did not heat in its
+slots, which is the two things this entry keeps apart.
+
+Limits. One heater, its owner's word, no dump after ; written with the
+older integration's call, not through `Hub.write`, and not from this
+select. The app
 does something else for a tank of 100 L or less when it switches to the
 time ranges, not read ; such a tank (1669 is one) gets the same select,
 untested. An install that had enabled the diagnostic keeps that sensor in

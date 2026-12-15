@@ -86,8 +86,9 @@ overturn one, edit the line here in the same pull request.
   hot-water modes come from 105011*.
 - **230 is a select where 105012 declares bits 1 and 2** (#207) : options
   0 permanent and 1 the time ranges, the two the app writes (Android
-  3.34.0) ; 2 off-peak is shown, never offered. No write from here yet :
-  the merge waits for one owner's test. `docs/decisions.md`, *A tank's
+  3.34.0) ; 2 off-peak is shown, never offered. One owner wrote 0 then 1
+  on a Lineo 120 L (2026-10-18, the older integration's call) : both read
+  back and showed in the app (#321). `docs/decisions.md`, *A tank's
   heating range is a choice*.
 - **A tank can hold a mode 105011 does not declare** : #298's 1376 behind
   an Alfea Extensa S Duo (2303, Magellan) reads 87 = 2 with 105011 = 32001,
