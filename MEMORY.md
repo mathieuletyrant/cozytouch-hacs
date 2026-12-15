@@ -276,8 +276,8 @@ overturn one, edit the line here in the same pull request.
 - Whether the cloud turns a programmed absence (152 = 2) to 1 at its start.
   The 2026-09-25 dump fits, but that absence was touched from Home Assistant
   first. Needs a dump taken after the start of one programmed from the app.
-- **Families still missing from `scripts/test_ha/families/`** : a gas
-  boiler over Magellan, the Lineo (1959), an
+- **Families still missing from `scripts/test_ha/families/`** : the Lineo
+  (1959), an
   OROSI behind a CozyBox (#190, dump pasted, not attached). Each needs one
   whole dump (setup, zones, every device) ; when a report brings one, add
   the family in the same pull request, without being asked (maintainer,
@@ -309,6 +309,19 @@ overturn one, edit the line here in the same pull request.
   one comment on <n> (`family-shots` skill). No second pull request : one
   was tried and found too much. uploads.sh is gone (maintainer,
   2026-12-11) : do not bring it back.
+- **gduteil/cozytouch's captures are raw `setupviewv2`**, which
+  `fixture_from_dump.py` reads as it does a dump : five families came from
+  there (2026-12-15) : `naviclim` from its issue 54, `doris` 186,
+  `hybrellia` 174, `naema_micro` 18 (the gas boiler over Magellan), `aqueo`
+  129. The fixtures and `families.json` do not name that tracker
+  (maintainer, 2026-12-15) : this line is where the source is kept. Twenty-three of its issues are copied under
+  `gduteil/cozytouch/<n>/` on `issue-attachments` ; unused and whole :
+  #137 Duralis Connect (1365), #13 Kelud (1382), #125 Alfea M (1941),
+  #184 Excellia S Tri (1692), #9 a smaller Naviclim, #177 an Extensa S Duo
+  with two circuits. A capture pasted in a comment is often hand-edited
+  into invalid JSON : repair it in the scratchpad, never in the script.
+  A 2024 capture carries ids the cloud no longer serves (nineteen on an
+  Aqueo 390, 225 to 314, none in the catalogue) : prefer the latest.
 - **Issue attachments are on the `issue-attachments` branch**, `<n>/`,
   copied by the `Issue attachments` workflow : the session proxy refuses
   github.com/user-attachments, Full network or not, and Crawl4ai refuses the
@@ -324,7 +337,7 @@ overturn one, edit the line here in the same pull request.
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
-  the integration** : fourteen families photographed before and after, images
+  the integration** : twenty families photographed before and after, images
   in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
   unknown until then. The browser runs with `--disable-partial-raster` :

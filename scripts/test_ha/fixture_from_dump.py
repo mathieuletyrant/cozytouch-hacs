@@ -28,6 +28,11 @@ either way the gateway becomes `0000-0000-0001`, addresses are numbered, and
 every state that names or places the hardware reads `TEST`. The fake cloud
 serves it in place of its made-up heat pump.
 
+A raw `setupviewv2` is read too -- what the older integration's "dump a JSON
+file" option writes, and what most reports on gduteil/cozytouch carry : a
+list of setups, or one. It has the setup, the zones and every device, but no
+consumption and no tariffs, so the fixture has none either.
+
 It then reads its own output back and refuses to write it if an original id
 or name is still in it. That check is the reason to use this rather than an
 editor ; read the diff anyway before committing, as for any reporter's data.
@@ -183,6 +188,35 @@ def clean(dump: dict, about: str, overkiz: dict | None = None) -> tuple[dict, se
     return fixture, {s for s in secrets if s and s != "None"}
 
 
+def from_setup_view(raw: list | dict) -> dict:
+    """A raw `setupviewv2` answer, in the shape of a diagnostics dump."""
+    setup = raw[0] if isinstance(raw, list) else raw
+    devices = [
+        {
+            **{k: v for k, v in device.items() if k != "capabilities"},
+            "capabilities": {
+                "values": {
+                    str(c["capabilityId"]): c.get("value")
+                    for c in device["capabilities"]
+                },
+                "modificationDates": {
+                    str(c["capabilityId"]): c["modificationDate"]
+                    for c in device["capabilities"]
+                    if c.get("modificationDate") is not None
+                },
+            },
+        }
+        for device in setup["devices"]
+    ]
+    kept = {
+        k: v for k, v in setup.items() if k not in ("devices", "zones", "gateways")
+    }
+    # What the app's setup carries and the older captures predate.
+    kept = {"currency": "EUR", "rateLimit": 30, **kept}
+    zones = setup.get("zones", [])
+    return {"data": {"setup": kept, "zones": zones, "devices": devices}}
+
+
 GATEWAY = "0000-0000-0001"
 
 # The states that name or place hardware : overkiz/dump.py's list.
@@ -307,8 +341,11 @@ def main() -> None:
     args = parser.parse_args()
 
     official = json.loads(args.overkiz.read_text()) if args.overkiz else {}
+    dump = json.loads(args.dump.read_text())
+    if "data" not in dump:
+        dump = from_setup_view(dump)
     fixture, secrets = clean(
-        json.loads(args.dump.read_text()),
+        dump,
         args.about,
         official.get("data", {}).get("setup"),
     )
