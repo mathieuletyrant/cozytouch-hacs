@@ -32,10 +32,15 @@ kind of installation :
 | `alfea_duo` | an Alfea Excellia Duo AI over Overkiz : heat pump, tank, zone (#229) |
 | `alfea_extensa` | a PassAPC heat pump and zone over Overkiz, no Magellan device at all (a tester's dump) |
 | `naema` | a Naema 2 Duo boiler, tank and zone, and a towel dryer, over Overkiz (#252) |
-| `pagosa` | a Sauter Pagosa thermodynamic water heater and its meter over Overkiz, no Magellan device (gduteil/cozytouch#210) |
+| `pagosa` | a Sauter Pagosa thermodynamic water heater and its meter over Overkiz, no Magellan device |
 | `duralis` | an Atlantic Duralis ACI HYB water heater with consumption, synthetic |
 | `calypso` | a Calypso Split thermodynamic water heater beside a hub (#68) |
 | `thermostat` | a connected thermostat behind a CozyBox, its room holding an occupancy program (#278) |
+| `naviclim` | a Naviclim, five Takao M2 rooms and their nine units |
+| `doris` | an Atlantic Doris towel rail on its own Wi-Fi |
+| `hybrellia` | a Hybrellia hybrid heat pump over Magellan, its room and tank |
+| `naema_micro` | a Naema 3 Micro gas boiler over Magellan |
+| `aqueo` | an Atlantic Aqueo ACI HYB water heater, a real one beside the synthetic Duralis |
 
 The four Overkiz families carry their account's own Overkiz setup, which
 the fake cloud serves in place of its made-up heat pump : real devices,
@@ -127,8 +132,7 @@ a local run is still where a surprise is cheap.
 A family is added when a report shows an installation none of these stands
 for, and its dump is whole (a setup, zones, every device). Do it
 without being asked, in the pull request that answers the report. Still
-wanted, as MEMORY.md lists them : a gas boiler over Magellan,
-the Lineo, an OROSI behind a CozyBox :
+wanted, as MEMORY.md lists them : the Lineo, an OROSI behind a CozyBox :
 
 ```bash
 python3 scripts/test_ha/fixture_from_dump.py <scratchpad>/dump.json \
@@ -137,7 +141,8 @@ python3 scripts/test_ha/fixture_from_dump.py <scratchpad>/dump.json \
 
 It renumbers every id, renames zones and devices, replaces the text
 capabilities, and refuses to write while an original is still readable in
-the result. A PassAPC account brings its Overkiz setup with it : from the
+the result. A raw `setupviewv2`, as the older integration's reports carry,
+is read the same way. A PassAPC account brings its Overkiz setup with it : from the
 dump's own `overkizSetup`, or with `--overkiz FILE` from the official
 `overkiz` integration's diagnostics of the same account. Read the fixture's diff anyway before committing it. Then add
 its entry to `families.json` -- `name`, `kind` (what a reader scans for :

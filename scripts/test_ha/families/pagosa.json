@@ -1,5 +1,5 @@
 {
- "_about": "A Sauter Pagosa 270 L thermodynamic water heater and its energy meter, on an account that lists no Magellan device : everything is on the Overkiz side. The Overkiz setup is the one gduteil/cozytouch#210 carries (read 2026-11-08, ids, serials and addresses already replaced there), in a dump's shape ; no absence set.",
+ "_about": "A Sauter Pagosa 270 L thermodynamic water heater and its energy meter, on an account that lists no Magellan device : everything is on the Overkiz side. The Overkiz setup was read on 2026-11-08, ids, serials and addresses already replaced, in a dump's shape ; no absence set.",
  "data": {
   "setup": {
    "rateLimit": 30,

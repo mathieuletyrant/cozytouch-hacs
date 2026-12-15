@@ -69,7 +69,7 @@
   "name": "pagosa",
   "kind": "Water heater",
   "dump": "pagosa.json",
-  "what": "Sauter Pagosa 270 L thermodynamic water heater and its energy meter over Overkiz, on an account with no Magellan device, from gduteil/cozytouch#210"
+  "what": "Sauter Pagosa 270 L thermodynamic water heater and its energy meter over Overkiz, on an account with no Magellan device"
  },
  {
   "name": "duralis",
@@ -88,5 +88,35 @@
   "kind": "Thermostat",
   "dump": "thermostat.json",
   "what": "CozyBox (2449), a room (557) holding an occupancy program and its connected thermostat (1505), issue #278"
+ },
+ {
+  "name": "naviclim",
+  "kind": "Air conditioner",
+  "dump": "naviclim.json",
+  "what": "Naviclim (556), five Takao M2 rooms (557-561) and their nine units (562-570)"
+ },
+ {
+  "name": "doris",
+  "kind": "Towel rail",
+  "dump": "doris.json",
+  "what": "Atlantic Doris 2000 W towel rail (1577) on its own Wi-Fi"
+ },
+ {
+  "name": "hybrellia",
+  "kind": "Hybrid heat pump, hot-water tank",
+  "dump": "hybrellia.json",
+  "what": "Hybrellia hybrid heat pump (2145, 2146) over Magellan, its room and tank (1376)"
+ },
+ {
+  "name": "naema_micro",
+  "kind": "Boiler",
+  "dump": "naema_micro.json",
+  "what": "Naema 3 Micro 25 gas boiler (1444) over Magellan"
+ },
+ {
+  "name": "aqueo",
+  "kind": "Water heater",
+  "dump": "aqueo.json",
+  "what": "Atlantic Aqueo ACI HYB 150 L water heater (390)"
  }
 ]
