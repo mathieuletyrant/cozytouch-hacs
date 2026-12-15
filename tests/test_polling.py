@@ -549,6 +549,24 @@ def test_a_refused_request_keeps_its_body(monkeypatch):
     assert json.loads(refusal["answer"]) == {"error": "forbidden"}
 
 
+def test_a_refused_absence_window_logs_the_answer_not_the_request(
+    monkeypatch, caplog
+):
+    """The request carries the token, and a log is what people paste."""
+    account, session = connected(monkeypatch)
+    refused = FakeResponse({"error": "bad window"}, status=400)
+    refused.request_info = SimpleNamespace(
+        headers={"Authorization": "Bearer SECRET-TOKEN"}
+    )
+    session._answers["/magellan/v2/setups/"] = refused
+
+    assert asyncio.run(account.set_absence(1, 2)) is False
+
+    assert "HTTP 400" in caplog.text
+    assert "bad window" in caplog.text
+    assert "SECRET-TOKEN" not in caplog.text
+
+
 def test_a_landed_write_is_kept_too(monkeypatch):
     """So one dump says whether anything lands on a device, not only what fails."""
     account, session = connected(monkeypatch)
