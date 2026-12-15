@@ -1,0 +1,16 @@
+--- before
++++ after
+@@ -110,4 +110,13 @@
+    "state": "01:00"
+   },
++  "select.doris_2000w_blc_bri_type_de_boost": {
++   "@friendly_name": "DORIS 2000W BLC BRI Type de boost",
++   "@icon": "mdi:fan",
++   "@options": [
++    "boost",
++    "drying"
++   ],
++   "state": "drying"
++  },
+   "sensor.doris_2000w_blc_bri_absence": {
+    "@friendly_name": "DORIS 2000W BLC BRI Absence",

@@ -1,0 +1,30 @@
+--- before
++++ after
+@@ -111,4 +111,13 @@
+    "state": "24:00"
+   },
++  "select.riva_5_0750w_blc_bri_type_de_boost_2": {
++   "@friendly_name": "RIVA 5 0750W BLC BRI  Type de boost",
++   "@icon": "mdi:fan",
++   "@options": [
++    "boost",
++    "drying"
++   ],
++   "state": "drying"
++  },
+   "sensor.riva_5_0750w_blc_bri_absence_3": {
+    "@friendly_name": "RIVA 5 0750W BLC BRI  Absence",
+@@ -364,4 +373,13 @@
+    "state": "24:00"
+   },
++  "select.riva_5_0750w_blc_bri_type_de_boost": {
++   "@friendly_name": "RIVA 5 0750W BLC BRI  Type de boost",
++   "@icon": "mdi:fan",
++   "@options": [
++    "boost",
++    "drying"
++   ],
++   "state": "drying"
++  },
+   "sensor.riva_5_0750w_blc_bri_absence": {
+    "@friendly_name": "RIVA 5 0750W BLC BRI  Absence",
