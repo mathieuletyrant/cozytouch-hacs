@@ -932,6 +932,7 @@
             "air_circulation":    { "name": "Brassage d'air" },
             "away_mode":          { "name": "Absence" },
             "boost_mode":         { "name": "Mode Boost" },
+            "boost_with_fan":     { "name": "Boost avec ventilation" },
             "domestic_hot_water": { "name": "Eau chaude" },
             "domestic_hot_water_boost": { "name": "Boost eau chaude" },
             "eco_mode":           { "name": "Mode Eco" },

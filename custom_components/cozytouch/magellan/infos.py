@@ -174,6 +174,7 @@ class ModelInfos(AttributeDict):
     adaptivePlanningAvailable: bool  # False
     overrideModeAvailable: bool  # True : the program and its override
     winkable: bool  # False : 100078 is a reading, not the identify button
+    boostTypeChoice: bool  # False : 103114 is a reading, not the boost's fan
 
 
 class CapabilityInfos(AttributeDict):

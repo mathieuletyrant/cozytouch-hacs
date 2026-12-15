@@ -932,6 +932,7 @@
             "air_circulation":    { "name": "Air Circulation" },
             "away_mode":          { "name": "Away Mode" },
             "boost_mode":         { "name": "Boost Mode" },
+            "boost_with_fan":     { "name": "Boost With Fan" },
             "domestic_hot_water": { "name": "Domestic Hot Water" },
             "domestic_hot_water_boost": { "name": "Domestic Hot Water Boost" },
             "eco_mode":           { "name": "Eco Mode" },

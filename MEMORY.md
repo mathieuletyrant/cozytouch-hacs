@@ -64,6 +64,11 @@ overturn one, edit the line here in the same pull request.
 - **A model the catalogue drops keeps its name** and its productId, listed in
   `DROPPED_FROM_CATALOGUE` ; the sync test subtracts it. Maintainer's call
   on #198 (180 ids, 2026-11-10). `docs/decisions.md`.
+- **103114 chooses a heater's boost where 100004 carries bits 16 and 32** :
+  a switch there (Doris 1577, Nefertiti, Riva 5 read 49), a reading
+  elsewhere (Marapi 2416 reads 33, radiator rooms 1). Written once, on a
+  Marapi 2 1750 W (2418), told by ear (#319). `docs/decisions.md`, *A
+  heater chooses its boost where it declares both*.
 - **103026 says whether a room is a heater** : 128 on the Taluha radiators
   (gduteil#172), 16 on an OROSI 2 (#190), 8 on every split (#61, Navizone),
   absent on 2024 Takao. A room naming only electric heaters loses the air

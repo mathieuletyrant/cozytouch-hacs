@@ -26,6 +26,7 @@ from .infos import (
 )
 from .masks import (
     HVAC_MODE_BITS,
+    AirControl,
     DhwHeatingRange,
     DhwMode,
     Estimation,
@@ -75,16 +76,7 @@ _AIR_CIRCULATION_MODE_BITS = (
 
 _VENTILATION_OPTION_BITS = bits_of(Estimation)
 
-_VENTILATION_CONTROL_BITS = (
-    (1, "temperature"),
-    (2, "hygrometry"),
-    (4, "emergency_temperature"),
-    (8, "powerful_mode"),
-    (16, "boost_with_fan"),
-    (32, "boost_without_fan"),
-    (64, "horizontal_blade_position"),
-    (128, "vertical_blade_position"),
-)
+_VENTILATION_CONTROL_BITS = bits_of(AirControl)
 
 # The speed selectors name a whole set rather than one speed, so each value
 # spells its set out. A third mechanism next to the two tables above, and the

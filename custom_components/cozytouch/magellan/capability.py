@@ -5,6 +5,7 @@ reads, and the handful of ids no row can decide. The rows themselves are in
 `capability_table.py`, which is the file to open to add a device.
 """
 
+from .air import BOOST_WITH_FAN
 from .capability_table import (
     CAPABILITIES,
     ELECTRIC_HEATERS,
@@ -316,6 +317,11 @@ def get_capability_infos(
         if modelInfos.get(ROOM_OPTIONS.get(capabilityId, ""), False):
             capability.type = CapabilityType.SWITCH
             capability.category = CapabilityCategory.SENSOR
+            del capability.enabled_by_default
+        if capabilityId == BOOST_WITH_FAN and modelInfos.get("boostTypeChoice", False):
+            capability.type = CapabilityType.SWITCH
+            capability.category = CapabilityCategory.SENSOR
+            capability.icon = "mdi:fan"
             del capability.enabled_by_default
         if capabilityId == HEATING_RANGE and "dhwHeatingRanges" in modelInfos:
             capability.type = CapabilityType.SELECT

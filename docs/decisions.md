@@ -7290,3 +7290,42 @@ does something else for a tank of 100 L or less when it switches to the
 time ranges, not read ; such a tank (1669 is one) gets the same select,
 untested. An install that had enabled the diagnostic keeps that sensor in
 its registry, unavailable, until it is deleted.
+
+## A heater chooses its boost where it declares both (issue #319)
+
+A towel rail with a fan heater has two boosts : frame and fan, about 2 kW,
+or frame alone, "drying", about 1 kW. `boost_mode` (104044) starts whichever
+was used last, from here as from the app, whose Doris screen offers no
+choice either. `boost_with_fan` (103114, `ROOM_FanActivationDuringBoost`,
+`accessType` 7 in the catalogue) is the choice, and was a diagnostic
+reading, off by default.
+
+It was written once on hardware : a Sauter Marapi 2 1750 W (2418), by its
+owner, with the row turned into a switch on 2026.10.1b1. 0 then a boost :
+no fan. 1 then a boost : fan. Told by ear, standing by the rail ; the value
+read back within a poll. A boost already running keeps its type.
+
+The id alone decides nothing, because radiator rooms behind a hub report it
+too and have no fan. `ventilation_controls_available` (100004) does :
+
+| capture | 100004 | boost with fan (16) | without (32) | 103114 |
+| ------- | ------ | ------------------- | ------------ | ------ |
+| Doris 2000 W (1577) | 49 | yes | yes | 0 |
+| Nefertiti 1500 W (1837, 1862) | 49 | yes | yes | 1 |
+| Riva 5 (1560, #233) | 49 | yes | yes | 0 |
+| Marapi 2 750 W (2416, #298) | 33 | no | yes | 0 |
+| a Sauter towel rail's room (#237) | 17 | yes | no | 1 |
+| a radiator's room (#237, #68) | 1 | no | no | 1 |
+
+A device declaring both bits carries `boostTypeChoice`, set in `air.py`, and
+its 103114 is a switch. Every other device keeps the reading it had : one
+boost is nothing to choose between. The mask is `AirControl` in `masks.py`,
+which the two rows' labels are now derived from.
+
+Limits. One device written, and not one of those in the table : no dump of
+the 2418 was seen, so that it reads 49 is assumed from the Doris of the
+same report. The Riva 5 is a radiator, and what its two boosts are is
+unknown ; it gets the switch because it declares them. The boost's end time
+read back was thirty minutes for both types on the Marapi, against the
+fifteen `boost_with_fan_duration` (103119) gives : durations are left
+alone. Not checked on the Navizone, which reports none of these.
