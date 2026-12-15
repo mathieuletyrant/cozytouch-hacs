@@ -65,8 +65,10 @@ overturn one, edit the line here in the same pull request.
   `DROPPED_FROM_CATALOGUE` ; the sync test subtracts it. Maintainer's call
   on #198 (180 ids, 2026-11-10). `docs/decisions.md`.
 - **103114 chooses a heater's boost where 100004 carries bits 16 and 32** :
-  a switch there (Doris 1577, Nefertiti, Riva 5 read 49), a reading
-  elsewhere (Marapi 2416 reads 33, radiator rooms 1). Written once, on a
+  a select there, "Boost type", boost (1) or drying (0), the app's two
+  names (Doris 1577, Nefertiti, Riva 5 read 49), a reading elsewhere
+  (Marapi 2416 reads 33, radiator rooms 1). Not a switch : beside
+  `boost_mode` it read as a second boost (maintainer, 2026-12-15). Written once, on a
   Marapi 2 1750 W (2418), told by ear (#319). `docs/decisions.md`, *A
   heater chooses its boost where it declares both*.
 - **103026 says whether a room is a heater** : 128 on the Taluha radiators

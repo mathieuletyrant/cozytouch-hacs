@@ -289,6 +289,15 @@
                 }
             },
             "air_circulation_total_time": { "name": "Durée Brassage Totale" },
+            "boost_with_fan":
+            {
+                "name": "Type de boost",
+                "state":
+                {
+                    "boost": "Boost",
+                    "drying": "Séchage"
+                }
+            },
             "override_total_time": { "name": "Dérogation — durée" },
             "override_total_time_z1": { "name": "Dérogation — durée Z1" },
             "override_total_time_z2": { "name": "Dérogation — durée Z2" },
@@ -932,7 +941,6 @@
             "air_circulation":    { "name": "Brassage d'air" },
             "away_mode":          { "name": "Absence" },
             "boost_mode":         { "name": "Mode Boost" },
-            "boost_with_fan":     { "name": "Boost avec ventilation" },
             "domestic_hot_water": { "name": "Eau chaude" },
             "domestic_hot_water_boost": { "name": "Boost eau chaude" },
             "eco_mode":           { "name": "Mode Eco" },

@@ -289,6 +289,15 @@
                 }
             },
             "air_circulation_total_time": { "name": "Durata totale della circolazione dell'aria" },
+            "boost_with_fan":
+            {
+                "name": "Tipo di boost",
+                "state":
+                {
+                    "boost": "Boost",
+                    "drying": "Asciugatura"
+                }
+            },
             "override_total_time": { "name": "Durata totale della forzatura" },
             "override_total_time_z1": { "name": "Durata totale della forzatura Z1" },
             "override_total_time_z2": { "name": "Durata totale della forzatura Z2" },
@@ -932,7 +941,6 @@
             "air_circulation":    { "name": "Circolazione dell'aria" },
             "away_mode":          { "name": "Modalità assenza" },
             "boost_mode":         { "name": "Modalità Boost" },
-            "boost_with_fan":     { "name": "Boost con ventilazione" },
             "domestic_hot_water": { "name": "Acqua calda sanitaria" },
             "domestic_hot_water_boost": { "name": "Boost acqua calda sanitaria" },
             "eco_mode":           { "name": "Modalità Eco" },

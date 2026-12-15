@@ -109,8 +109,10 @@ def declared_speeds(table: dict[int, str], speedSet: str | None) -> dict[int, st
 AIR_CONTROLS = 100004
 BOTH_BOOSTS = AirControl.BOOST_WITH_FAN | AirControl.BOOST_WITHOUT_FAN
 
-# `boost_with_fan` (103114) : which of the two the next boost is.
+# `boost_with_fan` (103114) : which of the two the next boost is, under the
+# names the app gives them.
 BOOST_WITH_FAN = 103114
+BOOST_TYPES = {1: "boost", 0: "drying"}
 
 
 def has_both_boosts(controls: str | None) -> bool:
@@ -131,7 +133,7 @@ def apply_air(modelInfos: ModelInfos, capabilities: dict[int, str]) -> None:
     has no modes at all, whatever any table says.
     """
     if has_both_boosts(capabilities.get(AIR_CONTROLS)):
-        modelInfos.boostTypeChoice = True
+        modelInfos.boostTypes = dict(BOOST_TYPES)
 
     for key, capabilityId in _SPEED_SET_IDS.items():
         if key not in modelInfos:

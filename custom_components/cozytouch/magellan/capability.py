@@ -318,9 +318,10 @@ def get_capability_infos(
             capability.type = CapabilityType.SWITCH
             capability.category = CapabilityCategory.SENSOR
             del capability.enabled_by_default
-        if capabilityId == BOOST_WITH_FAN and modelInfos.get("boostTypeChoice", False):
-            capability.type = CapabilityType.SWITCH
+        if capabilityId == BOOST_WITH_FAN and "boostTypes" in modelInfos:
+            capability.type = CapabilityType.SELECT
             capability.category = CapabilityCategory.SENSOR
+            capability.modelList = "boostTypes"
             capability.icon = "mdi:fan"
             del capability.enabled_by_default
         if capabilityId == HEATING_RANGE and "dhwHeatingRanges" in modelInfos:

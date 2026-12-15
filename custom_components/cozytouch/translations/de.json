@@ -289,6 +289,15 @@
                 }
             },
             "air_circulation_total_time": { "name": "Gesamtdauer der Luftumwälzung" },
+            "boost_with_fan":
+            {
+                "name": "Boost-Art",
+                "state":
+                {
+                    "boost": "Boost",
+                    "drying": "Trocknen"
+                }
+            },
             "override_total_time": { "name": "Gesamtdauer der Übersteuerung" },
             "override_total_time_z1": { "name": "Gesamtdauer der Übersteuerung Z1" },
             "override_total_time_z2": { "name": "Gesamtdauer der Übersteuerung Z2" },
@@ -932,7 +941,6 @@
             "air_circulation":    { "name": "Luftumwälzung" },
             "away_mode":          { "name": "Abwesenheitsmodus" },
             "boost_mode":         { "name": "Boost-Modus" },
-            "boost_with_fan":     { "name": "Boost mit Lüfter" },
             "domestic_hot_water": { "name": "Warmwasser" },
             "domestic_hot_water_boost": { "name": "Warmwasser-Boost" },
             "eco_mode":           { "name": "Eco-Modus" },
