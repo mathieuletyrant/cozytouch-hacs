@@ -208,7 +208,9 @@ issue's number whenever an issue or comment is posted or edited ; read them
 with `git fetch origin issue-attachments` and
 `git show FETCH_HEAD:<issue>/sources.tsv` ; the issue's own text is
 `<issue>/issue.md` beside them, which is what the AI review reads. For an issue older than the
-workflow, dispatch it with the number.
+workflow, dispatch it with the number. A dispatch also takes several numbers and
+another public repository (`repo`), whose issues land under
+`<owner>/<repo>/<issue>/` : gduteil/cozytouch's captures are read that way.
 
 The `Create entities for unknown capabilities` option turns each unnamed
 capability into an entity, which is for working out what a value means rather
