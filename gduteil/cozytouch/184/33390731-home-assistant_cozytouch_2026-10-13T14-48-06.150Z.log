@@ -1,0 +1,757 @@
+s6-rc: info: service s6rc-oneshot-runner: starting
+s6-rc: info: service s6rc-oneshot-runner successfully started
+s6-rc: info: service fix-attrs: starting
+s6-rc: info: service fix-attrs successfully started
+s6-rc: info: service legacy-cont-init: starting
+s6-rc: info: service legacy-cont-init successfully started
+s6-rc: info: service legacy-services: starting
+services-up: info: copying legacy longrun home-assistant (no readiness notification)
+s6-rc: info: service legacy-services successfully started
+2026-10-13 16:15:44.086 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration aqua_temp which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-10-13 16:15:44.087 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration webrtc which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-10-13 16:15:44.088 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration meross_lan which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-10-13 16:15:44.088 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration hacs which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-10-13 16:15:44.089 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration cozytouch which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-10-13 16:15:44.089 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration navimow which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-10-13 16:15:46.522 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set t = states('sensor.sonoff_temperature_exterieur_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set t = states('sensor.sonoff_temperature_exterieur_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set t = states('sensor.sonoff_temperature_exterieur_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.529 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set h = states('sensor.sonoff_temperature_exterieur_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set h = states('sensor.sonoff_temperature_exterieur_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set h = states('sensor.sonoff_temperature_exterieur_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.533 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set t = states('sensor.sonoff_temperature_sam_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set t = states('sensor.sonoff_temperature_sam_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set t = states('sensor.sonoff_temperature_sam_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.537 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set h = states('sensor.sonoff_temperature_sam_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set h = states('sensor.sonoff_temperature_sam_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set h = states('sensor.sonoff_temperature_sam_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.541 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set t = states('sensor.sonoff_temperature_antonin_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set t = states('sensor.sonoff_temperature_antonin_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set t = states('sensor.sonoff_temperature_antonin_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.544 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set h = states('sensor.sonoff_temperature_antonin_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set h = states('sensor.sonoff_temperature_antonin_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set h = states('sensor.sonoff_temperature_antonin_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.547 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set t = states('sensor.sonoff_temperature_felicie_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set t = states('sensor.sonoff_temperature_felicie_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set t = states('sensor.sonoff_temperature_felicie_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.551 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set h = states('sensor.sonoff_temperature_felicie_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set h = states('sensor.sonoff_temperature_felicie_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set h = states('sensor.sonoff_temperature_felicie_humidite') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.554 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set t = states('sensor.aranet4_046c8_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set t = states('sensor.aranet4_046c8_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set t = states('sensor.aranet4_046c8_temperature') | float %} {% if t < 18 %}
+  blue
+{% elif t < 25 %}
+  green
+{% else %}
+  red
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.560 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set h = states('sensor.aranet4_046c8_humidity') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set h = states('sensor.aranet4_046c8_humidity') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set h = states('sensor.aranet4_046c8_humidity') | float %} {% if h < 40 %}
+  orange
+{% elif h <= 60 %}
+  green
+{% else %}
+  blue
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.566 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set co2 = states('sensor.aranet4_046c8_carbon_dioxide') | float %} {% if co2 < 800 %}
+  green
+{% elif co2 < 1000 %}
+  orange
+{% else %}
+  red
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set co2 = states('sensor.aranet4_046c8_carbon_dioxide') | float %} {% if co2 < 800 %}
+  green
+{% elif co2 < 1000 %}
+  orange
+{% else %}
+  red
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set co2 = states('sensor.aranet4_046c8_carbon_dioxide') | float %} {% if co2 < 800 %}
+  green
+{% elif co2 < 1000 %}
+  orange
+{% else %}
+  red
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.572 ERROR (MainThread) [homeassistant.helpers.event] Error while processing template: Template<template=({% set p = states('sensor.aranet4_046c8_pressure') | float %} {% if p < 1000 %}
+  blue
+{% elif p < 1020 %}
+  green
+{% else %}
+  orange
+{% endif %}) renders=2>
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 63, in forgiving_float
+    return float(value)
+ValueError: could not convert string to float: 'unknown'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 464, in async_render
+    render_result = render_with_context(self.template, compiled, **kwargs)
+  File "/usr/src/homeassistant/homeassistant/helpers/template/context.py", line 44, in render_with_context
+    return template.render(**kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 1, in top-level template code
+  File "/usr/src/homeassistant/homeassistant/helpers/template/extensions/type_cast.py", line 66, in forgiving_float
+    raise_no_default("float", value)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/helpers.py", line 25, in raise_no_default
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set p = states('sensor.aranet4_046c8_pressure') | float %} {% if p < 1000 %}
+  blue
+{% elif p < 1020 %}
+  green
+{% else %}
+  orange
+{% endif %}' but no default was specified
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 574, in async_render_to_info
+    render_info._result = self.async_render(  # noqa: SLF001
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        variables, strict=strict, log_fn=log_fn, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/src/homeassistant/homeassistant/helpers/template/__init__.py", line 466, in async_render
+    raise TemplateError(err) from err
+homeassistant.exceptions.TemplateError: ValueError: Template error: float got invalid input 'unknown' when rendering template '{% set p = states('sensor.aranet4_046c8_pressure') | float %} {% if p < 1000 %}
+  blue
+{% elif p < 1020 %}
+  green
+{% else %}
+  orange
+{% endif %}' but no default was specified
+2026-10-13 16:15:46.887 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'meross_lan' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/meross_lan/helpers/device.py, line 131: self.device_registry_entry = self.api.device_registry.async_get_or_create(. This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/krahabb/meross_lan/issues
+2026-10-13 16:15:52.233 WARNING (ImportExecutor_0) [homeassistant.components.device_tracker.config_entry] The deprecated alias TrackerEntity was used from navimow. It will be removed in HA Core 2027.6. Use homeassistant.components.device_tracker.TrackerEntity instead, please report it to the author of the 'navimow' custom integration
+2026-10-13 16:15:54.987 WARNING (SyncWorker_2) [zhaquirks] Loaded custom quirks. Please contribute them to https://github.com/zigpy/zha-device-handlers
+2026-10-13 16:31:33.779 ERROR (MainThread) [homeassistant] Error doing job: Unclosed client session (task: None)
+2026-10-13 16:33:35.332 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `climate.unknown_product_1692_chauffage` to `climate.cellier_pac_alfea_excellia_s_tri_chauffage` because the new entity_id is already in use
+2026-10-13 16:33:35.337 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `datetime.unknown_product_1692_absence_debut` to `datetime.cellier_pac_alfea_excellia_s_tri_absence_debut` because the new entity_id is already in use
+2026-10-13 16:33:35.341 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `datetime.unknown_product_1692_absence_fin` to `datetime.cellier_pac_alfea_excellia_s_tri_absence_fin` because the new entity_id is already in use
+2026-10-13 16:33:35.344 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `number.unknown_product_1692_temperature_absence` to `number.cellier_pac_alfea_excellia_s_tri_temperature_absence` because the new entity_id is already in use
+2026-10-13 16:33:35.348 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_chauffage` to `sensor.cellier_pac_alfea_excellia_s_tri_chauffage` because the new entity_id is already in use
+2026-10-13 16:33:35.379 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_consommation` to `sensor.cellier_pac_alfea_excellia_s_tri_consommation` because the new entity_id is already in use
+2026-10-13 16:33:35.388 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_modele` to `sensor.cellier_pac_alfea_excellia_s_tri_modele` because the new entity_id is already in use
+2026-10-13 16:33:35.402 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_numero_de_produit` to `sensor.cellier_pac_alfea_excellia_s_tri_numero_de_produit` because the new entity_id is already in use
+2026-10-13 16:33:35.411 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_temperature_chaudiere` to `sensor.cellier_pac_alfea_excellia_s_tri_temperature_chaudiere` because the new entity_id is already in use
+2026-10-13 16:33:35.420 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_temperature_exterieure` to `sensor.cellier_pac_alfea_excellia_s_tri_temperature_exterieure` because the new entity_id is already in use
+2026-10-13 16:33:35.434 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_absence` to `sensor.cellier_pac_alfea_excellia_s_tri_absence` because the new entity_id is already in use
+2026-10-13 16:33:35.447 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_signal_wifi` to `sensor.cellier_pac_alfea_excellia_s_tri_signal_wifi` because the new entity_id is already in use
+2026-10-13 16:33:35.471 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_absence_debut` to `sensor.cellier_pac_alfea_excellia_s_tri_absence_debut` because the new entity_id is already in use
+2026-10-13 16:33:35.474 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_absence_fin` to `sensor.cellier_pac_alfea_excellia_s_tri_absence_fin` because the new entity_id is already in use
+2026-10-13 16:33:35.936 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_fuseau_horaire` to `sensor.cellier_pac_alfea_excellia_s_tri_fuseau_horaire` because the new entity_id is already in use
+2026-10-13 16:33:36.020 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `sensor.unknown_product_1692_numero_de_serie` to `sensor.cellier_pac_alfea_excellia_s_tri_numero_de_serie` because the new entity_id is already in use
+2026-10-13 16:33:36.120 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `switch.unknown_product_1692_absence` to `switch.cellier_pac_alfea_excellia_s_tri_absence` because the new entity_id is already in use
+2026-10-13 16:33:36.124 WARNING (Recorder) [homeassistant.components.recorder.entity_registry] Cannot migrate history for entity_id `binary_sensor.alfea_excellia_s_tri_cozytouch` to `binary_sensor.cellier_pac_alfea_excellia_s_tri_cozytouch` because the new entity_id is already in use

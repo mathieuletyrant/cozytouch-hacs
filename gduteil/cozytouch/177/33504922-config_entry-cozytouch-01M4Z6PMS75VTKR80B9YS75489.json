@@ -1,0 +1,4828 @@
+{
+  "home_assistant": {
+    "arch": "aarch64",
+    "dev": false,
+    "docker": true,
+    "hassio": true,
+    "installation_type": "Home Assistant OS",
+    "os_name": "Linux",
+    "os_version": "6.18.52-haos",
+    "python_version": "3.14.6",
+    "timezone": "Europe/Paris",
+    "version": "2026.9.4",
+    "virtualenv": false,
+    "container_arch": "aarch64",
+    "supervisor": "2026.09.3",
+    "host_os": "Home Assistant OS 18.3",
+    "docker_version": "29.7.2",
+    "chassis": "embedded",
+    "run_as_root": true
+  },
+  "custom_components": {
+    "cozytouch": {
+      "documentation": "https://github.com/gduteil/cozytouch",
+      "version": "2026.10.0",
+      "requirements": []
+    },
+    "hacs": {
+      "documentation": "https://hacs.xyz/docs/use/",
+      "version": "2.0.5",
+      "requirements": [
+        "aiogithubapi>=22.10.1"
+      ]
+    }
+  },
+  "integration_manifest": {
+    "domain": "cozytouch",
+    "name": "Atlantic Cozytouch",
+    "codeowners": [
+      "gduteil",
+      "mathieuletyrant"
+    ],
+    "config_flow": true,
+    "dependencies": [
+      "http",
+      "repairs"
+    ],
+    "documentation": "https://github.com/gduteil/cozytouch",
+    "iot_class": "cloud_polling",
+    "issue_tracker": "https://github.com/gduteil/cozytouch/issues",
+    "requirements": [],
+    "version": "2026.10.0",
+    "is_built_in": false,
+    "overwrites_built_in": true
+  },
+  "setup_times": {
+    "null": {
+      "setup": 8.020899258553982e-05
+    },
+    "01M4Z6PMS75VTKR80B9YS75489": {
+      "wait_import_platforms": -6.183925956953317,
+      "config_entry_setup": 20.820338748861104
+    }
+  },
+  "data": {
+    "entry": {
+      "options": {
+        "create_unknown": false,
+        "dump_json": false
+      },
+      "data": {},
+      "devices": {
+        "01M4Z6PMS7WJMAY2H55FTHBRPF": 27814126,
+        "01M4Z6PMS75EMZ8AR7AD9G5TBZ": 27814129,
+        "01M4Z6PMS7MDJDG878T6T3TBAA": 27814130,
+        "01M4Z6PMS71BEAJ3ADR0GNM61Y": 27814131,
+        "01M4Z6PMS7D2MCH1VMJWTEKZP0": 27814132,
+        "01M4Z6PMS7Z55VWWNC61DE2430": 28206129,
+        "01M4Z6PMS7YM40T1W2JR73WGT7": 28206152
+      }
+    },
+    "online": true,
+    "writeRefusals": [],
+    "consumptions": {
+      "declared": true,
+      "status": 200,
+      "answer": [
+        {
+          "serialNumber": "**REDACTED**",
+          "deviceId": null,
+          "category": 1,
+          "type": 1,
+          "unit": 1,
+          "currency": 101,
+          "deviceUrl": null,
+          "zoneId": null,
+          "zoneLabel": null,
+          "consumptionPeriods": [
+            {
+              "consumedQuantity": 0.2,
+              "cost": 0.04,
+              "date": 1789344000,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.15,
+              "cost": 0.03,
+              "date": 1789430400,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.25,
+              "cost": 0.05,
+              "date": 1789516800,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.2,
+              "cost": 0.04,
+              "date": 1789603200,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.25,
+              "cost": 0.05,
+              "date": 1789689600,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.25,
+              "cost": 0.05,
+              "date": 1789776000,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.25,
+              "cost": 0.05,
+              "date": 1789862400,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.25,
+              "cost": 0.05,
+              "date": 1789948800,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.25,
+              "cost": 0.05,
+              "date": 1790035200,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.25,
+              "cost": 0.05,
+              "date": 1790121600,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.2,
+              "cost": 0.04,
+              "date": 1790208000,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.23,
+              "cost": 0.05,
+              "date": 1790294400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.26,
+              "cost": 0.04,
+              "date": 1790294400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.12,
+              "cost": 0.02,
+              "date": 1790380800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.22,
+              "cost": 0.05,
+              "date": 1790380800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.14,
+              "cost": 0.02,
+              "date": 1790467200,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.13,
+              "cost": 0.02,
+              "date": 1790467200,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.1,
+              "cost": 0.02,
+              "date": 1790553600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.19,
+              "cost": 0.03,
+              "date": 1790553600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.11,
+              "cost": 0.02,
+              "date": 1790640000,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.07,
+              "cost": 0.01,
+              "date": 1790640000,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.14,
+              "cost": 0.03,
+              "date": 1790726400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.04,
+              "cost": 0.01,
+              "date": 1790726400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.22,
+              "cost": 0.05,
+              "date": 1790812800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.25,
+              "cost": 0.04,
+              "date": 1790812800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.21,
+              "cost": 0.03,
+              "date": 1790899200,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.24,
+              "cost": 0.05,
+              "date": 1790899200,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.22,
+              "cost": 0.04,
+              "date": 1790985600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.13,
+              "cost": 0.02,
+              "date": 1790985600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.12,
+              "cost": 0.02,
+              "date": 1791072000,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.23,
+              "cost": 0.05,
+              "date": 1791072000,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.14,
+              "cost": 0.03,
+              "date": 1791158400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.18,
+              "cost": 0.03,
+              "date": 1791158400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.15,
+              "cost": 0.03,
+              "date": 1791244800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.07,
+              "cost": 0.01,
+              "date": 1791244800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.22,
+              "cost": 0.05,
+              "date": 1791331200,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.1,
+              "cost": 0.02,
+              "date": 1791331200,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.14,
+              "cost": 0.02,
+              "date": 1791417600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.19,
+              "cost": 0.04,
+              "date": 1791417600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.63,
+              "cost": 0.13,
+              "date": 1791504000,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.31,
+              "cost": 0.05,
+              "date": 1791504000,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.99,
+              "cost": 0.21,
+              "date": 1791590400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.9,
+              "cost": 0.15,
+              "date": 1791590400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.78,
+              "cost": 0.38,
+              "date": 1791676800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.41,
+              "cost": 0.07,
+              "date": 1791676800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.59,
+              "cost": 0.1,
+              "date": 1791763200,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.03,
+              "cost": 0.22,
+              "date": 1791763200,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.18,
+              "cost": 0.04,
+              "date": 1791849600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.14,
+              "cost": 0.02,
+              "date": 1791849600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.3,
+              "cost": 0.06,
+              "date": 1791936000,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.12,
+              "cost": 0.02,
+              "date": 1791936000,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.41,
+              "cost": 0.08,
+              "date": 1792022400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.61,
+              "cost": 0.1,
+              "date": 1792022400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            }
+          ]
+        },
+        {
+          "serialNumber": "**REDACTED**",
+          "deviceId": null,
+          "category": 3,
+          "type": 1,
+          "unit": 1,
+          "currency": 101,
+          "deviceUrl": null,
+          "zoneId": null,
+          "zoneLabel": null,
+          "consumptionPeriods": [
+            {
+              "consumedQuantity": 4.81,
+              "cost": 0.97,
+              "date": 1789344000,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 4.79,
+              "cost": 0.97,
+              "date": 1789430400,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.37,
+              "cost": 0.28,
+              "date": 1789516800,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.05,
+              "cost": 0.01,
+              "date": 1789689600,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3.25,
+              "cost": 0.65,
+              "date": 1790208000,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.47,
+              "cost": 0.53,
+              "date": 1790294400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.02,
+              "cost": 0.34,
+              "date": 1790294400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0,
+              "cost": 0,
+              "date": 1790380800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0,
+              "cost": 0,
+              "date": 1790380800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 4.18,
+              "cost": 0.9,
+              "date": 1790467200,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.99,
+              "cost": 0.17,
+              "date": 1790467200,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 4.87,
+              "cost": 1.05,
+              "date": 1790553600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.54,
+              "cost": 0.09,
+              "date": 1790553600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 4.01,
+              "cost": 0.86,
+              "date": 1790640000,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.52,
+              "cost": 0.43,
+              "date": 1790640000,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.33,
+              "cost": 0.39,
+              "date": 1790726400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 4.54,
+              "cost": 0.97,
+              "date": 1790726400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.01,
+              "cost": 0,
+              "date": 1790812800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.01,
+              "cost": 0,
+              "date": 1790812800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.32,
+              "cost": 0.28,
+              "date": 1791158400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.54,
+              "cost": 0.09,
+              "date": 1791158400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.38,
+              "cost": 0.06,
+              "date": 1791244800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.01,
+              "cost": 0.43,
+              "date": 1791244800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.05,
+              "cost": 0.01,
+              "date": 1791504000,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.04,
+              "cost": 0.01,
+              "date": 1791504000,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.02,
+              "cost": 0,
+              "date": 1791590400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.04,
+              "cost": 0.01,
+              "date": 1791590400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            }
+          ]
+        },
+        {
+          "serialNumber": "**REDACTED**",
+          "deviceId": null,
+          "category": 2,
+          "type": 1,
+          "unit": 1,
+          "currency": 101,
+          "deviceUrl": null,
+          "zoneId": null,
+          "zoneLabel": null,
+          "consumptionPeriods": [
+            {
+              "consumedQuantity": 2.48,
+              "cost": 0.5,
+              "date": 1789344000,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 4.4,
+              "cost": 0.89,
+              "date": 1789430400,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.01,
+              "cost": 0.2,
+              "date": 1789516800,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3.15,
+              "cost": 0.64,
+              "date": 1789603200,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.49,
+              "cost": 0.5,
+              "date": 1789689600,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.97,
+              "cost": 0.4,
+              "date": 1789776000,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.34,
+              "cost": 0.47,
+              "date": 1789862400,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3.03,
+              "cost": 0.61,
+              "date": 1789948800,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3.3,
+              "cost": 0.66,
+              "date": 1790035200,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3.55,
+              "cost": 0.72,
+              "date": 1790121600,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.78,
+              "cost": 0.36,
+              "date": 1790208000,
+              "mode": 0,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3.82,
+              "cost": 0.82,
+              "date": 1790294400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.97,
+              "cost": 0.16,
+              "date": 1790294400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.65,
+              "cost": 0.36,
+              "date": 1790380800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.98,
+              "cost": 0.17,
+              "date": 1790380800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 4.36,
+              "cost": 0.94,
+              "date": 1790467200,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.63,
+              "cost": 0.11,
+              "date": 1790467200,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.92,
+              "cost": 0.41,
+              "date": 1790553600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.02,
+              "cost": 0.17,
+              "date": 1790553600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.92,
+              "cost": 0.42,
+              "date": 1790640000,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.6,
+              "cost": 0.27,
+              "date": 1790640000,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.62,
+              "cost": 0.35,
+              "date": 1790726400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.31,
+              "cost": 0.22,
+              "date": 1790726400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.11,
+              "cost": 0.24,
+              "date": 1790812800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.9,
+              "cost": 0.15,
+              "date": 1790812800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.84,
+              "cost": 0.31,
+              "date": 1790899200,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.72,
+              "cost": 0.37,
+              "date": 1790899200,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.95,
+              "cost": 0.16,
+              "date": 1790985600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.19,
+              "cost": 0.47,
+              "date": 1790985600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.19,
+              "cost": 0.37,
+              "date": 1791072000,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.59,
+              "cost": 0.34,
+              "date": 1791072000,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.84,
+              "cost": 0.14,
+              "date": 1791158400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.82,
+              "cost": 0.39,
+              "date": 1791158400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.32,
+              "cost": 0.4,
+              "date": 1791244800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.14,
+              "cost": 0.25,
+              "date": 1791244800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.91,
+              "cost": 0.15,
+              "date": 1791331200,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 3.37,
+              "cost": 0.72,
+              "date": 1791331200,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.44,
+              "cost": 0.24,
+              "date": 1791417600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.73,
+              "cost": 0.16,
+              "date": 1791417600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.79,
+              "cost": 0.38,
+              "date": 1791504000,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.32,
+              "cost": 0.39,
+              "date": 1791504000,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.14,
+              "cost": 0.19,
+              "date": 1791590400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.8,
+              "cost": 0.6,
+              "date": 1791590400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.53,
+              "cost": 0.54,
+              "date": 1791676800,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.6,
+              "cost": 0.27,
+              "date": 1791676800,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.94,
+              "cost": 0.63,
+              "date": 1791763200,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.11,
+              "cost": 0.36,
+              "date": 1791763200,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.67,
+              "cost": 0.11,
+              "date": 1791849600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.68,
+              "cost": 0.15,
+              "date": 1791849600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.7,
+              "cost": 0.57,
+              "date": 1791936000,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.9,
+              "cost": 0.33,
+              "date": 1791936000,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.91,
+              "cost": 0.19,
+              "date": 1792022400,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.53,
+              "cost": 0.26,
+              "date": 1792022400,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            }
+          ]
+        },
+        {
+          "serialNumber": "**REDACTED**",
+          "deviceId": null,
+          "category": 1,
+          "type": 1,
+          "unit": 1,
+          "currency": 101,
+          "deviceUrl": null,
+          "zoneId": null,
+          "zoneLabel": "SDB1",
+          "consumptionPeriods": [
+            {
+              "consumedQuantity": 0.16,
+              "cost": 0.04,
+              "date": 1791849600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.2,
+              "cost": 0.03,
+              "date": 1791849600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            }
+          ]
+        },
+        {
+          "serialNumber": "**REDACTED**",
+          "deviceId": null,
+          "category": 1,
+          "type": 1,
+          "unit": 1,
+          "currency": 101,
+          "deviceUrl": null,
+          "zoneId": null,
+          "zoneLabel": "SDB2",
+          "consumptionPeriods": [
+            {
+              "consumedQuantity": 0.33,
+              "cost": 0.07,
+              "date": 1791849600,
+              "mode": 1,
+              "producedQuantity": null,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.18,
+              "cost": 0.03,
+              "date": 1791849600,
+              "mode": 2,
+              "producedQuantity": null,
+              "profil": 0
+            }
+          ]
+        }
+      ]
+    },
+    "setup": {
+      "absence": {
+        "endDate": null,
+        "startDate": null
+      },
+      "address": "**REDACTED**",
+      "area": 150,
+      "currency": "EUR",
+      "id": 1544265,
+      "mainDHWEnergy": 1,
+      "mainHeatingEnergy": 1,
+      "name": "setup1",
+      "numberOfPersons": 0,
+      "numberOfRooms": 5,
+      "rateLimit": 30,
+      "setupBuildingDate": 0,
+      "type": 2
+    },
+    "zones": [
+      {
+        "id": 1003107,
+        "name": "zoneTechnique",
+        "zoneType": 2,
+        "numberOfDevices": 3
+      },
+      {
+        "id": 1003108,
+        "name": "Jour",
+        "zoneType": 29,
+        "numberOfDevices": 1
+      },
+      {
+        "id": 1003109,
+        "name": "Nuit",
+        "zoneType": 29,
+        "numberOfDevices": 1
+      },
+      {
+        "id": 1003110,
+        "name": "Jour",
+        "zoneType": 1,
+        "numberOfDevices": 1
+      },
+      {
+        "id": 1003111,
+        "name": "Nuit",
+        "zoneType": 1,
+        "numberOfDevices": 1
+      },
+      {
+        "id": 1147311,
+        "name": "SDB1",
+        "zoneType": 29,
+        "numberOfDevices": 2
+      }
+    ],
+    "devices": [
+      {
+        "deviceId": 27814126,
+        "name": "Alfea Extensa S",
+        "modelId": 2303,
+        "productId": 54,
+        "zoneId": 1003107,
+        "zoneName": "zoneTechnique",
+        "tags": [],
+        "isConfiguredHere": true,
+        "customName": "CESA V2 DEFAULT",
+        "longName": "Alfea Extensa S Duo",
+        "modelFamily": "Heat_Pump",
+        "productRange": null,
+        "masterDeviceId": null,
+        "isAvailable": true,
+        "model": {
+          "name": "Alfea Extensa S Duo",
+          "type": "heat_pump",
+          "infos": {
+            "modelId": "2303",
+            "HVACModesCapabilityId": "set()",
+            "HVACModes": "{}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "9": "extra_heating_power_z2",
+            "11": "extra_dhw_power",
+            "21": "emergency_mode",
+            "23": "dhw_comfort_setpoint",
+            "39": "dhw_eco_setpoint",
+            "57": "power_consumption",
+            "58": "cooling_power_consumption",
+            "59": "power_consumption",
+            "60": "total_electricity_consumption",
+            "88": "model_name",
+            "91": "active_circuit",
+            "93": "zones_count",
+            "94": "product_number",
+            "106": "nominal_heating_power",
+            "109": "boiler_water_temperature",
+            "112": "circulator_flow_rate",
+            "119": "outside_temperature",
+            "120": "product_type",
+            "150": "home_error_code",
+            "152": "away_mode",
+            "164": "energy_consumption_supported",
+            "171": "away_mode_cooling_temperature",
+            "172": "away_mode_temperature",
+            "179": "wifi_signal",
+            "180": "outdoor_unit_error_code",
+            "182": "home_active_errors",
+            "188": "home_services",
+            "218": "connectivity_diagnosis",
+            "222": "away_mode",
+            "315": "timezone",
+            "328": "main_error_code",
+            "329": "min_schedule_ranges_per_day",
+            "334": "main_error_code_display",
+            "335": "serial_number",
+            "342": "dhw_setpoint_without_override_sif",
+            "345": "boiler_error_code",
+            "346": "dhw_minimum_weekly_slots",
+            "349": "dhw_maximum_weekly_slots",
+            "351": "connectivity_display_capabilities",
+            "370": "hub_movable_subproducts",
+            "380": "outdoor_unit_error_code_cesa",
+            "381": "ble_pairing_compatibility",
+            "100636": "dhw_mode_b2b",
+            "101302": "outside_temperature_available",
+            "107060": "generator_external_input_1_function",
+            "107078": "boiler_switch_type",
+            "107079": "cop_threshold",
+            "107083": "backup_heater_type",
+            "107451": "peak_electricity_price",
+            "107452": "off_peak_electricity_price",
+            "107453": "gas_price",
+            "207451": "base_electricity_price"
+          },
+          "suppressed": [
+            8
+          ],
+          "unmapped": [],
+          "values": {
+            "8": "3000",
+            "9": "3000",
+            "11": "1200",
+            "21": "0",
+            "23": "53.0000000000000000000",
+            "39": "40.0000000000000000000",
+            "57": "602905",
+            "58": "607958",
+            "59": "227298",
+            "60": "1438.161",
+            "88": "024420",
+            "91": "1",
+            "93": "2",
+            "94": "107726030104331",
+            "106": "8",
+            "109": "32.5",
+            "112": "0",
+            "119": "21.68",
+            "120": "5",
+            "150": "[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]",
+            "152": "0",
+            "164": "1814",
+            "171": "35.0000000000000000000",
+            "172": "10.0000000000000000000",
+            "179": "-61",
+            "180": "100",
+            "182": "0",
+            "188": "3",
+            "218": "0",
+            "222": "[0,0]",
+            "315": "7200",
+            "328": "0",
+            "329": "0",
+            "334": "0",
+            "335": "107726030104331",
+            "342": "53.0000000000000000000",
+            "345": "0",
+            "346": "0",
+            "349": "21",
+            "351": "0",
+            "370": "0",
+            "380": "100",
+            "381": "1",
+            "100636": "1",
+            "101302": "1",
+            "107060": "0",
+            "107078": "0",
+            "107079": "2.5800000000000000000",
+            "107083": "1",
+            "107451": "0",
+            "107452": "0",
+            "107453": "0",
+            "207451": "0"
+          },
+          "modificationDates": {
+            "8": 1792075341,
+            "9": 1792075341,
+            "11": 1784119093,
+            "21": 1784119093,
+            "23": 1784119092,
+            "39": 1784119092,
+            "57": 1792081920,
+            "58": 1791623193,
+            "59": 1792068766,
+            "60": 1792081920,
+            "88": 1784119090,
+            "91": 1792068492,
+            "93": 1784119091,
+            "94": 1784119089,
+            "106": 1784119093,
+            "109": 1792081920,
+            "112": 1792068768,
+            "119": 1792081085,
+            "120": 1784119093,
+            "150": 1790773979,
+            "152": 1784119091,
+            "164": 1784119091,
+            "171": 1784119091,
+            "172": 1784119091,
+            "179": 1792071364,
+            "180": 1790773979,
+            "182": 1784119091,
+            "188": 1784119091,
+            "218": 1791623190,
+            "222": 1784119091,
+            "315": 1784119086,
+            "328": 1790773979,
+            "329": 1784119088,
+            "334": 1790773979,
+            "335": 1784119089,
+            "342": 1784119092,
+            "345": 1790773979,
+            "346": 1784119087,
+            "349": 1784119087,
+            "351": 1784119088,
+            "370": 1790760801,
+            "380": 1790773979,
+            "381": 1784119090,
+            "100636": 1784119092,
+            "101302": 1784119091,
+            "107060": 1784119092,
+            "107078": 1784119092,
+            "107079": 1784119092,
+            "107083": 1784119092,
+            "107451": 1784119092,
+            "107452": 1784119092,
+            "107453": 1784119092,
+            "207451": 1784119092
+          }
+        }
+      },
+      {
+        "deviceId": 27814127,
+        "name": "TESC_0 DEFAULT",
+        "modelId": 1388,
+        "productId": 55,
+        "zoneId": 1003108,
+        "zoneName": "Jour",
+        "tags": [
+          {
+            "label": "iothubChildrenIds",
+            "value": "ROOM_0"
+          }
+        ],
+        "isConfiguredHere": false,
+        "customName": "TESC_0 DEFAULT",
+        "longName": "TESC_0 DEFAULT",
+        "modelFamily": null,
+        "productRange": null,
+        "masterDeviceId": 27814126,
+        "isAvailable": true,
+        "model": {
+          "name": "Heating circuit (#1)",
+          "type": "zone",
+          "infos": {
+            "modelId": "1388",
+            "HVACModesCapabilityId": "{8, 7}",
+            "HVACModes": "{}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "19": "temperature_setpoint",
+            "109": "boiler_water_temperature",
+            "106000": "circuit_driven_by_room"
+          },
+          "suppressed": [
+            218
+          ],
+          "unmapped": [],
+          "values": {
+            "19": "20",
+            "109": "32.5",
+            "218": "0",
+            "106000": "1"
+          },
+          "modificationDates": {
+            "19": 1792082125,
+            "109": 1792081920,
+            "218": 1791623190,
+            "106000": 1784119092
+          }
+        }
+      },
+      {
+        "deviceId": 27814128,
+        "name": "TESC_1 DEFAULT",
+        "modelId": 1389,
+        "productId": 56,
+        "zoneId": 1003109,
+        "zoneName": "Nuit",
+        "tags": [
+          {
+            "label": "iothubChildrenIds",
+            "value": "ROOM_1"
+          }
+        ],
+        "isConfiguredHere": false,
+        "customName": "TESC_1 DEFAULT",
+        "longName": "TESC_1 DEFAULT",
+        "modelFamily": null,
+        "productRange": null,
+        "masterDeviceId": 27814126,
+        "isAvailable": true,
+        "model": {
+          "name": "Heating circuit (#2)",
+          "type": "zone",
+          "infos": {
+            "modelId": "1389",
+            "HVACModesCapabilityId": "{8, 7}",
+            "HVACModes": "{}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "19": "temperature_setpoint",
+            "109": "boiler_water_temperature",
+            "106000": "circuit_driven_by_room"
+          },
+          "suppressed": [
+            218
+          ],
+          "unmapped": [],
+          "values": {
+            "19": "20",
+            "109": "29.79",
+            "218": "0",
+            "106000": "1"
+          },
+          "modificationDates": {
+            "19": 1791813438,
+            "109": 1792081920,
+            "218": 1791623190,
+            "106000": 1784119094
+          }
+        }
+      },
+      {
+        "deviceId": 27814129,
+        "name": "ROOM_0",
+        "modelId": 557,
+        "productId": 26,
+        "zoneId": 1003110,
+        "zoneName": "Jour",
+        "tags": [],
+        "isConfiguredHere": true,
+        "customName": "ROOM_0",
+        "longName": "ROOM_0",
+        "modelFamily": null,
+        "productRange": null,
+        "masterDeviceId": 27814126,
+        "isAvailable": true,
+        "model": {
+          "name": "Heating circuit (#1)",
+          "type": "thermostat",
+          "infos": {
+            "modelId": "557",
+            "HVACModesCapabilityId": "{8, 7}",
+            "HVACModes": "{0: <HVACMode.OFF: 'off'>, 1: <HVACMode.AUTO: 'auto'>, 4: <HVACMode.HEAT: 'heat'>}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "7": "heat",
+            "17": "control_setpoint",
+            "40": "target_temperature",
+            "73": "available_thermostat_modes",
+            "75": "ambient_compensation_z1",
+            "117": "thermostat_temperature_z1",
+            "153": "heating_status",
+            "154": "zone_1",
+            "157": "override_setpoint_activation",
+            "158": "override_total_time_z1",
+            "159": "override_remain_time_z1",
+            "160": "temperature_adjustment_min",
+            "161": "temperature_adjustment_max",
+            "162": "cooling_temperature_min",
+            "163": "cooling_temperature_max",
+            "166": "system_operating_mode",
+            "177": "target_cool_temperature",
+            "181": "service_in_progress",
+            "184": "prog_mode",
+            "192": "flow_temperature_at_minus_ten",
+            "193": "flow_temperature_at_twenty",
+            "194": "cooling_flow_temperature_at_thirty_five",
+            "195": "cooling_flow_temperature_at_twenty_five",
+            "217": "system_setpoint_mode",
+            "218": "connectivity_diagnosis",
+            "294": "target_temperature_step",
+            "295": "schedule_time_step",
+            "296": "schedule_minimum_interval",
+            "303": "error_code",
+            "306": "max_schedule_slots_per_day",
+            "341": "auto_mode_running_state",
+            "347": "daily_schedule_transitions",
+            "348": "weekly_schedule_transitions",
+            "350": "air_circulation_supported_speeds",
+            "352": "absence_day_heating_temperature",
+            "353": "presence_day_heating_temperature",
+            "354": "presence_night_heating_temperature",
+            "355": "absence_day_cooling_temperature",
+            "356": "presence_day_cooling_temperature",
+            "357": "presence_night_cooling_temperature",
+            "358": "thermal_ambiance_scope",
+            "100000": "thermal_zones_count",
+            "100002": "ventilation_options_supported",
+            "100004": "ventilation_controls_available",
+            "100010": "hydraulic_heater_type",
+            "100013": "available_schedule_types",
+            "100021": "ventilation_controls_supported",
+            "100022": "supported_system_operating_modes",
+            "100023": "supported_system_modes",
+            "100100": "requested_thermal_comfort",
+            "100260": "away_mode",
+            "100300": "schedule_start_day",
+            "100301": "max_schedule_slots_per_week",
+            "100320": "prog_heat_monday",
+            "100321": "prog_heat_tuesday",
+            "100322": "prog_heat_wednesday",
+            "100323": "prog_heat_thursday",
+            "100324": "prog_heat_friday",
+            "100325": "prog_heat_saturday",
+            "100326": "prog_heat_sunday",
+            "100327": "prog_cool_monday",
+            "100328": "prog_cool_tuesday",
+            "100329": "prog_cool_wednesday",
+            "100330": "prog_cool_thursday",
+            "100331": "prog_cool_friday",
+            "100332": "prog_cool_saturday",
+            "100333": "prog_cool_sunday",
+            "100450": "schedule_anticipation",
+            "100600": "flow_control_heat",
+            "100601": "flow_control_cool",
+            "100607": "ambient_compensation_cool",
+            "103014": "room_type",
+            "103150": "ambient_temperature_available",
+            "103626": "flow_temperature_offset_heat",
+            "103627": "flow_temperature_offset_cool"
+          },
+          "suppressed": [],
+          "unmapped": [],
+          "values": {
+            "7": "4",
+            "17": "21",
+            "40": "21",
+            "73": "4",
+            "75": "101",
+            "117": "23.56",
+            "153": "0",
+            "154": "Jour",
+            "157": "0",
+            "158": "120",
+            "159": "0",
+            "160": "10.0000000000000000000",
+            "161": "35.0000000000000000000",
+            "162": "10.0000000000000000000",
+            "163": "35.0000000000000000000",
+            "166": "29",
+            "177": "23",
+            "181": "4",
+            "184": "0",
+            "192": "35.0000000000000000000",
+            "193": "20.0000000000000000000",
+            "194": "18.00000000000000000000",
+            "195": "20.0000000000000000000",
+            "217": "3",
+            "218": "0",
+            "294": "0.5000000000000000000",
+            "295": "15",
+            "296": "60",
+            "303": "[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]",
+            "306": "8",
+            "341": "1",
+            "347": "0",
+            "348": "1",
+            "350": "0",
+            "352": "18",
+            "353": "19",
+            "354": "18",
+            "355": "26",
+            "356": "24",
+            "357": "26",
+            "358": "0",
+            "100000": "1",
+            "100002": "1",
+            "100004": "1",
+            "100010": "2",
+            "100013": "0",
+            "100021": "1",
+            "100022": "29",
+            "100023": "3",
+            "100100": "4",
+            "100260": null,
+            "100300": "1",
+            "100301": "56",
+            "100320": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100321": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100322": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100323": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100324": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100325": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100326": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100327": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100328": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100329": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100330": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100331": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100332": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100333": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100450": "1",
+            "100600": "4",
+            "100601": "3",
+            "100607": "20",
+            "103014": "0",
+            "103150": "1",
+            "103626": "0.0000000000000000000",
+            "103627": "0.0000000000000000000"
+          },
+          "modificationDates": {
+            "7": 1792081875,
+            "17": 1792081880,
+            "40": 1792049626,
+            "73": 1784119091,
+            "75": 1784119092,
+            "117": 1792082341,
+            "153": 1790691598,
+            "154": 1784119091,
+            "157": 1784119092,
+            "158": 1784119092,
+            "159": 1784119092,
+            "160": 1784119091,
+            "161": 1784119091,
+            "162": 1784119091,
+            "163": 1784119091,
+            "166": 1784119091,
+            "177": 1791558964,
+            "181": 1792081880,
+            "184": 1784119091,
+            "192": 1784119092,
+            "193": 1784119092,
+            "194": 1786267724,
+            "195": 1784119091,
+            "217": 1784119091,
+            "218": 1791623190,
+            "294": 1784119091,
+            "295": 1784119091,
+            "296": 1784119091,
+            "303": 1790773979,
+            "306": 1784119091,
+            "341": 1792081880,
+            "347": 1784119089,
+            "348": 1784119089,
+            "350": 1784119089,
+            "352": 1784119089,
+            "353": 1784119089,
+            "354": 1784119089,
+            "355": 1784119090,
+            "356": 1784119090,
+            "357": 1784119090,
+            "358": 1784119091,
+            "100000": 1784119091,
+            "100002": 1784119091,
+            "100004": 1784119091,
+            "100010": 1784119091,
+            "100013": 1784119091,
+            "100021": 1784119091,
+            "100022": 1784119091,
+            "100023": 1784119091,
+            "100100": 1792081880,
+            "100260": 1784119086,
+            "100300": 1784119091,
+            "100301": 1784119091,
+            "100320": 1784119091,
+            "100321": 1784119091,
+            "100322": 1784119091,
+            "100323": 1784119091,
+            "100324": 1784119091,
+            "100325": 1784119091,
+            "100326": 1784119091,
+            "100327": 1784119091,
+            "100328": 1784119091,
+            "100329": 1784119092,
+            "100330": 1784119092,
+            "100331": 1784119092,
+            "100332": 1784119092,
+            "100333": 1784119092,
+            "100450": 1784119092,
+            "100600": 1784119092,
+            "100601": 1786267613,
+            "100607": 1786525341,
+            "103014": 1784119091,
+            "103150": 1792082341,
+            "103626": 1784119091,
+            "103627": 1784119091
+          }
+        }
+      },
+      {
+        "deviceId": 27814130,
+        "name": "ROOM_1",
+        "modelId": 558,
+        "productId": 27,
+        "zoneId": 1003111,
+        "zoneName": "Nuit",
+        "tags": [],
+        "isConfiguredHere": true,
+        "customName": "ROOM_1",
+        "longName": "ROOM_1",
+        "modelFamily": null,
+        "productRange": null,
+        "masterDeviceId": 27814126,
+        "isAvailable": true,
+        "model": {
+          "name": "Heating circuit (#2)",
+          "type": "thermostat",
+          "infos": {
+            "modelId": "558",
+            "HVACModesCapabilityId": "{8, 7}",
+            "HVACModes": "{0: <HVACMode.OFF: 'off'>, 1: <HVACMode.AUTO: 'auto'>, 4: <HVACMode.HEAT: 'heat'>}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "7": "heat",
+            "17": "control_setpoint",
+            "40": "target_temperature",
+            "73": "available_thermostat_modes",
+            "75": "ambient_compensation_z1",
+            "117": "thermostat_temperature_z1",
+            "153": "heating_status",
+            "154": "zone_1",
+            "157": "override_setpoint_activation",
+            "158": "override_total_time_z1",
+            "159": "override_remain_time_z1",
+            "160": "temperature_adjustment_min",
+            "161": "temperature_adjustment_max",
+            "162": "cooling_temperature_min",
+            "163": "cooling_temperature_max",
+            "166": "system_operating_mode",
+            "177": "target_cool_temperature",
+            "181": "service_in_progress",
+            "184": "prog_mode",
+            "192": "flow_temperature_at_minus_ten",
+            "193": "flow_temperature_at_twenty",
+            "194": "cooling_flow_temperature_at_thirty_five",
+            "195": "cooling_flow_temperature_at_twenty_five",
+            "217": "system_setpoint_mode",
+            "218": "connectivity_diagnosis",
+            "294": "target_temperature_step",
+            "295": "schedule_time_step",
+            "296": "schedule_minimum_interval",
+            "303": "error_code",
+            "306": "max_schedule_slots_per_day",
+            "341": "auto_mode_running_state",
+            "347": "daily_schedule_transitions",
+            "348": "weekly_schedule_transitions",
+            "350": "air_circulation_supported_speeds",
+            "352": "absence_day_heating_temperature",
+            "353": "presence_day_heating_temperature",
+            "354": "presence_night_heating_temperature",
+            "355": "absence_day_cooling_temperature",
+            "356": "presence_day_cooling_temperature",
+            "357": "presence_night_cooling_temperature",
+            "358": "thermal_ambiance_scope",
+            "100000": "thermal_zones_count",
+            "100002": "ventilation_options_supported",
+            "100004": "ventilation_controls_available",
+            "100010": "hydraulic_heater_type",
+            "100013": "available_schedule_types",
+            "100021": "ventilation_controls_supported",
+            "100022": "supported_system_operating_modes",
+            "100023": "supported_system_modes",
+            "100100": "requested_thermal_comfort",
+            "100260": "away_mode",
+            "100300": "schedule_start_day",
+            "100301": "max_schedule_slots_per_week",
+            "100320": "prog_heat_monday",
+            "100321": "prog_heat_tuesday",
+            "100322": "prog_heat_wednesday",
+            "100323": "prog_heat_thursday",
+            "100324": "prog_heat_friday",
+            "100325": "prog_heat_saturday",
+            "100326": "prog_heat_sunday",
+            "100327": "prog_cool_monday",
+            "100328": "prog_cool_tuesday",
+            "100329": "prog_cool_wednesday",
+            "100330": "prog_cool_thursday",
+            "100331": "prog_cool_friday",
+            "100332": "prog_cool_saturday",
+            "100333": "prog_cool_sunday",
+            "100450": "schedule_anticipation",
+            "100600": "flow_control_heat",
+            "100601": "flow_control_cool",
+            "100607": "ambient_compensation_cool",
+            "103014": "room_type",
+            "103150": "ambient_temperature_available",
+            "103626": "flow_temperature_offset_heat",
+            "103627": "flow_temperature_offset_cool"
+          },
+          "suppressed": [],
+          "unmapped": [],
+          "values": {
+            "7": "4",
+            "17": "20",
+            "40": "20",
+            "73": "4",
+            "75": "101",
+            "117": "23.36",
+            "153": "0",
+            "154": "Nuit",
+            "157": "0",
+            "158": "120",
+            "159": "0",
+            "160": "10.0000000000000000000",
+            "161": "35.0000000000000000000",
+            "162": "10.0000000000000000000",
+            "163": "35.0000000000000000000",
+            "166": "29",
+            "177": "24",
+            "181": "4",
+            "184": "0",
+            "192": "35.0000000000000000000",
+            "193": "20.0000000000000000000",
+            "194": "18.00000000000000000000",
+            "195": "20.0000000000000000000",
+            "217": "3",
+            "218": "0",
+            "294": "0.5000000000000000000",
+            "295": "15",
+            "296": "60",
+            "303": "[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]",
+            "306": "8",
+            "341": "1",
+            "347": "0",
+            "348": "1",
+            "350": "0",
+            "352": "18",
+            "353": "19",
+            "354": "18",
+            "355": "26",
+            "356": "24",
+            "357": "26",
+            "358": "0",
+            "100000": "1",
+            "100002": "1",
+            "100004": "1",
+            "100010": "2",
+            "100013": "0",
+            "100021": "1",
+            "100022": "29",
+            "100023": "3",
+            "100100": "4",
+            "100260": null,
+            "100300": "1",
+            "100301": "56",
+            "100320": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100321": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100322": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100323": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100324": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100325": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100326": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100327": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100328": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100329": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100330": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100331": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100332": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100333": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100450": "1",
+            "100600": "4",
+            "100601": "3",
+            "100607": "20",
+            "103014": "0",
+            "103150": "1",
+            "103626": "0.0000000000000000000",
+            "103627": "0.0000000000000000000"
+          },
+          "modificationDates": {
+            "7": 1791559215,
+            "17": 1791824167,
+            "40": 1791824167,
+            "73": 1784119093,
+            "75": 1784119094,
+            "117": 1792074691,
+            "153": 1790524965,
+            "154": 1784119093,
+            "157": 1784119094,
+            "158": 1784119094,
+            "159": 1784119094,
+            "160": 1784119093,
+            "161": 1784119093,
+            "162": 1784119093,
+            "163": 1784119093,
+            "166": 1784119093,
+            "177": 1791558914,
+            "181": 1791559222,
+            "184": 1784119093,
+            "192": 1784119094,
+            "193": 1784119094,
+            "194": 1786267804,
+            "195": 1784119094,
+            "217": 1784119093,
+            "218": 1791623190,
+            "294": 1784119093,
+            "295": 1784119093,
+            "296": 1784119093,
+            "303": 1790773979,
+            "306": 1784119093,
+            "341": 1791559222,
+            "347": 1784119090,
+            "348": 1784119090,
+            "350": 1784119091,
+            "352": 1784119091,
+            "353": 1784119091,
+            "354": 1784119091,
+            "355": 1784119091,
+            "356": 1784119092,
+            "357": 1784119092,
+            "358": 1784119091,
+            "100000": 1784119093,
+            "100002": 1784119093,
+            "100004": 1784119093,
+            "100010": 1784119093,
+            "100013": 1784119093,
+            "100021": 1784119093,
+            "100022": 1784119093,
+            "100023": 1784119093,
+            "100100": 1791559222,
+            "100260": 1784119086,
+            "100300": 1784119093,
+            "100301": 1784119093,
+            "100320": 1784119093,
+            "100321": 1784119093,
+            "100322": 1784119093,
+            "100323": 1784119093,
+            "100324": 1784119093,
+            "100325": 1784119093,
+            "100326": 1784119093,
+            "100327": 1784119093,
+            "100328": 1784119093,
+            "100329": 1784119093,
+            "100330": 1784119093,
+            "100331": 1784119094,
+            "100332": 1784119094,
+            "100333": 1784119094,
+            "100450": 1784119094,
+            "100600": 1784119094,
+            "100601": 1786267794,
+            "100607": 1786525361,
+            "103014": 1784119093,
+            "103150": 1792074691,
+            "103626": 1784119094,
+            "103627": 1784119094
+          }
+        }
+      },
+      {
+        "deviceId": 27814131,
+        "name": "DHW_0 DEFAULT",
+        "modelId": 1376,
+        "productId": 47,
+        "zoneId": 1003107,
+        "zoneName": "zoneTechnique",
+        "tags": [],
+        "isConfiguredHere": true,
+        "customName": "DHW_0 DEFAULT",
+        "longName": "DHW_0 DEFAULT",
+        "modelFamily": null,
+        "productRange": null,
+        "masterDeviceId": 27814126,
+        "isAvailable": true,
+        "model": {
+          "name": "Domestic hot water",
+          "type": "water_heater",
+          "infos": {
+            "modelId": "1376",
+            "HVACModesCapabilityId": "{8, 7}",
+            "HVACModes": "{}",
+            "HeatingModes": "{0: 'manual', 3: 'eco_plus', 4: 'prog'}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "15": "dhw_service_type",
+            "22": "target_temperature_dhw",
+            "23": "dhw_comfort_setpoint",
+            "86": "domestic_hot_water",
+            "87": "domestic_hot_water_mode",
+            "99": "resistance",
+            "111": "dhw_temperature",
+            "165": "domestic_hot_water_boost",
+            "168": "available_dhw_modes",
+            "210": "dhw_comfort_schedule_monday",
+            "211": "dhw_comfort_schedule_tuesday",
+            "212": "dhw_comfort_schedule_wednesday",
+            "213": "dhw_comfort_schedule_thursday",
+            "214": "dhw_comfort_schedule_friday",
+            "215": "dhw_comfort_schedule_saturday",
+            "216": "dhw_comfort_schedule_sunday",
+            "218": "connectivity_diagnosis",
+            "223": "dhw_system_operating_mode",
+            "224": "dhw_estimation_supported",
+            "226": "away_mode",
+            "231": "target_temperature",
+            "244": "max_schedule_ranges_per_day",
+            "252": "target_temperature_max",
+            "253": "target_temperature_min",
+            "284": "dhw_sg_level_status",
+            "310": "dhw_thermal_generator_capabilities",
+            "311": "dhw_smart_grid_request_capabilities",
+            "312": "dhw_current_control_target",
+            "329": "min_schedule_ranges_per_day",
+            "330": "schedule_range_step",
+            "331": "schedule_range_max_duration",
+            "332": "schedule_range_min_duration",
+            "333": "heating_period_max_duration",
+            "336": "dhw_panel_capabilities",
+            "337": "main_cursor_information",
+            "338": "secondary_cursor_information",
+            "339": "dhw_panel_data",
+            "340": "water_setpoint_step",
+            "105011": "supported_dhw_modes",
+            "105012": "supported_dhw_system_operating_modes",
+            "105300": "water_temperature_limit",
+            "105301": "dhw_lowest_water_setpoint",
+            "105636": "dhw_comfort_mode",
+            "105906": "v40_applied_setpoint"
+          },
+          "suppressed": [],
+          "unmapped": [],
+          "values": {
+            "15": "2",
+            "22": "53.0000000000000000000",
+            "23": "0.0000000000000000000",
+            "86": "1",
+            "87": "2",
+            "99": "0",
+            "111": "53.95",
+            "165": "0",
+            "168": "32001",
+            "210": "[[0,20],[58,68],[0,0],[0,0],[0,0],[0,0]]",
+            "211": "[[0,20],[58,68],[0,0],[0,0],[0,0],[0,0]]",
+            "212": "[[0,20],[58,68],[0,0],[0,0],[0,0],[0,0]]",
+            "213": "[[0,20],[58,68],[0,0],[0,0],[0,0],[0,0]]",
+            "214": "[[0,20],[58,68],[0,0],[0,0],[0,0],[0,0]]",
+            "215": "[[0,20],[58,68],[0,0],[0,0],[0,0],[0,0]]",
+            "216": "[[0,20],[58,68],[0,0],[0,0],[0,0],[0,0]]",
+            "218": "0",
+            "223": "1",
+            "224": "3",
+            "226": null,
+            "231": "53.0000000000000000000",
+            "244": "3",
+            "252": "65.0000000000000000000",
+            "253": "47.0000000000000000000",
+            "284": "0",
+            "310": "3",
+            "311": "1",
+            "312": "53.0000000000000000000",
+            "329": "1",
+            "330": "15",
+            "331": "1440",
+            "332": "15",
+            "333": "120",
+            "336": "10",
+            "337": "6",
+            "338": "0",
+            "339": "2",
+            "340": "1",
+            "105011": "32001",
+            "105012": "1",
+            "105300": "65.0000000000000000000",
+            "105301": "50",
+            "105636": "1",
+            "105906": "78"
+          },
+          "modificationDates": {
+            "15": 1784119092,
+            "22": 1784119093,
+            "23": 1784119092,
+            "86": 1784119092,
+            "87": 1784119092,
+            "99": 1792068492,
+            "111": 1792069671,
+            "165": 1784119092,
+            "168": 1784119092,
+            "210": 1784119092,
+            "211": 1784119092,
+            "212": 1784119092,
+            "213": 1784119092,
+            "214": 1784119092,
+            "215": 1784119093,
+            "216": 1784119093,
+            "218": 1791623190,
+            "223": 1784119092,
+            "224": 1784119092,
+            "226": 1784119086,
+            "231": 1784119092,
+            "244": 1784119092,
+            "252": 1784119093,
+            "253": 1784119093,
+            "284": 1784119092,
+            "310": 1784119092,
+            "311": 1784119092,
+            "312": 1784119093,
+            "329": 1784119092,
+            "330": 1784119092,
+            "331": 1784119092,
+            "332": 1784119092,
+            "333": 1784119092,
+            "336": 1784119092,
+            "337": 1784119092,
+            "338": 1784119092,
+            "339": 1792068492,
+            "340": 1784119092,
+            "105011": 1784119092,
+            "105012": 1784119092,
+            "105300": 1784119093,
+            "105301": 1784119092,
+            "105636": 1784119092,
+            "105906": 1784119092
+          }
+        }
+      },
+      {
+        "deviceId": 27814132,
+        "name": "Alfea Extensa S",
+        "modelId": 2327,
+        "productId": 58,
+        "zoneId": 1003107,
+        "zoneName": "zoneTechnique",
+        "tags": [],
+        "isConfiguredHere": true,
+        "customName": "Alfea Extensa S",
+        "longName": "Alfea Extensa S Duo",
+        "modelFamily": "Heat_Pump",
+        "productRange": null,
+        "masterDeviceId": 27814126,
+        "isAvailable": true,
+        "model": {
+          "name": "Alfea Extensa S Duo",
+          "type": "heat_pump",
+          "infos": {
+            "modelId": "2327",
+            "HVACModesCapabilityId": "set()",
+            "HVACModes": "{}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "6": "generator_error_code",
+            "25": "number_of_starts_ch_pump",
+            "26": "number_of_starts_dhw_pump",
+            "28": "number_of_hours_ch_pump",
+            "29": "number_of_hours_dhw_pump",
+            "49": "generator_flame_status",
+            "50": "generator_modulation_level",
+            "90": "generator_dhw_burner_starts",
+            "100": "water_pressure",
+            "109": "boiler_water_temperature",
+            "116": "exhaust_temperature",
+            "218": "connectivity_diagnosis",
+            "299": "heat_cool_switch_type"
+          },
+          "suppressed": [],
+          "unmapped": [],
+          "values": {
+            "6": "0",
+            "25": "0",
+            "26": "0",
+            "28": "0",
+            "29": "0",
+            "49": "0",
+            "50": "0",
+            "90": "0",
+            "100": "1.08",
+            "109": "33.94",
+            "116": "35.3",
+            "218": "0",
+            "299": "1"
+          },
+          "modificationDates": {
+            "6": 1790773979,
+            "25": 1784119092,
+            "26": 1784119092,
+            "28": 1784119092,
+            "29": 1784119092,
+            "49": 1784119092,
+            "50": 1792068766,
+            "90": 1784119092,
+            "100": 1792067461,
+            "109": 1792075045,
+            "116": 1792075940,
+            "218": 1791623190,
+            "299": 1784119092
+          }
+        }
+      },
+      {
+        "deviceId": 28206129,
+        "name": "NEFERTITI 1500W GRAPH",
+        "modelId": 1837,
+        "productId": 53,
+        "zoneId": 1147311,
+        "zoneName": "SDB1",
+        "tags": [],
+        "isConfiguredHere": true,
+        "customName": "NEFERTITI 1500W GRAPH",
+        "longName": "NEFERTITI MATG 1500W GRAPH",
+        "modelFamily": "Towel_Dryer",
+        "productRange": null,
+        "masterDeviceId": null,
+        "isAvailable": true,
+        "model": {
+          "name": "NEFERTITI MATG 1500W GRAPH",
+          "type": "towel_rack",
+          "infos": {
+            "modelId": "1837",
+            "HVACModesCapabilityId": "{8, 7}",
+            "winkable": "True",
+            "HVACModes": "{0: <HVACMode.OFF: 'off'>, 4: <HVACMode.HEAT: 'heat'>}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "7": "heat",
+            "40": "target_temperature",
+            "57": "power_consumption",
+            "73": "available_thermostat_modes",
+            "88": "model_name",
+            "98": "product_number",
+            "117": "thermostat_temperature_z1",
+            "121": "version",
+            "152": "away_mode",
+            "153": "heating_status",
+            "154": "zone_1",
+            "157": "override_setpoint_activation",
+            "158": "override_total_time",
+            "159": "override_remain_time",
+            "160": "temperature_adjustment_min",
+            "161": "temperature_adjustment_max",
+            "164": "energy_consumption_supported",
+            "166": "system_operating_mode",
+            "172": "away_mode_temperature",
+            "179": "wifi_signal",
+            "181": "service_in_progress",
+            "184": "prog_mode",
+            "188": "home_services",
+            "217": "system_setpoint_mode",
+            "218": "connectivity_diagnosis",
+            "222": "away_mode",
+            "294": "target_temperature_step",
+            "295": "schedule_time_step",
+            "296": "schedule_minimum_interval",
+            "306": "max_schedule_slots_per_day",
+            "315": "timezone",
+            "358": "thermal_ambiance_scope",
+            "361": "boost_duration_step",
+            "362": "boost_duration_min",
+            "370": "hub_movable_subproducts",
+            "381": "ble_pairing_compatibility",
+            "100002": "ventilation_options_supported",
+            "100004": "ventilation_controls_available",
+            "100013": "available_schedule_types",
+            "100021": "ventilation_controls_supported",
+            "100022": "supported_system_operating_modes",
+            "100023": "supported_system_modes",
+            "100024": "ventilation_options_available",
+            "100078": "identify_request",
+            "100260": "away_mode",
+            "100261": "away_mode",
+            "100300": "schedule_start_day",
+            "100301": "max_schedule_slots_per_week",
+            "100320": "prog_heat_monday",
+            "100321": "prog_heat_tuesday",
+            "100322": "prog_heat_wednesday",
+            "100323": "prog_heat_thursday",
+            "100324": "prog_heat_friday",
+            "100325": "prog_heat_saturday",
+            "100326": "prog_heat_sunday",
+            "100450": "schedule_anticipation",
+            "103034": "room_controls_capabilities",
+            "103114": "boost_with_fan",
+            "103115": "boost_duration",
+            "103116": "boost_duration_max",
+            "103118": "boost_without_fan_duration",
+            "103119": "boost_with_fan_duration",
+            "103150": "ambient_temperature_available",
+            "104044": "boost_mode",
+            "104050": "open_window_detection",
+            "104051": "open_window_state"
+          },
+          "suppressed": [],
+          "unmapped": [],
+          "values": {
+            "7": "0",
+            "40": "26",
+            "57": "448",
+            "73": "2",
+            "88": "100085006600",
+            "98": "100924474501657",
+            "117": "18.65",
+            "121": "1.2.6",
+            "152": "0",
+            "153": "0",
+            "154": "SDB1",
+            "157": "0",
+            "158": "120",
+            "159": "0",
+            "160": "7",
+            "161": "28",
+            "164": "2",
+            "166": "17",
+            "172": "7",
+            "179": "-68",
+            "181": "0",
+            "184": "0",
+            "188": "1",
+            "217": "3075",
+            "218": "0",
+            "222": "[0,0]",
+            "294": "0.5",
+            "295": "15",
+            "296": "60",
+            "306": "6",
+            "315": "7200",
+            "358": "0",
+            "361": "5",
+            "362": "15",
+            "370": "0",
+            "381": "0",
+            "100002": "11",
+            "100004": "49",
+            "100013": "1",
+            "100021": "49",
+            "100022": "17",
+            "100023": "3075",
+            "100024": "11",
+            "100078": "0",
+            "100260": "[0,0]",
+            "100261": "0",
+            "100300": "1",
+            "100301": "42",
+            "100320": "[[0,15.5,0],[360,19,0],[540,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100321": "[[0,15.5,0],[360,19,0],[540,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100322": "[[0,15.5,0],[360,19,0],[540,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100323": "[[0,15.5,0],[360,19,0],[540,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100324": "[[0,15.5,0],[360,19,0],[540,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100325": "[[0,15.5,0],[480,19,0],[720,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100326": "[[0,15.5,0],[480,19,0],[720,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100450": "1",
+            "103034": "0",
+            "103114": "1",
+            "103115": "5",
+            "103116": "60",
+            "103118": "15",
+            "103119": "15",
+            "103150": "1",
+            "104044": "0",
+            "104050": "1",
+            "104051": "0"
+          },
+          "modificationDates": {
+            "7": 1791872235,
+            "40": 1791870654,
+            "57": 1791874616,
+            "73": 1791809910,
+            "88": 1791809910,
+            "98": 1791809910,
+            "117": 1792064869,
+            "121": 1791809910,
+            "152": 1791809910,
+            "153": 1791872235,
+            "154": 1791809910,
+            "157": 1791809910,
+            "158": 1791809910,
+            "159": 1791809910,
+            "160": 1791809910,
+            "161": 1791809918,
+            "164": 1791809910,
+            "166": 1791809910,
+            "172": 1791809910,
+            "179": 1792082410,
+            "181": 1791872235,
+            "184": 1791809910,
+            "188": 1791809910,
+            "217": 1791809910,
+            "218": 1791807989,
+            "222": 1791809918,
+            "294": 1791809918,
+            "295": 1791809910,
+            "296": 1791809918,
+            "306": 1791809910,
+            "315": 1791809910,
+            "358": 1791797468,
+            "361": 1791797468,
+            "362": 1791797468,
+            "370": 1791797468,
+            "381": 1791809918,
+            "100002": 1791809910,
+            "100004": 1791809910,
+            "100013": 1791809910,
+            "100021": 1791809910,
+            "100022": 1791809918,
+            "100023": 1791809910,
+            "100024": 1791809910,
+            "100078": 1791809910,
+            "100260": 1791809910,
+            "100261": 1791809918,
+            "100300": 1791809918,
+            "100301": 1791809910,
+            "100320": 1791809910,
+            "100321": 1791809918,
+            "100322": 1791809918,
+            "100323": 1791809910,
+            "100324": 1791809910,
+            "100325": 1791809918,
+            "100326": 1791809910,
+            "100450": 1791809918,
+            "103034": 1791809910,
+            "103114": 1791809918,
+            "103115": 1791809910,
+            "103116": 1791809910,
+            "103118": 1791809910,
+            "103119": 1791809910,
+            "103150": 1792064869,
+            "104044": 1791871512,
+            "104050": 1791809910,
+            "104051": 1791809910
+          }
+        }
+      },
+      {
+        "deviceId": 28206152,
+        "name": "NEFERTITI 1500W ANTH",
+        "modelId": 1862,
+        "productId": 53,
+        "zoneId": 1147311,
+        "zoneName": "SDB1",
+        "tags": [],
+        "isConfiguredHere": true,
+        "customName": "NEFERTITI 1500W ANTH",
+        "longName": "NEFERTITI MATD 1500W ANTH",
+        "modelFamily": "Towel_Dryer",
+        "productRange": null,
+        "masterDeviceId": null,
+        "isAvailable": true,
+        "model": {
+          "name": "NEFERTITI MATD 1500W ANTH",
+          "type": "towel_rack",
+          "infos": {
+            "modelId": "1862",
+            "HVACModesCapabilityId": "{8, 7}",
+            "winkable": "True",
+            "HVACModes": "{0: <HVACMode.OFF: 'off'>, 4: <HVACMode.HEAT: 'heat'>}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "7": "heat",
+            "40": "target_temperature",
+            "57": "power_consumption",
+            "73": "available_thermostat_modes",
+            "88": "model_name",
+            "98": "product_number",
+            "117": "thermostat_temperature_z1",
+            "121": "version",
+            "152": "away_mode",
+            "153": "heating_status",
+            "154": "zone_1",
+            "157": "override_setpoint_activation",
+            "158": "override_total_time",
+            "159": "override_remain_time",
+            "160": "temperature_adjustment_min",
+            "161": "temperature_adjustment_max",
+            "164": "energy_consumption_supported",
+            "166": "system_operating_mode",
+            "172": "away_mode_temperature",
+            "179": "wifi_signal",
+            "181": "service_in_progress",
+            "184": "prog_mode",
+            "188": "home_services",
+            "217": "system_setpoint_mode",
+            "218": "connectivity_diagnosis",
+            "222": "away_mode",
+            "294": "target_temperature_step",
+            "295": "schedule_time_step",
+            "296": "schedule_minimum_interval",
+            "306": "max_schedule_slots_per_day",
+            "315": "timezone",
+            "358": "thermal_ambiance_scope",
+            "361": "boost_duration_step",
+            "362": "boost_duration_min",
+            "370": "hub_movable_subproducts",
+            "381": "ble_pairing_compatibility",
+            "100002": "ventilation_options_supported",
+            "100004": "ventilation_controls_available",
+            "100013": "available_schedule_types",
+            "100021": "ventilation_controls_supported",
+            "100022": "supported_system_operating_modes",
+            "100023": "supported_system_modes",
+            "100024": "ventilation_options_available",
+            "100078": "identify_request",
+            "100260": "away_mode",
+            "100261": "away_mode",
+            "100300": "schedule_start_day",
+            "100301": "max_schedule_slots_per_week",
+            "100320": "prog_heat_monday",
+            "100321": "prog_heat_tuesday",
+            "100322": "prog_heat_wednesday",
+            "100323": "prog_heat_thursday",
+            "100324": "prog_heat_friday",
+            "100325": "prog_heat_saturday",
+            "100326": "prog_heat_sunday",
+            "100450": "schedule_anticipation",
+            "103034": "room_controls_capabilities",
+            "103114": "boost_with_fan",
+            "103115": "boost_duration",
+            "103116": "boost_duration_max",
+            "103118": "boost_without_fan_duration",
+            "103119": "boost_with_fan_duration",
+            "103150": "ambient_temperature_available",
+            "104044": "boost_mode",
+            "104050": "open_window_detection",
+            "104051": "open_window_state"
+          },
+          "suppressed": [],
+          "unmapped": [],
+          "values": {
+            "7": "0",
+            "40": "19",
+            "57": "667",
+            "73": "2",
+            "88": "100085005700",
+            "98": "100924394501564",
+            "117": "20.89",
+            "121": "1.2.6",
+            "152": "0",
+            "153": "0",
+            "154": "SDB2",
+            "157": "0",
+            "158": "120",
+            "159": "0",
+            "160": "7",
+            "161": "28",
+            "164": "2",
+            "166": "17",
+            "172": "7",
+            "179": "-58",
+            "181": "0",
+            "184": "0",
+            "188": "1",
+            "217": "3075",
+            "218": "0",
+            "222": "[0,0]",
+            "294": "0.5",
+            "295": "15",
+            "296": "60",
+            "306": "6",
+            "315": "7200",
+            "358": "0",
+            "361": "5",
+            "362": "15",
+            "370": "0",
+            "381": "0",
+            "100002": "11",
+            "100004": "49",
+            "100013": "1",
+            "100021": "49",
+            "100022": "17",
+            "100023": "3075",
+            "100024": "11",
+            "100078": "0",
+            "100260": "[0,0]",
+            "100261": "0",
+            "100300": "1",
+            "100301": "42",
+            "100320": "[[0,15.5,0],[360,19,0],[540,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100321": "[[0,15.5,0],[360,19,0],[540,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100322": "[[0,15.5,0],[360,19,0],[540,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100323": "[[0,15.5,0],[360,19,0],[540,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100324": "[[0,15.5,0],[360,19,0],[540,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100325": "[[0,15.5,0],[480,19,0],[720,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100326": "[[0,15.5,0],[480,19,0],[720,15.5,0],[1080,19,0],[1260,15.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100450": "1",
+            "103034": "0",
+            "103114": "1",
+            "103115": "10",
+            "103116": "60",
+            "103118": "15",
+            "103119": "15",
+            "103150": "1",
+            "104044": "0",
+            "104050": "1",
+            "104051": "0"
+          },
+          "modificationDates": {
+            "7": 1791993085,
+            "40": 1791809918,
+            "57": 1791917000,
+            "73": 1791809910,
+            "88": 1791809910,
+            "98": 1791809910,
+            "117": 1791943844,
+            "121": 1791809910,
+            "152": 1791809910,
+            "153": 1791913986,
+            "154": 1791809918,
+            "157": 1791809918,
+            "158": 1791809918,
+            "159": 1791809910,
+            "160": 1791809910,
+            "161": 1791809910,
+            "164": 1791809910,
+            "166": 1791809910,
+            "172": 1791809910,
+            "179": 1792082497,
+            "181": 1791993091,
+            "184": 1791809910,
+            "188": 1791809910,
+            "217": 1791809910,
+            "218": 1791807973,
+            "222": 1791809910,
+            "294": 1791809910,
+            "295": 1791809910,
+            "296": 1791809910,
+            "306": 1791809918,
+            "315": 1791809910,
+            "358": 1791797596,
+            "361": 1791797596,
+            "362": 1791797597,
+            "370": 1791797597,
+            "381": 1791809918,
+            "100002": 1791809918,
+            "100004": 1791809910,
+            "100013": 1791809910,
+            "100021": 1791809918,
+            "100022": 1791809910,
+            "100023": 1791809910,
+            "100024": 1791809910,
+            "100078": 1791809910,
+            "100260": 1791809910,
+            "100261": 1791809910,
+            "100300": 1791809910,
+            "100301": 1791809918,
+            "100320": 1791809918,
+            "100321": 1791809910,
+            "100322": 1791809918,
+            "100323": 1791809910,
+            "100324": 1791809910,
+            "100325": 1791809918,
+            "100326": 1791809918,
+            "100450": 1791809910,
+            "103034": 1791809910,
+            "103114": 1791809910,
+            "103115": 1791913386,
+            "103116": 1791809918,
+            "103118": 1791809910,
+            "103119": 1791809910,
+            "103150": 1791943844,
+            "104044": 1791913985,
+            "104050": 1791809910,
+            "104051": 1791809910
+          }
+        }
+      }
+    ],
+    "atlanticSays": {
+      "6": {
+        "name": "GENERATOR_Errors",
+        "description": "Error\u00a0code\u00a0of\u00a0the\u00a0generator",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "7": {
+        "name": "ROOM1_SystemOperatingMode",
+        "description": "Defines\u00a0the\u00a0user\u00a0Operating\u00a0mode\u00a0available\u00a0in\u00a0the\u00a0ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Off",
+          "1": "Auto",
+          "3": "Cool",
+          "4": "Heat",
+          "5": "EmergencyHeating",
+          "6": "Precooling",
+          "7": "FanOnly",
+          "8": "Dry",
+          "9": "Sleep"
+        }
+      },
+      "8": {
+        "name": "HeatingPowerConsumptionExtra1State",
+        "description": "Electrical Extra power for heating in zone 1",
+        "type": "int",
+        "writable": false,
+        "unit": "kW",
+        "min": 0.0,
+        "max": 20.0,
+        "resolution": 1.0
+      },
+      "9": {
+        "name": "HeatingPowerConsumptionExtra2State",
+        "description": "Electrical Extra power for heating in zone 2",
+        "type": "int",
+        "writable": false,
+        "unit": "kW",
+        "min": 0.0,
+        "max": 20.0,
+        "resolution": 1.0
+      },
+      "11": {
+        "name": "ECSPowerConsumptionExtra1State",
+        "description": "Electrical Extra power for domestic hot water in zone 1",
+        "type": "int",
+        "writable": false,
+        "unit": "kW",
+        "min": 0.0,
+        "max": 20.0,
+        "resolution": 1.0
+      },
+      "15": {
+        "name": "DHW_ServiceCapabilities",
+        "description": "Type of the DHW service",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "Instantaneous",
+          "1": "SemiAccumulated",
+          "2": "Accumulated"
+        }
+      },
+      "17": {
+        "name": "ROOM1_ControlSetpoint",
+        "description": "Current heating temperature setpoint for room 1",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "19": {
+        "name": "TESC1_NrjFlowSetpointRequest",
+        "description": "Defines the NRJ flow setpoint in circuit 1",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 100.0,
+        "resolution": 0.01
+      },
+      "21": {
+        "name": "EmergencyMode",
+        "description": "Emergency mode status 0=Off ; 1=On",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Inactive",
+          "1": "Active",
+          "2": "HPLock",
+          "3": "BoilerLock"
+        }
+      },
+      "22": {
+        "name": "DHW_WaterSetpoint",
+        "description": "Defines\u00a0the\u00a0temperature\u00a0setpoint\u00a0applie\u00a0without\u00a0override",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "23": {
+        "name": "DHW_ComfortSetpoint",
+        "description": "Comfort domestic hot water temperature setpoint",
+        "type": "int",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "25": {
+        "name": "GENERATOR_CHPumpStarts",
+        "description": "Provides the number of electrical heater starts ",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 65535.0,
+        "resolution": 1.0
+      },
+      "26": {
+        "name": "GENERATOR_DHWPumpStarts",
+        "description": "Provides the number of DHW heater starts",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 65535.0,
+        "resolution": 1.0
+      },
+      "28": {
+        "name": "GENERATOR_HoursCHPumpRunning",
+        "description": "Provides the electrical heater running time",
+        "type": "int",
+        "writable": false,
+        "unit": "s",
+        "min": 0.0,
+        "max": 65535.0,
+        "resolution": 1.0
+      },
+      "29": {
+        "name": "GENERATOR_HoursDHWRunning",
+        "description": "Provides the electrical heater running time",
+        "type": "int",
+        "writable": false,
+        "unit": "s",
+        "min": 0.0,
+        "max": 65535.0,
+        "resolution": 1.0
+      },
+      "39": {
+        "name": "DHW_EcoSetpoint",
+        "description": "Eco Temperature Setpoint for DHW",
+        "type": "int",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "40": {
+        "name": "ROOM1_SystemHeatSetpoint",
+        "description": "Defines\u00a0the\u00a0heating\u00a0temperature\u00a0setpoint for room 1",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": 7.0,
+        "max": 40.0,
+        "resolution": 0.01
+      },
+      "49": {
+        "name": "GENERATOR_FlameStatus",
+        "description": "Declares\u00a0the\u00a0flame\u00a0status",
+        "type": "bool",
+        "writable": false
+      },
+      "50": {
+        "name": "GENERATOR_ModulationLevel",
+        "description": "Relative\u00a0Modulation\u00a0Level\u00a0(%)",
+        "type": "int",
+        "writable": false,
+        "unit": "%",
+        "min": 0.0,
+        "max": 100.0,
+        "resolution": 1.0
+      },
+      "57": {
+        "name": "HOME_ElecHeatConsumptionCumulated",
+        "description": "Defines\u00a0the\u00a0electricity\u00a0consumption\u00a0for\u00a0heating",
+        "type": "float",
+        "writable": false,
+        "unit": "kWh",
+        "min": 0.0,
+        "max": 2147483.648,
+        "resolution": 0.001
+      },
+      "58": {
+        "name": "HOME_ElecCoolConsumptionCumulated",
+        "description": "Defines\u00a0the\u00a0electricity\u00a0consumption\u00a0for\u00a0cooling",
+        "type": "float",
+        "writable": false,
+        "unit": "kWh",
+        "min": 0.0,
+        "max": 2147483.648,
+        "resolution": 0.001
+      },
+      "59": {
+        "name": "HOME_ElecDHWConsumptionCumulated",
+        "description": "Defines\u00a0the\u00a0electricity\u00a0consumption\u00a0for\u00a0DHW\u00a0production",
+        "type": "float",
+        "writable": false,
+        "unit": "kWh",
+        "min": 0.0,
+        "max": 2147483.648,
+        "resolution": 0.001
+      },
+      "60": {
+        "name": "HOME_ElecTotalConsumptionCumulated",
+        "description": "All time total cumulated electrical consumption",
+        "type": "float",
+        "writable": false,
+        "unit": "kWh",
+        "min": 0.0,
+        "max": 2147483.648,
+        "resolution": 0.001
+      },
+      "73": {
+        "name": "ROOM1_ThermostatOperatingModeCapabilities",
+        "description": "Defines\u00a0the\u00a0operating\u00a0mode\u00a0available\u00a0in\u00a0the\u00a0ROOM 1",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "CoolingOnly",
+          "1": "CoolingWithReheat",
+          "2": "HeatingOnly",
+          "3": "HeatingWithReheat",
+          "4": "CoolingAndHeating",
+          "5": "CoolingAndHeatingWithReheat"
+        }
+      },
+      "75": {
+        "name": "ROOM1_AmbRoomCompHeat",
+        "description": "Ambiant\u00a0temperature\u00a0compensation\u00a0of\u00a0OTC in ROOM 1",
+        "type": "int",
+        "writable": true,
+        "unit": "%",
+        "min": 0.0,
+        "max": 101.0,
+        "resolution": 1.0
+      },
+      "86": {
+        "name": "DHW_ServiceOn",
+        "description": "Defines\u00a0the\u00a0activation\u00a0of\u00a0the\u00a0DHW\u00a0production",
+        "type": "bool",
+        "writable": true
+      },
+      "87": {
+        "name": "DHW_TemperatureSetpointMode",
+        "description": "Defines the operating range of DHW production",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "ConstantSetpoint",
+          "2": "EcoComfortScheduleSetpoint",
+          "3": "AutomaticSetpoint",
+          "4": "MilestoneScheduleSetpoint"
+        }
+      },
+      "88": {
+        "name": "ProductIdentification_DEVICE_1",
+        "description": "Defines\u00a0the\u00a0Product\u00a0Identification\u00a0of\u00a0the\u00a0device",
+        "type": "string",
+        "writable": false
+      },
+      "90": {
+        "name": "GENERATOR_DHWBurnerStarts",
+        "description": "Number\u00a0of\u00a0starts\u00a0burner\u00a0during\u00a0DHW\u00a0mode",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "resolution": 1.0
+      },
+      "91": {
+        "name": "GENERATORStatus",
+        "description": "Returns the heating/cooling/DHW service active on the generator",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "Off",
+          "1": "Heat",
+          "2": "Cool",
+          "3": "DHW"
+        }
+      },
+      "93": {
+        "name": "THAMB_ThermalEnergySupplyPresent",
+        "description": "Defines\u00a0the\u00a0number\u00a0of\u00a0thermal\u00a0Energy\u00a0Supply\u00a0circuit",
+        "type": "int",
+        "writable": false,
+        "unit": "nb",
+        "min": 0.0,
+        "max": 16.0,
+        "resolution": 1.0
+      },
+      "94": {
+        "name": "SerialNumber_DEVICE_1",
+        "description": "Defines\u00a0the\u00a0Serial\u00a0Number\u00a0of\u00a0the\u00a0device",
+        "type": "string",
+        "writable": false
+      },
+      "98": {
+        "name": "SerialNumber_MAIN",
+        "description": "Defines\u00a0the\u00a0Serial\u00a0Number\u00a0of\u00a0the\u00a0device",
+        "type": "string",
+        "writable": false
+      },
+      "99": {
+        "name": "DHW_HeatHotWaterStatus",
+        "description": "Defines\u00a0the\u00a0DHW\u00a0production\u00a0status\u00a0of\u00a0the\u00a0system\u00a0(DHW\u00a0on\u00a0going)",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "Chauffage",
+          "1": "ECS"
+        }
+      },
+      "100": {
+        "name": "GENERATOR_WaterCircuitHeating",
+        "description": "Water\u00a0pressure\u00a0in\u00a0CH\u00a0circuit\u00a0\u00a0(bar)",
+        "type": "float",
+        "writable": false,
+        "unit": "bar",
+        "min": 0.0,
+        "max": 100.0,
+        "resolution": 0.01
+      },
+      "106": {
+        "name": "HeatingPowerConsumptionState",
+        "description": "Provides heating or thermic nominal power",
+        "type": "int",
+        "writable": false,
+        "unit": "kW",
+        "min": 0.0,
+        "max": 20.0,
+        "resolution": 1.0
+      },
+      "109": {
+        "name": "GENERATOR_WaterOut1",
+        "description": "Boiler\u00a0flow\u00a0water\u00a0temperature\u00a0(\u00b0C) for generator",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 140.0,
+        "resolution": 0.01
+      },
+      "111": {
+        "name": "DHW_CurrentTemperature",
+        "description": "Domestic Hot Water temperature in the generator or in the tank",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 140.0,
+        "resolution": 0.01
+      },
+      "112": {
+        "name": "CirculatorFlowRate",
+        "description": "Returns the flow rate in the circulator",
+        "type": "float",
+        "writable": false,
+        "unit": "l/min",
+        "min": 0.0,
+        "max": 50.0,
+        "resolution": 0.01
+      },
+      "116": {
+        "name": "GENRATOR_WaterReturn",
+        "description": "Return\u00a0water\u00a0temperature\u00a0(\u00b0C)",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 140.0,
+        "resolution": 0.01
+      },
+      "117": {
+        "name": "ROOM1_AmbientRoom",
+        "description": "Ambient\u00a0temperature\u00a0in\u00a0the\u00a0Room 1",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 4.0,
+        "max": 40.0,
+        "resolution": 0.01
+      },
+      "119": {
+        "name": "HOME_OutsideTempSensor",
+        "description": "Measurement of the outside temperature given by an external sensor",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": -40.0,
+        "max": 50.0,
+        "resolution": 0.01
+      },
+      "120": {
+        "name": "ProductType",
+        "description": "Type of the product",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "accumulationDomesticHotWater",
+          "1": "airConditioning",
+          "2": "boiler",
+          "3": "convector",
+          "4": "doubleFlowControlledMechanicalVentilation",
+          "5": "heatPump",
+          "6": "heater",
+          "7": "hybrid",
+          "8": "singleFlowControlledMechanicalVentilation",
+          "9": "thermodynamicDomesticHotWater",
+          "10": "zoneController",
+          "11": "undefined"
+        }
+      },
+      "121": {
+        "name": "SoftwareRelease_DEVICE_1",
+        "description": "Defines\u00a0the\u00a0software\u00a0release\u00a0of\u00a0the\u00a0device",
+        "type": "string",
+        "writable": false
+      },
+      "150": {
+        "name": "HOME_ErrorCodeTable",
+        "description": "Defines the error active",
+        "type": "struct",
+        "writable": false,
+        "min": 0.0,
+        "max": 999.0,
+        "resolution": 1.0
+      },
+      "152": {
+        "name": "HOME_AwayModeStatus",
+        "description": "Status of the away mode",
+        "type": "enum",
+        "writable": false,
+        "min": 0.0,
+        "max": 2.0,
+        "resolution": 1.0,
+        "values": {
+          "0": "Disabled",
+          "1": "Enabled",
+          "2": "Scheduled"
+        }
+      },
+      "153": {
+        "name": "ROOM1_HeatCoolOnGoing",
+        "description": "Indicates if the temperature in the room is rising in heating mode, of decreasing in cooling mode ",
+        "type": "enum",
+        "writable": true,
+        "min": 0.0,
+        "max": 3.0,
+        "resolution": 1.0,
+        "values": {
+          "0": "No",
+          "1": "HeatUp",
+          "2": "CoolDown"
+        }
+      },
+      "154": {
+        "name": "ROOM1_Name",
+        "description": "Defines the name of the room 1",
+        "type": "string",
+        "writable": true
+      },
+      "157": {
+        "name": "ROOM1_OverrideSetpointActivation",
+        "description": "Enable\u00a0the\u00a0override\u00a0temperature\u00a0setpoint\u00a0mode",
+        "type": "bool",
+        "writable": true,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "158": {
+        "name": "ROOM1_OverrideSetpointDuration",
+        "description": "Defines\u00a0period\u00a0in\u00a0minutes\u00a0for\u00a0which\u00a0a\u00a0setpoint\u00a0hold\u00a0is\u00a0active",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 0.0,
+        "max": 1440.0,
+        "resolution": 1.0
+      },
+      "159": {
+        "name": "ROOM1_OverrideSetpointRemaining ",
+        "description": "Defines\u00a0the\u00a0time\u00a0remaining\u00a0in\u00a0minutes\u00a0for\u00a0which\u00a0a\u00a0setpoint\u00a0hold\u00a0is\u00a0active",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 1440.0,
+        "resolution": 1.0
+      },
+      "160": {
+        "name": "ROOM1_MinHeatSetpointLimit",
+        "description": "Reads and defines the minimum heating temperature setpoint allowed ",
+        "type": "int",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "161": {
+        "name": "ROOM1_MaxHeatSetpointLimit",
+        "description": "Reads and defines the maximum heating temperature setpoint allowed.",
+        "type": "int",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "162": {
+        "name": "ROOM1_MinCoolSetpointLimit",
+        "description": "Reads and defines the minimum coolingtemperature setpoint allowed ",
+        "type": "int",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "163": {
+        "name": "ROOM1_MaxCoolSetpointLimit",
+        "description": "Reads and allows the maximum heating temperature setpoint allowed",
+        "type": "int",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "164": {
+        "name": "HOME_EnergyConsumptionCapabilities",
+        "description": "Defines the consumption available on the system",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "gaz_heating",
+          "2": "elec_heating",
+          "4": "elec_cooling",
+          "8": "gaz_dwh",
+          "16": "elec_dhw",
+          "32": "fuel_heating",
+          "64": "fuel_dhw"
+        }
+      },
+      "165": {
+        "name": "DHW_BoostOn",
+        "description": "Activates a Boost DHW and inform when the boost is on progress",
+        "type": "int",
+        "writable": true,
+        "unit": "b",
+        "min": 0.0,
+        "max": 1.0,
+        "values": {
+          "0": "Off",
+          "1": "On"
+        }
+      },
+      "166": {
+        "name": "ROOM1_SystemOperatingModeCapabilities",
+        "description": "Defines the operating mode available in the ROOM 1",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "Off",
+          "2": "AutoTemp",
+          "4": "AutoSeason",
+          "8": "Cool",
+          "16": "Heat",
+          "32": "Reserved_5",
+          "64": "Reserved_6",
+          "128": "Fan",
+          "256": "Dry"
+        }
+      },
+      "168": {
+        "name": "DHW_TempSetpointCapabilities",
+        "description": "Deifnes the DHW Mode available on the system ",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "Manual",
+          "2": "Eco_Comfort_Schedule",
+          "4": "Automatic",
+          "8": "Milestone_Schedule",
+          "256": "Boost",
+          "512": "Boost_Schedule",
+          "1024": "Away",
+          "2048": "Away_Schedule",
+          "4096": "Antilegionella",
+          "8192": "Smartgrid_Request",
+          "16384": "OnOff"
+        }
+      },
+      "171": {
+        "name": "HOME_AwayCooling",
+        "description": "Defines the cooling temperature setpoint in Away mode ",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.2,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "172": {
+        "name": "HOME_AwayHeating",
+        "description": "Defines the heating temperature setpoint in Away mode ",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.2,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "177": {
+        "name": "ROOM1_SystemCoolSetpoint",
+        "description": "Defines\u00a0the\u00a0cooling\u00a0temperature\u00a0setpoint for room 1",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "179": {
+        "name": "WIFI_LevelRSSI",
+        "description": "RSSI\u00a0level",
+        "type": "int",
+        "writable": false,
+        "unit": "dB",
+        "min": -128.0,
+        "max": 127.0,
+        "resolution": 1.0
+      },
+      "180": {
+        "name": "ErrorCodeUE",
+        "description": "Extern Unit Error Code",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "11:Serial communication error",
+          "1": "11:Serial communication error",
+          "2": "42:Hydraulic unit heat-exchange thermistor error",
+          "3": "63:Inverter error",
+          "4": "64:Active filter error, PFC error",
+          "5": "71:Discharge thermistor error",
+          "18": "A1:Discharge temperature 1 protection",
+          "19": "A3:Compressor temperature protection",
+          "20": "A5:Low pressure abnormal",
+          "21": "XX:External heat pump",
+          "22": "32:Invalid command communication",
+          "100": "OK",
+          "12": "78:Expansion valve thermistor error",
+          "13": "84:Current sensor error",
+          "14": "86:Pressure sensor error / Pressure switch error",
+          "15": "94:Current trip",
+          "16": "95:Compressor motor control error",
+          "17": "97:Outdoor unit fan 1 motor error",
+          "6": "72:Compressor thermistor error",
+          "7": "73:Heat-exchange thermistor error",
+          "8": "73:Heat-exchange thermistor error",
+          "9": "74:Outdoor thermistor error",
+          "10": "77:Heat sink thermistor error",
+          "11": "77:Heat sink thermistor error"
+        }
+      },
+      "181": {
+        "name": "ROOM1_ThermostatOperatingMode",
+        "description": "Defines the thermostat running mode. It can only be Off, Cool or Heat",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Off",
+          "3": "Cool",
+          "4": "Heat"
+        }
+      },
+      "182": {
+        "name": "HOME_nbErrorActive",
+        "description": "Defines the number of error active in the home",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 10.0,
+        "resolution": 1.0
+      },
+      "184": {
+        "name": "ROOM1_SystemSetpointMode",
+        "description": "Defines the user Mode in the room 1 : 0: BASIC 1: PROG",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "BASIC",
+          "1": "PROG",
+          "2": "AUTO",
+          "4": "PROG_OFF"
+        }
+      },
+      "188": {
+        "name": "HOME_ServicesCapabilities",
+        "description": "Defines\u00a0the\u00a0services\u00a0available\u00a0in\u00a0the\u00a0HOME.",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "ThermalAmbient",
+          "2": "DHW",
+          "4": "Ventilation",
+          "8": "Ligthing",
+          "16": "Reserved",
+          "256": "Away"
+        }
+      },
+      "192": {
+        "name": "ROOM_MinusTenDegreeOTCHeat",
+        "description": "Defines the Temp Flow settings with a oustide temperature of -10\u00b0c",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "193": {
+        "name": "ROOM_TwentyDegreeOTCHeat",
+        "description": "Defines the Temp Flow settings with a oustide temperature of 20\u00b0c",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "194": {
+        "name": "ROOM_ThirtyFiveDegreeOTCCool",
+        "description": "Defines the CH water temperature Setpoint with a oustide temperature of 35\u00b0C in cooling mode",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "195": {
+        "name": "ROOM_TwentyFiveDegreeOTCCool",
+        "description": "Defines the CH water temperature Setpoint with a oustide temperature of 25\u00b0C in cooling mode",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "210": {
+        "name": "DHW_ComfortScheduleMonday",
+        "description": "Defines\u00a0the\u00a0Comfort\u00a0time\u00a0slot\u00a0for\u00a0Monday",
+        "type": "struct",
+        "writable": true
+      },
+      "211": {
+        "name": "DHW_ComfortScheduleTuesday",
+        "description": "Defines\u00a0the\u00a0Comfort\u00a0time\u00a0slot\u00a0for\u00a0Tuesday",
+        "type": "struct",
+        "writable": true
+      },
+      "212": {
+        "name": "DHW_ComfortScheduleWednesday",
+        "description": "Defines\u00a0the\u00a0Comfort\u00a0time\u00a0slot\u00a0for\u00a0Wednesday",
+        "type": "struct",
+        "writable": true
+      },
+      "213": {
+        "name": "DHW_ComfortScheduleThursday",
+        "description": "Defines\u00a0the\u00a0Comfort\u00a0time\u00a0slot\u00a0for\u00a0Thursday",
+        "type": "struct",
+        "writable": true
+      },
+      "214": {
+        "name": "DHW_ComfortScheduleFriday",
+        "description": "Defines\u00a0the\u00a0Comfort\u00a0time\u00a0slot\u00a0for\u00a0Friday",
+        "type": "struct",
+        "writable": true
+      },
+      "215": {
+        "name": "DHW_ComfortScheduleSaturday",
+        "description": "Defines\u00a0the\u00a0Comfort\u00a0time\u00a0slot\u00a0for\u00a0Saturday",
+        "type": "struct",
+        "writable": true
+      },
+      "216": {
+        "name": "DHW_ComfortScheduleSunday",
+        "description": "Defines\u00a0the\u00a0Comfort\u00a0time\u00a0slot\u00a0for\u00a0Sunday",
+        "type": "struct",
+        "writable": true
+      },
+      "217": {
+        "name": "ROOM_SystemSetpointModeCapabilities",
+        "description": "Defines\u00a0the\u00a0user\u00a0Setpoint\u00a0mode\u00a0available\u00a0in\u00a0the\u00a0ROOM",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "BASIC",
+          "2": "PROG_INT",
+          "4": "OccupancySchedule",
+          "8": "ScheduleAnticipation",
+          "16": "OccupancyReaction",
+          "32": "Auto",
+          "64": "Reserved_6",
+          "128": "Reserved_7",
+          "256": "EnergySavingMode",
+          "512": "Reserved_9",
+          "1024": "Away",
+          "2048": "AwaySchedule"
+        }
+      },
+      "218": {
+        "name": "ConnectivityDiagnosis",
+        "description": "Defines the connectivity of our system",
+        "type": "int",
+        "writable": false
+      },
+      "222": {
+        "name": "HOME_DateAway",
+        "description": "Define\u00a0the\u00a0start\u00a0and\u00a0the\u00a0end\u00a0time\u00a0of\u00a0the\u00a0away mode",
+        "type": "struct",
+        "writable": true
+      },
+      "223": {
+        "name": "DHW_stOperatingRangeCapabilities",
+        "description": "Defines the heating operating range",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "Heat_Permanently",
+          "2": "Heat_Schedule",
+          "4": "Heat_OffPeak",
+          "8": "Heat_SelfConsumption"
+        }
+      },
+      "224": {
+        "name": "DHW_stEstimationCapabilities",
+        "description": "Defines the estimation or measurement available",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "Water_Temperature",
+          "2": "Water_flow",
+          "4": "Cold_water_temperature",
+          "8": "Hot_water_temperature",
+          "16": "Tank_V40",
+          "32": "Tank_Energy",
+          "64": "Tank_Power"
+        }
+      },
+      "226": {
+        "name": "DHW_DateAway",
+        "description": "Define the start and the end time of the away",
+        "type": "struct",
+        "writable": true
+      },
+      "231": {
+        "name": "DHW_tConstantSetpoint",
+        "description": "Defines the temperature setpoint in constant setpoint mode",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C"
+      },
+      "244": {
+        "name": "DHW_nbMaxDailyTimeSlot",
+        "description": "Defines the maximum number of slot for a day",
+        "type": "int",
+        "writable": false
+      },
+      "252": {
+        "name": "DHW_tMaxWaterSetpointLimit",
+        "description": "Defines the maximun level that the heating setpoint may be SET where [ID] = to",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C"
+      },
+      "253": {
+        "name": "DHW_tMinWaterSetpointLimit",
+        "description": "Defines the minimum level that the heating setpoint may be SET where [ID] = to",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C"
+      },
+      "284": {
+        "name": "DHW_stSGLevelStatus",
+        "description": "Defines the Smart Grid level",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "Normal",
+          "1": "SwitchOn",
+          "2": "SwitchOff",
+          "3": "ForcedOn"
+        }
+      },
+      "294": {
+        "name": "ROOM_SetpointDisplayStep",
+        "description": "Display setpoint capacity. The setpoint should be a multiple of this step.",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.01,
+        "max": 3.0
+      },
+      "295": {
+        "name": "ROOM_TransitionDelayStep",
+        "description": "Delay\u00a0transition\u00a0step Schedule transition example: { 360 ,  20 ,  1320 ,  19}",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 1440.0
+      },
+      "296": {
+        "name": "ROOM_MinTimeBetweenTransitions",
+        "description": "The minimum time between two transitions Example: 60 minutes",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 1440.0
+      },
+      "299": {
+        "name": "GENERATOR_HeatCoolSwitchType",
+        "description": "Defines if the generator manages the heat/cool switching",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "SwitchByMaster",
+          "1": "SwitchBySlave"
+        }
+      },
+      "303": {
+        "name": "ROOM_ErrorCodeTable",
+        "description": "Defines\u00a0the\u00a0error\u00a0active in the Room",
+        "type": "string",
+        "writable": false
+      },
+      "306": {
+        "name": "ROOM_MaxDailyTransitions",
+        "description": "Determines\u00a0how\u00a0many\u00a0daily\u00a0schedule\u00a0transitions\u00a0the\u00a0thermostat\u00a0is\u00a0capable\u00a0of\u00a0handling",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "310": {
+        "name": "DHW_ThermalGeneratorCapabilities",
+        "description": "",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "ElectricHeater",
+          "2": "HeatPump",
+          "4": "Boiler"
+        }
+      },
+      "311": {
+        "name": "DHW_SmartGridRequestCapabilities",
+        "description": "",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "SmartGridLevel_Wired",
+          "2": "Schedule_SelfConsumption",
+          "4": "SmartGridLevel_Cloud",
+          "8": "Schedule_FromCloud",
+          "16": "PowerRequest"
+        }
+      },
+      "312": {
+        "name": "DHW_WaterControlSetpoint",
+        "description": "Defines the temperature setpoint applied by the temperature control",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "315": {
+        "name": "HOME_TimeOffset",
+        "description": "The\u00a0Offset\u00a0attribute\u00a0indicates\u00a0the\u00a0local\u00a0time\u00a0zone\u00a0and\u00a0eventually\u00a0the\u00a0daylight\u00a0saving\u00a0time\u00a0offset, \u00a0as\u00a0a\u00a0signed\u00a0offset\u00a0in\u00a0seconds\u00a0from\u00a0the\u00a0Time\u00a0attribute\u00a0value",
+        "type": "int",
+        "writable": true,
+        "unit": "s",
+        "min": -86400.0,
+        "max": 86400.0,
+        "resolution": 1.0
+      },
+      "328": {
+        "name": "HOME_MainThermostatErrorCode",
+        "description": "Defines the most important error of the thermostat",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 4294967296.0
+      },
+      "329": {
+        "name": "DHW_MinDailyTimeSlot",
+        "description": "Defines the minimum number of slot for a day",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 3.0
+      },
+      "330": {
+        "name": "DHW_TimeSlotDisplayStep",
+        "description": "Display time slot capacity. The time slot should be a multiple of this step",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 1.0,
+        "max": 1439.0
+      },
+      "331": {
+        "name": "DHW_MaxDelayTimeSlot",
+        "description": "Defines the maximum delay of a time slot",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 1.0,
+        "max": 1440.0
+      },
+      "332": {
+        "name": "DHW_MinDelayTimeSlot",
+        "description": "Defines the minimum delay of a time slot",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 1.0,
+        "max": 1440.0
+      },
+      "333": {
+        "name": "DHW_MaxDailyTimeSlot",
+        "description": "Defines the minimum delay of a time slot",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 14400.0
+      },
+      "334": {
+        "name": "HOME_MainThermostatErrorCode_TLG_display",
+        "description": "Defines the most important error of the thermostat - only for TLG display",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 4294967296.0
+      },
+      "335": {
+        "name": "GeneratorSerialNumber",
+        "description": "Define the generator complete serial number",
+        "type": "string",
+        "writable": false
+      },
+      "336": {
+        "name": "DHW_HMICapabilitiesStatic",
+        "description": "Defines the capabilities of the water drop widget",
+        "type": "enum",
+        "writable": false,
+        "min": 0.0,
+        "max": 16.0,
+        "values": {
+          "1": "v40stateOfCharge",
+          "2": "mainTemperatureSetpointCursor",
+          "4": "secondaryTemperatureSetpointCursor"
+        }
+      },
+      "337": {
+        "name": "DHW_HMIDataMainCursor",
+        "description": "Defines the information displayed by the main cursor",
+        "type": "enum",
+        "writable": false,
+        "min": 0.0,
+        "max": 6.0,
+        "values": {
+          "0": "Nothing",
+          "1": "Away",
+          "2": "Boost",
+          "3": "PV",
+          "4": "SG",
+          "5": "Anti-legionella",
+          "6": "DHW_WaterSetpoint"
+        }
+      },
+      "338": {
+        "name": "DHW_HMIDataSecondaryCursor",
+        "description": "Defines the information displayed by the secondary cursor",
+        "type": "enum",
+        "writable": false,
+        "min": 0.0,
+        "max": 2.0,
+        "values": {
+          "0": "Nothing",
+          "1": "Eco",
+          "2": "DHW_WaterSetpoint"
+        }
+      },
+      "339": {
+        "name": "DHW_HMIDataInside",
+        "description": "Defines the information to be displayed inside the water drop",
+        "type": "enum",
+        "writable": false,
+        "min": 0.0,
+        "max": 2.0,
+        "values": {
+          "0": "Nothing",
+          "1": "DHW_rV40StateOfChargeHMI",
+          "2": "DHW_WaterSetpoint"
+        }
+      },
+      "340": {
+        "name": "DHW_WaterSetpointStep",
+        "description": "Defines the water setpoint step",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.67
+      },
+      "341": {
+        "name": "ROOM1_ThermostatOperatingMode_AutoValue",
+        "description": "Defines the thermostat running mode when setpoint mode is Auto. It can be Off, Cool or Heat, and Unavailable when not auto",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "Off",
+          "1": "Unavailable",
+          "3": "Cool",
+          "4": "Heat"
+        }
+      },
+      "342": {
+        "name": "DHW_WaterSetpoint_TLG",
+        "description": "Defines\u00a0the\u00a0temperature\u00a0setpoint\u00a0applie\u00a0without\u00a0override - confort temp setpoint for SIF",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7
+      },
+      "345": {
+        "name": "ErrorCodeBoiler",
+        "description": "Boiler Error Code",
+        "type": "int",
+        "writable": false,
+        "resolution": 1.0
+      },
+      "346": {
+        "name": "DHW_MinWeeklyTimeSlot",
+        "description": "Defines the minimum number of slot for a week",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "347": {
+        "name": "ROOM_MinDailyTransitions",
+        "description": "Determines how many daily schedule transitions the thermostat is capable of handling",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "348": {
+        "name": "ROOM_MinWeeklyTransitions",
+        "description": "Determines how many weekly schedule transitions the thermostat is capable of handling.",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "349": {
+        "name": "DHW_MaxWeeklyTimeSlot",
+        "description": "Defines the maximum number of slot for a week",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "350": {
+        "name": "THAMB_FanSpeedValuesRecirculationMode",
+        "description": "Specifies the possible fan speed values in recirculation mode.",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Low_Med_High",
+          "1": "Low_High",
+          "2": "Low_Med_High_Auto",
+          "3": "Low_High_Auto",
+          "4": "On_Auto"
+        }
+      },
+      "351": {
+        "name": "HomeConnectivityDisplayCapabilities",
+        "description": "Defines which elements are displayed in the connectivity app",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "dhw_v40_consumption"
+        }
+      },
+      "352": {
+        "name": "ROOM_DefaultDayAbsenceHeatTemperatureSetpoint",
+        "description": "Defines default heat temperature setpoint for absence during daylight in prog assistant",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": -237.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "353": {
+        "name": "ROOM_DefaultDayPresenceHeatTemperatureSetpoint",
+        "description": "Defines default heat temperature setpoint for presence during night in prog assistant",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": -237.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "354": {
+        "name": "ROOM_DefaultNightPresenceHeatTemperatureSetpoint",
+        "description": "Defines default heat temperature setpoint for presence during day in prog assistant",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": -237.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "355": {
+        "name": "ROOM_DefaultDayAbsenceCoolTemperatureSetpoint",
+        "description": "Defines default heat temperature setpoint for absence during daylight in prog assistant",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": -237.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "356": {
+        "name": "ROOM_DefaultDayPresenceCoolTemperatureSetpoint",
+        "description": "Defines default heat temperature setpoint for presence during night in prog assistant",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": -237.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "357": {
+        "name": "ROOM_DefaultNightPresenceCoolTemperatureSetpoint",
+        "description": "Defines default heat temperature setpoint for presence during day in prog assistant",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": -237.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "358": {
+        "name": "ROOM_ThermalAmbianceRange",
+        "description": "Indicates if the Room is controlled via the Thermal Ambiance range",
+        "type": "bool",
+        "writable": false
+      },
+      "361": {
+        "name": "ROOM_BoostModeDurationStep",
+        "description": "Defines the product Boost mode duration step settable by user",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "362": {
+        "name": "ROOM_BoostModeDurationMin",
+        "description": "Defines the product Boost mode minimum duration settable by user",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "370": {
+        "name": "HubMovableSubproducts",
+        "description": "Return 1 if the Hub is able to move a subproduct (detach)",
+        "type": "bool",
+        "writable": false,
+        "unit": "b",
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      },
+      "380": {
+        "name": "ErrorCodeUE_CESAv2",
+        "description": "External Unit Error Code",
+        "type": "int",
+        "writable": false,
+        "resolution": 1.0
+      },
+      "381": {
+        "name": "DEVICE_BLEPairingCompatibility",
+        "description": "Defines if the product is compatible with BLE pairing method",
+        "type": "bool",
+        "writable": false
+      },
+      "100000": {
+        "name": "ROOM_nbOfThermalZonePresent",
+        "description": "Defines the Thermal Zone present in the Room",
+        "type": "int",
+        "writable": false,
+        "unit": "nb",
+        "min": 0.0,
+        "max": 255.0
+      },
+      "100002": {
+        "name": "ROOM_stEstimationsCapabilities",
+        "description": "Defines the estimation available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "TemperatureEstimation",
+          "2": "WindowDetection",
+          "4": "OccupationDetection",
+          "8": "Reserved",
+          "16": "Reserved",
+          "32": "OccupancyScheduleLearning"
+        }
+      },
+      "100004": {
+        "name": "ROOM_stControlsCapabilities",
+        "description": "Defines the controls available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "HygroControl",
+          "2": "TemperatureControl",
+          "4": "EmergencyTemperatureControl",
+          "8": "PowerFullControl",
+          "16": "Boost",
+          "32": "BoostWithoutFan"
+        }
+      },
+      "100010": {
+        "name": "ROOM_HydraulicHeater",
+        "description": "Defines the type of hydraulic heater",
+        "type": "enum",
+        "writable": true,
+        "unit": " ",
+        "min": 0.0,
+        "max": 3.0,
+        "resolution": 1.0,
+        "values": {
+          "0": "HydraulicHeater",
+          "1": "HydraulicFloor",
+          "2": "HydraulicCeiling",
+          "3": "RadiatorDyn"
+        }
+      },
+      "100013": {
+        "name": "ROOM_stScheduleCapabilities",
+        "description": "Defines the schedule extended available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "Off",
+          "2": "Boost"
+        }
+      },
+      "100021": {
+        "name": "ROOM_stControlsCapabilitiesStatic",
+        "description": "Defines the controls possibly available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "HygroControl",
+          "2": "TemperatureControl",
+          "4": "EmergencyTemperatureControl",
+          "8": "PowerFullControl",
+          "16": "Boost",
+          "32": "BoostWithoutFan"
+        }
+      },
+      "100022": {
+        "name": "ROOM_stSystemOperatingModeCapabilitiesStatic",
+        "description": "Defines the user Operating mode possibly available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "Off",
+          "2": "AutoTemp",
+          "4": "AutoSeason",
+          "8": "Cool",
+          "16": "Heat",
+          "32": "Reserved_5",
+          "64": "Reserved_6",
+          "128": "Fan",
+          "256": "Dry"
+        }
+      },
+      "100023": {
+        "name": "ROOM_stSystemSetpointModeCapabilitiesStatic",
+        "description": "Defines the user Setpoint mode possibly available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "BASIC",
+          "2": "PROG_INT",
+          "4": "OccupancySchedule",
+          "8": "ScheduleAnticipation",
+          "16": "OccupancyReaction",
+          "32": "Auto",
+          "64": "Reserved_6",
+          "128": "Reserved_7",
+          "256": "EnergySavingMode",
+          "512": "Reserved_9",
+          "1024": "Away",
+          "2048": "AwaySchedule"
+        }
+      },
+      "100024": {
+        "name": "ROOM_stEstimationsCapabilitiesDynamic",
+        "description": "Defines the estimation available dynamically in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "TemperatureEstimation",
+          "2": "WindowDetection",
+          "4": "OccupationDetection",
+          "8": "Reserved",
+          "16": "Reserved",
+          "32": "OccupancyScheduleLearning"
+        }
+      },
+      "100078": {
+        "name": "DEVICE_bWinkRequest",
+        "description": "Defines a wink request of the device",
+        "type": "bool",
+        "writable": true,
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      },
+      "100100": {
+        "name": "Asked_Thermal_Comfort",
+        "description": "Defines\u00a0the\u00a0user\u00a0Operating\u00a0mode\u00a0available\u00a0in\u00a0the\u00a0ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Off",
+          "1": "Auto",
+          "3": "Cool",
+          "4": "Heat",
+          "5": "EmergencyHeating",
+          "6": "Precooling",
+          "7": "FanOnly",
+          "8": "Dry",
+          "9": "Sleep",
+          "10": "Arret",
+          "11": "Marche"
+        }
+      },
+      "100260": {
+        "name": "ROOM_DateAway",
+        "description": "Define the start and the end time of the away of the ROOM",
+        "type": "struct",
+        "writable": true
+      },
+      "100261": {
+        "name": "ROOM_stAwayModeStatus",
+        "description": "Status of the away mode of the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Disabled",
+          "1": "Enabled",
+          "2": "Scheduled"
+        }
+      },
+      "100300": {
+        "name": "ROOM_idxStartOfWeek",
+        "description": "Defines the day of the week that this thermostat considers to be the start of week for weekly set point scheduling",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "5": "Friday",
+          "6": "Saturday",
+          "0": "Sunday",
+          "1": "Monday",
+          "2": "Tuesday",
+          "3": "Wednesday",
+          "4": "Thursday"
+        }
+      },
+      "100301": {
+        "name": "ROOM_nbMaxWeeklyTransitions",
+        "description": "Determines how many weekly schedule transitions the thermostat is capable of handling.",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "100320": {
+        "name": "ROOM_HeatScheduleXtdMonday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100321": {
+        "name": "ROOM_HeatScheduleXtdTuesday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100322": {
+        "name": "ROOM_HeatScheduleXtdWednesday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100323": {
+        "name": "ROOM_HeatScheduleXtdThursday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100324": {
+        "name": "ROOM_HeatScheduleXtdFriday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100325": {
+        "name": "ROOM_HeatScheduleXtdSaturday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100326": {
+        "name": "ROOM_HeatScheduleXtdSunday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100327": {
+        "name": "ROOM_CoolScheduleXtdMonday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100328": {
+        "name": "ROOM_CoolScheduleXtdTuesday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100329": {
+        "name": "ROOM_CoolScheduleXtdWednesday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100330": {
+        "name": "ROOM_CoolScheduleXtdThursday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100331": {
+        "name": "ROOM_CoolScheduleXtdFriday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100332": {
+        "name": "ROOM_CoolScheduleXtdSaturday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100333": {
+        "name": "ROOM_CoolScheduleXtdSunday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100450": {
+        "name": "ROOM_bAnticipationScheduleEnable",
+        "description": "End-user anticipation schedule enable",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      },
+      "100600": {
+        "name": "ROOM_TflowControlHeat",
+        "description": "Defines the type of control used",
+        "type": "enum",
+        "writable": true,
+        "unit": " ",
+        "min": 0.0,
+        "max": 4.0,
+        "resolution": 1.0,
+        "values": {
+          "0": "Error",
+          "1": "Manual",
+          "2": "OutsideTempComp",
+          "3": "OutsideTempCompWRoomTemp",
+          "4": "PID"
+        }
+      },
+      "100601": {
+        "name": "ROOM_TflowControlCool",
+        "description": "Defines the type of control used",
+        "type": "enum",
+        "writable": true,
+        "unit": " ",
+        "min": 0.0,
+        "max": 4.0,
+        "resolution": 1.0,
+        "values": {
+          "0": "Error",
+          "1": "Manual",
+          "2": "OutsideTempComp",
+          "3": "OutsideTempCompWRoomTemp",
+          "4": "PID"
+        }
+      },
+      "100607": {
+        "name": "ROOM_AmbRoomCompCool",
+        "description": "Ambiant temperature compensation of OTC",
+        "type": "int",
+        "writable": true,
+        "unit": "%",
+        "min": 0.0,
+        "max": 101.0,
+        "resolution": 1.0
+      },
+      "100636": {
+        "name": "DHW_Mode_B2B",
+        "description": "DHW setpoint mode for B2B services",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "VolumEco",
+          "1": "VolumConfort",
+          "10": "ConstantSetPoint",
+          "12": "EcoComfortScheduleSetpoint",
+          "13": "AutomaticSetpoint",
+          "14": "MilestoneScheduleSetpoint"
+        }
+      },
+      "101302": {
+        "name": "HOME_OutsideTempSystemAvailability",
+        "description": "Defines the availability of outside temperature information in the system",
+        "type": "bool",
+        "writable": false
+      },
+      "103014": {
+        "name": "ROOM_Type",
+        "description": "Defines Room Type",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "103034": {
+        "name": "ROOM_stControlsCapabilitiesExtendedDynamic",
+        "description": "Defines the controls available in the ROOM",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "LightControl",
+          "2": "RestrictionControl",
+          "4": "CentralHeating",
+          "8": "BabyCare",
+          "16": "Antifrost"
+        }
+      },
+      "103114": {
+        "name": "ROOM_FanActivationDuringBoost",
+        "description": "Defines if user wants a boost with fan (via direct access, not in schedule)",
+        "type": "bool",
+        "writable": true,
+        "unit": "b",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "103115": {
+        "name": "ROOM_BoostModeDuration",
+        "description": "Defines the Boost mode total duration.",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "103116": {
+        "name": "ROOM_BoostModeDurationMax",
+        "description": "Defines the product Boost mode maximum duration settable by user",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "103118": {
+        "name": "ROOM_BoostWithoutFanDuration",
+        "description": "Defines the duration of the Boost mode when the fan is not activated?",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "103119": {
+        "name": "ROOM_BoostWithFanDuration",
+        "description": "Defines the duration of the Boost mode when the fan is activated?",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "103150": {
+        "name": "ROOM_AmbientTemperature_Status",
+        "description": "Defines the temperature information of the thermal zone valid. (case of sensor failure)",
+        "type": "bool",
+        "writable": false,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "103626": {
+        "name": "ROOM_tNrjFlowOffsetSetpointHeat",
+        "description": "Defines the flow temperature offset setpoint during heating",
+        "type": "int",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 100.0,
+        "resolution": 0.01
+      },
+      "103627": {
+        "name": "ROOM_tNrjFlowOffsetSetpointCool",
+        "description": "Defines the flow temperature offset setpoint during cooling",
+        "type": "int",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 100.0,
+        "resolution": 0.01
+      },
+      "104044": {
+        "name": "ROOM_BoostMode",
+        "description": "Defines the Room Boost mode activation status",
+        "type": "bool",
+        "writable": true,
+        "unit": "b",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "104050": {
+        "name": "ROOM_bOwdEnable",
+        "description": "End-user OWD enabling",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      },
+      "104051": {
+        "name": "ROOM_bWindowOpened",
+        "description": "ROOM OWD status",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      },
+      "105011": {
+        "name": "DHW_TempSetpointCapabilitiesStatic",
+        "description": "Defines the DHW Mode available on the system (static capability)",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "Manual",
+          "2": "Eco_Comfort_Schedule",
+          "4": "Automatic",
+          "8": "Milestone_Schedule",
+          "256": "Boost",
+          "512": "Boost_Schedule",
+          "1024": "Away",
+          "2048": "Away_Schedule",
+          "4096": "Antilegionella",
+          "8192": "Smartgrid_Request",
+          "16384": "OnOff"
+        }
+      },
+      "105012": {
+        "name": "DHW_OperatingRangeCapabilitiesStatic",
+        "description": "Defines the heating operating range (static capability)",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "Heat_Permanently",
+          "2": "Heat_Schedule",
+          "4": "Heat_OffPeak",
+          "8": "Heat_SelfConsumption"
+        }
+      },
+      "105300": {
+        "name": "DHW_AbsMaxWaterSetpointLimit",
+        "description": "Defines the heating operating range (static capability)",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7
+      },
+      "105301": {
+        "name": "DHW_AbsMinWaterSetpointLimit",
+        "description": "Defines the Lower bound for adjustement of DHW setpoint",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7
+      },
+      "105636": {
+        "name": "DHW_HeatingNeedWithWaterVolumModeSetpoint",
+        "description": "Defines the mode of the strategy which requests a DHW heating need based on a tapping volumn",
+        "type": "enum",
+        "writable": true,
+        "min": 1.0,
+        "max": 0.0,
+        "values": {
+          "0": "volumEco",
+          "1": "volumComfort"
+        }
+      },
+      "105906": {
+        "name": "DHW_V40StateOfChargeSetpoint",
+        "description": "Defines the V40 state of charge linked to the temperature setpoint",
+        "type": "int",
+        "writable": true,
+        "unit": "%",
+        "min": 0.0,
+        "max": 100.0
+      },
+      "106000": {
+        "name": "TESC_RoomPresent",
+        "description": "Defines the number of Room managed in the Heating Circuit",
+        "type": "int",
+        "writable": false,
+        "unit": "nb",
+        "min": 0.0,
+        "max": 255.0
+      },
+      "107060": {
+        "name": "GENERATOR_ExternalInput1Functionality",
+        "description": "Defines the functional meaning of the signal on the physical input 1 of the generator",
+        "type": "enum",
+        "writable": true,
+        "min": 0.0,
+        "max": 3.0,
+        "resolution": 1.0,
+        "values": {
+          "0": "NotConnected",
+          "1": "OffPeak",
+          "2": "SelfConsumption",
+          "3": "SmartGrid"
+        }
+      },
+      "107078": {
+        "name": "GENERATOR_BoilerSwitchType",
+        "description": "Defines the switch type for the boiler",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Undefined",
+          "1": "COP",
+          "2": "COP"
+        }
+      },
+      "107079": {
+        "name": "GENERATOR_COPThreshold",
+        "description": "Defines the COP threshold for the switch to boiler",
+        "type": "float",
+        "writable": true,
+        "unit": " ",
+        "min": 1.0,
+        "max": 4.0,
+        "resolution": 0.01
+      },
+      "107083": {
+        "name": "GENERATOR_stBackupHeater",
+        "description": "Defines the type of backup heater",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "None",
+          "1": "Elec",
+          "2": "Boiler"
+        }
+      },
+      "107451": {
+        "name": "GENERATOR_ElecHPPrice",
+        "description": "Gives the electricity price during peak hours",
+        "type": "int",
+        "writable": true,
+        "unit": "cts/kWh",
+        "min": 1.0,
+        "max": 1000.0,
+        "resolution": 1.0
+      },
+      "107452": {
+        "name": "GENERATOR_ElecHCPrice",
+        "description": "Gives the electricity price during off-peak hours",
+        "type": "int",
+        "writable": true,
+        "unit": "cts/kWh",
+        "min": 1.0,
+        "max": 1000.0,
+        "resolution": 1.0
+      },
+      "107453": {
+        "name": "GENERATOR_GazPrice",
+        "description": "Gives the gaz price",
+        "type": "int",
+        "writable": true,
+        "unit": "cts/kWh",
+        "min": 1.0,
+        "max": 1000.0,
+        "resolution": 1.0
+      },
+      "207451": {
+        "name": "GENERATOR_ElecBasePrice",
+        "description": "Gives the base electricity price",
+        "type": "int",
+        "writable": true,
+        "unit": "cts/kWh",
+        "min": 1.0,
+        "max": 1000.0,
+        "resolution": 1.0
+      }
+    }
+  },
+  "issues": []
+}

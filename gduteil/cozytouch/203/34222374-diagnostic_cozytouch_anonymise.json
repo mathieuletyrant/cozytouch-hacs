@@ -1,0 +1,67 @@
+{
+  "note": "Privacy-safe diagnostic excerpt for gduteil/cozytouch issue. Not a complete Home Assistant diagnostic export; source was reduced to relevant fields.",
+  "environment": {
+    "home_assistant_version": "2026.10.4",
+    "installation_type": "Home Assistant OS",
+    "integration": "cozytouch",
+    "integration_version": "2026.10.0",
+    "gateway_model": "Naviclim Hub"
+  },
+  "issue": {
+    "symptom": "Three room temperature values unchanged since 2026-02-26; setpoints continue updating",
+    "gateway_online": true,
+    "gateway_restart_attempted": true,
+    "integration_reload_attempted": true
+  },
+  "rooms": [
+    {
+      "room": "Living room",
+      "gateway_child": "ROOM_0",
+      "model_type": "room",
+      "ecoModeAvailable": "False",
+      "ambient_temperature_available": "1",
+      "thermostat_temperature_z1_capability_117": {
+        "value": 22.75,
+        "last_change_utc": "2026-02-26T17:11:54+00:00"
+      },
+      "target_temperature_capability_40": {
+        "value": 21.5,
+        "last_change_utc": "2026-10-31T11:24:44+00:00"
+      },
+      "isAvailable": true
+    },
+    {
+      "room": "Dining room",
+      "gateway_child": "ROOM_1",
+      "model_type": "room",
+      "ecoModeAvailable": "False",
+      "ambient_temperature_available": "1",
+      "thermostat_temperature_z1_capability_117": {
+        "value": 22.0,
+        "last_change_utc": "2026-02-26T17:11:56+00:00"
+      },
+      "target_temperature_capability_40": {
+        "value": 21.5,
+        "last_change_utc": "2026-10-31T05:01:04+00:00"
+      },
+      "isAvailable": true
+    },
+    {
+      "room": "Bedroom",
+      "gateway_child": "ROOM_2",
+      "model_type": "room",
+      "ecoModeAvailable": "False",
+      "ambient_temperature_available": "1",
+      "thermostat_temperature_z1_capability_117": {
+        "value": 22.25,
+        "last_change_utc": "2026-02-26T17:11:57+00:00"
+      },
+      "target_temperature_capability_40": {
+        "value": 18.0,
+        "last_change_utc": "2026-10-31T08:00:54+00:00"
+      },
+      "isAvailable": true
+    }
+  ],
+  "removed": "Names, account identifiers, serial numbers, device IDs, gateway IDs, addresses, zone IDs, consumption history, heating schedules, room configurations, and all other device data omitted."
+}

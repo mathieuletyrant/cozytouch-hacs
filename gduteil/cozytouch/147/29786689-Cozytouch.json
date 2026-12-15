@@ -1,0 +1,593 @@
+[
+    {
+        "id": 1532156,
+        "name": "setup1",
+        "address": {
+            "country": "FR",
+            "formattedAddress": xxxxxxxxxxx",
+            "latitude": 48.xxxxxxxxxx,
+            "locality": "xxxxxxxxxxxxx",
+            "longitude": 1.8496633999999996,
+            "postalCode": "xxxx"
+        },
+        "numberOfRooms": 5,
+        "numberOfPersons": 3,
+        "area": 130,
+        "type": 2,
+        "mainHeatingEnergy": 2,
+        "mainDHWEnergy": 1,
+        "setupBuildingDate": 4,
+        "rateLimit": 30,
+        "currency": "EUR",
+        "absence": {
+            "endDate": null,
+            "startDate": null
+        },
+        "devices": [
+            {
+                "customName": "HUB Cozytouch",
+                "deviceId": 27778137,
+                "deviceUrl": "3022-6760-8541",
+                "gatewayId": 1138231,
+                "masterDeviceId": null,
+                "modelId": 1457,
+                "name": "HUB Cozytouch",
+                "productId": 63,
+                "tags": [],
+                "gatewaySerialNumber": "3022-6760-8541",
+                "longName": "HUB ATLANTIC COZYTOUCH",
+                "productRange": "1",
+                "isAvailable": false,
+                "isAvailableTimestamp": 0,
+                "isRemoteMaintainable": true,
+                "zoneId": 991894,
+                "showInSettings": true,
+                "modelFamily": "Connectivity_Box",
+                "capabilities": [
+                    {
+                        "capabilityId": 93,
+                        "modificationDate": 1783440627,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 150,
+                        "modificationDate": 1783440649,
+                        "value": "[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 152,
+                        "modificationDate": 1783440627,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 172,
+                        "modificationDate": 1783440627,
+                        "value": "10.0000000000000000000"
+                    },
+                    {
+                        "capabilityId": 179,
+                        "modificationDate": 1783485786,
+                        "value": "-57"
+                    },
+                    {
+                        "capabilityId": 188,
+                        "modificationDate": 1783440627,
+                        "value": "257"
+                    },
+                    {
+                        "capabilityId": 218,
+                        "modificationDate": 1783440622,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 222,
+                        "modificationDate": 1783440947,
+                        "value": "[0,0]"
+                    },
+                    {
+                        "capabilityId": 315,
+                        "modificationDate": 1783440947,
+                        "value": "7200"
+                    },
+                    {
+                        "capabilityId": 316,
+                        "modificationDate": 1783440629,
+                        "value": "1.5.1"
+                    },
+                    {
+                        "capabilityId": 344,
+                        "modificationDate": 1783440912,
+                        "value": "1"
+                    },
+                    {
+                        "capabilityId": 381,
+                        "modificationDate": 1783440629,
+                        "value": "1"
+                    },
+                    {
+                        "capabilityId": 400,
+                        "modificationDate": 1783440629,
+                        "value": "11"
+                    },
+                    {
+                        "capabilityId": 100503,
+                        "modificationDate": 1783440629,
+                        "value": "v2.9.5"
+                    }
+                ]
+            },
+            {
+                "customName": "ROOM_0",
+                "deviceId": 27778158,
+                "deviceUrl": "3022-6760-8541",
+                "gatewayId": 1138231,
+                "masterDeviceId": 27778137,
+                "modelId": 557,
+                "name": "ROOM_0",
+                "productId": 26,
+                "tags": [
+                    {
+                        "label": "iothubChildrenIds",
+                        "value": "THZONE_0"
+                    }
+                ],
+                "gatewaySerialNumber": "3022-6760-8541",
+                "longName": "ROOM_0",
+                "productRange": null,
+                "isAvailable": false,
+                "isAvailableTimestamp": 0,
+                "isRemoteMaintainable": false,
+                "zoneId": 991904,
+                "showInSettings": false,
+                "modelFamily": null,
+                "capabilities": [
+                    {
+                        "capabilityId": 7,
+                        "modificationDate": 1783454906,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 40,
+                        "modificationDate": 1783454466,
+                        "value": "24.00000000000000000000"
+                    },
+                    {
+                        "capabilityId": 73,
+                        "modificationDate": 1783440949,
+                        "value": "4"
+                    },
+                    {
+                        "capabilityId": 117,
+                        "modificationDate": 1783440949,
+                        "value": "0.0000000000000000000"
+                    },
+                    {
+                        "capabilityId": 153,
+                        "modificationDate": 1783440950,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 154,
+                        "modificationDate": 1783440949,
+                        "value": "Mezzanine"
+                    },
+                    {
+                        "capabilityId": 157,
+                        "modificationDate": 1783440950,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 158,
+                        "modificationDate": 1783440950,
+                        "value": "120"
+                    },
+                    {
+                        "capabilityId": 159,
+                        "modificationDate": 1783440950,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 160,
+                        "modificationDate": 1783440949,
+                        "value": "16.0000000000000000000"
+                    },
+                    {
+                        "capabilityId": 161,
+                        "modificationDate": 1783440949,
+                        "value": "30.0000000000000000000"
+                    },
+                    {
+                        "capabilityId": 162,
+                        "modificationDate": 1783440949,
+                        "value": "18.0000000000000000000"
+                    },
+                    {
+                        "capabilityId": 163,
+                        "modificationDate": 1783440949,
+                        "value": "30.0000000000000000000"
+                    },
+                    {
+                        "capabilityId": 166,
+                        "modificationDate": 1783440949,
+                        "value": "411"
+                    },
+                    {
+                        "capabilityId": 172,
+                        "modificationDate": 1783440949,
+                        "value": "7.0000000000000000000"
+                    },
+                    {
+                        "capabilityId": 177,
+                        "modificationDate": 1783454472,
+                        "value": "23.00000000000000000000"
+                    },
+                    {
+                        "capabilityId": 181,
+                        "modificationDate": 1783454907,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 184,
+                        "modificationDate": 1783440949,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 217,
+                        "modificationDate": 1783454521,
+                        "value": "3075"
+                    },
+                    {
+                        "capabilityId": 294,
+                        "modificationDate": 1783440949,
+                        "value": "0.5000000000000000000"
+                    },
+                    {
+                        "capabilityId": 295,
+                        "modificationDate": 1783440949,
+                        "value": "15"
+                    },
+                    {
+                        "capabilityId": 296,
+                        "modificationDate": 1783440949,
+                        "value": "60"
+                    },
+                    {
+                        "capabilityId": 303,
+                        "modificationDate": 1783440954,
+                        "value": "[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 306,
+                        "modificationDate": 1783440949,
+                        "value": "8"
+                    },
+                    {
+                        "capabilityId": 341,
+                        "modificationDate": 1783454907,
+                        "value": "1"
+                    },
+                    {
+                        "capabilityId": 347,
+                        "modificationDate": 1783440947,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 348,
+                        "modificationDate": 1783440947,
+                        "value": "1"
+                    },
+                    {
+                        "capabilityId": 350,
+                        "modificationDate": 1783440948,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 352,
+                        "modificationDate": 1783440948,
+                        "value": "18"
+                    },
+                    {
+                        "capabilityId": 353,
+                        "modificationDate": 1783440948,
+                        "value": "19"
+                    },
+                    {
+                        "capabilityId": 354,
+                        "modificationDate": 1783440948,
+                        "value": "18"
+                    },
+                    {
+                        "capabilityId": 355,
+                        "modificationDate": 1783440948,
+                        "value": "26"
+                    },
+                    {
+                        "capabilityId": 356,
+                        "modificationDate": 1783440948,
+                        "value": "24"
+                    },
+                    {
+                        "capabilityId": 357,
+                        "modificationDate": 1783440949,
+                        "value": "26"
+                    },
+                    {
+                        "capabilityId": 358,
+                        "modificationDate": 1783440949,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100000,
+                        "modificationDate": 1783440949,
+                        "value": "1"
+                    },
+                    {
+                        "capabilityId": 100002,
+                        "modificationDate": 1783440949,
+                        "value": "111"
+                    },
+                    {
+                        "capabilityId": 100004,
+                        "modificationDate": 1783481286,
+                        "value": "197"
+                    },
+                    {
+                        "capabilityId": 100013,
+                        "modificationDate": 1783440949,
+                        "value": "1"
+                    },
+                    {
+                        "capabilityId": 100021,
+                        "modificationDate": 1783440949,
+                        "value": "201"
+                    },
+                    {
+                        "capabilityId": 100022,
+                        "modificationDate": 1783440949,
+                        "value": "415"
+                    },
+                    {
+                        "capabilityId": 100023,
+                        "modificationDate": 1783440949,
+                        "value": "3359"
+                    },
+                    {
+                        "capabilityId": 100024,
+                        "modificationDate": 1783440949,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100100,
+                        "modificationDate": 1783440949,
+                        "value": null
+                    },
+                    {
+                        "capabilityId": 100102,
+                        "modificationDate": 1783440949,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100103,
+                        "modificationDate": 1783440949,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100260,
+                        "modificationDate": 1783440954,
+                        "value": "[0,0]"
+                    },
+                    {
+                        "capabilityId": 100261,
+                        "modificationDate": 1783440949,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100300,
+                        "modificationDate": 1783440949,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100301,
+                        "modificationDate": 1783440949,
+                        "value": "56"
+                    },
+                    {
+                        "capabilityId": 100320,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100321,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100322,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100323,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100324,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100325,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100326,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100327,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100328,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100329,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100330,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100331,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100332,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100333,
+                        "modificationDate": 1783440954,
+                        "value": "[[360,20,0],[1320,19,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+                    },
+                    {
+                        "capabilityId": 100450,
+                        "modificationDate": 1783440950,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100505,
+                        "modificationDate": 1783454422,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100506,
+                        "modificationDate": 1783454906,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100507,
+                        "modificationDate": 1783440950,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100800,
+                        "modificationDate": 1783454472,
+                        "value": "2"
+                    },
+                    {
+                        "capabilityId": 100801,
+                        "modificationDate": 1783454462,
+                        "value": "5"
+                    },
+                    {
+                        "capabilityId": 100802,
+                        "modificationDate": 1783454462,
+                        "value": "0"
+                    },
+                    {
+                        "capabilityId": 100803,
+                        "modificationDate": 1783441035,
+                        "value": "3"
+                    },
+                    {
+                        "capabilityId": 100804,
+                        "modificationDate": 1783454467,
+                        "value": "1"
+                    },
+                    {
+                        "capabilityId": 103014,
+                        "modificationDate": 1783440949,
+                        "value": "26"
+                    },
+                    {
+                        "capabilityId": 103026,
+                        "modificationDate": 1783440949,
+                        "value": "8"
+                    },
+                    {
+                        "capabilityId": 103150,
+                        "modificationDate": 1783440949,
+                        "value": "1"
+                    },
+                    {
+                        "capabilityId": 104050,
+                        "modificationDate": 1783440950,
+                        "value": "0"
+                    }
+                ]
+            },
+            {
+                "customName": "THZONE_0",
+                "deviceId": 27778159,
+                "deviceUrl": "3022-6760-8541",
+                "gatewayId": 1138231,
+                "masterDeviceId": 27778137,
+                "modelId": 1505,
+                "name": "THZONE_0",
+                "productId": 65,
+                "tags": [],
+                "gatewaySerialNumber": "3022-6760-8541",
+                "longName": "PAC air/air",
+                "productRange": null,
+                "isAvailable": false,
+                "isAvailableTimestamp": 0,
+                "isRemoteMaintainable": false,
+                "zoneId": 991904,
+                "showInSettings": true,
+                "modelFamily": null,
+                "capabilities": [
+                    {
+                        "capabilityId": 100014,
+                        "modificationDate": 1783440951,
+                        "value": "2"
+                    },
+                    {
+                        "capabilityId": 100044,
+                        "modificationDate": 1783440955,
+                        "value": "[72,88,149,254,255,22,167,32]"
+                    },
+                    {
+                        "capabilityId": 100078,
+                        "modificationDate": 1783440955,
+                        "value": "0"
+                    }
+                ]
+            }
+        ],
+        "gateways": [
+            {
+                "id": "1138231",
+                "serialNumber": "3022-6760-8541",
+                "isAlive": true,
+                "setupId": 1532156,
+                "type": 1000
+            }
+        ],
+        "zones": [
+            {
+                "id": 991894,
+                "name": "zoneTechnique",
+                "zoneType": 2,
+                "numberOfDevices": 1
+            },
+            {
+                "id": 991904,
+                "name": "Mezzanine",
+                "zoneType": 26,
+                "numberOfDevices": 2
+            }
+        ]
+    }
+]

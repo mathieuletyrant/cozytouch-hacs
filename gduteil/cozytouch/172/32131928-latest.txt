@@ -1,0 +1,458 @@
+s6-rc: info: service s6rc-oneshot-runner: starting
+s6-rc: info: service s6rc-oneshot-runner successfully started
+s6-rc: info: service fix-attrs: starting
+s6-rc: info: service fix-attrs successfully started
+s6-rc: info: service legacy-cont-init: starting
+s6-rc: info: service legacy-cont-init successfully started
+s6-rc: info: service legacy-services: starting
+services-up: info: copying legacy longrun home-assistant (no readiness notification)
+s6-rc: info: service legacy-services successfully started
+2026-09-09 23:19:39.629 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration helios_forecast which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:39.635 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration cozytouch which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:39.638 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration liveboxtvuhd which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:39.640 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration livebox which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:39.643 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration tuya_radiators which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:39.646 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration tuya_local which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:39.648 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration vacances_scolaires which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:39.651 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration versatile_thermostat which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:39.654 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration hacs which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:39.657 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration pronote which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:39.659 WARNING (SyncWorker_0) [homeassistant.loader] We found a custom integration nexecur which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+2026-09-09 23:19:57.387 ERROR (MainThread) [custom_components.liveboxtvuhd.client] Livebox request failed: 
+2026-09-09 23:20:02.221 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: EVENT[ready] -> {'event': 'ready', 'body': {}}
+2026-09-09 23:20:23.746 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-09 23:20:23.746 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-09 23:20:23.747 WARNING (MainThread) [homeassistant.components.sensor] Entity sensor.reveil_le_plus_tard (<class 'homeassistant.components.min_max.sensor.MinMaxSensor'>) is using state class 'measurement' which is impossible considering device class ('timestamp') it is using; expected None; Please update your configuration if your entity is manually configured, otherwise create a bug report at https://github.com/home-assistant/core/issues?q=is%3Aopen+is%3Aissue+label%3A%22integration%3A+min_max%22
+2026-09-09 23:20:25.068 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'livebox' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/livebox/switch.py, line 103: async_add_entities(entities). This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/cyr-ius/hass-livebox-component/issues
+2026-09-09 23:20:25.366 WARNING (MainThread) [homeassistant.helpers.frame] Detected that custom integration 'livebox' calls `device_registry.async_get_or_create` with a deprecated `via_device` parameter; use `via_device_id` instead at custom_components/livebox/device_tracker.py, line 137: async_add_entities(repeater_entities + client_entities). This will stop working in Home Assistant 2027.8.0, please create a bug report at https://github.com/cyr-ius/hass-livebox-component/issues
+2026-09-09 23:20:29.884 ERROR (MainThread) [custom_components.versatile_thermostat.base_thermostat] Unable to update external temperature from sensor: could not convert string to float: 'Ciel clair'
+2026-09-09 23:20:29.906 ERROR (MainThread) [custom_components.versatile_thermostat.base_thermostat] Unable to update external temperature from sensor: could not convert string to float: 'Ciel clair'
+2026-09-09 23:20:29.915 ERROR (MainThread) [custom_components.versatile_thermostat.base_thermostat] Unable to update external temperature from sensor: could not convert string to float: 'Ciel clair'
+2026-09-09 23:20:29.951 ERROR (MainThread) [custom_components.versatile_thermostat.base_thermostat] Unable to update external temperature from sensor: could not convert string to float: 'Ciel clair'
+2026-09-09 23:20:35.269 WARNING (MainThread) [custom_components.versatile_thermostat.base_thermostat] SS R+1 - Undefined target temperature, falling back to 7.0
+2026-09-09 23:20:35.274 ERROR (MainThread) [custom_components.versatile_thermostat.vtherm_central_api] Error searching/initializing entity climate.ss_r_1: could not convert string to float: 'Ciel clair'
+2026-09-09 23:20:39.100 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-09 23:20:40.879 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-09 23:31:33.033 ERROR (MainThread) [homeassistant] Error doing job: Unclosed client session (task: None)
+2026-09-09 23:31:33.037 ERROR (MainThread) [homeassistant] Error doing job: Unclosed connector (task: None)
+2026-09-09 23:31:55.056 ERROR (MainThread) [homeassistant] Error doing job: Unclosed client session (task: None)
+2026-09-09 23:35:29.785 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-09 23:50:30.732 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 00:05:31.763 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 00:20:32.755 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 00:35:33.755 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 00:50:34.741 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 01:05:35.732 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 01:20:36.756 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 01:35:37.720 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 01:50:38.687 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 02:05:39.781 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 02:17:55.279 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: reconnecting...
+2026-09-10 02:17:55.454 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: EVENT[ready] -> {'event': 'ready', 'body': {}}
+2026-09-10 02:20:40.709 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 02:35:41.744 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 02:50:42.713 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 03:05:43.658 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 03:20:44.634 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 03:28:06.459 ERROR (Thread-5) [pychromecast.socket_client] [Salon(192.168.1.13):8009] Failed to connect to service HostServiceInfo(host='192.168.1.13', port=8009), retrying in 5.0s
+2026-09-10 03:35:45.666 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 03:50:46.656 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 04:05:47.694 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 04:12:57.280 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: reconnecting...
+2026-09-10 04:12:57.495 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: EVENT[ready] -> {'event': 'ready', 'body': {}}
+2026-09-10 04:20:48.623 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 04:35:49.684 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 04:50:50.649 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 05:05:51.683 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 05:15:02.008 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-10 05:20:52.609 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 05:28:19.429 ERROR (MainThread) [homeassistant.helpers.template] Error parsing value: 'value_json' is undefined (value: , template: {{ value_json["state"] }})
+2026-09-10 05:28:19.430 WARNING (MainThread) [homeassistant.components.mqtt.update] Unable to process payload '' for topic zigbee2mqtt/0x0015bc002f002309, with value template 'Template<template=({"latest_version":"{{ value_json['update']['latest_version'] }}","installed_version":"{{ value_json['update']['installed_version'] }}","update_percentage":{{ value_json['update'].get('progress', 'null') }},"in_progress":{{ (value_json['update']['state'] == 'updating')|lower }}}) renders=10>'
+2026-09-10 05:35:53.740 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 05:50:54.651 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 05:59:41.279 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: reconnecting...
+2026-09-10 05:59:41.462 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: EVENT[ready] -> {'event': 'ready', 'body': {}}
+2026-09-10 06:05:55.689 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 06:15:45.280 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: reconnecting...
+2026-09-10 06:15:45.516 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: EVENT[ready] -> {'event': 'ready', 'body': {}}
+2026-09-10 06:20:56.649 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 06:35:57.699 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 06:50:58.649 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 07:00:00.496 WARNING (MainThread) [homeassistant.helpers.template] Template variable warning: 'str object' has no attribute 'canceled' when rendering '{{ cours | count > 0 and cours[0].canceled }}'
+2026-09-10 07:05:59.698 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 07:20:39.447 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299666056976 for Cozytouch_28008554
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-10 07:20:40.207 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299769776784 for Cozytouch_28008548
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-10 07:20:40.359 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299667588944 for Cozytouch_28008550
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-10 07:21:00.614 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 07:36:01.712 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 07:50:00.445 WARNING (MainThread) [homeassistant.helpers.template] Template variable warning: 'str object' has no attribute 'canceled' when rendering '{{ cours | count > 0 and cours[0].canceled }}'
+2026-09-10 07:51:02.687 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 08:05:30.253 ERROR (MainThread) [custom_components.versatile_thermostat.base_thermostat] Unable to update external temperature from sensor: could not convert string to float: 'Ensoleillé'
+2026-09-10 08:06:03.679 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 08:21:04.643 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 08:36:05.703 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 08:50:00.365 WARNING (MainThread) [homeassistant.helpers.template] Template variable warning: 'str object' has no attribute 'canceled' when rendering '{{ cours | count > 0 and cours[0].canceled }}'
+2026-09-10 08:51:06.645 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 09:06:07.670 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 09:21:08.652 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 09:36:09.665 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 09:51:10.669 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 10:06:11.656 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 10:21:12.614 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 10:36:13.700 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 10:51:14.613 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 11:06:15.654 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 11:21:16.667 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 11:36:17.702 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 11:51:18.655 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 12:06:19.698 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 12:21:21.024 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 12:36:22.701 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 12:51:23.652 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 13:06:24.661 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 13:21:25.660 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 13:36:26.684 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 13:51:27.643 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 14:05:30.252 ERROR (MainThread) [custom_components.versatile_thermostat.base_thermostat] Unable to update external temperature from sensor: could not convert string to float: 'Ciel voilé'
+2026-09-10 14:06:28.677 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 14:21:29.754 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 14:36:30.672 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 14:51:31.664 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 15:05:30.251 ERROR (MainThread) [custom_components.versatile_thermostat.base_thermostat] Unable to update external temperature from sensor: could not convert string to float: 'Ensoleillé'
+2026-09-10 15:06:32.676 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 15:21:33.650 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 15:21:42.276 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299666056976 for Cozytouch_28008554
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-10 15:21:43.209 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299769776784 for Cozytouch_28008548
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-10 15:22:23.355 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299667588944 for Cozytouch_28008550
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-10 15:36:34.713 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 15:51:35.836 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 16:06:36.689 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 16:21:37.709 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 16:36:38.678 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 16:51:39.703 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 17:06:40.676 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 17:21:41.643 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 17:36:42.669 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 17:51:43.679 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 18:06:44.680 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 18:21:45.708 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 18:36:46.726 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 18:51:47.638 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 19:06:48.685 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 19:21:49.668 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 19:36:50.688 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 19:51:51.637 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 20:00:00.507 WARNING (MainThread) [homeassistant.helpers.template] Template variable warning: 'str object' has no attribute 'canceled' when rendering '{{ cours | count > 0 and cours[0].canceled }}'
+2026-09-10 20:06:52.648 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 20:21:53.675 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 20:36:54.716 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 20:51:56.091 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 21:05:30.251 ERROR (MainThread) [custom_components.versatile_thermostat.base_thermostat] Unable to update external temperature from sensor: could not convert string to float: 'Ciel clair'
+2026-09-10 21:06:57.720 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 21:21:58.675 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 21:36:59.691 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 21:52:00.648 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 22:07:01.688 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 22:22:02.659 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 22:37:03.708 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 22:52:04.710 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 23:07:05.678 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 23:22:06.660 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 23:22:45.208 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299769776784 for Cozytouch_28008548
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-10 23:22:45.289 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299666056976 for Cozytouch_28008554
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-10 23:23:27.346 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299667588944 for Cozytouch_28008550
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-10 23:37:07.663 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-10 23:52:08.691 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 00:07:09.845 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 00:22:10.795 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 00:37:11.852 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 00:52:12.767 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 01:07:13.816 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 01:22:14.794 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 01:37:15.827 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 01:38:09.280 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: reconnecting...
+2026-09-11 01:38:09.530 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: EVENT[ready] -> {'event': 'ready', 'body': {}}
+2026-09-11 01:52:16.826 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 01:55:11.279 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: reconnecting...
+2026-09-11 01:55:11.458 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: EVENT[ready] -> {'event': 'ready', 'body': {}}
+2026-09-11 02:07:17.806 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 02:22:18.862 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 02:36:32.347 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-11 02:37:19.835 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 02:52:20.799 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 03:07:21.828 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 03:22:22.836 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 03:23:18.280 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: reconnecting...
+2026-09-11 03:23:18.468 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: EVENT[ready] -> {'event': 'ready', 'body': {}}
+2026-09-11 03:37:23.837 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 03:52:24.792 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 04:07:25.842 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 04:22:27.250 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 04:36:26.401 ERROR (Thread-5) [pychromecast.socket_client] [Salon(192.168.1.13):8009] Failed to connect to service HostServiceInfo(host='192.168.1.13', port=8009), retrying in 5.0s
+2026-09-11 04:37:28.827 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 04:52:29.805 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 05:07:30.813 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 05:22:31.815 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 05:25:21.279 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: reconnecting...
+2026-09-11 05:25:21.529 WARNING (MainThread) [aioairzone_cloud.websockets] WS[67bc3b1b8cd2f77de0a14ecf]: EVENT[ready] -> {'event': 'ready', 'body': {}}
+2026-09-11 05:37:32.798 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 05:52:33.763 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 06:07:34.832 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 06:22:35.940 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 06:30:05.064 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-11 06:30:09.230 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-11 06:37:36.813 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 06:40:02.490 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-11 06:40:16.215 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-11 06:52:37.834 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 07:00:00.487 WARNING (MainThread) [homeassistant.helpers.template] Template variable warning: 'str object' has no attribute 'canceled' when rendering '{{ cours | count > 0 and cours[0].canceled }}'
+2026-09-11 07:07:38.934 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 07:22:39.837 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 07:24:00.279 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299666056976 for Cozytouch_28008554
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-11 07:24:07.206 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299769776784 for Cozytouch_28008548
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-11 07:24:31.356 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299667588944 for Cozytouch_28008550
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-11 07:37:40.808 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 07:50:00.444 WARNING (MainThread) [homeassistant.helpers.template] Template variable warning: 'str object' has no attribute 'canceled' when rendering '{{ cours | count > 0 and cours[0].canceled }}'
+2026-09-11 07:52:41.795 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 08:02:26.537 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-11 08:07:42.803 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 08:18:55.942 WARNING (MainThread) [homeassistant.components.mqtt.client] Error returned from MQTT server: The connection was lost.
+2026-09-11 08:22:43.845 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 08:24:09.302 ERROR (MainThread) [homeassistant] Error doing job: Unclosed client session (task: None)
+2026-09-11 08:24:09.308 ERROR (MainThread) [homeassistant] Error doing job: Unclosed connector (task: None)
+2026-09-11 08:24:28.731 ERROR (MainThread) [homeassistant] Error doing job: Unclosed client session (task: None)
+2026-09-11 08:24:28.734 ERROR (MainThread) [homeassistant] Error doing job: Unclosed connector (task: None)
+2026-09-11 08:37:44.836 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 08:50:00.355 WARNING (MainThread) [homeassistant.helpers.template] Template variable warning: 'str object' has no attribute 'canceled' when rendering '{{ cours | count > 0 and cours[0].canceled }}'
+2026-09-11 08:50:02.159 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-11 08:50:06.902 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-11 08:50:37.363 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-11 08:50:45.068 WARNING (MainThread) [homeassistant.components.min_max.sensor] Unable to store state. Only numerical states are supported
+2026-09-11 08:52:45.783 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 09:05:30.250 ERROR (MainThread) [custom_components.versatile_thermostat.base_thermostat] Unable to update external temperature from sensor: could not convert string to float: 'Ensoleillé'
+2026-09-11 09:07:46.797 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 09:22:47.812 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 09:37:48.829 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 09:52:49.798 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 10:07:50.801 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 10:22:51.772 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 10:37:52.834 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 10:46:25.955 WARNING (MainThread) [hass_nabucasa.iot] Connection closed: Closed by server. Too many connections, retry later (4003)
+2026-09-11 10:46:36.465 WARNING (MainThread) [hass_nabucasa.iot] Connection closed: Closed by server. Too many connections, retry later (4003)
+2026-09-11 10:46:52.086 WARNING (MainThread) [hass_nabucasa.iot] Connection closed: Closed by server. Too many connections, retry later (4003)
+2026-09-11 10:52:53.755 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 11:07:54.787 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 11:22:55.802 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 11:37:56.845 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 11:52:57.792 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 12:07:58.873 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 12:22:59.838 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 12:38:00.832 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 12:53:01.822 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 13:08:02.804 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 13:23:03.800 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 13:38:04.801 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 13:53:05.768 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 14:08:06.812 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 14:23:07.902 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 14:38:08.884 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 14:53:09.777 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 15:08:10.819 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 15:23:11.905 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 15:25:03.304 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299666056976 for Cozytouch_28008554
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-11 15:25:10.256 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299769776784 for Cozytouch_28008548
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-11 15:25:41.351 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299667588944 for Cozytouch_28008550
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-11 15:38:12.826 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 15:53:13.801 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 16:08:14.832 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 16:23:15.848 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 16:38:16.808 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 16:53:17.797 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 17:08:18.860 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 17:23:19.797 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 17:38:20.811 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 17:53:21.816 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 18:08:22.852 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 18:23:23.806 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 18:38:24.815 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 18:53:25.809 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 19:08:26.827 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 19:23:27.823 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 19:38:28.812 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 19:53:29.806 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 20:08:30.812 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 20:23:31.901 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 20:38:32.820 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 20:53:33.858 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 21:05:30.251 ERROR (MainThread) [custom_components.versatile_thermostat.base_thermostat] Unable to update external temperature from sensor: could not convert string to float: 'Ciel clair'
+2026-09-11 21:08:34.855 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 21:23:35.796 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 21:38:36.808 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 21:53:37.828 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 22:08:38.833 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 22:23:39.795 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 22:38:40.832 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 22:53:41.794 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 23:08:42.859 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 23:23:43.818 WARNING (Recorder) [homeassistant.components.recorder.db_schema] State attributes for sensor.pronote_jouglen_baptiste_period_s_timetable exceed maximum size of 16384 bytes. This can cause database performance issues; Attributes will not be stored
+2026-09-11 23:26:06.282 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299666056976 for Cozytouch_28008554
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-11 23:26:14.205 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299769776784 for Cozytouch_28008548
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-11 23:26:48.345 ERROR (MainThread) [custom_components.cozytouch.hub] Unexpected error updating listener 2299667588944 for Cozytouch_28008550
+Traceback (most recent call last):
+  File "/usr/src/homeassistant/homeassistant/helpers/update_coordinator.py", line 202, in async_update_listeners
+    update_callback()
+    ~~~~~~~~~~~~~~~^^
+  File "/config/custom_components/cozytouch/sensor.py", line 395, in _handle_coordinator_update
+    self._attr_name,
+    ^^^^^^^^^^^^^^^
+AttributeError: 'CozytouchSensor' object has no attribute '__attr_name'. Did you mean: '_attr_name'?
+2026-09-11 23:28:51.250 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28008550
+2026-09-11 23:28:51.451 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28008550 data in 0.201 seconds (success: True)
+2026-09-11 23:29:07.340 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 3868039
+2026-09-11 23:29:07.653 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_3868039 data in 0.313 seconds (success: True)
+2026-09-11 23:29:09.179 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28008554
+2026-09-11 23:29:09.447 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28008554 data in 0.268 seconds (success: True)
+2026-09-11 23:29:11.999 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28008564
+2026-09-11 23:29:12.198 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28008536
+2026-09-11 23:29:12.231 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28008564 data in 0.232 seconds (success: True)
+2026-09-11 23:29:12.503 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28008536 data in 0.305 seconds (success: True)
+2026-09-11 23:29:16.112 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28008548
+2026-09-11 23:29:16.339 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28008548 data in 0.227 seconds (success: True)
+2026-09-11 23:29:51.250 DEBUG (MainThread) [custom_components.cozytouch.hub] _async_update_data 28008550
+2026-09-11 23:29:51.530 DEBUG (MainThread) [custom_components.cozytouch.hub] Finished fetching Cozytouch_28008550 data in 0.280 seconds (success: True)

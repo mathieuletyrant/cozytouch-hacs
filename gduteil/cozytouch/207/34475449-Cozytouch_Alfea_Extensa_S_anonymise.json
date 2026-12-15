@@ -1,0 +1,861 @@
+[
+  {
+    "id": "REDACTED",
+    "name": "REDACTED",
+    "address": "REDACTED",
+    "numberOfRooms": 5,
+    "numberOfPersons": "REDACTED",
+    "area": "REDACTED",
+    "type": 2,
+    "mainHeatingEnergy": 1,
+    "mainDHWEnergy": 1,
+    "setupBuildingDate": 5,
+    "rateLimit": 30,
+    "currency": "EUR",
+    "absence": "REDACTED",
+    "devices": [
+      {
+        "customName": "CESA V2 DEFAULT",
+        "deviceId": "REDACTED",
+        "deviceUrl": "REDACTED",
+        "gatewayId": "REDACTED",
+        "masterDeviceId": null,
+        "modelId": 2298,
+        "name": "Alfea Extensa S",
+        "productId": 54,
+        "tags": [],
+        "gatewaySerialNumber": "REDACTED",
+        "longName": "Alfea Extensa S",
+        "productRange": null,
+        "isAvailable": true,
+        "isAvailableTimestamp": 1793907117,
+        "isRemoteMaintainable": true,
+        "zoneId": "REDACTED",
+        "showInSettings": true,
+        "modelFamily": "Heat_Pump",
+        "capabilities": [
+          {
+            "capabilityId": 8,
+            "modificationDate": 1793929073,
+            "value": "3000"
+          },
+          {
+            "capabilityId": 9,
+            "modificationDate": 1793929073,
+            "value": "3000"
+          },
+          {
+            "capabilityId": 11,
+            "modificationDate": 1793898136,
+            "value": "1200"
+          },
+          {
+            "capabilityId": 21,
+            "modificationDate": 1793898136,
+            "value": "0"
+          },
+          {
+            "capabilityId": 23,
+            "modificationDate": 1793951244,
+            "value": "55"
+          },
+          {
+            "capabilityId": 39,
+            "modificationDate": 1793898136,
+            "value": "45"
+          },
+          {
+            "capabilityId": 57,
+            "modificationDate": 1793957824,
+            "value": "87711"
+          },
+          {
+            "capabilityId": 58,
+            "modificationDate": 1793898134,
+            "value": "22711"
+          },
+          {
+            "capabilityId": 60,
+            "modificationDate": 1793898133,
+            "value": null
+          },
+          {
+            "capabilityId": 88,
+            "modificationDate": 1793898134,
+            "value": "024283"
+          },
+          {
+            "capabilityId": 91,
+            "modificationDate": 1793898136,
+            "value": "1"
+          },
+          {
+            "capabilityId": 93,
+            "modificationDate": 1793898135,
+            "value": "1"
+          },
+          {
+            "capabilityId": 94,
+            "modificationDate": 1793898134,
+            "value": "REDACTED"
+          },
+          {
+            "capabilityId": 106,
+            "modificationDate": 1793898136,
+            "value": "8"
+          },
+          {
+            "capabilityId": 109,
+            "modificationDate": 1793956441,
+            "value": "20.97"
+          },
+          {
+            "capabilityId": 112,
+            "modificationDate": 1793958425,
+            "value": "16.83"
+          },
+          {
+            "capabilityId": 119,
+            "modificationDate": 1793958605,
+            "value": "8.98"
+          },
+          {
+            "capabilityId": 120,
+            "modificationDate": 1793898136,
+            "value": "5"
+          },
+          {
+            "capabilityId": 150,
+            "modificationDate": 1793898135,
+            "value": "[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]"
+          },
+          {
+            "capabilityId": 152,
+            "modificationDate": 1793898134,
+            "value": "0"
+          },
+          {
+            "capabilityId": 164,
+            "modificationDate": 1793898134,
+            "value": "774"
+          },
+          {
+            "capabilityId": 171,
+            "modificationDate": 1793898134,
+            "value": "35"
+          },
+          {
+            "capabilityId": 172,
+            "modificationDate": 1793898134,
+            "value": "10"
+          },
+          {
+            "capabilityId": 179,
+            "modificationDate": 1793957825,
+            "value": "-49"
+          },
+          {
+            "capabilityId": 180,
+            "modificationDate": 1793898135,
+            "value": "100"
+          },
+          {
+            "capabilityId": 182,
+            "modificationDate": 1793898135,
+            "value": "0"
+          },
+          {
+            "capabilityId": 188,
+            "modificationDate": 1793898134,
+            "value": "1"
+          },
+          {
+            "capabilityId": 218,
+            "modificationDate": 1793907117,
+            "value": "0"
+          },
+          {
+            "capabilityId": 222,
+            "modificationDate": 1793898134,
+            "value": "[0,0]"
+          },
+          {
+            "capabilityId": 315,
+            "modificationDate": 1793898134,
+            "value": "3600"
+          },
+          {
+            "capabilityId": 328,
+            "modificationDate": 1793898135,
+            "value": "0"
+          },
+          {
+            "capabilityId": 329,
+            "modificationDate": 1793898132,
+            "value": "0"
+          },
+          {
+            "capabilityId": 334,
+            "modificationDate": 1793898135,
+            "value": "0"
+          },
+          {
+            "capabilityId": 335,
+            "modificationDate": 1793898134,
+            "value": "REDACTED"
+          },
+          {
+            "capabilityId": 342,
+            "modificationDate": 1793951244,
+            "value": "55"
+          },
+          {
+            "capabilityId": 345,
+            "modificationDate": 1793898135,
+            "value": "0"
+          },
+          {
+            "capabilityId": 346,
+            "modificationDate": 1793898131,
+            "value": "0"
+          },
+          {
+            "capabilityId": 349,
+            "modificationDate": 1793898131,
+            "value": "21"
+          },
+          {
+            "capabilityId": 351,
+            "modificationDate": 1793898131,
+            "value": "0"
+          },
+          {
+            "capabilityId": 370,
+            "modificationDate": 1793898132,
+            "value": "0"
+          },
+          {
+            "capabilityId": 380,
+            "modificationDate": 1793898135,
+            "value": "100"
+          },
+          {
+            "capabilityId": 381,
+            "modificationDate": 1793898133,
+            "value": "1"
+          },
+          {
+            "capabilityId": 100636,
+            "modificationDate": 1793898136,
+            "value": "null"
+          },
+          {
+            "capabilityId": 101302,
+            "modificationDate": 1793898134,
+            "value": "1"
+          },
+          {
+            "capabilityId": 107060,
+            "modificationDate": 1793898136,
+            "value": "0"
+          },
+          {
+            "capabilityId": 107078,
+            "modificationDate": 1793898136,
+            "value": "0"
+          },
+          {
+            "capabilityId": 107079,
+            "modificationDate": 1793898136,
+            "value": "2.58"
+          },
+          {
+            "capabilityId": 107083,
+            "modificationDate": 1793898136,
+            "value": "1"
+          },
+          {
+            "capabilityId": 107451,
+            "modificationDate": 1793898136,
+            "value": "0"
+          },
+          {
+            "capabilityId": 107452,
+            "modificationDate": 1793898136,
+            "value": "0"
+          },
+          {
+            "capabilityId": 107453,
+            "modificationDate": 1793898136,
+            "value": "0"
+          },
+          {
+            "capabilityId": 207451,
+            "modificationDate": 1793898136,
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "customName": "TESC_0 DEFAULT",
+        "deviceId": "REDACTED",
+        "deviceUrl": "REDACTED",
+        "gatewayId": "REDACTED",
+        "masterDeviceId": "REDACTED_MASTER",
+        "modelId": 1388,
+        "name": "TESC_0 DEFAULT",
+        "productId": 55,
+        "tags": [
+          {
+            "label": "iothubChildrenIds",
+            "value": "ROOM_0"
+          }
+        ],
+        "gatewaySerialNumber": "REDACTED",
+        "longName": "TESC_0 DEFAULT",
+        "productRange": null,
+        "isAvailable": false,
+        "isAvailableTimestamp": 0,
+        "isRemoteMaintainable": false,
+        "zoneId": "REDACTED",
+        "showInSettings": null,
+        "modelFamily": null,
+        "capabilities": [
+          {
+            "capabilityId": 19,
+            "modificationDate": 1793958035,
+            "value": "23.67"
+          },
+          {
+            "capabilityId": 109,
+            "modificationDate": 1793956440,
+            "value": "20.97000000000000000000"
+          },
+          {
+            "capabilityId": 106000,
+            "modificationDate": 1793956441,
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "customName": "ROOM_0",
+        "deviceId": "REDACTED",
+        "deviceUrl": "REDACTED",
+        "gatewayId": "REDACTED",
+        "masterDeviceId": "REDACTED_MASTER",
+        "modelId": 557,
+        "name": "ROOM_0",
+        "productId": 26,
+        "tags": [],
+        "gatewaySerialNumber": "REDACTED",
+        "longName": "ROOM_0",
+        "productRange": null,
+        "isAvailable": false,
+        "isAvailableTimestamp": 0,
+        "isRemoteMaintainable": false,
+        "zoneId": "REDACTED",
+        "showInSettings": false,
+        "modelFamily": null,
+        "capabilities": [
+          {
+            "capabilityId": 7,
+            "modificationDate": 1793956442,
+            "value": "4"
+          },
+          {
+            "capabilityId": 17,
+            "modificationDate": 1793956442,
+            "value": "20.50000000000000000000"
+          },
+          {
+            "capabilityId": 40,
+            "modificationDate": 1793956442,
+            "value": "20.50000000000000000000"
+          },
+          {
+            "capabilityId": 73,
+            "modificationDate": 1793956442,
+            "value": "4"
+          },
+          {
+            "capabilityId": 75,
+            "modificationDate": 1793956442,
+            "value": "101"
+          },
+          {
+            "capabilityId": 117,
+            "modificationDate": 1793957115,
+            "value": "20.82"
+          },
+          {
+            "capabilityId": 153,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 154,
+            "modificationDate": 1793956442,
+            "value": "Maison"
+          },
+          {
+            "capabilityId": 157,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 158,
+            "modificationDate": 1793956442,
+            "value": "120"
+          },
+          {
+            "capabilityId": 159,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 160,
+            "modificationDate": 1793956442,
+            "value": "10.00000000000000000000"
+          },
+          {
+            "capabilityId": 161,
+            "modificationDate": 1793956442,
+            "value": "35.00000000000000000000"
+          },
+          {
+            "capabilityId": 162,
+            "modificationDate": 1793956442,
+            "value": "10.00000000000000000000"
+          },
+          {
+            "capabilityId": 163,
+            "modificationDate": 1793956442,
+            "value": "35.00000000000000000000"
+          },
+          {
+            "capabilityId": 166,
+            "modificationDate": 1793956442,
+            "value": "29"
+          },
+          {
+            "capabilityId": 177,
+            "modificationDate": 1793956442,
+            "value": "26.00000000000000000000"
+          },
+          {
+            "capabilityId": 181,
+            "modificationDate": 1793956442,
+            "value": "4"
+          },
+          {
+            "capabilityId": 184,
+            "modificationDate": 1793956442,
+            "value": "1"
+          },
+          {
+            "capabilityId": 192,
+            "modificationDate": 1793956442,
+            "value": "35.00000000000000000000"
+          },
+          {
+            "capabilityId": 193,
+            "modificationDate": 1793956442,
+            "value": "20.00000000000000000000"
+          },
+          {
+            "capabilityId": 194,
+            "modificationDate": 1793956442,
+            "value": "18.00000000000000000000"
+          },
+          {
+            "capabilityId": 195,
+            "modificationDate": 1793956442,
+            "value": "18.00000000000000000000"
+          },
+          {
+            "capabilityId": 217,
+            "modificationDate": 1793956442,
+            "value": "3"
+          },
+          {
+            "capabilityId": 294,
+            "modificationDate": 1793956442,
+            "value": "0.50000000000000000000"
+          },
+          {
+            "capabilityId": 295,
+            "modificationDate": 1793956442,
+            "value": "15"
+          },
+          {
+            "capabilityId": 296,
+            "modificationDate": 1793956442,
+            "value": "60"
+          },
+          {
+            "capabilityId": 303,
+            "modificationDate": 1793956442,
+            "value": "[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]"
+          },
+          {
+            "capabilityId": 306,
+            "modificationDate": 1793956442,
+            "value": "8"
+          },
+          {
+            "capabilityId": 341,
+            "modificationDate": 1793956442,
+            "value": "1"
+          },
+          {
+            "capabilityId": 347,
+            "modificationDate": 1793956444,
+            "value": "0"
+          },
+          {
+            "capabilityId": 348,
+            "modificationDate": 1793956444,
+            "value": "1"
+          },
+          {
+            "capabilityId": 350,
+            "modificationDate": 1793956444,
+            "value": "0"
+          },
+          {
+            "capabilityId": 352,
+            "modificationDate": 1793956444,
+            "value": "18"
+          },
+          {
+            "capabilityId": 353,
+            "modificationDate": 1793956444,
+            "value": "19"
+          },
+          {
+            "capabilityId": 354,
+            "modificationDate": 1793956444,
+            "value": "18"
+          },
+          {
+            "capabilityId": 355,
+            "modificationDate": 1793956444,
+            "value": "26"
+          },
+          {
+            "capabilityId": 356,
+            "modificationDate": 1793956445,
+            "value": "24"
+          },
+          {
+            "capabilityId": 357,
+            "modificationDate": 1793956445,
+            "value": "26"
+          },
+          {
+            "capabilityId": 358,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 361,
+            "modificationDate": 1793956445,
+            "value": "5"
+          },
+          {
+            "capabilityId": 362,
+            "modificationDate": 1793956445,
+            "value": "15"
+          },
+          {
+            "capabilityId": 100000,
+            "modificationDate": 1793956442,
+            "value": "1"
+          },
+          {
+            "capabilityId": 100002,
+            "modificationDate": 1793956442,
+            "value": "1"
+          },
+          {
+            "capabilityId": 100004,
+            "modificationDate": 1793956442,
+            "value": "1"
+          },
+          {
+            "capabilityId": 100010,
+            "modificationDate": 1793956442,
+            "value": "1"
+          },
+          {
+            "capabilityId": 100013,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 100021,
+            "modificationDate": 1793956442,
+            "value": "1"
+          },
+          {
+            "capabilityId": 100022,
+            "modificationDate": 1793956442,
+            "value": "29"
+          },
+          {
+            "capabilityId": 100023,
+            "modificationDate": 1793956442,
+            "value": "3"
+          },
+          {
+            "capabilityId": 100100,
+            "modificationDate": 1793956441,
+            "value": "4"
+          },
+          {
+            "capabilityId": 100260,
+            "modificationDate": 1793956442,
+            "value": null
+          },
+          {
+            "capabilityId": 100300,
+            "modificationDate": 1793956442,
+            "value": "1"
+          },
+          {
+            "capabilityId": 100301,
+            "modificationDate": 1793956442,
+            "value": "56"
+          },
+          {
+            "capabilityId": 100320,
+            "modificationDate": 1793956442,
+            "value": "[[390,20.5,0],[1320,20,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100321,
+            "modificationDate": 1793956442,
+            "value": "[[390,20.5,0],[1320,20,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100322,
+            "modificationDate": 1793956442,
+            "value": "[[390,20.5,0],[1320,20,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100323,
+            "modificationDate": 1793956442,
+            "value": "[[390,20.5,0],[1320,20,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100324,
+            "modificationDate": 1793956442,
+            "value": "[[360,20.5,0],[1320,20,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100325,
+            "modificationDate": 1793956442,
+            "value": "[[360,20.5,0],[1320,20,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100326,
+            "modificationDate": 1793956442,
+            "value": "[[360,20.5,0],[1320,20,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100327,
+            "modificationDate": 1793956442,
+            "value": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100328,
+            "modificationDate": 1793956442,
+            "value": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100329,
+            "modificationDate": 1793956442,
+            "value": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100330,
+            "modificationDate": 1793956442,
+            "value": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100331,
+            "modificationDate": 1793956442,
+            "value": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100332,
+            "modificationDate": 1793956442,
+            "value": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100333,
+            "modificationDate": 1793956442,
+            "value": "[[360,24,0],[1320,26,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]"
+          },
+          {
+            "capabilityId": 100450,
+            "modificationDate": 1793956442,
+            "value": "1"
+          },
+          {
+            "capabilityId": 100600,
+            "modificationDate": 1793956442,
+            "value": "4"
+          },
+          {
+            "capabilityId": 100601,
+            "modificationDate": 1793956442,
+            "value": "4"
+          },
+          {
+            "capabilityId": 100607,
+            "modificationDate": 1793956442,
+            "value": "101"
+          },
+          {
+            "capabilityId": 103014,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 103034,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 103150,
+            "modificationDate": 1793957115,
+            "value": "1"
+          },
+          {
+            "capabilityId": 103626,
+            "modificationDate": 1793956442,
+            "value": "0.00000000000000000000"
+          },
+          {
+            "capabilityId": 103627,
+            "modificationDate": 1793956442,
+            "value": "0.00000000000000000000"
+          }
+        ]
+      },
+      {
+        "customName": "Alfea Extensa S",
+        "deviceId": "REDACTED",
+        "deviceUrl": "REDACTED",
+        "gatewayId": "REDACTED",
+        "masterDeviceId": "REDACTED_MASTER",
+        "modelId": 2326,
+        "name": "Alfea Extensa S",
+        "productId": 58,
+        "tags": [],
+        "gatewaySerialNumber": "REDACTED",
+        "longName": "Alfea Extensa S",
+        "productRange": null,
+        "isAvailable": false,
+        "isAvailableTimestamp": 0,
+        "isRemoteMaintainable": false,
+        "zoneId": "REDACTED",
+        "showInSettings": false,
+        "modelFamily": "Heat_Pump",
+        "capabilities": [
+          {
+            "capabilityId": 6,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 25,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 26,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 28,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 29,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 49,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 50,
+            "modificationDate": 1793956442,
+            "value": "0.00000000000000000000"
+          },
+          {
+            "capabilityId": 90,
+            "modificationDate": 1793956442,
+            "value": "0"
+          },
+          {
+            "capabilityId": 100,
+            "modificationDate": 1793956441,
+            "value": "1.21"
+          },
+          {
+            "capabilityId": 109,
+            "modificationDate": 1793956442,
+            "value": "20.92000000000000000000"
+          },
+          {
+            "capabilityId": 116,
+            "modificationDate": 1793956442,
+            "value": "21.15000000000000000000"
+          },
+          {
+            "capabilityId": 299,
+            "modificationDate": 1793956441,
+            "value": "1"
+          }
+        ]
+      }
+    ],
+    "gateways": [
+      {
+        "id": "REDACTED",
+        "serialNumber": "REDACTED",
+        "isAlive": true,
+        "setupId": "REDACTED",
+        "type": 1000
+      }
+    ],
+    "zones": [
+      {
+        "id": "REDACTED",
+        "name": "REDACTED",
+        "zoneType": 2,
+        "numberOfDevices": 2
+      },
+      {
+        "id": "REDACTED",
+        "name": "REDACTED",
+        "zoneType": 29,
+        "numberOfDevices": 1
+      },
+      {
+        "id": "REDACTED",
+        "name": "REDACTED",
+        "zoneType": 1,
+        "numberOfDevices": 1
+      }
+    ]
+  }
+]

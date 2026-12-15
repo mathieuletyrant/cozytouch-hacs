@@ -1,0 +1,339 @@
+{
+  "home_assistant": {
+    "arch": "x86_64",
+    "dev": false,
+    "docker": true,
+    "hassio": true,
+    "installation_type": "Home Assistant OS",
+    "os_name": "Linux",
+    "os_version": "6.12.85-haos",
+    "python_version": "3.14.5",
+    "timezone": "Europe/Warsaw",
+    "version": "2026.6.0",
+    "virtualenv": false,
+    "container_arch": "amd64",
+    "supervisor": "2026.06.2",
+    "host_os": "Home Assistant OS 17.3",
+    "docker_version": "29.3.1",
+    "chassis": "vm",
+    "run_as_root": true
+  },
+  "custom_components": {
+    "hacs": {
+      "documentation": "https://hacs.xyz/docs/use/",
+      "version": "2.0.5",
+      "requirements": [
+        "aiogithubapi>=22.10.1"
+      ]
+    },
+    "frigate": {
+      "documentation": "https://github.com/blakeblackshear/frigate",
+      "version": "5.15.4",
+      "requirements": [
+        "hass-web-proxy-lib==0.0.8",
+        "titlecase==2.4.1"
+      ]
+    },
+    "solplanet": {
+      "documentation": "https://github.com/zbigniewmotyka/home-assistant-solplanet",
+      "version": "0.8.1",
+      "requirements": []
+    },
+    "tauron_amiplus": {
+      "documentation": "https://github.com/PiotrMachowski/Home-Assistant-custom-components-Tauron-AMIplus",
+      "version": "v2.7.3",
+      "requirements": [
+        "requests"
+      ]
+    },
+    "cozytouch": {
+      "documentation": "https://github.com/gduteil/cozytouch",
+      "version": "1.4.0",
+      "requirements": []
+    }
+  },
+  "integration_manifest": {
+    "domain": "overkiz",
+    "name": "Overkiz",
+    "codeowners": [
+      "imicknl"
+    ],
+    "config_flow": true,
+    "dhcp": [
+      {
+        "hostname": "gateway*",
+        "macaddress": "F8811A*"
+      }
+    ],
+    "documentation": "https://www.home-assistant.io/integrations/overkiz",
+    "integration_type": "hub",
+    "iot_class": "local_polling",
+    "loggers": [
+      "boto3",
+      "botocore",
+      "pyhumps",
+      "pyoverkiz",
+      "s3transfer"
+    ],
+    "requirements": [
+      "pyoverkiz==1.20.4"
+    ],
+    "zeroconf": [
+      {
+        "name": "gateway*",
+        "type": "_kizbox._tcp.local."
+      },
+      {
+        "name": "gateway*",
+        "type": "_kizboxdev._tcp.local."
+      }
+    ],
+    "is_built_in": true,
+    "overwrites_built_in": false
+  },
+  "setup_times": {
+    "null": {
+      "setup": 0.00038153398782014847
+    },
+    "01KVXP0BSQ9FX7BA42W46MWQ23": {
+      "wait_import_platforms": -3.057274339022115,
+      "config_entry_setup": 4.849317681975663
+    }
+  },
+  "data": {
+    "device": {
+      "controllable_name": null,
+      "firmware": null,
+      "device_url": "modbuslink://****-****-1161/1",
+      "model": null
+    },
+    "setup": {
+      "creationTime": 1715545244000,
+      "lastUpdateTime": 1715545244000,
+      "id": "SETUP-****-****-1161",
+      "location": {
+        "creationTime": 1715545244000,
+        "lastUpdateTime": 1782332157000,
+        "city": "**",
+        "country": "**",
+        "postalCode": "**",
+        "addressLine1": "**",
+        "timezone": "Europe/Warsaw",
+        "longitude": "**",
+        "latitude": "**",
+        "twilightMode": 2,
+        "twilightAngle": "CIVIL",
+        "twilightCity": "paris",
+        "summerSolsticeDuskMinutes": 1290,
+        "winterSolsticeDuskMinutes": 990,
+        "twilightOffsetEnabled": false,
+        "dawnOffset": 0,
+        "duskOffset": 0,
+        "countryCode": "FR"
+      },
+      "gateways": [
+        {
+          "gatewayId": "****-****-1161",
+          "type": 83,
+          "subType": 0,
+          "placeOID": "67489e24-a78b-458d-9929-1cea39765ab6",
+          "autoUpdateEnabled": false,
+          "alive": true,
+          "timeReliable": true,
+          "connectivity": {
+            "status": "OK",
+            "protocolVersion": "1"
+          },
+          "updateStatus": "NOT_UPDATABLE",
+          "syncInProgress": false,
+          "mode": "ACTIVE",
+          "functions": ""
+        }
+      ],
+      "devices": [
+        {
+          "creationTime": 1715545244000,
+          "lastUpdateTime": 1715545244000,
+          "label": "** *(**/**)*",
+          "deviceURL": "internal://****-****-1161/uPod/0",
+          "shortcut": false,
+          "controllableName": "internal:UPodComponent",
+          "definition": {
+            "commands": [],
+            "states": [],
+            "dataProperties": [],
+            "widgetName": "Pod",
+            "uiProfiles": [
+              "Specific"
+            ],
+            "uiClass": "Pod",
+            "qualifiedName": "internal:UPodComponent",
+            "type": "ACTUATOR"
+          },
+          "available": true,
+          "enabled": true,
+          "placeOID": "67489e24-a78b-458d-9929-1cea39765ab6",
+          "widget": "Pod",
+          "type": 1,
+          "oid": "4ece92b3-c28a-4205-942b-921b5d2891b7",
+          "uiClass": "Pod"
+        },
+        {
+          "creationTime": 1715545244000,
+          "lastUpdateTime": 1715545244000,
+          "label": "** *(**/**)*",
+          "deviceURL": "internal://****-****-1161/uPodNetwork/0",
+          "shortcut": false,
+          "controllableName": "internal:UPodNetWorkComponent",
+          "definition": {
+            "commands": [],
+            "states": [
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:RSSILevelState"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:RSSIQualityState"
+              }
+            ],
+            "dataProperties": [],
+            "widgetName": "Pod",
+            "uiProfiles": [
+              "Specific"
+            ],
+            "uiClass": "Pod",
+            "qualifiedName": "internal:UPodNetWorkComponent",
+            "type": "ACTUATOR"
+          },
+          "states": [
+            {
+              "name": "core:RSSILevelState",
+              "type": 1,
+              "value": -50
+            },
+            {
+              "name": "core:RSSIQualityState",
+              "type": 3,
+              "value": "normal"
+            }
+          ],
+          "available": true,
+          "enabled": true,
+          "placeOID": "67489e24-a78b-458d-9929-1cea39765ab6",
+          "widget": "Pod",
+          "type": 1,
+          "oid": "2fd27e70-ea6b-4919-824e-4d48e1ce4ef6",
+          "uiClass": "Pod"
+        },
+        {
+          "creationTime": 1715545244000,
+          "lastUpdateTime": 1715545244000,
+          "label": "** *(**#**)*",
+          "deviceURL": "modbuslink://****-****-1161/1#2",
+          "shortcut": false,
+          "controllableName": "modbuslink:DHWCumulatedElectricalEnergyConsumptionMBLSystemDeviceSensor",
+          "definition": {
+            "commands": [
+              {
+                "commandName": "refreshElectricEnergyConsumption",
+                "nparams": 0
+              }
+            ],
+            "states": [
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ConsumptionTariff0State"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ConsumptionTariff1State"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ConsumptionTariff2State"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ConsumptionTariff3State"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ConsumptionTariff4State"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ConsumptionTariff5State"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ConsumptionTariff6State"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ConsumptionTariff7State"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ConsumptionTariff8State"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ConsumptionTariff9State"
+              },
+              {
+                "type": "ContinuousState",
+                "qualifiedName": "core:ElectricEnergyConsumptionState"
+              }
+            ],
+            "dataProperties": [],
+            "widgetName": "CumulativeElectricPowerConsumptionSensor",
+            "uiProfiles": [
+              "ElectricEnergyConsumption"
+            ],
+            "uiClass": "ElectricitySensor",
+            "qualifiedName": "modbuslink:DHWCumulatedElectricalEnergyConsumptionMBLSystemDeviceSensor",
+            "type": "SENSOR"
+          },
+          "states": [
+            {
+              "name": "core:ElectricEnergyConsumptionState",
+              "type": 1,
+              "value": 4985763
+            }
+          ],
+          "attributes": [
+            {
+              "name": "core:MeasuredValueType",
+              "type": 3,
+              "value": "core:ElectricalEnergyInWh"
+            }
+          ],
+          "available": true,
+          "enabled": true,
+          "placeOID": "67489e24-a78b-458d-9929-1cea39765ab6",
+          "widget": "CumulativeElectricPowerConsumptionSensor",
+          "type": 2,
+          "oid": "6c45f0b6-341b-4eeb-ae8e-94cde4842e2d",
+          "uiClass": "ElectricitySensor"
+        }
+      ],
+      "zones": [],
+      "resellerDelegationType": "NEVER",
+      "oid": "da506440-aba7-47ca-a7a6-67b9421998f4",
+      "rootPlace": {
+        "creationTime": 1715545244000,
+        "lastUpdateTime": 1715545244000,
+        "label": "** **",
+        "type": 0,
+        "oid": "67489e24-a78b-458d-9929-1cea39765ab6",
+        "subPlaces": []
+      },
+      "features": []
+    },
+    "server": "atlantic_cozytouch",
+    "api_type": "cloud",
+    "execution_history": []
+  },
+  "issues": []
+}

@@ -1,0 +1,1234 @@
+Setup JSON Response: {
+  "creationTime": 1744374365000,
+  "lastUpdateTime": 1744374365000,
+  "id": "SETUP-XXXX-YYYY-ZZZZ",
+  "location": {
+    "creationTime": 1744374365000,
+    "lastUpdateTime": 1756823563000,
+    "city": "Paris",
+    "country": "France",
+    "postalCode": "12345",
+    "addressLine1": "Paris",
+    "timezone": "Europe/Paris",
+    "longitude": 2.343,
+    "latitude": 48.857,
+    "twilightMode": 2,
+    "twilightAngle": "CIVIL",
+    "twilightCity": "paris",
+    "summerSolsticeDuskMinutes": 1290,
+    "winterSolsticeDuskMinutes": 990,
+    "twilightOffsetEnabled": false,
+    "dawnOffset": 0,
+    "duskOffset": 0,
+    "tariffSettings": {
+      "tariffMode": "base"
+    },
+    "countryCode": "FR"
+  },
+  "gateways": [
+    {
+      "gatewayId": "XXXX-YYYY-ZZZZ",
+      "type": 105,
+      "subType": 0,
+      "placeOID": "ef9fbb08-a0c5-4e8e-8719-4c918b960211",
+      "autoUpdateEnabled": false,
+      "alive": true,
+      "timeReliable": true,
+      "connectivity": {
+        "status": "OK",
+        "protocolVersion": "2025.3.2"
+      },
+      "upToDate": true,
+      "updateStatus": "UP_TO_DATE",
+      "syncInProgress": false,
+      "mode": "ACTIVE",
+      "functions": "INTERNET_AUTHORIZATION,SCENARIO_DOWNLOAD,SCENARIO_AUTO_LAUNCHING,SCENARIO_TELECO_LAUNCHING,INTERNET_UPLOAD,INTERNET_UPDATE,TRIGGERS_SENSORS"
+    }
+  ],
+  "devices": [
+    {
+      "creationTime": 1744374400000,
+      "lastUpdateTime": 1744374400000,
+      "label": "Box",
+      "deviceURL": "internal://XXXX-YYYY-ZZZZ/pod/0",
+      "shortcut": false,
+      "controllableName": "internal:PodV3Component",
+      "definition": {
+        "commands": [
+          {
+            "commandName": "getName",
+            "nparams": 0
+          },
+          {
+            "commandName": "update",
+            "nparams": 0
+          },
+          {
+            "commandName": "setCountryCode",
+            "nparams": 1
+          },
+          {
+            "commandName": "activateCalendar",
+            "nparams": 0
+          },
+          {
+            "commandName": "deactivateCalendar",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshPodMode",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshUpdateStatus",
+            "nparams": 0
+          },
+          {
+            "commandName": "setCalendar",
+            "nparams": 1
+          },
+          {
+            "commandName": "setLightingLedPodMode",
+            "nparams": 1
+          },
+          {
+            "commandName": "setPodLedOff",
+            "nparams": 0
+          },
+          {
+            "commandName": "setPodLedOn",
+            "nparams": 0
+          }
+        ],
+        "states": [
+          {
+            "type": "DiscreteState",
+            "values": [
+              "offline",
+              "online"
+            ],
+            "qualifiedName": "core:ConnectivityState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "core:CountryCodeState"
+          },
+          {
+            "eventBased": true,
+            "type": "DataState",
+            "qualifiedName": "core:LocalAccessProofState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "core:LocalIPv4AddressState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "core:NameState"
+          },
+          {
+            "eventBased": true,
+            "type": "DiscreteState",
+            "values": [
+              "pressed",
+              "stop"
+            ],
+            "qualifiedName": "internal:Button1State"
+          },
+          {
+            "eventBased": true,
+            "type": "DiscreteState",
+            "values": [
+              "pressed",
+              "stop"
+            ],
+            "qualifiedName": "internal:Button2State"
+          },
+          {
+            "eventBased": true,
+            "type": "DiscreteState",
+            "values": [
+              "pressed",
+              "stop"
+            ],
+            "qualifiedName": "internal:Button3State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "internal:LightingLedPodModeState"
+          }
+        ],
+        "dataProperties": [],
+        "widgetName": "Pod",
+        "uiProfiles": [
+          "UpdatableComponent"
+        ],
+        "uiClass": "Pod",
+        "qualifiedName": "internal:PodV3Component",
+        "type": "ACTUATOR"
+      },
+      "states": [
+        {
+          "name": "core:NameState",
+          "type": 3,
+          "value": "Box"
+        },
+        {
+          "name": "internal:LightingLedPodModeState",
+          "type": 2,
+          "value": 1.0
+        },
+        {
+          "name": "core:CountryCodeState",
+          "type": 3,
+          "value": "FR"
+        },
+        {
+          "name": "core:LocalAccessProofState",
+          "type": 3,
+          "value": "localAccessProof"
+        },
+        {
+          "name": "core:LocalIPv4AddressState",
+          "type": 3,
+          "value": "10.10.40.12"
+        }
+      ],
+      "available": true,
+      "enabled": true,
+      "placeOID": "ef9fbb08-a0c5-4e8e-8719-4c918b960211",
+      "widget": "Pod",
+      "type": 1,
+      "oid": "463fac6f-3c36-48f0-8a44-364ad2d1ee4f",
+      "uiClass": "Pod"
+    },
+    {
+      "creationTime": 1744374400000,
+      "lastUpdateTime": 1744374400000,
+      "label": "INTERNAL (wifi/0)",
+      "deviceURL": "internal://XXXX-YYYY-ZZZZ/wifi/0",
+      "shortcut": false,
+      "controllableName": "internal:WifiComponent",
+      "definition": {
+        "commands": [
+          {
+            "commandName": "clearCredentials",
+            "nparams": 0
+          },
+          {
+            "commandName": "setTargetInfraConfig",
+            "nparams": 2
+          },
+          {
+            "commandName": "setWifiMode",
+            "nparams": 1
+          }
+        ],
+        "states": [
+          {
+            "type": "DataState",
+            "qualifiedName": "internal:CurrentInfraConfigState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "internal:SignalStrengthState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "internal:WifiModeState"
+          }
+        ],
+        "dataProperties": [],
+        "widgetName": "Wifi",
+        "uiProfiles": [
+          "Specific"
+        ],
+        "uiClass": "Wifi",
+        "qualifiedName": "internal:WifiComponent",
+        "type": "ACTUATOR"
+      },
+      "states": [
+        {
+          "name": "internal:WifiModeState",
+          "type": 3,
+          "value": "infrastructure"
+        },
+        {
+          "name": "internal:CurrentInfraConfigState",
+          "type": 3,
+          "value": "XXXXXXXX"
+        },
+        {
+          "name": "internal:SignalStrengthState",
+          "type": 1,
+          "value": 90
+        }
+      ],
+      "available": true,
+      "enabled": true,
+      "placeOID": "ef9fbb08-a0c5-4e8e-8719-4c918b960211",
+      "widget": "Wifi",
+      "type": 1,
+      "oid": "588cdef1-cfbd-4e4c-9a83-7ae872173701",
+      "uiClass": "Wifi"
+    },
+    {
+      "creationTime": 1744376071000,
+      "lastUpdateTime": 1744376071000,
+      "label": "IO (5049720)",
+      "deviceURL": "io://XXXX-YYYY-ZZZZ/5049720",
+      "shortcut": false,
+      "controllableName": "io:StackComponent",
+      "definition": {
+        "commands": [
+          {
+            "commandName": "advancedSomfyDiscover",
+            "nparams": 1
+          },
+          {
+            "commandName": "discover1WayController",
+            "nparams": 2
+          },
+          {
+            "commandName": "discoverActuators",
+            "nparams": 1
+          },
+          {
+            "commandName": "discoverSensors",
+            "nparams": 1
+          },
+          {
+            "commandName": "discoverSomfyUnsetActuators",
+            "nparams": 0
+          },
+          {
+            "commandName": "joinNetwork",
+            "nparams": 0
+          },
+          {
+            "commandName": "resetNetworkSecurity",
+            "nparams": 0
+          },
+          {
+            "commandName": "shareNetwork",
+            "nparams": 0
+          }
+        ],
+        "states": [],
+        "dataProperties": [],
+        "widgetName": "IOStack",
+        "uiProfiles": [
+          "Specific"
+        ],
+        "uiClass": "ProtocolGateway",
+        "qualifiedName": "io:StackComponent",
+        "type": "PROTOCOL_GATEWAY"
+      },
+      "available": true,
+      "enabled": true,
+      "placeOID": "ef9fbb08-a0c5-4e8e-8719-4c918b960211",
+      "widget": "IOStack",
+      "type": 5,
+      "oid": "f4fbee0f-c323-4e55-b0a3-c3a36c47c4d3",
+      "uiClass": "ProtocolGateway"
+    },
+    {
+      "creationTime": 1744376336000,
+      "lastUpdateTime": 1744376336000,
+      "label": "Eau chaude",
+      "deviceURL": "io://XXXX-YYYY-ZZZZ/8211742#1",
+      "shortcut": false,
+      "controllableName": "io:AtlanticDomesticHotWaterProductionV2_CETHI_V4_IOComponent",
+      "definition": {
+        "commands": [
+          {
+            "commandName": "addLockLevel",
+            "nparams": 2
+          },
+          {
+            "commandName": "advancedRefresh",
+            "nparams": 2
+          },
+          {
+            "commandName": "delayedStopIdentify",
+            "nparams": 1
+          },
+          {
+            "commandName": "getName",
+            "nparams": 0
+          },
+          {
+            "commandName": "identify",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshManufacturerName",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshTargetTemperature",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshWaterConsumption",
+            "nparams": 0
+          },
+          {
+            "commandName": "removeLockLevel",
+            "nparams": 1
+          },
+          {
+            "commandName": "resetLockLevels",
+            "nparams": 0
+          },
+          {
+            "commandName": "setComfortTargetTemperature",
+            "nparams": 1
+          },
+          {
+            "commandName": "setDateTime",
+            "nparams": 1
+          },
+          {
+            "commandName": "setEcoTargetTemperature",
+            "nparams": 1
+          },
+          {
+            "commandName": "setFrostProtectionTargetTemperature",
+            "nparams": 1
+          },
+          {
+            "commandName": "setName",
+            "nparams": 1
+          },
+          {
+            "commandName": "setTargetTemperature",
+            "nparams": 1
+          },
+          {
+            "commandName": "startIdentify",
+            "nparams": 0
+          },
+          {
+            "commandName": "stopIdentify",
+            "nparams": 0
+          },
+          {
+            "commandName": "wink",
+            "nparams": 1
+          },
+          {
+            "commandName": "pairOneWayController",
+            "nparams": 2
+          },
+          {
+            "commandName": "refreshAntiLegionellosis",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshAwayModeDuration",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshBoilerInstallationOption",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshBoostModeDuration",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshCurrentOperatingMode",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshDHWCapacity",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshDHWError",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshDHWMode",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshElectricalExtraManagement",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshExtractionOption",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshInstallation",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshMiddleWaterTemperature",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshOperatingModeCapabilities",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshOperatingRange",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshOperatingTime",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshProgrammingSlots",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshRateManagement",
+            "nparams": 0
+          },
+          {
+            "commandName": "refreshSmartGridOption",
+            "nparams": 0
+          },
+          {
+            "commandName": "setAntiLegionellosis",
+            "nparams": 1
+          },
+          {
+            "commandName": "setAwayModeDuration",
+            "nparams": 1
+          },
+          {
+            "commandName": "setBoilerInstallationOption",
+            "nparams": 1
+          },
+          {
+            "commandName": "setBoostModeDuration",
+            "nparams": 1
+          },
+          {
+            "commandName": "setCurrentOperatingMode",
+            "nparams": 1
+          },
+          {
+            "commandName": "setDHWMode",
+            "nparams": 1
+          },
+          {
+            "commandName": "setElectricalExtraManagement",
+            "nparams": 1
+          },
+          {
+            "commandName": "setExtractionOption",
+            "nparams": 1
+          },
+          {
+            "commandName": "setHaltedTargetTemperature",
+            "nparams": 1
+          },
+          {
+            "commandName": "setInstallation",
+            "nparams": 1
+          },
+          {
+            "commandName": "setOperatingRange",
+            "nparams": 1
+          },
+          {
+            "commandName": "setProgrammingSlots",
+            "nparams": 1
+          },
+          {
+            "commandName": "setRateManagement",
+            "nparams": 1
+          },
+          {
+            "commandName": "setSmartGridOption",
+            "nparams": 1
+          },
+          {
+            "commandName": "unpairAllOneWayControllers",
+            "nparams": 0
+          },
+          {
+            "commandName": "unpairOneWayController",
+            "nparams": 2
+          }
+        ],
+        "states": [
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:BoostModeDurationState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ComfortTargetTemperatureState"
+          },
+          {
+            "eventBased": true,
+            "type": "DataState",
+            "qualifiedName": "core:CommandLockLevelsState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:DHWPSoftwareVersionState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "core:DateTimeState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "good",
+              "low",
+              "normal",
+              "verylow"
+            ],
+            "qualifiedName": "core:DiscreteRSSILevelState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:EcoTargetTemperatureState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:FrostProtectionTargetTemperatureState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:HaltedTargetTemperatureState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "core:ManufacturerNameState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:MaximalShowerManualModeState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:MaximalTemperatureManualModeState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:MinimalShowerManualModeState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:MinimalTemperatureManualModeState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "core:NameState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:NumberOfTankState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "antifreeze",
+              "auto",
+              "away",
+              "eco",
+              "frostprotection",
+              "manual",
+              "max",
+              "normal",
+              "off",
+              "on",
+              "prog",
+              "program",
+              "boost"
+            ],
+            "qualifiedName": "core:OperatingModeState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:PriorityLockTimerState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:RSSILevelState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:SecuredPositionTemperatureState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "available",
+              "unavailable"
+            ],
+            "qualifiedName": "core:StatusState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:TargetTemperatureState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:TemperatureState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "core:V40WaterVolumeEstimationState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:VersionState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:WaterConsumptionState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "io:AntiLegionellosisState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "io:AwayModeDurationState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "boilerOptimising",
+              "boilerPriority",
+              "heatPumpOptimising",
+              "heatPumpPriority"
+            ],
+            "qualifiedName": "io:BoilerInstallationOptionState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "io:DHWCapacityState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "io:DHWErrorState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "autoMode",
+              "manualEcoActive",
+              "manualEcoInactive"
+            ],
+            "qualifiedName": "io:DHWModeState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "io:ElectricBoosterOperatingTimeState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "auto",
+              "deactive"
+            ],
+            "qualifiedName": "io:ElectricalExtraManagementState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "fastExtractionSpeed",
+              "lowExtractionSpeed",
+              "noExtraction"
+            ],
+            "qualifiedName": "io:ExtractionOptionState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "io:HeatPumpOperatingTimeState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "extraBoiler",
+              "extraSolar",
+              "onlyThermodynamic"
+            ],
+            "qualifiedName": "io:InstallationState"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "io:MiddleWaterTemperatureState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "io:OperatingModeCapabilitiesState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "pac24h_elec24h",
+              "pacProg_elecProg"
+            ],
+            "qualifiedName": "io:OperatingRangeState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "io:PowerConsumptionFanState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "io:PowerHeatElectricalState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "io:PowerHeatPumpState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "comfortLevel1",
+              "comfortLevel2",
+              "comfortLevel3",
+              "comfortLevel4",
+              "environmentProtection",
+              "humanProtection",
+              "userLevel1",
+              "userLevel2"
+            ],
+            "qualifiedName": "io:PriorityLockLevelState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "LSC",
+              "SAAC",
+              "SFC",
+              "UPS",
+              "externalGateway",
+              "localUser",
+              "myself",
+              "rain",
+              "security",
+              "temperature",
+              "timer",
+              "user",
+              "wind"
+            ],
+            "qualifiedName": "io:PriorityLockOriginatorState"
+          },
+          {
+            "type": "DataState",
+            "qualifiedName": "io:ProgrammingSlotsState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "forbidden",
+              "no",
+              "recommended",
+              "unsuitable",
+              "wanted"
+            ],
+            "qualifiedName": "io:RateManagementState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "active",
+              "deactive"
+            ],
+            "qualifiedName": "io:SmartGridOptionState"
+          }
+        ],
+        "dataProperties": [
+          {
+            "value": "500",
+            "qualifiedName": "core:identifyInterval"
+          }
+        ],
+        "widgetName": "DomesticHotWaterProduction",
+        "uiProfiles": [
+          "StatefulThermostatWithSensor",
+          "StatefulThermostat",
+          "Thermostat",
+          "WaterConsumption"
+        ],
+        "uiClass": "WaterHeatingSystem",
+        "qualifiedName": "io:AtlanticDomesticHotWaterProductionV2_CETHI_V4_IOComponent",
+        "type": "ACTUATOR"
+      },
+      "states": [
+        {
+          "name": "core:NameState",
+          "type": 3,
+          "value": "DHWP Actuator"
+        },
+        {
+          "name": "core:VersionState",
+          "type": 3,
+          "value": "45373232383034202020"
+        },
+        {
+          "name": "core:PriorityLockTimerState",
+          "type": 1,
+          "value": 0
+        },
+        {
+          "name": "core:CommandLockLevelsState",
+          "type": 3,
+          "value": "[]",
+          "lastUpdateTime": 1753272869000
+        },
+        {
+          "name": "core:StatusState",
+          "type": 3,
+          "value": "available"
+        },
+        {
+          "name": "core:DiscreteRSSILevelState",
+          "type": 3,
+          "value": "good"
+        },
+        {
+          "name": "core:RSSILevelState",
+          "type": 2,
+          "value": 100.0
+        },
+        {
+          "name": "io:RateManagementState",
+          "type": 3,
+          "value": "?"
+        },
+        {
+          "name": "io:OperatingModeCapabilitiesState",
+          "type": 11,
+          "value": {
+            "relaunch": 1,
+            "absence": 1,
+            "rateManagement": 0,
+            "energyDemandStatus": 0
+          }
+        },
+        {
+          "name": "core:OperatingModeState",
+          "type": 11,
+          "value": {
+            "relaunch": "off",
+            "absence": "on"
+          }
+        },
+        {
+          "name": "io:DHWErrorState",
+          "type": 11,
+          "value": {
+            "code": 255,
+            "minor": 255,
+            "family": "W",
+            "type": 0
+          }
+        },
+        {
+          "name": "io:HeatPumpOperatingTimeState",
+          "type": 1,
+          "value": 1689
+        },
+        {
+          "name": "io:ElectricBoosterOperatingTimeState",
+          "type": 1,
+          "value": 31
+        },
+        {
+          "name": "io:DHWModeState",
+          "type": 3,
+          "value": "autoMode"
+        },
+        {
+          "name": "core:TemperatureState",
+          "type": 2,
+          "value": 20.0
+        },
+        {
+          "name": "io:OperatingRangeState",
+          "type": 3,
+          "value": "pac24h_elec24h"
+        },
+        {
+          "name": "io:ProgrammingSlotsState",
+          "type": 11,
+          "value": {
+            "slot2": {
+              "start": "14:00",
+              "end": "16:00"
+            },
+            "slot1": {
+              "start": "23:00",
+              "end": "08:00"
+            }
+          }
+        },
+        {
+          "name": "io:AntiLegionellosisState",
+          "type": 1,
+          "value": 0
+        },
+        {
+          "name": "io:ElectricalExtraManagementState",
+          "type": 3,
+          "value": "deactive"
+        },
+        {
+          "name": "io:SmartGridOptionState",
+          "type": 3,
+          "value": "deactive"
+        },
+        {
+          "name": "io:MiddleWaterTemperatureState",
+          "type": 2,
+          "value": 57.9
+        },
+        {
+          "name": "core:V40WaterVolumeEstimationState",
+          "type": 1,
+          "value": 53921
+        },
+        {
+          "name": "io:PowerHeatElectricalState",
+          "type": 1,
+          "value": 57102
+        },
+        {
+          "name": "io:PowerHeatPumpState",
+          "type": 1,
+          "value": 28471
+        },
+        {
+          "name": "core:DateTimeState",
+          "type": 11,
+          "value": {
+            "month": 9,
+            "hour": 21,
+            "year": 2025,
+            "weekday": 4,
+            "day": 5,
+            "minute": 49,
+            "second": 58
+          }
+        },
+        {
+          "name": "core:BoostModeDurationState",
+          "type": 1,
+          "value": 0
+        },
+        {
+          "name": "io:AwayModeDurationState",
+          "type": 3,
+          "value": "19"
+        },
+        {
+          "name": "core:ManufacturerNameState",
+          "type": 3,
+          "value": "Thermor"
+        },
+        {
+          "name": "io:DHWCapacityState",
+          "type": 1,
+          "value": 250
+        }
+      ],
+      "attributes": [
+        {
+          "name": "core:Manufacturer",
+          "type": 3,
+          "value": "Atlantic Group"
+        },
+        {
+          "name": "core:FirmwareRevision",
+          "type": 3,
+          "value": "E722804"
+        }
+      ],
+      "available": true,
+      "enabled": true,
+      "placeOID": "ef9fbb08-a0c5-4e8e-8719-4c918b960211",
+      "widget": "DomesticHotWaterProduction",
+      "type": 1,
+      "oid": "22ac1a90-fc6a-4ccf-adbe-2b6b1b7905ed",
+      "uiClass": "WaterHeatingSystem"
+    },
+    {
+      "creationTime": 1744376336000,
+      "lastUpdateTime": 1744376336000,
+      "label": "IO (8211742#2)",
+      "deviceURL": "io://XXXX-YYYY-ZZZZ/8211742#2",
+      "shortcut": false,
+      "controllableName": "io:DHWCumulatedElectricalEnergyConsumptionIOSystemDeviceSensor",
+      "definition": {
+        "commands": [
+          {
+            "commandName": "refreshElectricEnergyConsumption",
+            "nparams": 0
+          }
+        ],
+        "states": [
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ConsumptionTariff0State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ConsumptionTariff1State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ConsumptionTariff2State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ConsumptionTariff3State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ConsumptionTariff4State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ConsumptionTariff5State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ConsumptionTariff6State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ConsumptionTariff7State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ConsumptionTariff8State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ConsumptionTariff9State"
+          },
+          {
+            "type": "ContinuousState",
+            "qualifiedName": "core:ElectricEnergyConsumptionState"
+          },
+          {
+            "type": "DiscreteState",
+            "values": [
+              "available",
+              "unavailable"
+            ],
+            "qualifiedName": "core:StatusState"
+          }
+        ],
+        "dataProperties": [],
+        "widgetName": "CumulativeElectricPowerConsumptionSensor",
+        "uiProfiles": [
+          "ElectricEnergyConsumption"
+        ],
+        "uiClass": "ElectricitySensor",
+        "qualifiedName": "io:DHWCumulatedElectricalEnergyConsumptionIOSystemDeviceSensor",
+        "type": "SENSOR"
+      },
+      "states": [
+        {
+          "name": "core:StatusState",
+          "type": 3,
+          "value": "available"
+        },
+        {
+          "name": "core:ElectricEnergyConsumptionState",
+          "type": 1,
+          "value": 806469
+        },
+        {
+          "name": "core:ConsumptionTariff0State",
+          "type": 1,
+          "value": 122341
+        }
+      ],
+      "attributes": [
+        {
+          "name": "core:Manufacturer",
+          "type": 3,
+          "value": "Atlantic Group"
+        },
+        {
+          "name": "core:FirmwareRevision",
+          "type": 3,
+          "value": "E722804"
+        },
+        {
+          "name": "core:PowerSourceType",
+          "type": 3,
+          "value": "mainSupply"
+        },
+        {
+          "name": "core:MeasuredValueType",
+          "type": 3,
+          "value": "core:ElectricalEnergyInWh"
+        }
+      ],
+      "available": true,
+      "enabled": true,
+      "placeOID": "ef9fbb08-a0c5-4e8e-8719-4c918b960211",
+      "widget": "CumulativeElectricPowerConsumptionSensor",
+      "type": 2,
+      "oid": "44cab093-c6cd-4f2e-8cb6-525edaf20a0b",
+      "uiClass": "ElectricitySensor"
+    },
+    {
+      "creationTime": 1744374370000,
+      "lastUpdateTime": 1744374370000,
+      "label": "ZIGBEE (65535)",
+      "deviceURL": "zigbee://XXXX-YYYY-ZZZZ/65535",
+      "shortcut": false,
+      "controllableName": "zigbee:TransceiverV3_0Component",
+      "definition": {
+        "commands": [],
+        "states": [],
+        "dataProperties": [],
+        "widgetName": "ZigbeeStack",
+        "uiProfiles": [
+          "Specific"
+        ],
+        "uiClass": "ProtocolGateway",
+        "qualifiedName": "zigbee:TransceiverV3_0Component",
+        "type": "PROTOCOL_GATEWAY"
+      },
+      "available": true,
+      "enabled": true,
+      "placeOID": "ef9fbb08-a0c5-4e8e-8719-4c918b960211",
+      "widget": "ZigbeeStack",
+      "type": 5,
+      "oid": "b31c0f42-a916-4a2e-90d6-82899cff4394",
+      "uiClass": "ProtocolGateway"
+    }
+  ],
+  "zones": [],
+  "resellerDelegationType": "NEVER",
+  "oid": "a975243c-39ec-4325-bf83-6fccdb5fcb58",
+  "rootPlace": {
+    "creationTime": 1744374365000,
+    "lastUpdateTime": 1744374365000,
+    "label": "All House",
+    "type": 0,
+    "oid": "ef9fbb08-a0c5-4e8e-8719-4c918b960211",
+    "subPlaces": [
+      {
+        "creationTime": 1756785868000,
+        "lastUpdateTime": 1756785892000,
+        "label": "Buanderie",
+        "type": 29,
+        "oid": "7936eaa9-45ad-4d69-b4f5-597c453a7c99",
+        "subPlaces": []
+      }
+    ]
+  },
+  "features": []
+}

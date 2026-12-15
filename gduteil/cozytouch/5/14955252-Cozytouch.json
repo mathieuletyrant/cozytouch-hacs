@@ -1,0 +1,37 @@
+[
+    {
+        "id": 0000000,
+        "name": "setup1",
+        "address": {
+            "addressLine": "",
+            "city": "XXXXX",
+            "country": "FR",
+            "latitude": 0.0,
+            "longitude": 0.0,
+            "postalCode": "XXXXX"
+        },
+        "numberOfRooms": 5,
+        "numberOfPersons": 0,
+        "area": 140,
+        "type": 2,
+        "mainHeatingEnergy": 7,
+        "mainDHWEnergy": 1,
+        "setupBuildingDate": 5,
+        "timeZone": "Europe/Paris",
+        "absence": {
+            "endDate": null,
+            "startDate": null
+        },
+        "devices": [],
+        "gateways": [
+            {
+                "id": "XXXXXX",
+                "serialNumber": "XXXX-XXXX-XXXX",
+                "isAlive": true,
+                "setupId": 00000,
+                "type": 32
+            }
+        ],
+        "zones": []
+    }
+]

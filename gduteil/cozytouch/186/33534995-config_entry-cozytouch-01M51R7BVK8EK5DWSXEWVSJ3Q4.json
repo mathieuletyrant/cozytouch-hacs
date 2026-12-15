@@ -1,0 +1,1091 @@
+{
+  "home_assistant": {
+    "arch": "x86_64",
+    "dev": false,
+    "docker": true,
+    "hassio": true,
+    "installation_type": "Home Assistant OS",
+    "os_name": "Linux",
+    "os_version": "6.18.52-haos",
+    "python_version": "3.14.6",
+    "timezone": "Europe/Paris",
+    "version": "2026.10.0",
+    "virtualenv": false,
+    "container_arch": "amd64",
+    "supervisor": "2026.10.2",
+    "host_os": "Home Assistant OS 18.3",
+    "docker_version": "29.7.2",
+    "chassis": "embedded",
+    "run_as_root": true
+  },
+  "custom_components": {
+    "ilink_light": {
+      "documentation": "https://github.com/donandren/ilink_light",
+      "version": "0.1.0",
+      "requirements": []
+    },
+    "rtetempo": {
+      "documentation": "https://github.com/hekmon/rtetempo/blob/v1.3.2/README.md",
+      "version": "1.3.2",
+      "requirements": [
+        "requests-oauthlib>=1.3.1"
+      ]
+    },
+    "garmin_connect": {
+      "documentation": "https://github.com/cyberjunky/home-assistant-garmin_connect",
+      "version": "3.0.19",
+      "requirements": [
+        "ha-garmin==0.1.49"
+      ]
+    },
+    "frigate": {
+      "documentation": "https://github.com/blakeblackshear/frigate",
+      "version": "5.15.6",
+      "requirements": [
+        "hass-web-proxy-lib==0.0.8",
+        "titlecase==2.4.1"
+      ]
+    },
+    "pawsync": {
+      "documentation": "https://github.com/smcneece/pawsync-hass",
+      "version": "0.3.1",
+      "requirements": []
+    },
+    "dreame_vacuum": {
+      "documentation": "https://dreame-vacuum.tasshack.com/configuration",
+      "version": "v2.0.2",
+      "requirements": [
+        "numpy",
+        "pycryptodome",
+        "python-miio",
+        "mini-racer",
+        "paho-mqtt"
+      ]
+    },
+    "huawei_solar": {
+      "documentation": "https://github.com/wlcrs/huawei_solar/wiki",
+      "version": "2.1.5",
+      "requirements": [
+        "huawei-solar>=3.0.7"
+      ]
+    },
+    "hacs": {
+      "documentation": "https://hacs.xyz/docs/use/",
+      "version": "2.0.5",
+      "requirements": [
+        "aiogithubapi>=22.10.1"
+      ]
+    },
+    "cozytouch": {
+      "documentation": "https://github.com/gduteil/cozytouch",
+      "version": "2026.10.0",
+      "requirements": []
+    }
+  },
+  "integration_manifest": {
+    "domain": "cozytouch",
+    "name": "Atlantic Cozytouch",
+    "codeowners": [
+      "gduteil",
+      "mathieuletyrant"
+    ],
+    "config_flow": true,
+    "dependencies": [
+      "http",
+      "repairs"
+    ],
+    "documentation": "https://github.com/gduteil/cozytouch",
+    "iot_class": "cloud_polling",
+    "issue_tracker": "https://github.com/gduteil/cozytouch/issues",
+    "requirements": [],
+    "version": "2026.10.0",
+    "is_built_in": false,
+    "overwrites_built_in": true
+  },
+  "setup_times": {
+    "null": {
+      "setup": 2.1109823137521744e-05
+    },
+    "01M51R7BVK8EK5DWSXEWVSJ3Q4": {
+      "wait_import_platforms": -0.04550656769424677,
+      "config_entry_setup": 5.382008916232735
+    }
+  },
+  "data": {
+    "entry": {
+      "options": {
+        "create_unknown": true,
+        "dump_json": true
+      },
+      "data": {},
+      "devices": {
+        "01M51R7BVKY4HREFWQBEQH39BC": 28237668
+      }
+    },
+    "online": true,
+    "writeRefusals": [],
+    "consumptions": {
+      "declared": true,
+      "status": 200,
+      "answer": []
+    },
+    "setup": {
+      "absence": {
+        "endDate": null,
+        "startDate": null
+      },
+      "address": "**REDACTED**",
+      "area": 155,
+      "currency": "EUR",
+      "id": 1631566,
+      "mainDHWEnergy": 2,
+      "mainHeatingEnergy": 2,
+      "name": "setup1",
+      "numberOfPersons": 0,
+      "numberOfRooms": 6,
+      "rateLimit": 30,
+      "setupBuildingDate": 5,
+      "type": 2
+    },
+    "zones": [
+      {
+        "id": 1158401,
+        "name": "salle de bain",
+        "zoneType": 29,
+        "numberOfDevices": 1
+      }
+    ],
+    "devices": [
+      {
+        "deviceId": 28237668,
+        "name": "DORIS 2000W BLC BRI",
+        "modelId": 1577,
+        "productId": 53,
+        "zoneId": 1158401,
+        "zoneName": "salle de bain",
+        "tags": [],
+        "isConfiguredHere": true,
+        "customName": "DORIS 2000W BLC BRI",
+        "longName": "DORIS 2000W BLC BRI",
+        "modelFamily": "Towel_Dryer",
+        "productRange": null,
+        "masterDeviceId": null,
+        "isAvailable": true,
+        "model": {
+          "name": "DORIS 2000W BLC BRI",
+          "type": "towel_rack",
+          "infos": {
+            "modelId": "1577",
+            "HVACModesCapabilityId": "{8, 7}",
+            "winkable": "True",
+            "HVACModes": "{0: <HVACMode.OFF: 'off'>, 4: <HVACMode.HEAT: 'heat'>}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "7": "heat",
+            "40": "target_temperature",
+            "57": "power_consumption",
+            "73": "available_thermostat_modes",
+            "88": "model_name",
+            "98": "product_number",
+            "117": "thermostat_temperature_z1",
+            "121": "version",
+            "152": "away_mode",
+            "153": "heating_status",
+            "154": "zone_1",
+            "157": "override_setpoint_activation",
+            "158": "override_total_time",
+            "159": "override_remain_time",
+            "160": "temperature_adjustment_min",
+            "161": "temperature_adjustment_max",
+            "164": "energy_consumption_supported",
+            "166": "system_operating_mode",
+            "172": "away_mode_temperature",
+            "179": "wifi_signal",
+            "181": "service_in_progress",
+            "184": "prog_mode",
+            "188": "home_services",
+            "217": "system_setpoint_mode",
+            "218": "connectivity_diagnosis",
+            "222": "away_mode",
+            "294": "target_temperature_step",
+            "295": "schedule_time_step",
+            "296": "schedule_minimum_interval",
+            "306": "max_schedule_slots_per_day",
+            "315": "timezone",
+            "358": "thermal_ambiance_scope",
+            "361": "boost_duration_step",
+            "362": "boost_duration_min",
+            "370": "hub_movable_subproducts",
+            "381": "ble_pairing_compatibility",
+            "100002": "ventilation_options_supported",
+            "100004": "ventilation_controls_available",
+            "100013": "available_schedule_types",
+            "100021": "ventilation_controls_supported",
+            "100022": "supported_system_operating_modes",
+            "100023": "supported_system_modes",
+            "100024": "ventilation_options_available",
+            "100078": "identify_request",
+            "100260": "away_mode",
+            "100261": "away_mode",
+            "100300": "schedule_start_day",
+            "100301": "max_schedule_slots_per_week",
+            "100320": "prog_heat_monday",
+            "100321": "prog_heat_tuesday",
+            "100322": "prog_heat_wednesday",
+            "100323": "prog_heat_thursday",
+            "100324": "prog_heat_friday",
+            "100325": "prog_heat_saturday",
+            "100326": "prog_heat_sunday",
+            "100450": "schedule_anticipation",
+            "103034": "room_controls_capabilities",
+            "103114": "boost_with_fan",
+            "103115": "boost_duration",
+            "103116": "boost_duration_max",
+            "103118": "boost_without_fan_duration",
+            "103119": "boost_with_fan_duration",
+            "103150": "ambient_temperature_available",
+            "104044": "boost_mode",
+            "104050": "open_window_detection",
+            "104051": "open_window_state"
+          },
+          "suppressed": [],
+          "unmapped": [
+            103117
+          ],
+          "values": {
+            "7": "4",
+            "40": "16",
+            "57": "125",
+            "73": "2",
+            "88": "100085124600",
+            "98": "100926024806326",
+            "117": "21.02",
+            "121": "1.3.4",
+            "152": "0",
+            "153": "0",
+            "154": "salle de bain",
+            "157": "0",
+            "158": "60",
+            "159": "0",
+            "160": "7",
+            "161": "28",
+            "164": "2",
+            "166": "17",
+            "172": "7",
+            "179": "-32",
+            "181": "4",
+            "184": "1",
+            "188": "1",
+            "217": "3075",
+            "218": "0",
+            "222": "[946720800,0]",
+            "294": "0.5",
+            "295": "15",
+            "296": "60",
+            "306": "6",
+            "315": "7200",
+            "358": "0",
+            "361": "5",
+            "362": "15",
+            "370": "0",
+            "381": "1",
+            "100002": "11",
+            "100004": "49",
+            "100013": "1",
+            "100021": "49",
+            "100022": "17",
+            "100023": "3075",
+            "100024": "9",
+            "100078": "0",
+            "100260": "[946720800,0]",
+            "100261": "0",
+            "100300": "1",
+            "100301": "42",
+            "100320": "[[375,20,0],[435,16,0],[1095,20,0],[1245,16,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100321": "[[375,20,0],[435,16,0],[1095,20,0],[1245,16,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100322": "[[375,20,0],[435,16,0],[1095,20,0],[1245,16,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100323": "[[375,20,0],[435,16,0],[1095,20,0],[1245,16,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100324": "[[375,20,0],[435,16,0],[1095,20,0],[1245,16,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100325": "[[450,20,0],[510,16,0],[1095,20,0],[1245,16,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100326": "[[450,20,0],[510,16,0],[1095,20,0],[1245,16,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]",
+            "100450": "0",
+            "103034": "0",
+            "103114": "0",
+            "103115": "15",
+            "103116": "60",
+            "103117": "0",
+            "103118": "15",
+            "103119": "15",
+            "103150": "1",
+            "104044": "0",
+            "104050": "0",
+            "104051": "0"
+          },
+          "modificationDates": {
+            "7": 1792137684,
+            "40": 1792138558,
+            "57": 1792137357,
+            "73": 1792130841,
+            "88": 1792130841,
+            "98": 1792130841,
+            "117": 1792139152,
+            "121": 1792130841,
+            "152": 1792138577,
+            "153": 1792137077,
+            "154": 1792130853,
+            "157": 1792137672,
+            "158": 1792130841,
+            "159": 1792137672,
+            "160": 1792130841,
+            "161": 1792130841,
+            "164": 1792130841,
+            "166": 1792130841,
+            "172": 1792130841,
+            "179": 1792139151,
+            "181": 1792137682,
+            "184": 1792130841,
+            "188": 1792130841,
+            "217": 1792130841,
+            "218": 1792139143,
+            "222": 1792138576,
+            "294": 1792130841,
+            "295": 1792130841,
+            "296": 1792130841,
+            "306": 1792130841,
+            "315": 1792130841,
+            "358": 1792130835,
+            "361": 1792130836,
+            "362": 1792130836,
+            "370": 1792130836,
+            "381": 1792130841,
+            "100002": 1792130841,
+            "100004": 1792130841,
+            "100013": 1792130841,
+            "100021": 1792130841,
+            "100022": 1792130841,
+            "100023": 1792130841,
+            "100024": 1792130841,
+            "100078": 1792130841,
+            "100260": 1792138576,
+            "100261": 1792138577,
+            "100300": 1792130841,
+            "100301": 1792130841,
+            "100320": 1792136762,
+            "100321": 1792136762,
+            "100322": 1792136762,
+            "100323": 1792136762,
+            "100324": 1792136762,
+            "100325": 1792136801,
+            "100326": 1792136801,
+            "100450": 1792130841,
+            "103034": 1792130841,
+            "103114": 1792130841,
+            "103115": 1792130841,
+            "103116": 1792130841,
+            "103117": 1792130841,
+            "103118": 1792130841,
+            "103119": 1792130841,
+            "103150": 1792139152,
+            "104044": 1792137074,
+            "104050": 1792130841,
+            "104051": 1792130841
+          }
+        }
+      }
+    ],
+    "atlanticSays": {
+      "7": {
+        "name": "ROOM1_SystemOperatingMode",
+        "description": "Defines\u00a0the\u00a0user\u00a0Operating\u00a0mode\u00a0available\u00a0in\u00a0the\u00a0ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Off",
+          "1": "Auto",
+          "3": "Cool",
+          "4": "Heat",
+          "5": "EmergencyHeating",
+          "6": "Precooling",
+          "7": "FanOnly",
+          "8": "Dry",
+          "9": "Sleep"
+        }
+      },
+      "40": {
+        "name": "ROOM1_SystemHeatSetpoint",
+        "description": "Defines\u00a0the\u00a0heating\u00a0temperature\u00a0setpoint for room 1",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": 7.0,
+        "max": 40.0,
+        "resolution": 0.01
+      },
+      "57": {
+        "name": "HOME_ElecHeatConsumptionCumulated",
+        "description": "Defines\u00a0the\u00a0electricity\u00a0consumption\u00a0for\u00a0heating",
+        "type": "float",
+        "writable": false,
+        "unit": "kWh",
+        "min": 0.0,
+        "max": 2147483.648,
+        "resolution": 0.001
+      },
+      "73": {
+        "name": "ROOM1_ThermostatOperatingModeCapabilities",
+        "description": "Defines\u00a0the\u00a0operating\u00a0mode\u00a0available\u00a0in\u00a0the\u00a0ROOM 1",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "CoolingOnly",
+          "1": "CoolingWithReheat",
+          "2": "HeatingOnly",
+          "3": "HeatingWithReheat",
+          "4": "CoolingAndHeating",
+          "5": "CoolingAndHeatingWithReheat"
+        }
+      },
+      "88": {
+        "name": "ProductIdentification_DEVICE_1",
+        "description": "Defines\u00a0the\u00a0Product\u00a0Identification\u00a0of\u00a0the\u00a0device",
+        "type": "string",
+        "writable": false
+      },
+      "98": {
+        "name": "SerialNumber_MAIN",
+        "description": "Defines\u00a0the\u00a0Serial\u00a0Number\u00a0of\u00a0the\u00a0device",
+        "type": "string",
+        "writable": false
+      },
+      "117": {
+        "name": "ROOM1_AmbientRoom",
+        "description": "Ambient\u00a0temperature\u00a0in\u00a0the\u00a0Room 1",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 4.0,
+        "max": 40.0,
+        "resolution": 0.01
+      },
+      "121": {
+        "name": "SoftwareRelease_DEVICE_1",
+        "description": "Defines\u00a0the\u00a0software\u00a0release\u00a0of\u00a0the\u00a0device",
+        "type": "string",
+        "writable": false
+      },
+      "152": {
+        "name": "HOME_AwayModeStatus",
+        "description": "Status of the away mode",
+        "type": "enum",
+        "writable": false,
+        "min": 0.0,
+        "max": 2.0,
+        "resolution": 1.0,
+        "values": {
+          "0": "Disabled",
+          "1": "Enabled",
+          "2": "Scheduled"
+        }
+      },
+      "153": {
+        "name": "ROOM1_HeatCoolOnGoing",
+        "description": "Indicates if the temperature in the room is rising in heating mode, of decreasing in cooling mode ",
+        "type": "enum",
+        "writable": true,
+        "min": 0.0,
+        "max": 3.0,
+        "resolution": 1.0,
+        "values": {
+          "0": "No",
+          "1": "HeatUp",
+          "2": "CoolDown"
+        }
+      },
+      "154": {
+        "name": "ROOM1_Name",
+        "description": "Defines the name of the room 1",
+        "type": "string",
+        "writable": true
+      },
+      "157": {
+        "name": "ROOM1_OverrideSetpointActivation",
+        "description": "Enable\u00a0the\u00a0override\u00a0temperature\u00a0setpoint\u00a0mode",
+        "type": "bool",
+        "writable": true,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "158": {
+        "name": "ROOM1_OverrideSetpointDuration",
+        "description": "Defines\u00a0period\u00a0in\u00a0minutes\u00a0for\u00a0which\u00a0a\u00a0setpoint\u00a0hold\u00a0is\u00a0active",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 0.0,
+        "max": 1440.0,
+        "resolution": 1.0
+      },
+      "159": {
+        "name": "ROOM1_OverrideSetpointRemaining ",
+        "description": "Defines\u00a0the\u00a0time\u00a0remaining\u00a0in\u00a0minutes\u00a0for\u00a0which\u00a0a\u00a0setpoint\u00a0hold\u00a0is\u00a0active",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 1440.0,
+        "resolution": 1.0
+      },
+      "160": {
+        "name": "ROOM1_MinHeatSetpointLimit",
+        "description": "Reads and defines the minimum heating temperature setpoint allowed ",
+        "type": "int",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "161": {
+        "name": "ROOM1_MaxHeatSetpointLimit",
+        "description": "Reads and defines the maximum heating temperature setpoint allowed.",
+        "type": "int",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "164": {
+        "name": "HOME_EnergyConsumptionCapabilities",
+        "description": "Defines the consumption available on the system",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "gaz_heating",
+          "2": "elec_heating",
+          "4": "elec_cooling",
+          "8": "gaz_dwh",
+          "16": "elec_dhw",
+          "32": "fuel_heating",
+          "64": "fuel_dhw"
+        }
+      },
+      "166": {
+        "name": "ROOM1_SystemOperatingModeCapabilities",
+        "description": "Defines the operating mode available in the ROOM 1",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "Off",
+          "2": "AutoTemp",
+          "4": "AutoSeason",
+          "8": "Cool",
+          "16": "Heat",
+          "32": "Reserved_5",
+          "64": "Reserved_6",
+          "128": "Fan",
+          "256": "Dry"
+        }
+      },
+      "172": {
+        "name": "HOME_AwayHeating",
+        "description": "Defines the heating temperature setpoint in Away mode ",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.2,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "179": {
+        "name": "WIFI_LevelRSSI",
+        "description": "RSSI\u00a0level",
+        "type": "int",
+        "writable": false,
+        "unit": "dB",
+        "min": -128.0,
+        "max": 127.0,
+        "resolution": 1.0
+      },
+      "181": {
+        "name": "ROOM1_ThermostatOperatingMode",
+        "description": "Defines the thermostat running mode. It can only be Off, Cool or Heat",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Off",
+          "3": "Cool",
+          "4": "Heat"
+        }
+      },
+      "184": {
+        "name": "ROOM1_SystemSetpointMode",
+        "description": "Defines the user Mode in the room 1 : 0: BASIC 1: PROG",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "BASIC",
+          "1": "PROG",
+          "2": "AUTO",
+          "4": "PROG_OFF"
+        }
+      },
+      "188": {
+        "name": "HOME_ServicesCapabilities",
+        "description": "Defines\u00a0the\u00a0services\u00a0available\u00a0in\u00a0the\u00a0HOME.",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "ThermalAmbient",
+          "2": "DHW",
+          "4": "Ventilation",
+          "8": "Ligthing",
+          "16": "Reserved",
+          "256": "Away"
+        }
+      },
+      "217": {
+        "name": "ROOM_SystemSetpointModeCapabilities",
+        "description": "Defines\u00a0the\u00a0user\u00a0Setpoint\u00a0mode\u00a0available\u00a0in\u00a0the\u00a0ROOM",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "BASIC",
+          "2": "PROG_INT",
+          "4": "OccupancySchedule",
+          "8": "ScheduleAnticipation",
+          "16": "OccupancyReaction",
+          "32": "Auto",
+          "64": "Reserved_6",
+          "128": "Reserved_7",
+          "256": "EnergySavingMode",
+          "512": "Reserved_9",
+          "1024": "Away",
+          "2048": "AwaySchedule"
+        }
+      },
+      "218": {
+        "name": "ConnectivityDiagnosis",
+        "description": "Defines the connectivity of our system",
+        "type": "int",
+        "writable": false
+      },
+      "222": {
+        "name": "HOME_DateAway",
+        "description": "Define\u00a0the\u00a0start\u00a0and\u00a0the\u00a0end\u00a0time\u00a0of\u00a0the\u00a0away mode",
+        "type": "struct",
+        "writable": true
+      },
+      "294": {
+        "name": "ROOM_SetpointDisplayStep",
+        "description": "Display setpoint capacity. The setpoint should be a multiple of this step.",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.01,
+        "max": 3.0
+      },
+      "295": {
+        "name": "ROOM_TransitionDelayStep",
+        "description": "Delay\u00a0transition\u00a0step Schedule transition example: { 360 ,  20 ,  1320 ,  19}",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 1440.0
+      },
+      "296": {
+        "name": "ROOM_MinTimeBetweenTransitions",
+        "description": "The minimum time between two transitions Example: 60 minutes",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 1440.0
+      },
+      "306": {
+        "name": "ROOM_MaxDailyTransitions",
+        "description": "Determines\u00a0how\u00a0many\u00a0daily\u00a0schedule\u00a0transitions\u00a0the\u00a0thermostat\u00a0is\u00a0capable\u00a0of\u00a0handling",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "315": {
+        "name": "HOME_TimeOffset",
+        "description": "The\u00a0Offset\u00a0attribute\u00a0indicates\u00a0the\u00a0local\u00a0time\u00a0zone\u00a0and\u00a0eventually\u00a0the\u00a0daylight\u00a0saving\u00a0time\u00a0offset, \u00a0as\u00a0a\u00a0signed\u00a0offset\u00a0in\u00a0seconds\u00a0from\u00a0the\u00a0Time\u00a0attribute\u00a0value",
+        "type": "int",
+        "writable": true,
+        "unit": "s",
+        "min": -86400.0,
+        "max": 86400.0,
+        "resolution": 1.0
+      },
+      "358": {
+        "name": "ROOM_ThermalAmbianceRange",
+        "description": "Indicates if the Room is controlled via the Thermal Ambiance range",
+        "type": "bool",
+        "writable": false
+      },
+      "361": {
+        "name": "ROOM_BoostModeDurationStep",
+        "description": "Defines the product Boost mode duration step settable by user",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "362": {
+        "name": "ROOM_BoostModeDurationMin",
+        "description": "Defines the product Boost mode minimum duration settable by user",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "370": {
+        "name": "HubMovableSubproducts",
+        "description": "Return 1 if the Hub is able to move a subproduct (detach)",
+        "type": "bool",
+        "writable": false,
+        "unit": "b",
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      },
+      "381": {
+        "name": "DEVICE_BLEPairingCompatibility",
+        "description": "Defines if the product is compatible with BLE pairing method",
+        "type": "bool",
+        "writable": false
+      },
+      "100002": {
+        "name": "ROOM_stEstimationsCapabilities",
+        "description": "Defines the estimation available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "TemperatureEstimation",
+          "2": "WindowDetection",
+          "4": "OccupationDetection",
+          "8": "Reserved",
+          "16": "Reserved",
+          "32": "OccupancyScheduleLearning"
+        }
+      },
+      "100004": {
+        "name": "ROOM_stControlsCapabilities",
+        "description": "Defines the controls available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "HygroControl",
+          "2": "TemperatureControl",
+          "4": "EmergencyTemperatureControl",
+          "8": "PowerFullControl",
+          "16": "Boost",
+          "32": "BoostWithoutFan"
+        }
+      },
+      "100013": {
+        "name": "ROOM_stScheduleCapabilities",
+        "description": "Defines the schedule extended available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "Off",
+          "2": "Boost"
+        }
+      },
+      "100021": {
+        "name": "ROOM_stControlsCapabilitiesStatic",
+        "description": "Defines the controls possibly available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "HygroControl",
+          "2": "TemperatureControl",
+          "4": "EmergencyTemperatureControl",
+          "8": "PowerFullControl",
+          "16": "Boost",
+          "32": "BoostWithoutFan"
+        }
+      },
+      "100022": {
+        "name": "ROOM_stSystemOperatingModeCapabilitiesStatic",
+        "description": "Defines the user Operating mode possibly available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "Off",
+          "2": "AutoTemp",
+          "4": "AutoSeason",
+          "8": "Cool",
+          "16": "Heat",
+          "32": "Reserved_5",
+          "64": "Reserved_6",
+          "128": "Fan",
+          "256": "Dry"
+        }
+      },
+      "100023": {
+        "name": "ROOM_stSystemSetpointModeCapabilitiesStatic",
+        "description": "Defines the user Setpoint mode possibly available in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "BASIC",
+          "2": "PROG_INT",
+          "4": "OccupancySchedule",
+          "8": "ScheduleAnticipation",
+          "16": "OccupancyReaction",
+          "32": "Auto",
+          "64": "Reserved_6",
+          "128": "Reserved_7",
+          "256": "EnergySavingMode",
+          "512": "Reserved_9",
+          "1024": "Away",
+          "2048": "AwaySchedule"
+        }
+      },
+      "100024": {
+        "name": "ROOM_stEstimationsCapabilitiesDynamic",
+        "description": "Defines the estimation available dynamically in the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "1": "TemperatureEstimation",
+          "2": "WindowDetection",
+          "4": "OccupationDetection",
+          "8": "Reserved",
+          "16": "Reserved",
+          "32": "OccupancyScheduleLearning"
+        }
+      },
+      "100078": {
+        "name": "DEVICE_bWinkRequest",
+        "description": "Defines a wink request of the device",
+        "type": "bool",
+        "writable": true,
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      },
+      "100260": {
+        "name": "ROOM_DateAway",
+        "description": "Define the start and the end time of the away of the ROOM",
+        "type": "struct",
+        "writable": true
+      },
+      "100261": {
+        "name": "ROOM_stAwayModeStatus",
+        "description": "Status of the away mode of the ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Disabled",
+          "1": "Enabled",
+          "2": "Scheduled"
+        }
+      },
+      "100300": {
+        "name": "ROOM_idxStartOfWeek",
+        "description": "Defines the day of the week that this thermostat considers to be the start of week for weekly set point scheduling",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "5": "Friday",
+          "6": "Saturday",
+          "0": "Sunday",
+          "1": "Monday",
+          "2": "Tuesday",
+          "3": "Wednesday",
+          "4": "Thursday"
+        }
+      },
+      "100301": {
+        "name": "ROOM_nbMaxWeeklyTransitions",
+        "description": "Determines how many weekly schedule transitions the thermostat is capable of handling.",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "100320": {
+        "name": "ROOM_HeatScheduleXtdMonday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100321": {
+        "name": "ROOM_HeatScheduleXtdTuesday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100322": {
+        "name": "ROOM_HeatScheduleXtdWednesday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100323": {
+        "name": "ROOM_HeatScheduleXtdThursday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100324": {
+        "name": "ROOM_HeatScheduleXtdFriday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100325": {
+        "name": "ROOM_HeatScheduleXtdSaturday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100326": {
+        "name": "ROOM_HeatScheduleXtdSunday",
+        "description": "Defines the start time and the extended state of the schedule transition during the associated day",
+        "type": "struct",
+        "writable": true
+      },
+      "100450": {
+        "name": "ROOM_bAnticipationScheduleEnable",
+        "description": "End-user anticipation schedule enable",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      },
+      "103034": {
+        "name": "ROOM_stControlsCapabilitiesExtendedDynamic",
+        "description": "Defines the controls available in the ROOM",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "LightControl",
+          "2": "RestrictionControl",
+          "4": "CentralHeating",
+          "8": "BabyCare",
+          "16": "Antifrost"
+        }
+      },
+      "103114": {
+        "name": "ROOM_FanActivationDuringBoost",
+        "description": "Defines if user wants a boost with fan (via direct access, not in schedule)",
+        "type": "bool",
+        "writable": true,
+        "unit": "b",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "103115": {
+        "name": "ROOM_BoostModeDuration",
+        "description": "Defines the Boost mode total duration.",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "103116": {
+        "name": "ROOM_BoostModeDurationMax",
+        "description": "Defines the product Boost mode maximum duration settable by user",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "103117": {
+        "name": "ROOM_CentralHeatingEnable",
+        "description": "Defines the Central Heating mode activation status",
+        "type": "bool",
+        "writable": false,
+        "unit": "b",
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      },
+      "103118": {
+        "name": "ROOM_BoostWithoutFanDuration",
+        "description": "Defines the duration of the Boost mode when the fan is not activated?",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "103119": {
+        "name": "ROOM_BoostWithFanDuration",
+        "description": "Defines the duration of the Boost mode when the fan is activated?",
+        "type": "int",
+        "writable": true,
+        "unit": "min",
+        "min": 0.0,
+        "max": 120.0,
+        "resolution": 1.0
+      },
+      "103150": {
+        "name": "ROOM_AmbientTemperature_Status",
+        "description": "Defines the temperature information of the thermal zone valid. (case of sensor failure)",
+        "type": "bool",
+        "writable": false,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "104044": {
+        "name": "ROOM_BoostMode",
+        "description": "Defines the Room Boost mode activation status",
+        "type": "bool",
+        "writable": true,
+        "unit": "b",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "104050": {
+        "name": "ROOM_bOwdEnable",
+        "description": "End-user OWD enabling",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      },
+      "104051": {
+        "name": "ROOM_bWindowOpened",
+        "description": "ROOM OWD status",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 1.0,
+        "resolution": 1.0
+      }
+    }
+  },
+  "issues": [
+    {
+      "created": "2026-10-16T07:01:09.789035+00:00",
+      "dismissed_version": "2026.10.0",
+      "domain": "cozytouch",
+      "is_persistent": false,
+      "issue_id": "unnamed_capabilities"
+    }
+  ]
+}
