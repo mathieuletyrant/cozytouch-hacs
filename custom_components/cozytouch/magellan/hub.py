@@ -725,6 +725,18 @@ class Hub(DataUpdateCoordinator):
             for capabilityId, settings in self.away_mode_switches().items()
         )
 
+    def absence_starts_on_device(self) -> bool:
+        """Whether only the device's own button starts its absence.
+
+        See docs/decisions.md.
+        """
+        return bool(self.get_model_infos().get("absenceStartsOnDevice"))
+
+    async def _end_own_absence(self) -> None:
+        """Empty the window on the device, which is what ends its absence."""
+        for settings in self.away_mode_switches().values():
+            await self.set_capability_value(settings["timestampsCapabilityId"], "[0,0]")
+
     async def set_away_mode_bound(self, index: int, timestamp: int) -> None:
         """Move the start (index 0) or the end (index 1) of the window.
 
@@ -737,7 +749,11 @@ class Hub(DataUpdateCoordinator):
             self._timestamp_away_mode_end = timestamp
 
         start, end = self._timestamp_away_mode_start, self._timestamp_away_mode_end
-        if self.is_away() and away_window_is_valid(start, end):
+        if (
+            self.is_away()
+            and away_window_is_valid(start, end)
+            and not self.absence_starts_on_device()
+        ):
             await self.set_away_mode(start, end)
 
     def get_away_mode_start(self):
@@ -767,10 +783,25 @@ class Hub(DataUpdateCoordinator):
         if not self.online:
             return False
 
+        away = timestampStart is not None and timestampEnd is not None
+
+        # The setup's window never reaches such a device, and is the other
+        # devices' too. See docs/decisions.md.
+        if self.absence_starts_on_device():
+            if away:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN,
+                    translation_key="absence_starts_on_device",
+                )
+            self.away_mode_init(None, None)
+            await self._end_own_absence()
+            await self.async_request_refresh()
+            _LOGGER.info("Away mode ended on the device")
+            return True
+
         if not await self._account.set_absence(timestampStart, timestampEnd):
             return False
 
-        away = timestampStart is not None and timestampEnd is not None
         pair = f"[{timestampStart},{timestampEnd}]" if away else "[0,0]"
 
         # A start still to come is programmed, as the vendor app writes it.
@@ -785,6 +816,15 @@ class Hub(DataUpdateCoordinator):
         for hub in self._account_hubs():
             switches = hub.away_mode_switches()
             if not switches:
+                continue
+
+            if hub.absence_starts_on_device():
+                if not away:
+                    try:
+                        await hub._end_own_absence()
+                    except HomeAssistantError as err:
+                        _LOGGER.warning("Device did not end its absence: %s", err)
+                    await hub.async_request_refresh()
                 continue
 
             # Cleared, the pickers go back to what the switch would send.

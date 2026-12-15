@@ -1000,6 +1000,7 @@
         }
     },
     "exceptions": {
+        "absence_starts_on_device": { "message": "L'assenza di questo scaldacqua si avvia solo con il pulsante dell'apparecchio. Una volta avviata, può essere terminata da qui." },
         "cloud_unreachable":   { "message": "Il cloud Cozytouch non è raggiungibile al momento, quindi il comando non è stato inviato. L'integrazione si riconnette al prossimo aggiornamento." },
         "device_offline":      { "message": "Cozytouch segnala questo dispositivo come offline, quindi il comando non ha potuto raggiungerlo. Verifica la connessione del gateway e se l'app Cozytouch riesce a controllarlo." },
         "tariff_never_set": { "message": "Questa tariffa non è mai stata impostata su questo impianto. Impostarla una volta nell'app Cozytouch." },

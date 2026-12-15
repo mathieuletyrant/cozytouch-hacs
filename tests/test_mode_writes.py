@@ -92,6 +92,7 @@ def away_hub(reported=None):
         sent=[],
     )
     hub.get_capability_value = lambda cid, default="0": hub.reported.get(cid, default)
+    hub.get_model_infos = dict
 
     async def set_away_mode(start, end):
         hub.sent.append((start, end))
@@ -102,6 +103,7 @@ def away_hub(reported=None):
         "away_mode_switches",
         "is_away",
         "set_away_mode_bound",
+        "absence_starts_on_device",
         "get_away_mode_start",
         "get_away_mode_end",
         "away_mode_init",

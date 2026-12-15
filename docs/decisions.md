@@ -7347,3 +7347,47 @@ unknown ; it gets the switch because it declares them. The boost's end time
 read back was thirty minutes for both types on the Marapi, against the
 fifteen `boost_with_fan_duration` (103119) gives : durations are left
 alone. Not checked on the Navizone, which reports none of these.
+
+## An absence only its own button starts (issue #322)
+
+A Lineo Connecté MP 100 L (1957, `productId` 47) behind its built-in hub, a
+FLAT/S4 IOTHUB (1763), refuses an absence started from the cloud. Its
+owner measured it against the raw API (2026-10-21, the older integration),
+polling every 5 to 10 s :
+
+- `away_mode` (227) written 1 or 0 ends in state 4,
+  `UNSUPPORTED_COMMAND_ERROR`. The hub flips its own flag, the heater does
+  not move : its service status (288) stays on, the Away light off.
+- A window written on 226, `away_mode`'s start and end, or on 222 on the
+  hub, completes and reads programmed (227 = 2), then is emptied 4 to 14 s after
+  its start. Three times, one of them with the end two hours later.
+- The app writes nothing to this heater for an absence : its absence is the
+  setup's, and here that setup held Overkiz radiators as well.
+- The button on the heater starts one, which reads here as it should (227 =
+  1, 226 = `[0,18446744073709551615]`). Writing 226 = `[0,0]` then ends it
+  within 5 to 36 s.
+
+So on this model the switch turned on, here as there, said an absence had
+begun and went back to off a minute later, after putting the account's
+other devices away.
+
+What it does now. The model carries `absenceStartsOnDevice`. Turning its
+absence on from here raises `absence_starts_on_device`, which says to use
+the button ; nothing is sent, the setup's window included. Turning it off
+writes the empty pair on 226 and nothing else : not the setup PUT, whose
+window is the other devices', and not 227, which is refused. A date moved
+while its absence is on is kept and not sent. An absence set from another
+device of the account no longer mirrors onto it ; one cleared there ends
+its own.
+
+Why a model id. The rule would be one on what the device reports, and no
+dump of this heater exists to say what tells it from a tank that takes the
+absence : #323 asked for one. The flag sits in `OVERRIDES`, on the one id
+measured, beside the mode list the same capture gave it. The 40, 65 and
+80 L volumes (1954-1956) inherit that mode list and not this : nobody
+tried an absence on them. The maintainer's call, 2026-12-15.
+
+Limits. One heater, one owner, no dump ; nothing here was run on a device.
+What the heater does when the setup's absence starts is the owner's word
+that the app has no effect on it. When a dump shows what such a tank
+reports, the flag becomes a rule and comes off the override.

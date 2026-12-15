@@ -1000,6 +1000,7 @@
         }
     },
     "exceptions": {
+        "absence_starts_on_device": { "message": "Die Abwesenheit dieses Warmwasserbereiters lässt sich nur mit der Taste am Gerät starten. Einmal gestartet, kann sie von hier aus beendet werden." },
         "cloud_unreachable":   { "message": "Die Cozytouch-Cloud ist gerade nicht erreichbar, der Befehl wurde nicht gesendet. Die Integration verbindet sich bei der nächsten Aktualisierung neu." },
         "device_offline":      { "message": "Cozytouch meldet dieses Gerät als offline, der Befehl konnte es nicht erreichen. Prüfe die Verbindung des Gateways und ob die Cozytouch-App es steuern kann." },
         "tariff_never_set": { "message": "Dieser Tarif wurde für diese Anlage noch nie eingestellt. Stellen Sie ihn einmal in der Cozytouch-App ein." },

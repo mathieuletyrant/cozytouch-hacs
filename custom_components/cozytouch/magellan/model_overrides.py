@@ -59,7 +59,11 @@ OVERRIDES: dict[int, dict] = {
     1954: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 040L 2250W
     1955: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 065L 2250W
     1956: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 080L 2250W
-    1957: _NO_PROGRAM_TANK,  # LINEO CONNECTE MP 100L 2250W
+    # see docs/decisions.md, *An absence only its own button starts*
+    1957: {  # LINEO CONNECTE MP 100L 2250W
+        **_NO_PROGRAM_TANK,
+        "absenceStartsOnDevice": True,
+    },
 }
 
 # The only names the vendor's catalogue does not carry. Everything else is

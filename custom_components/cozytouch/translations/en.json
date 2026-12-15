@@ -1000,6 +1000,7 @@
         }
     },
     "exceptions": {
+        "absence_starts_on_device": { "message": "This water heater's absence can only be started with the button on the device. Once started, it can be ended from here." },
         "cloud_unreachable":   { "message": "The Cozytouch cloud cannot be reached right now, so the command was not sent. The integration reconnects at its next update." },
         "device_offline":      { "message": "Cozytouch reports this device as offline, so the command could not reach it. Check the gateway's connection, and whether the Cozytouch app can control it." },
         "tariff_never_set": { "message": "This plan was never set on this installation. Set it once in the Cozytouch app." },

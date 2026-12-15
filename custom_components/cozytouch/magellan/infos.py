@@ -152,6 +152,7 @@ class ModelInfos(AttributeDict):
     dhwHeatingRanges: dict[int, str]
     # Where 100004 declares both : the next boost, with the fan or drying.
     boostTypes: dict[int, str]
+    absenceStartsOnDevice: bool
 
     # The optional flags, present only on the models that declare them, each
     # with what its absence reads as.

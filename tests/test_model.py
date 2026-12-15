@@ -968,6 +968,7 @@ MODEL_GROUPS = [
             "type": CozytouchDeviceType.WATER_HEATER,
             "HVACModes": {0: HVACMode.OFF, 4: HVACMode.HEAT},
             "HeatingModes": {0: HEATING_MODE_MANUAL, 3: HEATING_MODE_ECO_PLUS},
+            "absenceStartsOnDevice": True,
         },
     ),
     (
@@ -1461,7 +1462,10 @@ def test_a_line_gap_claims_exactly_what_its_sibling_claims(modelId, sibling, nam
     infos = get_model_infos(modelId)
 
     assert infos["name"] == name
-    assert infos == {**get_model_infos(sibling), "modelId": modelId, "name": name}
+    # Measured on the 100 L alone, so not a claim its volumes inherit (#322).
+    claimed = dict(get_model_infos(sibling))
+    claimed.pop("absenceStartsOnDevice", None)
+    assert infos == {**claimed, "modelId": modelId, "name": name}
 
 
 def test_the_two_hundred_litre_malicio_says_which_form_factor_it_is():

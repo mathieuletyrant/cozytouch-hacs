@@ -90,6 +90,13 @@ overturn one, edit the line here in the same pull request.
   on a Lineo 120 L (2026-10-18, the older integration's call) : both read
   back and showed in the app (#321). `docs/decisions.md`, *A tank's
   heating range is a choice*.
+- **The Lineo MP 100 L (1957) starts an absence from its button alone** :
+  227 written is refused (state 4), a window on 226 is emptied at its
+  start, `[0,0]` on 226 ends one (owner's raw API runs, 2026-10-21, no
+  dump). Turning it on raises, turning it off writes that pair and no
+  setup PUT. By model id in `OVERRIDES` until a dump gives a rule ; its
+  other volumes are not marked (#322). `docs/decisions.md`, *An absence
+  only its own button starts*.
 - **A tank can hold a mode 105011 does not declare** : #298's 1376 behind
   an Alfea Extensa S Duo (2303, Magellan) reads 87 = 2 with 105011 = 32001,
   manual alone. The mode held at start is offered ; its current temperature

@@ -7519,6 +7519,7 @@
    "0": "manual",
    "3": "eco_plus"
   },
+  "absenceStartsOnDevice": true,
   "modelId": 1957,
   "name": "LINEO CONNECTE MP 100L 2250W",
   "type": "water_heater"

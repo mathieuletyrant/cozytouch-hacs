@@ -22,6 +22,7 @@ import voluptuous as vol
 
 from custom_components.cozytouch import services
 from custom_components.cozytouch.magellan.hub import Hub, away_window_is_valid
+from custom_components.cozytouch.magellan.model_overrides import OVERRIDES
 from custom_components.cozytouch.magellan.switch import CozytouchAwayModeSwitch
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
@@ -41,7 +42,7 @@ class FakeAccount:
         return self.accepts
 
 
-def hub_over(account, reported, siblings=None, log=None):
+def hub_over(account, reported, siblings=None, log=None, model=None):
     """A hub stand-in running Hub's own away-mode methods."""
     hub = SimpleNamespace(
         _account=account,
@@ -56,6 +57,7 @@ def hub_over(account, reported, siblings=None, log=None):
     hub.log = log
 
     hub.get_capability_value = lambda cid, default="0": hub.reported.get(cid, default)
+    hub.get_model_infos = lambda: model or {}
 
     async def set_capability_value(capabilityId, value):
         log.append((id(hub), capabilityId, value))
@@ -75,6 +77,8 @@ def hub_over(account, reported, siblings=None, log=None):
         "is_away",
         "set_away_mode",
         "set_away_mode_bound",
+        "absence_starts_on_device",
+        "_end_own_absence",
         "get_away_mode_start",
         "get_away_mode_end",
     ):
@@ -183,6 +187,79 @@ def test_a_refused_window_switches_nothing():
     assert asyncio.run(hub.set_away_mode(START, END)) is False
 
     assert hub.log == []
+
+
+# --- an absence only the device's own button starts (#322) --------------
+
+BUTTON_ONLY = {"absenceStartsOnDevice": True}
+BUTTON_ABSENCE = {227: "1", 226: "[0,18446744073709551615]"}
+
+
+def test_the_lineo_mp_100_is_the_one_model_marked():
+    marked = [
+        modelId
+        for modelId, override in OVERRIDES.items()
+        if override.get("absenceStartsOnDevice")
+    ]
+    assert marked == [1957]
+
+
+def test_starting_one_from_here_is_refused_and_sends_nothing():
+    account = FakeAccount()
+    hub = hub_over(account, {227: "0", 226: "[0,0]"}, model=BUTTON_ONLY)
+
+    with pytest.raises(HomeAssistantError) as refusal:
+        asyncio.run(hub.set_away_mode(START, END))
+
+    assert refusal.value.translation_key == "absence_starts_on_device"
+    assert account.absences == []
+    assert hub.log == []
+
+
+def test_ending_one_empties_the_window_and_leaves_the_setup_alone():
+    account = FakeAccount()
+    hub = hub_over(account, dict(BUTTON_ABSENCE), model=BUTTON_ONLY)
+
+    assert asyncio.run(hub.set_away_mode(None, None)) is True
+
+    assert account.absences == []
+    assert [(cid, value) for _, cid, value in hub.log] == [(226, "[0,0]")]
+    assert hub.refreshed == 1
+
+
+def test_another_device_s_absence_does_not_start_one_there():
+    account = FakeAccount()
+    log = []
+    heater = hub_over(account, {227: "0", 226: "[0,0]"}, log=log, model=BUTTON_ONLY)
+    hub = hub_over(account, {152: "0", 222: "[0,0]"}, siblings=[heater], log=log)
+
+    asyncio.run(hub.set_away_mode(START, END))
+
+    assert account.absences == [(START, END)]
+    assert [entry for entry in log if entry[0] == id(heater)] == []
+
+
+def test_another_device_s_clearing_ends_one_there():
+    account = FakeAccount()
+    log = []
+    heater = hub_over(account, dict(BUTTON_ABSENCE), log=log, model=BUTTON_ONLY)
+    hub = hub_over(account, {152: "1", 222: "[1,2]"}, siblings=[heater], log=log)
+
+    asyncio.run(hub.set_away_mode(None, None))
+
+    assert [entry[1:] for entry in log if entry[0] == id(heater)] == [(226, "[0,0]")]
+
+
+def test_a_date_moved_during_one_is_kept_and_not_sent():
+    account = FakeAccount()
+    hub = hub_over(account, dict(BUTTON_ABSENCE), model=BUTTON_ONLY)
+    hub.away_mode_init(START, END)
+
+    asyncio.run(hub.set_away_mode_bound(1, END + 3600))
+
+    assert account.absences == []
+    assert hub.log == []
+    assert hub.get_away_mode_end() == END + 3600
 
 
 @pytest.mark.parametrize(
