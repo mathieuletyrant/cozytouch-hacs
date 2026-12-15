@@ -289,6 +289,15 @@
                 }
             },
             "air_circulation_total_time": { "name": "Gesamtdauer der Luftumwälzung" },
+            "boost_with_fan":
+            {
+                "name": "Boost-Art",
+                "state":
+                {
+                    "boost": "Boost",
+                    "drying": "Trocknen"
+                }
+            },
             "override_total_time": { "name": "Gesamtdauer der Übersteuerung" },
             "override_total_time_z1": { "name": "Gesamtdauer der Übersteuerung Z1" },
             "override_total_time_z2": { "name": "Gesamtdauer der Übersteuerung Z2" },

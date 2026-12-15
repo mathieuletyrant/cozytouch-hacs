@@ -289,6 +289,15 @@
                 }
             },
             "air_circulation_total_time": { "name": "Duración total de la circulación de aire" },
+            "boost_with_fan":
+            {
+                "name": "Tipo de boost",
+                "state":
+                {
+                    "boost": "Boost",
+                    "drying": "Secado"
+                }
+            },
             "override_total_time": { "name": "Duración total de la anulación" },
             "override_total_time_z1": { "name": "Duración total de la anulación Z1" },
             "override_total_time_z2": { "name": "Duración total de la anulación Z2" },

@@ -289,6 +289,15 @@
                 }
             },
             "air_circulation_total_time": { "name": "Durata totale della circolazione dell'aria" },
+            "boost_with_fan":
+            {
+                "name": "Tipo di boost",
+                "state":
+                {
+                    "boost": "Boost",
+                    "drying": "Asciugatura"
+                }
+            },
             "override_total_time": { "name": "Durata totale della forzatura" },
             "override_total_time_z1": { "name": "Durata totale della forzatura Z1" },
             "override_total_time_z2": { "name": "Durata totale della forzatura Z2" },

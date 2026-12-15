@@ -150,6 +150,8 @@ class ModelInfos(AttributeDict):
     AirCirculationSpeeds: dict[int, str]
     # Where 105012 offers both : permanent heating or inside the time ranges.
     dhwHeatingRanges: dict[int, str]
+    # Where 100004 declares both : the next boost, with the fan or drying.
+    boostTypes: dict[int, str]
 
     # The optional flags, present only on the models that declare them, each
     # with what its absence reads as.

@@ -12,7 +12,7 @@ from homeassistant.components.climate.const import HVACMode
 
 from .const import SERVICE_VALUES
 from .infos import ModelInfos
-from .masks import HVAC_MODE_BITS
+from .masks import HVAC_MODE_BITS, AirControl
 
 # The mode tables `model.py` and its overrides share. Shared objects, never
 # mutated.
@@ -104,12 +104,37 @@ def declared_speeds(table: dict[int, str], speedSet: str | None) -> dict[int, st
     return {value: speed for value, speed in table.items() if speed in names}
 
 
+# `ventilation_controls_available` (100004), and the two boosts a heater
+# with a fan chooses between. See docs/decisions.md.
+AIR_CONTROLS = 100004
+BOTH_BOOSTS = AirControl.BOOST_WITH_FAN | AirControl.BOOST_WITHOUT_FAN
+
+# `boost_with_fan` (103114) : which of the two the next boost is, under the
+# names the app gives them.
+BOOST_WITH_FAN = 103114
+BOOST_TYPES = {1: "boost", 0: "drying"}
+
+
+def has_both_boosts(controls: str | None) -> bool:
+    """Whether the device declares a boost with its fan and one without."""
+    if controls is None:
+        return False
+    try:
+        declared = int(float(controls))
+    except (ValueError, OverflowError):
+        return False
+    return declared & BOTH_BOOSTS == BOTH_BOOSTS
+
+
 def apply_air(modelInfos: ModelInfos, capabilities: dict[int, str]) -> None:
     """Keep the speeds and the modes the device says it runs.
 
     A device reporting none of the capabilities its modes would arrive on
     has no modes at all, whatever any table says.
     """
+    if has_both_boosts(capabilities.get(AIR_CONTROLS)):
+        modelInfos.boostTypes = dict(BOOST_TYPES)
+
     for key, capabilityId in _SPEED_SET_IDS.items():
         if key not in modelInfos:
             continue
