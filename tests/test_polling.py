@@ -31,6 +31,7 @@ from custom_components.cozytouch.account import (
     coordinator as coordinator_module,
 )
 from custom_components.cozytouch.account.account import (
+    ANSWER_TEXT_LOGGED,
     OUTAGE_GRACE,
     RATE_LIMIT_BACKOFF,
     CozytouchAccount,
@@ -547,6 +548,51 @@ def test_a_refused_request_keeps_its_body(monkeypatch):
     [refusal] = account.client.write_refusals
     assert refusal["reason"] == "HTTP 403"
     assert json.loads(refusal["answer"]) == {"error": "forbidden"}
+
+
+def test_a_refused_absence_window_logs_the_answer_not_the_request(
+    monkeypatch, caplog
+):
+    """The request carries the token, and a log is what people paste."""
+    account, session = connected(monkeypatch)
+    refused = FakeResponse({"error": "bad window"}, status=400)
+    refused.request_info = SimpleNamespace(
+        headers={"Authorization": "Bearer SECRET-TOKEN"}
+    )
+    session._answers["/magellan/v2/setups/"] = refused
+
+    assert asyncio.run(account.set_absence(1, 2)) is False
+
+    assert "HTTP 400" in caplog.text
+    assert "bad window" in caplog.text
+    assert "SECRET-TOKEN" not in caplog.text
+
+
+def test_a_refused_absence_window_logs_a_long_answer_cut_short(
+    monkeypatch, caplog
+):
+    account, session = connected(monkeypatch)
+    session._answers["/magellan/v2/setups/"] = FakeResponse("x" * 2000, status=400)
+
+    assert asyncio.run(account.set_absence(1, 2)) is False
+
+    # The fake serves JSON, so the answer opens with a quote.
+    assert caplog.text.count("x") == ANSWER_TEXT_LOGGED - 1
+
+
+def test_a_refused_absence_window_that_cannot_be_read_still_says_so(
+    monkeypatch, caplog
+):
+    class Unreadable(FakeResponse):
+        async def text(self):
+            raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+
+    account, session = connected(monkeypatch)
+    session._answers["/magellan/v2/setups/"] = Unreadable(None, status=400)
+
+    assert asyncio.run(account.set_absence(1, 2)) is False
+
+    assert "HTTP 400" in caplog.text
 
 
 def test_a_landed_write_is_kept_too(monkeypatch):
