@@ -118,6 +118,13 @@ overturn one, edit the line here in the same pull request.
   211 or 219 now reads its zones off 7 and 8, unverified. Naema 3 report
   4, not PassAPC : their overrides stay. `docs/decisions.md`, *The Alfea
   Extensa overrides came down*.
+- **Rows named after a boiler were renamed** (gduteil/cozytouch#231, an
+  Aérolia V6 1699, dump unseen ; then a walk of the fixtures) : 57 and 59
+  are the electricity for heating and hot water, 44-46 the gas meters, 94
+  and 98 two serial numbers, 109 and 110 the flow water, everywhere ; 116 the
+  return water on `HEAT_PUMP` alone ; 117, 158 and 159 lose thermostat and
+  `_z1` on `ONE_ROOM`. 192/193 stay readings : `accessType` alone.
+  `docs/decisions.md`, *Rows named after a boiler, renamed*.
 - **Atlantic named eleven hot-water ids once**, on gduteil/cozytouch#129
   (234-288). Check that list before reverse-engineering an id in that range.
 - **The app retries each write once** and stops a sequence past that
