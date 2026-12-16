@@ -121,7 +121,7 @@ overturn one, edit the line here in the same pull request.
 - **Rows named after a boiler were renamed** (gduteil/cozytouch#231, an
   Aérolia V6 1699, dump unseen ; then a walk of the fixtures) : 57 and 59
   are the electricity for heating and hot water, 44-46 the gas meters, 94
-  and 98 two serial numbers, 109 the flow water, everywhere ; 116 the
+  and 98 two serial numbers, 109 and 110 the flow water, everywhere ; 116 the
   return water on `HEAT_PUMP` alone ; 117, 158 and 159 lose thermostat and
   `_z1` on `ONE_ROOM`. 192/193 stay readings : `accessType` alone.
   `docs/decisions.md`, *Rows named after a boiler, renamed*.

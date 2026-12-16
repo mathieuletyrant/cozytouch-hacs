@@ -951,7 +951,7 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=True,
     ),
     110: Entity(
-        name="boiler_water_temperature_z2",
+        name="flow_water_temperature_z2",
         type=CapabilityType.TEMPERATURE,
         category=CapabilityCategory.DIAG,
         enabled_by_default=False,

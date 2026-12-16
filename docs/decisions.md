@@ -7352,9 +7352,9 @@ alone. Not checked on the Navizone, which reports none of these.
 
 The table began as one boiler's capture, and a dozen rows kept that
 boiler's words on devices that are none. Raised by gduteil/cozytouch#231,
-from the dump of a Thermor Aérolia V6 R32 Duo (1699, `productId` 54,
-generator 1391) : an exhaust temperature on a machine with no flue, and
-two meters both called `power_consumption`. A walk of the twenty family
+about a Thermor Aérolia V6 R32 Duo (1699, `productId` 54, generator 1391)
+whose dump was not seen here : an exhaust temperature on a machine with no
+flue, and two meters both called `power_consumption`. A walk of the twenty family
 fixtures, every device resolved against the table, found the rest : two
 ids under one name on one device, or a name that says another device.
 
@@ -7368,6 +7368,7 @@ ids under one name on one device, or a name that says another device.
 | 94  | `SerialNumber_DEVICE_1`             | `product_number`            | `device_serial_number`            | everywhere   |
 | 98  | `SerialNumber_MAIN`                 | `product_number`            | `main_serial_number`              | everywhere   |
 | 109 | `GENERATOR_WaterOut1`               | `boiler_water_temperature`  | `flow_water_temperature`          | everywhere   |
+| 110 | `GENERATOR_WaterOut2`               | `boiler_water_temperature_z2` | `flow_water_temperature_z2`     | everywhere   |
 | 116 | `GENRATOR_WaterReturn`              | `exhaust_temperature`       | `return_water_temperature`        | `HEAT_PUMP`  |
 | 117 | `ROOM1_AmbientRoom`                 | `thermostat_temperature_z1` | `room_temperature`                | `ONE_ROOM`   |
 | 158 | `ROOM1_OverrideSetpointDuration`    | `override_total_time_z1`    | `override_total_time`             | `ONE_ROOM`   |
@@ -7383,7 +7384,8 @@ was not taken, 45 holding that name. 94 and 98 are two serial numbers, both
 on the Naema 3 Micro (1444) ; 335 keeps `serial_number`. 109 is the flow
 water of a generator, a boiler's included, and a water circuit's own
 (`Water circuit`, typed `THERMOSTAT` like a boiler's thermostat, so no
-`per_type` could have told them apart).
+`per_type` could have told them apart). 110 is the same water for the
+second zone and follows it, though no fixture reports it.
 
 **116 is renamed on `HEAT_PUMP` alone**, which covers the heat pump
 (`productId` 54) and its generator (58-61), where it is reported. A boiler
