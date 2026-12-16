@@ -1,0 +1,131 @@
+--- before
++++ after
+@@ -137,5 +137,5 @@
+  },
+  "hybrellia (HYBRELLIA)": {
+-  "binary_sensor.hybrellia_cozytouch_2": {
++  "binary_sensor.hybrellia_cozytouch": {
+    "@consecutive_failures": 0,
+    "@device_class": "connectivity",
+@@ -191,21 +191,7 @@
+    "state": "OK"
+   },
+-  "sensor.hybrellia_consommation": {
++  "sensor.hybrellia_consommation_de_gaz_chauffage": {
+    "@device_class": "energy",
+-   "@friendly_name": "HYBRELLIA Consommation",
+-   "@state_class": "total_increasing",
+-   "@unit_of_measurement": "kWh",
+-   "state": "2977.806"
+-  },
+-  "sensor.hybrellia_consommation_2": {
+-   "@device_class": "energy",
+-   "@friendly_name": "HYBRELLIA Consommation",
+-   "@state_class": "total_increasing",
+-   "@unit_of_measurement": "kWh",
+-   "state": "17.08"
+-  },
+-  "sensor.hybrellia_consommation_ch": {
+-   "@device_class": "energy",
+-   "@friendly_name": "HYBRELLIA Consommation CH",
++   "@friendly_name": "HYBRELLIA Consommation de gaz chauffage",
+    "@icon": "mdi:radiator",
+    "@state_class": "total_increasing",
+@@ -213,7 +199,7 @@
+    "state": "3965.0"
+   },
+-  "sensor.hybrellia_consommation_eau_chaude": {
++  "sensor.hybrellia_consommation_de_gaz_eau_chaude": {
+    "@device_class": "energy",
+-   "@friendly_name": "HYBRELLIA Consommation eau chaude",
++   "@friendly_name": "HYBRELLIA Consommation de gaz eau chaude",
+    "@icon": "mdi:faucet",
+    "@state_class": "total_increasing",
+@@ -221,7 +207,7 @@
+    "state": "3881.0"
+   },
+-  "sensor.hybrellia_consommation_totale": {
++  "sensor.hybrellia_consommation_de_gaz_totale": {
+    "@device_class": "energy",
+-   "@friendly_name": "HYBRELLIA Consommation Totale",
++   "@friendly_name": "HYBRELLIA Consommation de gaz totale",
+    "@icon": "mdi:water-boiler",
+    "@state_class": "total_increasing",
+@@ -229,4 +215,18 @@
+    "state": "7.846"
+   },
++  "sensor.hybrellia_consommation_electrique_chauffage": {
++   "@device_class": "energy",
++   "@friendly_name": "HYBRELLIA Consommation électrique chauffage",
++   "@state_class": "total_increasing",
++   "@unit_of_measurement": "kWh",
++   "state": "2977.806"
++  },
++  "sensor.hybrellia_consommation_electrique_eau_chaude": {
++   "@device_class": "energy",
++   "@friendly_name": "HYBRELLIA Consommation électrique eau chaude",
++   "@state_class": "total_increasing",
++   "@unit_of_measurement": "kWh",
++   "state": "17.08"
++  },
+   "sensor.hybrellia_dernier_changement_rapporte": {
+    "@device_class": "timestamp",
+@@ -249,9 +249,4 @@
+    "state": "TEST"
+   },
+-  "sensor.hybrellia_numero_de_produit": {
+-   "@friendly_name": "HYBRELLIA Numéro de Produit",
+-   "@icon": "mdi:tag",
+-   "state": "TEST"
+-  },
+   "sensor.hybrellia_numero_de_serie": {
+    "@friendly_name": "HYBRELLIA Numéro de Série",
+@@ -259,4 +254,9 @@
+    "state": "TEST"
+   },
++  "sensor.hybrellia_numero_de_serie_de_l_appareil": {
++   "@friendly_name": "HYBRELLIA Numéro de série de l'appareil",
++   "@icon": "mdi:tag",
++   "state": "TEST"
++  },
+   "sensor.hybrellia_signal_wifi": {
+    "@device_class": "signal_strength",
+@@ -267,7 +267,7 @@
+    "state": "-66.0"
+   },
+-  "sensor.hybrellia_temp_chaudiere": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "HYBRELLIA Temp. chaudière",
++  "sensor.hybrellia_temp_de_depart_d_eau": {
++   "@device_class": "temperature",
++   "@friendly_name": "HYBRELLIA Temp. de départ d'eau",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -289,5 +289,5 @@
+  },
+  "hybrellia-bis (HYBRELLIA)": {
+-  "binary_sensor.hybrellia_cozytouch": {
++  "binary_sensor.hybrellia_cozytouch_2": {
+    "@consecutive_failures": 0,
+    "@device_class": "connectivity",
+@@ -341,14 +341,14 @@
+    "state": "0.0"
+   },
+-  "sensor.hybrellia_temp_chaudiere_2": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "HYBRELLIA Temp. chaudière",
++  "sensor.hybrellia_temp_de_depart_d_eau_2": {
++   "@device_class": "temperature",
++   "@friendly_name": "HYBRELLIA Temp. de départ d'eau",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "31.2"
+   },
+-  "sensor.hybrellia_temp_echappement": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "HYBRELLIA Temp. échappement",
++  "sensor.hybrellia_temp_de_retour_d_eau": {
++   "@device_class": "temperature",
++   "@friendly_name": "HYBRELLIA Temp. de retour d'eau",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",

@@ -1,0 +1,60 @@
+--- before
++++ after
+@@ -152,7 +152,7 @@
+    "state": "heat"
+   },
+-  "sensor.riva_5_0750w_blc_bri_consommation_2": {
++  "sensor.riva_5_0750w_blc_bri_consommation_electrique_chauffage_2": {
+    "@device_class": "energy",
+-   "@friendly_name": "RIVA 5 0750W BLC BRI  Consommation",
++   "@friendly_name": "RIVA 5 0750W BLC BRI  Consommation électrique chauffage",
+    "@state_class": "total_increasing",
+    "@unit_of_measurement": "kWh",
+@@ -207,6 +207,6 @@
+    "state": "TEST"
+   },
+-  "sensor.riva_5_0750w_blc_bri_numero_de_produit_2": {
+-   "@friendly_name": "RIVA 5 0750W BLC BRI  Numéro de Produit",
++  "sensor.riva_5_0750w_blc_bri_numero_de_serie_principal_2": {
++   "@friendly_name": "RIVA 5 0750W BLC BRI  Numéro de série principal",
+    "@icon": "mdi:tag",
+    "state": "TEST"
+@@ -220,7 +220,7 @@
+    "state": "-47.0"
+   },
+-  "sensor.riva_5_0750w_blc_bri_temp_thermostat_z1_2": {
++  "sensor.riva_5_0750w_blc_bri_temp_de_la_piece_2": {
+    "@device_class": "temperature",
+-   "@friendly_name": "RIVA 5 0750W BLC BRI  Temp. thermostat Z1",
++   "@friendly_name": "RIVA 5 0750W BLC BRI  Temp. de la pièce",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -414,7 +414,7 @@
+    "state": "heat"
+   },
+-  "sensor.riva_5_0750w_blc_bri_consommation": {
++  "sensor.riva_5_0750w_blc_bri_consommation_electrique_chauffage": {
+    "@device_class": "energy",
+-   "@friendly_name": "RIVA 5 0750W BLC BRI  Consommation",
++   "@friendly_name": "RIVA 5 0750W BLC BRI  Consommation électrique chauffage",
+    "@state_class": "total_increasing",
+    "@unit_of_measurement": "kWh",
+@@ -469,6 +469,6 @@
+    "state": "TEST"
+   },
+-  "sensor.riva_5_0750w_blc_bri_numero_de_produit": {
+-   "@friendly_name": "RIVA 5 0750W BLC BRI  Numéro de Produit",
++  "sensor.riva_5_0750w_blc_bri_numero_de_serie_principal": {
++   "@friendly_name": "RIVA 5 0750W BLC BRI  Numéro de série principal",
+    "@icon": "mdi:tag",
+    "state": "TEST"
+@@ -482,7 +482,7 @@
+    "state": "-36.0"
+   },
+-  "sensor.riva_5_0750w_blc_bri_temp_thermostat_z1": {
++  "sensor.riva_5_0750w_blc_bri_temp_de_la_piece": {
+    "@device_class": "temperature",
+-   "@friendly_name": "RIVA 5 0750W BLC BRI  Temp. thermostat Z1",
++   "@friendly_name": "RIVA 5 0750W BLC BRI  Temp. de la pièce",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",

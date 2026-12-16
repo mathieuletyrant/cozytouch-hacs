@@ -1,0 +1,87 @@
+--- before
++++ after
+@@ -152,7 +152,7 @@
+    "state": "OK"
+   },
+-  "sensor.naema_3_micro_25_consommation_ch": {
++  "sensor.naema_3_micro_25_consommation_de_gaz_chauffage": {
+    "@device_class": "energy",
+-   "@friendly_name": "NAEMA 3 MICRO 25 Consommation CH",
++   "@friendly_name": "NAEMA 3 MICRO 25 Consommation de gaz chauffage",
+    "@icon": "mdi:radiator",
+    "@state_class": "total_increasing",
+@@ -160,7 +160,7 @@
+    "state": "1028.0"
+   },
+-  "sensor.naema_3_micro_25_consommation_eau_chaude": {
++  "sensor.naema_3_micro_25_consommation_de_gaz_eau_chaude": {
+    "@device_class": "energy",
+-   "@friendly_name": "NAEMA 3 MICRO 25 Consommation eau chaude",
++   "@friendly_name": "NAEMA 3 MICRO 25 Consommation de gaz eau chaude",
+    "@icon": "mdi:faucet",
+    "@state_class": "total_increasing",
+@@ -168,7 +168,7 @@
+    "state": "126.0"
+   },
+-  "sensor.naema_3_micro_25_consommation_totale": {
++  "sensor.naema_3_micro_25_consommation_de_gaz_totale": {
+    "@device_class": "energy",
+-   "@friendly_name": "NAEMA 3 MICRO 25 Consommation Totale",
++   "@friendly_name": "NAEMA 3 MICRO 25 Consommation de gaz totale",
+    "@icon": "mdi:water-boiler",
+    "@state_class": "total_increasing",
+@@ -266,16 +266,16 @@
+    "state": "0"
+   },
+-  "sensor.naema_3_micro_25_numero_de_produit": {
+-   "@friendly_name": "NAEMA 3 MICRO 25 Numéro de Produit",
+-   "@icon": "mdi:tag",
+-   "state": "TEST"
+-  },
+-  "sensor.naema_3_micro_25_numero_de_produit_2": {
+-   "@friendly_name": "NAEMA 3 MICRO 25 Numéro de Produit",
+-   "@icon": "mdi:tag",
+-   "state": "TEST"
+-  },
+   "sensor.naema_3_micro_25_numero_de_serie": {
+    "@friendly_name": "NAEMA 3 MICRO 25 Numéro de Série",
++   "@icon": "mdi:tag",
++   "state": "TEST"
++  },
++  "sensor.naema_3_micro_25_numero_de_serie_de_l_appareil": {
++   "@friendly_name": "NAEMA 3 MICRO 25 Numéro de série de l'appareil",
++   "@icon": "mdi:tag",
++   "state": "TEST"
++  },
++  "sensor.naema_3_micro_25_numero_de_serie_principal": {
++   "@friendly_name": "NAEMA 3 MICRO 25 Numéro de série principal",
+    "@icon": "mdi:tag",
+    "state": "TEST"
+@@ -302,17 +302,17 @@
+    "state": "-48.0"
+   },
+-  "sensor.naema_3_micro_25_temp_chaudiere": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "NAEMA 3 MICRO 25 Temp. chaudière",
++  "sensor.naema_3_micro_25_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "NAEMA 3 MICRO 25 Temp. consigne",
++   "@state_class": "measurement",
++   "@unit_of_measurement": "°C",
++   "state": "20.0"
++  },
++  "sensor.naema_3_micro_25_temp_de_depart_d_eau": {
++   "@device_class": "temperature",
++   "@friendly_name": "NAEMA 3 MICRO 25 Temp. de départ d'eau",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "18.0"
+-  },
+-  "sensor.naema_3_micro_25_temp_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "NAEMA 3 MICRO 25 Temp. consigne",
+-   "@state_class": "measurement",
+-   "@unit_of_measurement": "°C",
+-   "state": "20.0"
+   },
+   "sensor.naema_3_micro_25_temp_eau_chaude": {

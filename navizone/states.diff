@@ -1,0 +1,143 @@
+--- before
++++ after
+@@ -164,6 +164,6 @@
+    "state": "24.0"
+   },
+-  "select.room_chambre_parentale_derogation_duree_z1": {
+-   "@friendly_name": "ROOM_0 Dérogation — durée Z1",
++  "select.room_chambre_parentale_derogation_duree": {
++   "@friendly_name": "ROOM_0 Dérogation — durée",
+    "@icon": "mdi:clock-outline",
+    "@options": [
+@@ -274,7 +274,7 @@
+    "state": "off"
+   },
+-  "sensor.room_chambre_parentale_derogation_temps_restant_z1": {
++  "sensor.room_chambre_parentale_derogation_temps_restant": {
+    "@device_class": "duration",
+-   "@friendly_name": "ROOM_0 Dérogation — temps restant Z1",
++   "@friendly_name": "ROOM_0 Dérogation — temps restant",
+    "@icon": "mdi:clock-outline",
+    "@state_class": "measurement",
+@@ -290,18 +290,18 @@
+    "state": "0.0"
+   },
+-  "sensor.room_chambre_parentale_mode_prog": {
+-   "@friendly_name": "ROOM_0 Mode Prog",
+-   "@icon": "mdi:clock-outline",
+-   "state": "on"
+-  },
+-  "sensor.room_chambre_parentale_room": {
+-   "@friendly_name": "ROOM_0 room",
++  "sensor.room_chambre_parentale_mode_de_la_piece": {
++   "@friendly_name": "ROOM_0 Mode de la pièce",
+    "@icon": "mdi:home-thermometer",
+    "@raw": "3",
+    "state": "cool"
+   },
+-  "sensor.room_chambre_parentale_temp_thermostat_z1": {
++  "sensor.room_chambre_parentale_mode_prog": {
++   "@friendly_name": "ROOM_0 Mode Prog",
++   "@icon": "mdi:clock-outline",
++   "state": "on"
++  },
++  "sensor.room_chambre_parentale_temp_de_la_piece": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_0 Temp. thermostat Z1",
++   "@friendly_name": "ROOM_0 Temp. de la pièce",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -415,6 +415,6 @@
+    "state": "24.0"
+   },
+-  "select.room_bureau_derogation_duree_z1": {
+-   "@friendly_name": "ROOM_1 Dérogation — durée Z1",
++  "select.room_bureau_derogation_duree": {
++   "@friendly_name": "ROOM_1 Dérogation — durée",
+    "@icon": "mdi:clock-outline",
+    "@options": [
+@@ -525,7 +525,7 @@
+    "state": "off"
+   },
+-  "sensor.room_bureau_derogation_temps_restant_z1": {
++  "sensor.room_bureau_derogation_temps_restant": {
+    "@device_class": "duration",
+-   "@friendly_name": "ROOM_1 Dérogation — temps restant Z1",
++   "@friendly_name": "ROOM_1 Dérogation — temps restant",
+    "@icon": "mdi:clock-outline",
+    "@state_class": "measurement",
+@@ -541,18 +541,18 @@
+    "state": "0.0"
+   },
+-  "sensor.room_bureau_mode_prog": {
+-   "@friendly_name": "ROOM_1 Mode Prog",
+-   "@icon": "mdi:clock-outline",
+-   "state": "on"
+-  },
+-  "sensor.room_bureau_room": {
+-   "@friendly_name": "ROOM_1 room",
++  "sensor.room_bureau_mode_de_la_piece": {
++   "@friendly_name": "ROOM_1 Mode de la pièce",
+    "@icon": "mdi:home-thermometer",
+    "@raw": "3",
+    "state": "cool"
+   },
+-  "sensor.room_bureau_temp_thermostat_z1": {
++  "sensor.room_bureau_mode_prog": {
++   "@friendly_name": "ROOM_1 Mode Prog",
++   "@icon": "mdi:clock-outline",
++   "state": "on"
++  },
++  "sensor.room_bureau_temp_de_la_piece": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_1 Temp. thermostat Z1",
++   "@friendly_name": "ROOM_1 Temp. de la pièce",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -666,6 +666,6 @@
+    "state": "24.0"
+   },
+-  "select.room_chambre_enfant_derogation_duree_z1": {
+-   "@friendly_name": "ROOM_2 Dérogation — durée Z1",
++  "select.room_chambre_enfant_derogation_duree": {
++   "@friendly_name": "ROOM_2 Dérogation — durée",
+    "@icon": "mdi:clock-outline",
+    "@options": [
+@@ -776,7 +776,7 @@
+    "state": "off"
+   },
+-  "sensor.room_chambre_enfant_derogation_temps_restant_z1": {
++  "sensor.room_chambre_enfant_derogation_temps_restant": {
+    "@device_class": "duration",
+-   "@friendly_name": "ROOM_2 Dérogation — temps restant Z1",
++   "@friendly_name": "ROOM_2 Dérogation — temps restant",
+    "@icon": "mdi:clock-outline",
+    "@state_class": "measurement",
+@@ -792,18 +792,18 @@
+    "state": "0.0"
+   },
+-  "sensor.room_chambre_enfant_mode_prog": {
+-   "@friendly_name": "ROOM_2 Mode Prog",
+-   "@icon": "mdi:clock-outline",
+-   "state": "on"
+-  },
+-  "sensor.room_chambre_enfant_room": {
+-   "@friendly_name": "ROOM_2 room",
++  "sensor.room_chambre_enfant_mode_de_la_piece": {
++   "@friendly_name": "ROOM_2 Mode de la pièce",
+    "@icon": "mdi:home-thermometer",
+    "@raw": "3",
+    "state": "cool"
+   },
+-  "sensor.room_chambre_enfant_temp_thermostat_z1": {
++  "sensor.room_chambre_enfant_mode_prog": {
++   "@friendly_name": "ROOM_2 Mode Prog",
++   "@icon": "mdi:clock-outline",
++   "state": "on"
++  },
++  "sensor.room_chambre_enfant_temp_de_la_piece": {
+    "@device_class": "temperature",
+-   "@friendly_name": "ROOM_2 Temp. thermostat Z1",
++   "@friendly_name": "ROOM_2 Temp. de la pièce",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",

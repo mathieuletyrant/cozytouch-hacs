@@ -1,0 +1,26 @@
+--- before
++++ after
+@@ -115,11 +115,4 @@
+    "state": "50.0"
+   },
+-  "sensor.aqueo_aci_hyb_vm_150l_2200m_consommation": {
+-   "@device_class": "energy",
+-   "@friendly_name": "AQUEO ACI HYB VM 150L 2200M Consommation",
+-   "@state_class": "total_increasing",
+-   "@unit_of_measurement": "kWh",
+-   "state": "3185.341"
+-  },
+   "sensor.aqueo_aci_hyb_vm_150l_2200m_consommation_eau": {
+    "@device_class": "water",
+@@ -129,4 +122,11 @@
+    "@unit_of_measurement": "L",
+    "state": "33637.0"
++  },
++  "sensor.aqueo_aci_hyb_vm_150l_2200m_consommation_electrique_eau_chaude": {
++   "@device_class": "energy",
++   "@friendly_name": "AQUEO ACI HYB VM 150L 2200M Consommation électrique eau chaude",
++   "@state_class": "total_increasing",
++   "@unit_of_measurement": "kWh",
++   "state": "3185.341"
+   },
+   "sensor.aqueo_aci_hyb_vm_150l_2200m_dernier_changement_rapporte": {

@@ -1,0 +1,131 @@
+--- before
++++ after
+@@ -55,14 +55,14 @@
+    "state": "OK"
+   },
+-  "sensor.alfea_extensa_s_duo_consommation": {
++  "sensor.alfea_extensa_s_duo_consommation_electrique_chauffage": {
+    "@device_class": "energy",
+-   "@friendly_name": "Alfea Extensa S Consommation",
++   "@friendly_name": "Alfea Extensa S Consommation électrique chauffage",
+    "@state_class": "total_increasing",
+    "@unit_of_measurement": "kWh",
+    "state": "940.391"
+   },
+-  "sensor.alfea_extensa_s_duo_consommation_2": {
++  "sensor.alfea_extensa_s_duo_consommation_electrique_eau_chaude": {
+    "@device_class": "energy",
+-   "@friendly_name": "Alfea Extensa S Consommation",
++   "@friendly_name": "Alfea Extensa S Consommation électrique eau chaude",
+    "@state_class": "total_increasing",
+    "@unit_of_measurement": "kWh",
+@@ -89,9 +89,4 @@
+    "state": "TEST"
+   },
+-  "sensor.alfea_extensa_s_duo_numero_de_produit": {
+-   "@friendly_name": "Alfea Extensa S Numéro de Produit",
+-   "@icon": "mdi:tag",
+-   "state": "TEST"
+-  },
+   "sensor.alfea_extensa_s_duo_numero_de_serie": {
+    "@friendly_name": "Alfea Extensa S Numéro de Série",
+@@ -99,4 +94,9 @@
+    "state": "TEST"
+   },
++  "sensor.alfea_extensa_s_duo_numero_de_serie_de_l_appareil": {
++   "@friendly_name": "Alfea Extensa S Numéro de série de l'appareil",
++   "@icon": "mdi:tag",
++   "state": "TEST"
++  },
+   "sensor.alfea_extensa_s_duo_signal_wifi": {
+    "@device_class": "signal_strength",
+@@ -107,7 +107,7 @@
+    "state": "-44.0"
+   },
+-  "sensor.alfea_extensa_s_duo_temp_chaudiere": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Alfea Extensa S Temp. chaudière",
++  "sensor.alfea_extensa_s_duo_temp_de_depart_d_eau": {
++   "@device_class": "temperature",
++   "@friendly_name": "Alfea Extensa S Temp. de départ d'eau",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -181,14 +181,14 @@
+    "state": "1.58"
+   },
+-  "sensor.alfea_extensa_s_duo_temp_chaudiere_2": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Alfea Extensa S Temp. chaudière",
++  "sensor.alfea_extensa_s_duo_temp_de_depart_d_eau_2": {
++   "@device_class": "temperature",
++   "@friendly_name": "Alfea Extensa S Temp. de départ d'eau",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "34.86"
+   },
+-  "sensor.alfea_extensa_s_duo_temp_echappement": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "Alfea Extensa S Temp. échappement",
++  "sensor.alfea_extensa_s_duo_temp_de_retour_d_eau": {
++   "@device_class": "temperature",
++   "@friendly_name": "Alfea Extensa S Temp. de retour d'eau",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -509,7 +509,7 @@
+    "state": "OK"
+   },
+-  "sensor.marapi_2_0750w_blc_consommation": {
++  "sensor.marapi_2_0750w_blc_consommation_electrique_chauffage": {
+    "@device_class": "energy",
+-   "@friendly_name": "MARAPI 2 750W Consommation",
++   "@friendly_name": "MARAPI 2 750W Consommation électrique chauffage",
+    "@state_class": "total_increasing",
+    "@unit_of_measurement": "kWh",
+@@ -564,6 +564,6 @@
+    "state": "TEST"
+   },
+-  "sensor.marapi_2_0750w_blc_numero_de_produit": {
+-   "@friendly_name": "MARAPI 2 750W Numéro de Produit",
++  "sensor.marapi_2_0750w_blc_numero_de_serie_principal": {
++   "@friendly_name": "MARAPI 2 750W Numéro de série principal",
+    "@icon": "mdi:tag",
+    "state": "TEST"
+@@ -577,7 +577,7 @@
+    "state": "-74.0"
+   },
+-  "sensor.marapi_2_0750w_blc_temp_thermostat_z1": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "MARAPI 2 750W Temp. thermostat Z1",
++  "sensor.marapi_2_0750w_blc_temp_de_la_piece": {
++   "@device_class": "temperature",
++   "@friendly_name": "MARAPI 2 750W Temp. de la pièce",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+@@ -873,17 +873,17 @@
+    "state": "<now>"
+   },
+-  "sensor.water_circuit_piece_1_temp_chaudiere": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "TESC_0 DEFAULT Temp. chaudière",
++  "sensor.water_circuit_piece_1_temp_consigne": {
++   "@device_class": "temperature",
++   "@friendly_name": "TESC_0 DEFAULT Temp. consigne",
++   "@state_class": "measurement",
++   "@unit_of_measurement": "°C",
++   "state": "34.66"
++  },
++  "sensor.water_circuit_piece_1_temp_de_depart_d_eau": {
++   "@device_class": "temperature",
++   "@friendly_name": "TESC_0 DEFAULT Temp. de départ d'eau",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
+    "state": "35.83"
+-  },
+-  "sensor.water_circuit_piece_1_temp_consigne": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "TESC_0 DEFAULT Temp. consigne",
+-   "@state_class": "measurement",
+-   "@unit_of_measurement": "°C",
+-   "state": "34.66"
+   }
+  }

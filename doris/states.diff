@@ -1,0 +1,31 @@
+--- before
++++ after
+@@ -151,7 +151,7 @@
+    "state": "heat"
+   },
+-  "sensor.doris_2000w_blc_bri_consommation": {
++  "sensor.doris_2000w_blc_bri_consommation_electrique_chauffage": {
+    "@device_class": "energy",
+-   "@friendly_name": "DORIS 2000W BLC BRI Consommation",
++   "@friendly_name": "DORIS 2000W BLC BRI Consommation électrique chauffage",
+    "@state_class": "total_increasing",
+    "@unit_of_measurement": "kWh",
+@@ -206,6 +206,6 @@
+    "state": "TEST"
+   },
+-  "sensor.doris_2000w_blc_bri_numero_de_produit": {
+-   "@friendly_name": "DORIS 2000W BLC BRI Numéro de Produit",
++  "sensor.doris_2000w_blc_bri_numero_de_serie_principal": {
++   "@friendly_name": "DORIS 2000W BLC BRI Numéro de série principal",
+    "@icon": "mdi:tag",
+    "state": "TEST"
+@@ -219,7 +219,7 @@
+    "state": "-32.0"
+   },
+-  "sensor.doris_2000w_blc_bri_temp_thermostat_z1": {
++  "sensor.doris_2000w_blc_bri_temp_de_la_piece": {
+    "@device_class": "temperature",
+-   "@friendly_name": "DORIS 2000W BLC BRI Temp. thermostat Z1",
++   "@friendly_name": "DORIS 2000W BLC BRI Temp. de la pièce",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
