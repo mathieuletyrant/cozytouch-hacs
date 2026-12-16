@@ -7347,3 +7347,87 @@ unknown ; it gets the switch because it declares them. The boost's end time
 read back was thirty minutes for both types on the Marapi, against the
 fifteen `boost_with_fan_duration` (103119) gives : durations are left
 alone. Not checked on the Navizone, which reports none of these.
+
+## Rows named after a boiler, renamed
+
+The table began as one boiler's capture, and a dozen rows kept that
+boiler's words on devices that are none. Raised by gduteil/cozytouch#231,
+from the dump of a Thermor Aérolia V6 R32 Duo (1699, `productId` 54,
+generator 1391) : an exhaust temperature on a machine with no flue, and
+two meters both called `power_consumption`. A walk of the twenty family
+fixtures, every device resolved against the table, found the rest : two
+ids under one name on one device, or a name that says another device.
+
+| id  | Catalogue                           | Was                         | Is                                | Where        |
+| --- | ----------------------------------- | --------------------------- | --------------------------------- | ------------ |
+| 44  | `HOME_GazHeatConsumptionCumulated`  | `ch_power_consumption`      | `gas_heating_consumption`         | everywhere   |
+| 45  | `HOME_GazDHWConsumptionCumulated`   | `dhw_power_consumption`     | `gas_dhw_consumption`             | everywhere   |
+| 46  | `HOME_GazTotalConsumptionCumulated` | `total_power_consumption`   | `gas_total_consumption`           | everywhere   |
+| 57  | `HOME_ElecHeatConsumptionCumulated` | `power_consumption`         | `heating_electricity_consumption` | everywhere   |
+| 59  | `HOME_ElecDHWConsumptionCumulated`  | `power_consumption`         | `dhw_electricity_consumption`     | everywhere   |
+| 94  | `SerialNumber_DEVICE_1`             | `product_number`            | `device_serial_number`            | everywhere   |
+| 98  | `SerialNumber_MAIN`                 | `product_number`            | `main_serial_number`              | everywhere   |
+| 109 | `GENERATOR_WaterOut1`               | `boiler_water_temperature`  | `flow_water_temperature`          | everywhere   |
+| 116 | `GENRATOR_WaterReturn`              | `exhaust_temperature`       | `return_water_temperature`        | `HEAT_PUMP`  |
+| 117 | `ROOM1_AmbientRoom`                 | `thermostat_temperature_z1` | `room_temperature`                | `ONE_ROOM`   |
+| 158 | `ROOM1_OverrideSetpointDuration`    | `override_total_time_z1`    | `override_total_time`             | `ONE_ROOM`   |
+| 159 | `ROOM1_OverrideSetpointRemaining`   | `override_remain_time_z1`   | `override_remain_time`            | `ONE_ROOM`   |
+
+**The shared row moves where the catalogue's meaning is one for every
+device.** 57 and 59 are the electricity for heating and for hot water,
+whoever reports them : the Calypso Split's interface (1353) showed two
+"Power consumption" as the heat pump did. 44 to 46 are the gas meters and
+did not say so : the Hybrellia (2145) reports 44, 45, 57 and 59 together,
+which is why the Aérolia's pull request's `dhw_power_consumption` for 59
+was not taken, 45 holding that name. 94 and 98 are two serial numbers, both
+on the Naema 3 Micro (1444) ; 335 keeps `serial_number`. 109 is the flow
+water of a generator, a boiler's included, and a water circuit's own
+(`Water circuit`, typed `THERMOSTAT` like a boiler's thermostat, so no
+`per_type` could have told them apart).
+
+**116 is renamed on `HEAT_PUMP` alone**, which covers the heat pump
+(`productId` 54) and its generator (58-61), where it is reported. A boiler
+keeps `exhaust_temperature` and its `exhaustTemperatureAvailable` flag :
+the catalogue says return water there too, but the Naema fixtures read 116
+equal to 109, idle, and no boiler's owner has said which it is.
+
+**`ONE_ROOM`** is a towel rail, a radiator, a room behind a gateway and an
+air conditioner : one room, so no `_z1` to tell from a `_z2`, and what 117
+measures is the room, not a thermostat. 158 and 159 already dropped the
+suffix on the two heaters. A boiler, a heat pump and the room behind an
+Alfea keep the zone names.
+
+What the Aérolia's pull request says it read, heating idle : 116 at 18.9
+°C under 109 at 20.08, 57 at 145 kWh, 59 at 12.3. What the fixtures here
+read, generator by generator :
+
+| Generator                    | 109 flow | 116 return |
+| ---------------------------- | -------- | ---------- |
+| Alfea Extensa S Duo (2327)   | 34.86    | 32.39      |
+| Alfea Excellia S (1391)      | 23.07    | 23.22      |
+| Hybrellia (2146)             | 31.20    | 35.01      |
+
+One fits a return under its flow, one is idle, and the Hybrellia's return
+is above its flow, which the name does not explain : a boiler beside the
+heat pump, or a capture taken as it stopped. The names are the catalogue's,
+not a measurement's.
+
+Limits. The Aérolia's dump was not seen, only the readings its pull request
+gives. The walk sees the devices of the fixtures and no other. Nothing was
+checked on hardware but the Navizone's rooms, which report 117, 158 and
+159. An existing install keeps its entities and their ids, the unique id
+being the capability's ; the displayed name changes, in every language.
+
+### Left alone
+
+192 and 193, the two points of the heating curve, which the same pull
+request turns into numbers on the catalogue's `accessType` 7, with bounds
+of its own. That is not a control (see *`accessType` answers a different
+question*) : they stay readings until an app screen shows the setting.
+
+25, 26, 28 and 29 : the catalogue speaks of an electrical heater's starts
+and running time where the table says CH and DHW pump. All four read 0 on
+the Aérolia, which separates nothing.
+
+118, 117's second zone, and 117 itself on a boiler or a heat pump :
+whether those are a thermostat's reading or a room's, no report says.

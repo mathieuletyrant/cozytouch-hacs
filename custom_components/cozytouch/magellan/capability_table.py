@@ -41,6 +41,9 @@ from .model import CozytouchDeviceType
 # splits them at all.
 ELECTRIC_HEATERS = (CozytouchDeviceType.TOWEL_RACK, CozytouchDeviceType.RADIATOR)
 
+# One room and no second zone, so no `_z1` to tell apart. See docs/decisions.md.
+ONE_ROOM = (*ELECTRIC_HEATERS, CozytouchDeviceType.ROOM, CozytouchDeviceType.AC)
+
 # What the Cozytouch app drags its hot-water cursor between, whichever id the
 # tank stores the setpoint in. See docs/decisions.md.
 _DHW_USER_TARGET_BOUNDS = {
@@ -499,7 +502,7 @@ CAPABILITIES: dict[int, Entity] = {
         },
     ),
     44: Entity(
-        name="ch_power_consumption",
+        name="gas_heating_consumption",
         type=CapabilityType.ENERGY,
         enabled_by_default=True,
         icon="mdi:radiator",
@@ -508,7 +511,7 @@ CAPABILITIES: dict[int, Entity] = {
         },
     ),
     45: Entity(
-        name="dhw_power_consumption",
+        name="gas_dhw_consumption",
         type=CapabilityType.ENERGY,
         enabled_by_default=True,
         icon="mdi:faucet",
@@ -517,7 +520,7 @@ CAPABILITIES: dict[int, Entity] = {
         },
     ),
     46: Entity(
-        name="total_power_consumption",
+        name="gas_total_consumption",
         type=CapabilityType.ENERGY,
         enabled_by_default=True,
         icon="mdi:water-boiler",
@@ -581,7 +584,7 @@ CAPABILITIES: dict[int, Entity] = {
         reads_as=_VALVE,
     ),
     57: Entity(
-        name="power_consumption",
+        name="heating_electricity_consumption",
         type=CapabilityType.ENERGY,
         enabled_by_default=True,
         extra={
@@ -596,7 +599,7 @@ CAPABILITIES: dict[int, Entity] = {
         extra={"displayed_unit_of_measurement": UnitOfEnergy.KILO_WATT_HOUR},
     ),
     59: Entity(
-        name="power_consumption",
+        name="dhw_electricity_consumption",
         type=CapabilityType.ENERGY,
         enabled_by_default=True,
         extra={
@@ -856,7 +859,7 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=False,
     ),
     94: Entity(
-        name="product_number",
+        name="device_serial_number",
         type=CapabilityType.STRING,
         enabled_by_default=True,
         category=CapabilityCategory.DIAG,
@@ -875,7 +878,7 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=False,
     ),
     98: Entity(
-        name="product_number",
+        name="main_serial_number",
         type=CapabilityType.STRING,
         enabled_by_default=True,
         category=CapabilityCategory.DIAG,
@@ -943,7 +946,7 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=False,
     ),
     109: Entity(
-        name="boiler_water_temperature",
+        name="flow_water_temperature",
         type=CapabilityType.TEMPERATURE,
         enabled_by_default=True,
     ),
@@ -981,11 +984,16 @@ CAPABILITIES: dict[int, Entity] = {
         type=CapabilityType.TEMPERATURE,
         enabled_by_default=True,
         needs_flag="exhaustTemperatureAvailable",
+        # see docs/decisions.md, *Rows named after a boiler, renamed*
+        per_type={
+            (CozytouchDeviceType.HEAT_PUMP,): {"name": "return_water_temperature"},
+        },
     ),
     117: Entity(
         name="thermostat_temperature_z1",
         type=CapabilityType.TEMPERATURE,
         enabled_by_default=True,
+        per_type={ONE_ROOM: {"name": "room_temperature"}},
     ),
     118: Entity(
         name="thermostat_temperature_z2",
@@ -1115,14 +1123,14 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=True,
         icon="mdi:clock-outline",
         extra={"lowest_value": 60, "highest_value": 1440, "step": 60},
-        per_type={ELECTRIC_HEATERS: {"name": "override_total_time"}},
+        per_type={ONE_ROOM: {"name": "override_total_time"}},
     ),
     159: Entity(
         name="override_remain_time_z1",
         type=CapabilityType.TIME,
         enabled_by_default=True,
         icon="mdi:clock-outline",
-        per_type={ELECTRIC_HEATERS: {"name": "override_remain_time"}},
+        per_type={ONE_ROOM: {"name": "override_remain_time"}},
     ),
     160: Entity(
         name="temperature_adjustment_min",

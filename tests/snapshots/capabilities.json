@@ -922,7 +922,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 1381,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -983,7 +983,7 @@
     "capabilityId": 117,
     "category": "sensor",
     "modelId": 1381,
-    "name": "thermostat_temperature_z1",
+    "name": "room_temperature",
     "type": "temperature"
    },
    "118": {
@@ -2812,7 +2812,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 1381,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -2821,7 +2821,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 1381,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -2830,7 +2830,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 1381,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -2910,7 +2910,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 1381,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -2927,7 +2927,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 1381,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -3245,7 +3245,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 1381,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -3269,7 +3269,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 1381,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -4207,7 +4207,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 1457,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -6082,7 +6082,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 1457,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -6091,7 +6091,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 1457,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -6100,7 +6100,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 1457,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -6180,7 +6180,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 1457,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -6197,7 +6197,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 1457,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -6511,7 +6511,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 1457,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -6535,7 +6535,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 1457,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -7466,7 +7466,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 1505,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -9348,7 +9348,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 1505,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -9357,7 +9357,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 1505,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -9366,7 +9366,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 1505,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -9446,7 +9446,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 1505,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -9463,7 +9463,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 1505,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -9777,7 +9777,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 1505,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -9801,7 +9801,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 1505,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -10739,7 +10739,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 1641,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -12632,7 +12632,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 1641,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -12641,7 +12641,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 1641,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -12650,7 +12650,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 1641,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -12730,7 +12730,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 1641,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -12747,7 +12747,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 1641,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -13069,7 +13069,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 1641,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -13093,7 +13093,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 1641,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -14024,7 +14024,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 1734,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -14085,7 +14085,7 @@
     "capabilityId": 117,
     "category": "sensor",
     "modelId": 1734,
-    "name": "thermostat_temperature_z1",
+    "name": "room_temperature",
     "type": "temperature"
    },
    "118": {
@@ -14209,7 +14209,7 @@
     "icon": "mdi:clock-outline",
     "lowest_value": 60,
     "modelId": 1734,
-    "name": "override_total_time_z1",
+    "name": "override_total_time",
     "step": 60,
     "type": "duration_select"
    },
@@ -14218,7 +14218,7 @@
     "category": "sensor",
     "icon": "mdi:clock-outline",
     "modelId": 1734,
-    "name": "override_remain_time_z1",
+    "name": "override_remain_time",
     "type": "time"
    },
    "16": {
@@ -15899,7 +15899,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 1734,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -15908,7 +15908,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 1734,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -15917,7 +15917,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 1734,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -15997,7 +15997,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 1734,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -16014,7 +16014,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 1734,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -16350,7 +16350,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 1734,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -16374,7 +16374,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 1734,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -17312,7 +17312,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 211,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -17366,7 +17366,7 @@
     "capabilityId": 116,
     "category": "sensor",
     "modelId": 211,
-    "name": "exhaust_temperature",
+    "name": "return_water_temperature",
     "type": "temperature"
    },
    "117": {
@@ -19204,7 +19204,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 211,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -19213,7 +19213,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 211,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -19222,7 +19222,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 211,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -19302,7 +19302,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 211,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -19319,7 +19319,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 211,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -19631,7 +19631,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 211,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -19655,7 +19655,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 211,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -20593,7 +20593,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 2374,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -22486,7 +22486,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 2374,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -22495,7 +22495,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 2374,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -22504,7 +22504,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 2374,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -22584,7 +22584,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 2374,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -22601,7 +22601,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 2374,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -22923,7 +22923,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 2374,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -22947,7 +22947,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 2374,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -23885,7 +23885,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 418,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -25775,7 +25775,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 418,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -25784,7 +25784,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 418,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -25793,7 +25793,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 418,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -25873,7 +25873,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 418,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -25890,7 +25890,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 418,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -26204,7 +26204,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 418,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -26228,7 +26228,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 418,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -27159,7 +27159,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 557,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -27220,7 +27220,7 @@
     "capabilityId": 117,
     "category": "sensor",
     "modelId": 557,
-    "name": "thermostat_temperature_z1",
+    "name": "room_temperature",
     "type": "temperature"
    },
    "118": {
@@ -27344,7 +27344,7 @@
     "icon": "mdi:clock-outline",
     "lowest_value": 60,
     "modelId": 557,
-    "name": "override_total_time_z1",
+    "name": "override_total_time",
     "step": 60,
     "type": "duration_select"
    },
@@ -27353,7 +27353,7 @@
     "category": "sensor",
     "icon": "mdi:clock-outline",
     "modelId": 557,
-    "name": "override_remain_time_z1",
+    "name": "override_remain_time",
     "type": "time"
    },
    "16": {
@@ -29034,7 +29034,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 557,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -29043,7 +29043,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 557,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -29052,7 +29052,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 557,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -29132,7 +29132,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 557,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -29149,7 +29149,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 557,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -29485,7 +29485,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 557,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -29509,7 +29509,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 557,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -30447,7 +30447,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 56,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -32326,7 +32326,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 56,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -32335,7 +32335,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 56,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -32344,7 +32344,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 56,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -32424,7 +32424,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 56,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -32441,7 +32441,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 56,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -32757,7 +32757,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 56,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -32781,7 +32781,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 56,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -33719,7 +33719,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 562,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -35609,7 +35609,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 562,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -35618,7 +35618,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 562,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -35627,7 +35627,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 562,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -35707,7 +35707,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 562,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -35724,7 +35724,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 562,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -36038,7 +36038,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 562,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -36062,7 +36062,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 562,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
@@ -37000,7 +37000,7 @@
     "capabilityId": 109,
     "category": "sensor",
     "modelId": 999999,
-    "name": "boiler_water_temperature",
+    "name": "flow_water_temperature",
     "type": "temperature"
    },
    "11": {
@@ -38890,7 +38890,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:radiator",
     "modelId": 999999,
-    "name": "ch_power_consumption",
+    "name": "gas_heating_consumption",
     "type": "energy"
    },
    "45": {
@@ -38899,7 +38899,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:faucet",
     "modelId": 999999,
-    "name": "dhw_power_consumption",
+    "name": "gas_dhw_consumption",
     "type": "energy"
    },
    "46": {
@@ -38908,7 +38908,7 @@
     "displayed_unit_of_measurement": "kWh",
     "icon": "mdi:water-boiler",
     "modelId": 999999,
-    "name": "total_power_consumption",
+    "name": "gas_total_consumption",
     "type": "energy"
    },
    "47": {
@@ -38988,7 +38988,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 999999,
-    "name": "power_consumption",
+    "name": "heating_electricity_consumption",
     "type": "energy"
    },
    "58": {
@@ -39005,7 +39005,7 @@
     "category": "sensor",
     "displayed_unit_of_measurement": "kWh",
     "modelId": 999999,
-    "name": "power_consumption",
+    "name": "dhw_electricity_consumption",
     "type": "energy"
    },
    "6": {
@@ -39319,7 +39319,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 999999,
-    "name": "product_number",
+    "name": "device_serial_number",
     "type": "string"
    },
    "96": {
@@ -39343,7 +39343,7 @@
     "category": "diag",
     "icon": "mdi:tag",
     "modelId": 999999,
-    "name": "product_number",
+    "name": "main_serial_number",
     "type": "string"
    },
    "99": {
