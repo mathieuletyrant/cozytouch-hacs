@@ -545,7 +545,11 @@ def compare(args: argparse.Namespace) -> int:
                         "Pages : " + ", ".join(f"`{c}`" for c in changed) + "\n"
                     )
                 if diff:
-                    details.append(f"```diff\n{diff}\n```\n")
+                    details.append(
+                        "<details>\n<summary>States : "
+                        f"{len(diff.splitlines())} lines of diff</summary>\n\n"
+                        f"```diff\n{diff}\n```\n\n</details>\n"
+                    )
             else:
                 verdict = "identical"
         lines.append(
