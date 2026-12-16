@@ -7,3 +7,9 @@ only to confirm what you suspected concerning light of radiators (see mathieulet
 So these aspects do not seem to be addressed by the API...
 So, it confirmed...
 
+
+---
+
+mathieuletyrant :
+
+Thanks for the update :) 
