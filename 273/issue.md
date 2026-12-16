@@ -98,3 +98,26 @@ Could you also bring the #275 changes into the Cozytouch Cloud branch?
 Apart from that, the new beta is working well on my installation.
 
 Thanks again for your quick work! 🙂
+
+---
+
+minimicro34 :
+
+Hi Mathieu,
+
+A quick follow-up regarding version 2027.1.4b240.
+
+Following the removal of Presence and Boost modes, the old entities remain in the Home Assistant entity registry, marked as no longer provided by the `cozytouch_cloud` integration.
+
+Across my three air conditioning units, this leaves 12 orphaned entities:
+
+- 3 Presence mode switches
+- 3 Presence mode sensors
+- 3 Boost mode switches
+- 3 Boost mode sensors
+
+The other sensors related to presence temperature settings and boost duration remain available.
+
+Would it be possible to automatically remove these obsolete entities during the integration migration, so users don't have to clean them up manually?
+
+Thanks again for your work! 🙂
