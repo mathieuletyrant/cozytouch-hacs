@@ -680,6 +680,7 @@
             "prog_mode_z2":                   { "name": "Programmmodus Z2" },
             "requested_thermal_comfort":      { "name": "Angeforderter thermischer Komfort" },
             "return_water_temperature":       { "name": "Rücklauftemp." },
+            "room":                           { "name": "Raummodus" },
             "room_active_errors":             { "name": "Aktive Fehler des Raums" },
             "room_temperature":               { "name": "Raumtemp." },
             "room_type":                      { "name": "Raumtyp" },
