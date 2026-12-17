@@ -131,3 +131,15 @@ Hey,
 It's not possible to automatically delete unused entities. It must be deleted by hand.
 
 Sorry 😞 
+
+---
+
+minimicro34 :
+
+No worries, thanks for clarifying! 🙂
+
+I've now manually removed all 12 orphaned entities from the entity registry.
+
+All 21 remaining Presence and Boost parameter sensors are still available, and no Home Assistant restart was needed.
+
+Everything looks good now. Thanks again for your work!
