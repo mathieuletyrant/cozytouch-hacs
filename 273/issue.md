@@ -121,3 +121,13 @@ The other sensors related to presence temperature settings and boost duration re
 Would it be possible to automatically remove these obsolete entities during the integration migration, so users don't have to clean them up manually?
 
 Thanks again for your work! 🙂
+
+---
+
+mathieuletyrant :
+
+Hey,
+
+It's not possible to automatically delete unused entities. It must be deleted by hand.
+
+Sorry 😞 
