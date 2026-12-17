@@ -221,3 +221,22 @@ I'll keep this beta running on my installation and report back after a real Atla
 The initial validation is successful, but the actual outage recovery behavior remains to be tested.
 
 Thanks again for your responsiveness and for implementing these improvements! 🙂
+
+---
+
+minimicro34 :
+
+Hi Mathieu,
+
+Another successful recovery observed today with 2027.1.4b240:
+
+- 11:03:04 — Atlantic setup view TimeoutError.
+- Last values and session retained.
+- Retry scheduled after 57 seconds.
+- 11:04:08 — Atlantic responding again after 1 failed request over 1 minute and 4 seconds.
+
+Recovery was fully automatic, without any manual intervention or integration reload.
+
+The retry and session retention mechanism is working as expected in this scenario.
+
+Thanks again for your work!
