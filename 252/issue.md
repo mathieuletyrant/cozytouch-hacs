@@ -31,8 +31,6 @@ Boost for warm water
 
 ### Diagnostics
 
-[config_entry-cozytouch-01M968HZDWQ007AZN2YDWBXP6T.json](https://github.com/user-attachments/files/35944737/config_entry-cozytouch-01M968HZDWQ007AZN2YDWBXP6T.json)
-
 ### Versions
 
 HA: 2026.12.0 Integration: 2026.12.3
