@@ -7299,6 +7299,34 @@ time ranges, not read ; such a tank (1669 is one) gets the same select,
 untested. An install that had enabled the diagnostic keeps that sensor in
 its registry, unavailable, until it is deleted.
 
+### A second tank, and what permanent heating does
+
+An Explorer V5 270 L (1642), read and written by its owner on 2026-12-16
+and 17, on the tracker this repository came from (its pull request 235, a
+select of that integration's own) : `dhw_operating_mode` (230) = 1,
+`dhw_system_operating_mode` (223) = 3,
+`supported_dhw_system_operating_modes` (105012) = 15, and the app beside it
+offers two choices, permanently and during the slots. 230 written 0 then 1 :
+both read back within a poll, the value's modification time moving each
+time.
+
+- **Permanently allows heating, it does not force it.** Outside the slots,
+  target 60 °C and the middle probe at 54.6 °C : nothing within 10 minutes ;
+  target 55 °C, probe at 51.6 °C : nothing within 20. Drawn down to 14.9 °C,
+  target 55 °C : `heating_status` (99) on at the first poll, under a
+  minute, and off within 15 seconds of 230 going back to 1.
+- **223 is narrower than 105012 there**, 3 against 15, and the app follows
+  223. The rule here gives the same two options on that tank, since it
+  never offers more than the two the app writes ; 223 is not read for it.
+  A tank whose 223 lacks a bit 105012 has would get a choice the app does
+  not show : none is in the corpus.
+- **3 is self-consumption**, `Heat_SelfConsumption` in the catalogue's
+  `DHWOperatingRange`, bit 8 of the two masks. It reads as itself like
+  off-peak, and is no more offered ; no capture holds it.
+
+Limits. One tank, its owner's account of it, no dump seen here ; written
+from the other integration's select, not this one.
+
 ## A heater chooses its boost where it declares both (issue #319)
 
 A towel rail with a fan heater has two boosts : frame and fan, about 2 kW,

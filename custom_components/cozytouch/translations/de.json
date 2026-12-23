@@ -319,7 +319,8 @@
                 {
                     "heat": "Immer",
                     "scheduled_heat": "In eigenen Zeitfenstern",
-                    "off_peak_heat": "Nebenzeiten"
+                    "off_peak_heat": "Nebenzeiten",
+                    "self_consumption_heat": "Eigenverbrauch"
                 }
             },
             "system_service":

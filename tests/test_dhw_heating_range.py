@@ -116,3 +116,12 @@ def test_off_peak_reads_as_itself_and_is_not_offered_once_left():
 
     assert entity.current_option == "off_peak_heat"
     assert "off_peak_heat" not in entity._choices
+
+
+def test_self_consumption_reads_as_itself_and_is_not_offered():
+    """The catalogue's fourth value ; no capture holds it either."""
+    entity = select({230: "3", 105012: "15"})
+    entity.get_value()
+
+    assert entity.current_option == "self_consumption_heat"
+    assert "self_consumption_heat" not in entity._choices

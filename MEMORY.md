@@ -88,8 +88,10 @@ overturn one, edit the line here in the same pull request.
   0 permanent and 1 the time ranges, the two the app writes (Android
   3.34.0) ; 2 off-peak is shown, never offered. One owner wrote 0 then 1
   on a Lineo 120 L (2026-10-18, the older integration's call) : both read
-  back and showed in the app (#321). `docs/decisions.md`, *A tank's
-  heating range is a choice*.
+  back and showed in the app (#321) ; an Explorer V5 270 L (1642) took
+  both too (2026-12-16) : permanent allows heating, never forces it, and
+  3 is self-consumption, read, never offered. `docs/decisions.md`, *A
+  tank's heating range is a choice*.
 - **A tank can hold a mode 105011 does not declare** : #298's 1376 behind
   an Alfea Extensa S Duo (2303, Magellan) reads 87 = 2 with 105011 = 32001,
   manual alone. The mode held at start is offered ; its current temperature
