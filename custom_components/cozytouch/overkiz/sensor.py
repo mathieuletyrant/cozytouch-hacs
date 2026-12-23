@@ -11,6 +11,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import (
     EntityCategory,
     UnitOfEnergy,
+    UnitOfPower,
     UnitOfTemperature,
     UnitOfTime,
     UnitOfVolume,
@@ -59,6 +60,16 @@ def _temperature(key: str, translation_key: str | None) -> SensorEntityDescripti
     )
 
 
+def _power(key: str, translation_key: str) -> SensorEntityDescription:
+    return SensorEntityDescription(
+        key=key,
+        translation_key=translation_key,
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+    )
+
+
 def _enum(key: str, translation_key: str) -> SensorEntityDescription:
     return SensorEntityDescription(
         key=key, translation_key=translation_key, device_class=SensorDeviceClass.ENUM
@@ -103,6 +114,12 @@ ENUMS = (
 SLOTS = "io:ProgrammingSlotsState"
 NO_SLOT = "00:00"
 HEATER = (
+    _temperature(
+        "io:MiddleWaterTemperatureState", "overkiz_middle_water_temperature"
+    ),
+    # The unit is the official integration's : see docs/decisions.md.
+    _power("io:PowerHeatPumpState", "overkiz_heat_pump_power"),
+    _power("io:PowerHeatElectricalState", "overkiz_booster_power"),
     SensorEntityDescription(
         key=HEATER_BOOST_DAYS,
         translation_key="overkiz_boost_remaining",

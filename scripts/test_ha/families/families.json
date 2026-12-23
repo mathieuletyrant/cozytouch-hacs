@@ -72,6 +72,12 @@
   "what": "Sauter Pagosa 270 L thermodynamic water heater and its energy meter over Overkiz, on an account with no Magellan device"
  },
  {
+  "name": "aeromax",
+  "kind": "Water heater, heat pump",
+  "dump": "aeromax.json",
+  "what": "Thermor Aéromax VMC 4 200 L thermodynamic water heater, its energy meter, and an Alfea Excellia AI heat pump with one zone, all over Overkiz, issue #333"
+ },
+ {
   "name": "duralis",
   "kind": "Water heater",
   "dump": "../water_heater.json",

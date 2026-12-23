@@ -4028,6 +4028,32 @@ asks for one or two of them by change. An absence is the flag unless
 `io:AwayModeDurationState` reads `0` : the flag stayed on for hours after
 one ended there. During one, nothing is written but the end of a boost.
 
+A Thermor Aéromax VMC 4 (#333, 2026-12-22, the V2 component,
+`io:AtlanticDomesticHotWaterProductionV2_AEX_IOComponent`, beside an Alfea
+Excellia AI on the same account) is told the same way and gets the same
+entities ; its owner changed the mode from Home Assistant and the dump's
+`overkizWrites` reads `done`. It reports one more temperature,
+`io:MiddleWaterTemperatureState`, which the Pagosa does not : a sensor of
+its own, "Middle water temperature", the official integration's name. On
+that one dump it reads 53 while `core:TemperatureState` and the setpoint
+both read 50 ; the Pagosa's `core:TemperatureState` reads 52 for a setpoint
+of 50, so it is no copy of the setpoint there. Which of the two is the
+water somebody draws is not known from one reading : the water heater
+entity keeps `core:TemperatureState` as its current temperature, where the
+official integration shows the middle one. The `aeromax` family is its
+fixture. Two of its powers are sensors too, `io:PowerHeatPumpState` and
+`io:PowerHeatElectricalState`, the heat pump's and the electric backup's,
+in watts : the unit is the official integration's word alone, and both
+read 0 in the dump, the heater idle, so no running value has been seen
+here. `io:PowerConsumptionFanState` reads 18 there and is not shown : the
+official integration does not show it and nothing says what 18 counts.
+The vendor's app does not settle it : Android 3.35.0 names none of the
+four states (the middle temperature, the three powers), in its code or its
+Flutter half, while it does name `io:DHWModeState` (read 2026-12-23). So
+the app shows none of them, and the heater being a VMC model, whose fan
+also extracts the house's air and never stops, is the only hint that 18 is
+watts.
+
 Left out, each for want of a heater to try it on : starting an absence
 (the fork writes the setup's period and two commands, one of them refused
 even from the app), writing the time slots (both in one command, the
