@@ -1,0 +1,10 @@
+--- before
++++ after
+@@ -172,5 +172,6 @@
+    "@preset_modes": [
+     "prog",
+-    "comfort"
++    "comfort",
++    "eco"
+    ],
+    "@supported_features": 401,
