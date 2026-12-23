@@ -29,3 +29,13 @@ On the log file, I can see this information from officiel Overkiz
 ### Versions
 
 Home Assistant OS Core 2026.12.3 | Cozytouch Version 2026.12.8
+
+---
+
+mathieuletyrant :
+
+Hey,
+Thanks for the report.
+Fixed in 2026.12.9.
+
+Have a great Christmas 🎅 
