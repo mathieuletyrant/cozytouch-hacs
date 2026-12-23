@@ -69,3 +69,16 @@ For the rest of the Overkiz list, it's already there but under other names:
 I also added a radio signal sensor on the heat pump and the water heater, disabled by default.
 
 One thing I'm not sure about: in the Cozytouch app itself, do you actually see a way to leave the zone in Eco permanently? From what I can tell the app only offers off, schedule and comfort. A screenshot of that screen would help.
+
+---
+
+MotorSportF1 :
+
+In the Android app, it is not possible to disable Eco mode.
+You can only disable the zone or switch off the heating – and therefore the heat pump.
+You can simply adjust the pre-set temperature values for modes such as Eco, Comfort for heating, or Heating in away mode.
+See screenshots.
+
+<img width="1080" height="2400" alt="Screenshot_2026-12-23-22-13-23-485_fr thermor cozytouch" src="https://github.com/user-attachments/assets/b8fdf479-425a-47ba-9997-6d8292c08c82" />
+<img width="1080" height="2400" alt="Screenshot_2026-12-23-22-13-50-667_fr thermor cozytouch" src="https://github.com/user-attachments/assets/fe836dee-3371-415e-bcc6-29d1cb000e10" />
+<img width="1080" height="2400" alt="Screenshot_2026-12-23-22-14-16-496_fr thermor cozytouch" src="https://github.com/user-attachments/assets/36692043-585c-4730-81cf-0d46a372612d" />
