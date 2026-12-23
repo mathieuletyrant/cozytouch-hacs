@@ -675,6 +675,8 @@
             "overkiz_target_temperature": { "name": "Consigne" },
             "overkiz_water_temperature": { "name": "Température de l'eau" },
             "overkiz_middle_water_temperature": { "name": "Température au milieu de la cuve" },
+            "overkiz_heat_pump_power": { "name": "Puissance de la pompe à chaleur" },
+            "overkiz_booster_power": { "name": "Puissance de l'appoint électrique" },
             "override_remain_time_z2":        { "name": "Temps restant de dérogation Z2" },
             "override_setpoint_activation_z2": { "name": "Dérogation active Z2" },
             "peak_electricity_price":         { "name": "Prix de l'électricité heures pleines" },

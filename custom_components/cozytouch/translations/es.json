@@ -675,6 +675,8 @@
             "overkiz_target_temperature": { "name": "Consigna" },
             "overkiz_water_temperature": { "name": "Temperatura del agua" },
             "overkiz_middle_water_temperature": { "name": "Temperatura del agua en el centro del depósito" },
+            "overkiz_heat_pump_power": { "name": "Potencia de la bomba de calor" },
+            "overkiz_booster_power": { "name": "Potencia del apoyo eléctrico" },
             "override_remain_time_z2":        { "name": "Tiempo restante de anulación Z2" },
             "override_setpoint_activation_z2": { "name": "Anulación activa Z2" },
             "peak_electricity_price":         { "name": "Precio de la electricidad en horas punta" },

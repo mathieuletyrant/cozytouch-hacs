@@ -243,7 +243,9 @@ overturn one, edit the line here in the same pull request.
   (the V2 component, beside an Alfea on the same account) gets the same
   entities and adds `io:MiddleWaterTemperatureState`, a sensor of its own :
   53 where `core:TemperatureState` and the setpoint both read 50, one dump.
-  The entity's current temperature stays `core:TemperatureState`. The
+  The entity's current temperature stays `core:TemperatureState`. Its heat
+  pump's and backup's powers are sensors in W, the official integration's
+  unit, both 0 in the dump ; the fan's (18) is not shown. The
   `aeromax` family. `docs/decisions.md`, *A water heater on no heat pump*.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across

@@ -154,6 +154,25 @@ def test_a_heater_that_reads_the_middle_of_its_tank_shows_it_beside_the_water():
     assert middle.native_value == 53.0
 
 
+def test_a_heater_that_reports_its_powers_shows_the_heat_pump_and_the_backup():
+    assert not {"overkiz_heat_pump_power", "overkiz_booster_power"} & named(
+        build_sensors(Recorder())
+    )
+
+    sensors = by_key(
+        build_sensors(
+            Recorder(
+                io__PowerHeatPumpState=0,
+                io__PowerHeatElectricalState=0,
+                io__PowerConsumptionFanState=18,
+            )
+        )
+    )
+    assert sensors["io:PowerHeatPumpState"].native_unit_of_measurement == "W"
+    assert sensors["io:PowerHeatElectricalState"].native_value == 0
+    assert "io:PowerConsumptionFanState" not in sensors
+
+
 def test_the_slots_read_as_one_line_and_an_unused_one_is_left_out():
     assert by_key(build_sensors(Recorder()))[
         "io:ProgrammingSlotsState"

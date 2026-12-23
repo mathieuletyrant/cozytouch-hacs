@@ -4041,10 +4041,12 @@ of 50, so it is no copy of the setpoint there. Which of the two is the
 water somebody draws is not known from one reading : the water heater
 entity keeps `core:TemperatureState` as its current temperature, where the
 official integration shows the middle one. The `aeromax` family is its
-fixture. Its three powers (`io:PowerHeatPumpState`,
-`io:PowerHeatElectricalState`, `io:PowerConsumptionFanState`) are not
-shown : nobody asked, and their unit is the official integration's word
-alone.
+fixture. Two of its powers are sensors too, `io:PowerHeatPumpState` and
+`io:PowerHeatElectricalState`, the heat pump's and the electric backup's,
+in watts : the unit is the official integration's word alone, and both
+read 0 in the dump, the heater idle, so no running value has been seen
+here. `io:PowerConsumptionFanState` reads 18 there and is not shown : the
+official integration does not show it and nothing says what 18 counts.
 
 Left out, each for want of a heater to try it on : starting an absence
 (the fork writes the setup's period and two commands, one of them refused
