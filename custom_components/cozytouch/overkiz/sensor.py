@@ -103,6 +103,9 @@ ENUMS = (
 SLOTS = "io:ProgrammingSlotsState"
 NO_SLOT = "00:00"
 HEATER = (
+    _temperature(
+        "io:MiddleWaterTemperatureState", "overkiz_middle_water_temperature"
+    ),
     SensorEntityDescription(
         key=HEATER_BOOST_DAYS,
         translation_key="overkiz_boost_remaining",

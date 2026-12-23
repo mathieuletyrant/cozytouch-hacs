@@ -4028,6 +4028,24 @@ asks for one or two of them by change. An absence is the flag unless
 `io:AwayModeDurationState` reads `0` : the flag stayed on for hours after
 one ended there. During one, nothing is written but the end of a boost.
 
+A Thermor Aéromax VMC 4 (#333, 2026-12-22, the V2 component,
+`io:AtlanticDomesticHotWaterProductionV2_AEX_IOComponent`, beside an Alfea
+Excellia AI on the same account) is told the same way and gets the same
+entities ; its owner changed the mode from Home Assistant and the dump's
+`overkizWrites` reads `done`. It reports one more temperature,
+`io:MiddleWaterTemperatureState`, which the Pagosa does not : a sensor of
+its own, "Middle water temperature", the official integration's name. On
+that one dump it reads 53 while `core:TemperatureState` and the setpoint
+both read 50 ; the Pagosa's `core:TemperatureState` reads 52 for a setpoint
+of 50, so it is no copy of the setpoint there. Which of the two is the
+water somebody draws is not known from one reading : the water heater
+entity keeps `core:TemperatureState` as its current temperature, where the
+official integration shows the middle one. The `aeromax` family is its
+fixture. Its three powers (`io:PowerHeatPumpState`,
+`io:PowerHeatElectricalState`, `io:PowerConsumptionFanState`) are not
+shown : nobody asked, and their unit is the official integration's word
+alone.
+
 Left out, each for want of a heater to try it on : starting an absence
 (the fork writes the setup's period and two commands, one of them refused
 even from the app), writing the time slots (both in one command, the

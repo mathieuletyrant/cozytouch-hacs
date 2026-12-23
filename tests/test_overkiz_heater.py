@@ -144,6 +144,16 @@ def test_the_water_is_not_called_the_outside_temperature():
     assert water.native_value == 52
 
 
+def test_a_heater_that_reads_the_middle_of_its_tank_shows_it_beside_the_water():
+    assert "io:MiddleWaterTemperatureState" not in by_key(build_sensors(Recorder()))
+
+    middle = by_key(build_sensors(Recorder(io__MiddleWaterTemperatureState=53.0)))[
+        "io:MiddleWaterTemperatureState"
+    ]
+    assert middle.translation_key == "overkiz_middle_water_temperature"
+    assert middle.native_value == 53.0
+
+
 def test_the_slots_read_as_one_line_and_an_unused_one_is_left_out():
     assert by_key(build_sensors(Recorder()))[
         "io:ProgrammingSlotsState"

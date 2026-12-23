@@ -239,8 +239,12 @@ overturn one, edit the line here in the same pull request.
   on a hot water device ; mode, setpoint (50-62, 55 in eco, none in auto),
   boost as days then a flag, sensors, a water heater entity. Absence,
   time slots and heating hours are read only ; nothing was sent to a
-  heater. The `pagosa` family is its fixture. `docs/decisions.md`, *A
-  water heater on no heat pump*.
+  heater. The `pagosa` family is its fixture. #333's Thermor Aéromax VMC 4
+  (the V2 component, beside an Alfea on the same account) gets the same
+  entities and adds `io:MiddleWaterTemperatureState`, a sensor of its own :
+  53 where `core:TemperatureState` and the setpoint both read 50, one dump.
+  The entity's current temperature stays `core:TemperatureState`. The
+  `aeromax` family. `docs/decisions.md`, *A water heater on no heat pump*.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across
   a domain change and an uninstall while an entry exists, so a release in
@@ -352,7 +356,7 @@ overturn one, edit the line here in the same pull request.
 - `scripts/check.sh` runs ruff, pyright and pytest, CI's three checks ; run
   it before every push.
 - **`scripts/test_ha/families.py compare` before every push that touches
-  the integration** : twenty families photographed before and after, images
+  the integration** : twenty-one families photographed before and after, images
   in a comment on the pull request (`family-shots` skill). A series is read only after
   the first poll, a minute in : the `Cozytouch` connectivity sensor is
   unknown until then. The browser runs with `--disable-partial-raster` :
