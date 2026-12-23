@@ -1,0 +1,3904 @@
+{
+  "home_assistant": {
+    "arch": "x86_64",
+    "dev": false,
+    "docker": true,
+    "hassio": true,
+    "installation_type": "Home Assistant OS",
+    "os_name": "Linux",
+    "os_version": "6.18.58-haos",
+    "python_version": "3.14.10",
+    "timezone": "Europe/Paris",
+    "version": "2026.12.3",
+    "virtualenv": false,
+    "container_arch": "amd64",
+    "supervisor": "2026.12.5.dev2205",
+    "host_os": "Home Assistant OS 18.5.rc1",
+    "docker_version": "29.8.2",
+    "chassis": "vm",
+    "run_as_root": true
+  },
+  "custom_components": {
+    "vtherm_auto_start_stop": {
+      "documentation": "https://github.com/jmcollin78/vtherm_auto_start_stop",
+      "version": "1.1.0",
+      "requirements": [
+        "vtherm_api>=0.14.1"
+      ]
+    },
+    "hubeau": {
+      "documentation": "https://github.com/juju35/ha-hubeau",
+      "version": "1.0.1",
+      "requirements": []
+    },
+    "ip_ban_manager": {
+      "documentation": "https://github.com/Wheemer/ip-ban-manager",
+      "version": "1.12.2",
+      "requirements": []
+    },
+    "alarm_card": {
+      "documentation": "https://github.com/juju35/ha-alarm-card",
+      "version": "2.6.0",
+      "requirements": []
+    },
+    "media_hub": {
+      "documentation": "https://github.com/juju35/ha-media-hub",
+      "version": "1.15.1",
+      "requirements": []
+    },
+    "edf_tarifs_offres_marche": {
+      "documentation": "https://github.com/Melvilh/ha-edf-offres-marche",
+      "version": "0.3.0",
+      "requirements": [
+        "pdfplumber>=0.11,<0.12"
+      ]
+    },
+    "dreo": {
+      "documentation": "https://github.com/jeffsteinbok/hass-dreo/blob/main/README.md",
+      "version": "1.14.2",
+      "requirements": [
+        "websockets"
+      ]
+    },
+    "marees_france": {
+      "documentation": "https://github.com/KipK/marees_france",
+      "version": "1.5.3",
+      "requirements": []
+    },
+    "samsung_familyhub_fridge": {
+      "documentation": "https://github.com/ibielopolskyi/smartthings_fridge_camera",
+      "version": "0.0.1",
+      "requirements": [
+        "requests"
+      ]
+    },
+    "vtherm_inhibition": {
+      "documentation": "https://github.com/alexlenk/vtherm_inhibition",
+      "version": "1.0.0",
+      "requirements": [
+        "vtherm_api>=0.6.2"
+      ]
+    },
+    "vacuum_map": {
+      "documentation": "https://github.com/juju35/ha-vacuum-map",
+      "version": "1.14.0",
+      "requirements": []
+    },
+    "homelab_panel": {
+      "documentation": "https://github.com/juju35/ha-homelab-panel",
+      "version": "2.5.0",
+      "requirements": []
+    },
+    "star_rennes_live": {
+      "documentation": "https://github.com/klethimonier-ux/ha-star-rennes-live",
+      "version": "1.0.6",
+      "requirements": []
+    },
+    "truenas_link": {
+      "documentation": "https://github.com/anto294/homeassistant-truenas",
+      "version": "2.2.2",
+      "requirements": []
+    },
+    "spook_attribute_as_sensor": {
+      "documentation": "https://spook.boo/attribute-as-sensor",
+      "version": "6.1.0",
+      "requirements": []
+    },
+    "spook_recurring_task": {
+      "documentation": "https://spook.boo/recurring-task",
+      "version": "6.1.0",
+      "requirements": []
+    },
+    "localthings": {
+      "documentation": "https://github.com/mbillow/localthings",
+      "version": "0.42.0",
+      "requirements": [
+        "cbor2>=5.4.6",
+        "smartthings-local>=0.1.26"
+      ]
+    },
+    "cozytouch": {
+      "documentation": "https://github.com/mathieuletyrant/cozytouch-hacs",
+      "version": "2026.12.9",
+      "requirements": []
+    },
+    "ha_mcp_tools": {
+      "documentation": "https://github.com/homeassistant-ai/ha-mcp",
+      "version": "9.5.0",
+      "requirements": [
+        "mcp>=1.24.0",
+        "ruamel.yaml>=0.18.0",
+        "voluptuous-openapi>=0.4.1",
+        "ha-mcp==9.5.0"
+      ]
+    },
+    "astroweather": {
+      "documentation": "https://github.com/mawinkler/astroweather",
+      "version": "0.84.0",
+      "requirements": [
+        "pyastroweatherio==0.82.0"
+      ]
+    },
+    "vtherm_heating_failure_detection": {
+      "documentation": "https://github.com/jmcollin/vtherm_heating_failure_detection",
+      "version": "1.1.0",
+      "requirements": [
+        "vtherm_api>=0.13.1"
+      ]
+    },
+    "frigate": {
+      "documentation": "https://github.com/blakeblackshear/frigate",
+      "version": "5.16.0",
+      "requirements": [
+        "hass-web-proxy-lib==0.0.8",
+        "titlecase==2.4.1"
+      ]
+    },
+    "security_panel": {
+      "documentation": "https://github.com/juju35/ha-security-panel",
+      "version": "1.1.0",
+      "requirements": []
+    },
+    "saint_of_the_day": {
+      "documentation": "https://github.com/juju35/ha-saint-of-the-day",
+      "version": "1.5.0",
+      "requirements": []
+    },
+    "scheduler": {
+      "documentation": "https://github.com/nielsfaber/scheduler-component",
+      "version": "3.3.9",
+      "requirements": []
+    },
+    "versatile_thermostat": {
+      "documentation": "https://github.com/jmcollin78/versatile_thermostat",
+      "version": "13.0.0",
+      "requirements": [
+        "numpy",
+        "scipy",
+        "vtherm_api>=0.14.1"
+      ]
+    },
+    "dawarich": {
+      "documentation": "https://github.com/AlbinLind/dawarich-home-assistant",
+      "version": "1.0.0",
+      "requirements": [
+        "dawarich-api==0.5.0"
+      ]
+    },
+    "denon_avr": {
+      "documentation": "https://github.com/LaserGuruGuy/denon_avr",
+      "version": "1.3.2",
+      "requirements": []
+    },
+    "vtherm_smartpi": {
+      "documentation": "https://github.com/kipk/vtherm_smartpi",
+      "version": "1.2.0",
+      "requirements": [
+        "vtherm_api>=0.14.1",
+        "numpy",
+        "scipy>=1.14"
+      ]
+    },
+    "holm_tarif": {
+      "documentation": "https://github.com/kaaribou/holm-tarif",
+      "version": "1.3.2",
+      "requirements": []
+    },
+    "opnsense": {
+      "documentation": "https://github.com/travisghansen/hass-opnsense",
+      "version": "v1.4.2",
+      "requirements": [
+        "python-dateutil",
+        "aiopnsense==1.6.3"
+      ]
+    },
+    "notify_hub": {
+      "documentation": "https://github.com/juju35/ha-notify-hub",
+      "version": "1.7.0",
+      "requirements": []
+    },
+    "chauffage": {
+      "documentation": "https://github.com/armellarcier/ha-chauffage",
+      "version": "0.12.3",
+      "requirements": []
+    },
+    "programme_tnt_fr": {
+      "documentation": "https://github.com/cyclope205/programme-tnt-fr",
+      "version": "3.0.17",
+      "requirements": []
+    },
+    "openwebui_conversation": {
+      "documentation": "https://github.com/TheRealPSV/ha-openwebui-conversation#options",
+      "version": "v2.1.0",
+      "requirements": [
+        "markdown-it-py==4.2.0",
+        "mdit-plain==1.0.1"
+      ]
+    },
+    "gardena_smart_system": {
+      "documentation": "https://github.com/py-smart-gardena/hass-gardena-smart-system",
+      "version": "3.4.0",
+      "requirements": [
+        "websockets>=10.0"
+      ]
+    },
+    "powercalc": {
+      "documentation": "https://docs.powercalc.nl",
+      "version": "v1.27.1",
+      "requirements": [
+        "numpy>=1.21.1"
+      ]
+    },
+    "xsense": {
+      "documentation": "https://github.com/Wheemer/ha-xsense",
+      "version": "1.7.14",
+      "requirements": [
+        "boto3>=1.43.117",
+        "botocore>=1.43.117",
+        "pycognito==2024.5.1",
+        "paho-mqtt>=2.1.0"
+      ]
+    },
+    "spook_inverse": {
+      "documentation": "https://spook.boo/inverse",
+      "version": "6.1.0",
+      "requirements": []
+    },
+    "carburant_holm": {
+      "documentation": "https://github.com/kaaribou/carburant-holm",
+      "version": "1.8.1",
+      "requirements": []
+    },
+    "vtherm_dashboard": {
+      "documentation": "https://github.com/bontiv/vtherm_dashboard",
+      "version": "0.5.2",
+      "requirements": [
+        "vtherm_api>=0.13.1"
+      ]
+    },
+    "outdoor_panel": {
+      "documentation": "https://github.com/juju35/ha-outdoor-panel",
+      "version": "1.0.1",
+      "requirements": []
+    },
+    "house_rules": {
+      "documentation": "https://github.com/juju35/ha-house-rules",
+      "version": "2.5.0",
+      "requirements": [
+        "ruamel.yaml>=0.18.6"
+      ]
+    },
+    "system_hub": {
+      "documentation": "https://github.com/juju35/ha-system-hub",
+      "version": "5.6.3",
+      "requirements": [
+        "ruamel.yaml==0.19.1"
+      ]
+    },
+    "starter": {
+      "documentation": "https://github.com/juju35/ha-starter",
+      "version": "1.6.0",
+      "requirements": []
+    },
+    "maintenance": {
+      "documentation": "https://github.com/juju35/ha-maintenance",
+      "version": "1.7.0",
+      "requirements": []
+    },
+    "spook_calibration": {
+      "documentation": "https://spook.boo/calibration",
+      "version": "6.1.0",
+      "requirements": []
+    },
+    "cafe": {
+      "documentation": "https://github.com/FezVrasta/cafe-hass",
+      "version": "0.10.1",
+      "requirements": []
+    },
+    "holm_bins": {
+      "documentation": "https://github.com/kaaribou/holm-bins",
+      "version": "1.4.1",
+      "requirements": []
+    },
+    "neonplan3d": {
+      "documentation": "https://neonplan.app/manual/",
+      "version": "4.3.1",
+      "requirements": []
+    },
+    "volets_intelligents": {
+      "documentation": "https://github.com/akoonet-homeassistant/volets_intelligents",
+      "version": "2026.11.1",
+      "requirements": []
+    },
+    "spook_time_in_state": {
+      "documentation": "https://spook.boo/time-in-state",
+      "version": "6.1.0",
+      "requirements": []
+    },
+    "xgimi": {
+      "documentation": "https://github.com/Weidav/ha-xgimi-projector-wake-control",
+      "version": "0.1.3",
+      "requirements": []
+    },
+    "alarmo": {
+      "documentation": "https://github.com/nielsfaber/alarmo",
+      "version": "1.10.20",
+      "requirements": []
+    },
+    "intelligent_heating_pilot": {
+      "documentation": "https://github.com/RastaChaum/Intelligent-Heating-Pilot",
+      "version": "0.9.0",
+      "requirements": []
+    },
+    "freesmsxa": {
+      "documentation": "https://github.com/XAV59213/freesmsxa",
+      "version": "6.12.14",
+      "requirements": [
+        "freesms>=0.2.0"
+      ]
+    },
+    "smartpi_dashboard": {
+      "documentation": "https://github.com/gael1980/smartpi-dashboard",
+      "version": "0.6.3",
+      "requirements": []
+    },
+    "spook": {
+      "documentation": "https://spook.boo",
+      "version": "6.1.0",
+      "requirements": [
+        "skia-pathops==0.9.2"
+      ]
+    },
+    "spook_count": {
+      "documentation": "https://spook.boo/count",
+      "version": "6.1.0",
+      "requirements": []
+    },
+    "network_panel": {
+      "documentation": "https://github.com/juju35/ha-network-panel",
+      "version": "2.3.0",
+      "requirements": []
+    },
+    "smart_comfort": {
+      "documentation": "https://juju35.github.io/ha-smart-comfort/",
+      "version": "4.10.2",
+      "requirements": [
+        "ruamel.yaml==0.19.1"
+      ]
+    },
+    "vacances_fr": {
+      "documentation": "https://github.com/lalexdotcom/ha-vacances-fr",
+      "version": "1.0.0",
+      "requirements": []
+    },
+    "bravia_rest_api": {
+      "documentation": "https://pro-bravia.sony.net/remote-display-control/rest-api/reference/",
+      "version": "1.8.0",
+      "requirements": []
+    },
+    "bravia_tv_grpc": {
+      "documentation": "https://github.com/braviafanboy/bravia-tv-grpc-homeassistant",
+      "version": "0.10.0",
+      "requirements": [
+        "grpcio>=1.74.0",
+        "protobuf>=6.31.1"
+      ]
+    },
+    "spook_read_only": {
+      "documentation": "https://spook.boo/read-only-copy",
+      "version": "6.1.0",
+      "requirements": []
+    }
+  },
+  "integration_manifest": {
+    "domain": "cozytouch",
+    "name": "Atlantic Cozytouch",
+    "categories": [
+      "climate.heat_pumps_air_conditioning",
+      "climate.water_heaters",
+      "climate.thermostats_heating"
+    ],
+    "codeowners": [
+      "mathieuletyrant"
+    ],
+    "config_flow": true,
+    "dependencies": [
+      "http",
+      "repairs"
+    ],
+    "documentation": "https://github.com/mathieuletyrant/cozytouch-hacs",
+    "iot_class": "cloud_polling",
+    "issue_tracker": "https://github.com/mathieuletyrant/cozytouch-hacs/issues",
+    "requirements": [],
+    "version": "2026.12.9",
+    "is_built_in": false,
+    "overwrites_built_in": true
+  },
+  "setup_times": {
+    "null": {
+      "setup": 1.014999725157395e-05
+    },
+    "01MAFSYSBTAPJX3SPPE5ZPGQ5D": {
+      "config_entry_setup": 16.97073566399922,
+      "wait_import_platforms": -10.364480481002829
+    }
+  },
+  "data": {
+    "entry": {
+      "options": {
+        "create_unknown": false,
+        "dump_json": false
+      },
+      "data": {},
+      "devices": {
+        "01MAFSYSBTGYPSA450V73JQRA8": 376702
+      }
+    },
+    "online": true,
+    "outage": {
+      "failures": 0,
+      "lastError": null,
+      "failingSince": null,
+      "nextTryIn": 0,
+      "holding": false
+    },
+    "writeRefusals": [],
+    "writes": [],
+    "consumptions": {
+      "declared": null,
+      "status": 200,
+      "answer": [
+        {
+          "serialNumber": "**REDACTED**",
+          "deviceId": 1944851,
+          "category": 3,
+          "type": 1,
+          "unit": 0,
+          "currency": 101,
+          "deviceUrl": "**REDACTED**",
+          "zoneId": null,
+          "zoneLabel": null,
+          "consumptionPeriods": []
+        },
+        {
+          "serialNumber": "**REDACTED**",
+          "deviceId": 1944851,
+          "category": 2,
+          "type": 1,
+          "unit": 0,
+          "currency": 101,
+          "deviceUrl": "**REDACTED**",
+          "zoneId": null,
+          "zoneLabel": null,
+          "consumptionPeriods": []
+        },
+        {
+          "serialNumber": "**REDACTED**",
+          "deviceId": 1944851,
+          "category": 1,
+          "type": 1,
+          "unit": 1,
+          "currency": 101,
+          "deviceUrl": "**REDACTED**",
+          "zoneId": null,
+          "zoneLabel": null,
+          "consumptionPeriods": [
+            {
+              "consumedQuantity": 23,
+              "cost": 4.3907,
+              "date": 1795392000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 48,
+              "cost": 9.1632,
+              "date": 1795478400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 14,
+              "cost": 2.6726,
+              "date": 1795564800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 17,
+              "cost": 3.2453,
+              "date": 1795651200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 19,
+              "cost": 3.6271,
+              "date": 1795737600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 7,
+              "cost": 1.3363,
+              "date": 1795824000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 8,
+              "cost": 1.5272,
+              "date": 1795910400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 17,
+              "cost": 3.2453,
+              "date": 1795996800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 15,
+              "cost": 2.86349988,
+              "date": 1796083200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 11,
+              "cost": 2.0999,
+              "date": 1796169600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 8,
+              "cost": 1.5272,
+              "date": 1796256000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 15,
+              "cost": 2.86349988,
+              "date": 1796342400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 20,
+              "cost": 3.81799984,
+              "date": 1796428800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 22,
+              "cost": 4.1998,
+              "date": 1796515200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 28,
+              "cost": 5.3452,
+              "date": 1796601600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1,
+              "cost": 0.1909,
+              "date": 1796688000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 10,
+              "cost": 1.90899992,
+              "date": 1796774400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 16,
+              "cost": 3.0544,
+              "date": 1796860800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 36,
+              "cost": 6.8724,
+              "date": 1796947200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 41,
+              "cost": 7.8269,
+              "date": 1797033600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 22,
+              "cost": 4.1998,
+              "date": 1797120000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 31,
+              "cost": 5.9179,
+              "date": 1797206400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 16,
+              "cost": 3.0544,
+              "date": 1797292800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 7,
+              "cost": 1.3363,
+              "date": 1797379200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 52,
+              "cost": 9.9268,
+              "date": 1797465600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 51,
+              "cost": 9.7359,
+              "date": 1797552000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 58,
+              "cost": 11.0722,
+              "date": 1797638400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 55,
+              "cost": 10.4995,
+              "date": 1797724800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 56,
+              "cost": 10.6904,
+              "date": 1797811200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 48,
+              "cost": 9.1632,
+              "date": 1797897600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 32,
+              "cost": 6.1088,
+              "date": 1797984000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            }
+          ]
+        },
+        {
+          "serialNumber": "**REDACTED**",
+          "deviceId": 376702,
+          "category": 2,
+          "type": 1,
+          "unit": 1,
+          "currency": 101,
+          "deviceUrl": "**REDACTED**",
+          "zoneId": null,
+          "zoneLabel": null,
+          "consumptionPeriods": [
+            {
+              "consumedQuantity": 1.065,
+              "cost": 0.203308508,
+              "date": 1795392000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.849,
+              "cost": 0.162074089,
+              "date": 1795478400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.173,
+              "cost": 0.4148257,
+              "date": 1795564800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.172,
+              "cost": 0.223734811,
+              "date": 1795651200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.635,
+              "cost": 0.312121481,
+              "date": 1795737600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.681,
+              "cost": 0.1300029,
+              "date": 1795824000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.123,
+              "cost": 0.405280679,
+              "date": 1795910400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.201,
+              "cost": 0.4201709,
+              "date": 1795996800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.431,
+              "cost": 0.2731779,
+              "date": 1796083200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.383,
+              "cost": 0.2640147,
+              "date": 1796169600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.889,
+              "cost": 0.1697101,
+              "date": 1796256000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 2.592,
+              "cost": 0.4948128,
+              "date": 1796342400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.439,
+              "cost": 0.0838051,
+              "date": 1796428800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.085,
+              "cost": 0.2071265,
+              "date": 1796515200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.843,
+              "cost": 0.3518287,
+              "date": 1796601600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.181,
+              "cost": 0.2254529,
+              "date": 1796688000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.594,
+              "cost": 0.3042946,
+              "date": 1796774400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.911,
+              "cost": 0.1739099,
+              "date": 1796860800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.57,
+              "cost": 0.108812995,
+              "date": 1796947200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.982,
+              "cost": 0.18746379,
+              "date": 1797033600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.818,
+              "cost": 0.34705618,
+              "date": 1797120000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.052,
+              "cost": 0.200826809,
+              "date": 1797206400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.557,
+              "cost": 0.106331296,
+              "date": 1797292800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.675,
+              "cost": 0.3197575,
+              "date": 1797379200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.926,
+              "cost": 0.3676734,
+              "date": 1797465600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.729,
+              "cost": 0.139166087,
+              "date": 1797552000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.631,
+              "cost": 0.120457895,
+              "date": 1797638400,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.745,
+              "cost": 0.3331205,
+              "date": 1797724800,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.438,
+              "cost": 0.2745142,
+              "date": 1797811200,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 1.529,
+              "cost": 0.2918861,
+              "date": 1797897600,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            },
+            {
+              "consumedQuantity": 0.527,
+              "cost": 0.1006043,
+              "date": 1797984000,
+              "mode": 0,
+              "producedQuantity": 0,
+              "profil": 0
+            }
+          ]
+        }
+      ]
+    },
+    "tariffs": {
+      "setup": {
+        "status": 200,
+        "answer": [
+          {
+            "id": 918440,
+            "mode": 0,
+            "consumptionType": 1,
+            "active": true,
+            "energyTariffLines": [
+              {
+                "energyPrice": 0.1909,
+                "name": "",
+                "energyTariffSchedules": [
+                  {
+                    "day": 7,
+                    "energyTariffTimeSlots": [
+                      {
+                        "startTime": "0"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "defaults": {
+        "status": 200,
+        "answer": [
+          {
+            "id": 0,
+            "mode": 0,
+            "consumptionType": 1,
+            "active": true,
+            "energyTariffLines": [
+              {
+                "energyPrice": 0.2016,
+                "name": null,
+                "energyTariffSchedules": []
+              }
+            ]
+          },
+          {
+            "id": 0,
+            "mode": 1,
+            "consumptionType": 1,
+            "active": false,
+            "energyTariffLines": [
+              {
+                "energyPrice": 0.2146,
+                "name": null,
+                "energyTariffSchedules": []
+              }
+            ]
+          },
+          {
+            "id": 0,
+            "mode": 2,
+            "consumptionType": 1,
+            "active": false,
+            "energyTariffLines": [
+              {
+                "energyPrice": 0.1696,
+                "name": null,
+                "energyTariffSchedules": []
+              }
+            ]
+          },
+          {
+            "id": 0,
+            "mode": 0,
+            "consumptionType": 2,
+            "active": true,
+            "energyTariffLines": [
+              {
+                "energyPrice": 0.0791,
+                "name": null,
+                "energyTariffSchedules": []
+              }
+            ]
+          },
+          {
+            "id": 0,
+            "mode": 0,
+            "consumptionType": 3,
+            "active": true,
+            "energyTariffLines": [
+              {
+                "energyPrice": 0.884,
+                "name": null,
+                "energyTariffSchedules": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "tariffWrites": [],
+    "overkiz": {
+      "1944851": {
+        "url": "io://**REDACTED**/4#1",
+        "listed": true
+      },
+      "376702": {
+        "url": "io://**REDACTED**/2#1",
+        "listed": true
+      }
+    },
+    "overkizSetup": {
+      "login": null,
+      "status": 200,
+      "error": null,
+      "session": "shared",
+      "poll": {
+        "ok": true,
+        "error": null,
+        "every": 60.0,
+        "failures": []
+      },
+      "gateways": [
+        {
+          "type": 32,
+          "subType": 0,
+          "mode": "ACTIVE",
+          "alive": true,
+          "connectivity": {
+            "status": "OK",
+            "protocolVersion": "2026.1.3"
+          },
+          "upToDate": true,
+          "updateStatus": "UP_TO_DATE"
+        }
+      ],
+      "devices": [
+        {
+          "deviceURL": "internal://**REDACTED**/1",
+          "controllableName": "internal:PodMiniComponent",
+          "widget": "Pod",
+          "uiClass": "Pod",
+          "type": 1,
+          "available": true,
+          "enabled": true,
+          "commands": {
+            "getName": 0,
+            "update": 0,
+            "setCountryCode": 1,
+            "activateCalendar": 0,
+            "deactivateCalendar": 0,
+            "refreshPodMode": 0,
+            "refreshUpdateStatus": 0,
+            "setCalendar": 1,
+            "setLightingLedPodMode": 1,
+            "setPodLedOff": 0,
+            "setPodLedOn": 0
+          },
+          "declaredStates": {
+            "core:ConnectivityState": {
+              "type": "DiscreteState",
+              "values": [
+                "offline",
+                "online"
+              ]
+            },
+            "core:CountryCodeState": {
+              "type": "DataState"
+            },
+            "core:LocalAccessProofState": {
+              "type": "DataState"
+            },
+            "core:LocalIPv4AddressState": {
+              "type": "DataState"
+            },
+            "core:NameState": {
+              "type": "DataState"
+            },
+            "internal:LastActionConfigButtonState": {
+              "type": "DiscreteState",
+              "values": [
+                "doublePress",
+                "longPress",
+                "simplePress",
+                "triplePress",
+                "veryLongPress"
+              ]
+            },
+            "internal:LightingLedPodModeState": {
+              "type": "ContinuousState"
+            }
+          },
+          "states": {
+            "core:NameState": "**REDACTED**",
+            "internal:LightingLedPodModeState": "**REDACTED**",
+            "core:CountryCodeState": "**REDACTED**",
+            "core:LocalIPv4AddressState": "**REDACTED**"
+          },
+          "attributes": {}
+        },
+        {
+          "deviceURL": "io://**REDACTED**/2#1",
+          "controllableName": "io:AtlanticDomesticHotWaterProductionV2_AEX_IOComponent",
+          "widget": "DomesticHotWaterProduction",
+          "uiClass": "WaterHeatingSystem",
+          "type": 1,
+          "available": true,
+          "enabled": true,
+          "commands": {
+            "addLockLevel": 2,
+            "advancedRefresh": 2,
+            "delayedStopIdentify": 1,
+            "getName": 0,
+            "identify": 0,
+            "refreshManufacturerName": 0,
+            "refreshTargetTemperature": 0,
+            "refreshWaterConsumption": 0,
+            "removeLockLevel": 1,
+            "resetLockLevels": 0,
+            "setComfortTargetTemperature": 1,
+            "setDateTime": 1,
+            "setEcoTargetTemperature": 1,
+            "setFrostProtectionTargetTemperature": 1,
+            "setName": 1,
+            "setTargetTemperature": 1,
+            "startIdentify": 0,
+            "stopIdentify": 0,
+            "wink": 1,
+            "pairOneWayController": 2,
+            "refreshAntiLegionellosis": 0,
+            "refreshAwayModeDuration": 0,
+            "refreshBoilerInstallationOption": 0,
+            "refreshBoostModeDuration": 0,
+            "refreshCurrentOperatingMode": 0,
+            "refreshDHWCapacity": 0,
+            "refreshDHWError": 0,
+            "refreshDHWMode": 0,
+            "refreshElectricalExtraManagement": 0,
+            "refreshExtractionOption": 0,
+            "refreshInstallation": 0,
+            "refreshMiddleWaterTemperature": 0,
+            "refreshOperatingModeCapabilities": 0,
+            "refreshOperatingRange": 0,
+            "refreshOperatingTime": 0,
+            "refreshProgrammingSlots": 0,
+            "refreshRateManagement": 0,
+            "refreshSmartGridOption": 0,
+            "setAntiLegionellosis": 1,
+            "setAwayModeDuration": 1,
+            "setBoilerInstallationOption": 1,
+            "setBoostModeDuration": 1,
+            "setCurrentOperatingMode": 1,
+            "setDHWMode": 1,
+            "setElectricalExtraManagement": 1,
+            "setExtractionOption": 1,
+            "setHaltedTargetTemperature": 1,
+            "setInstallation": 1,
+            "setOperatingRange": 1,
+            "setProgrammingSlots": 1,
+            "setRateManagement": 1,
+            "setSmartGridOption": 1,
+            "unpairAllOneWayControllers": 0,
+            "unpairOneWayController": 2
+          },
+          "declaredStates": {
+            "core:BoostModeDurationState": {
+              "type": "ContinuousState"
+            },
+            "core:ComfortTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:CommandLockLevelsState": {
+              "type": "DataState"
+            },
+            "core:DHWPSoftwareVersionState": {
+              "type": "ContinuousState"
+            },
+            "core:DateTimeState": {
+              "type": "DataState"
+            },
+            "core:DiscreteRSSILevelState": {
+              "type": "DiscreteState",
+              "values": [
+                "good",
+                "low",
+                "normal",
+                "verylow"
+              ]
+            },
+            "core:EcoTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:FrostProtectionTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:HaltedTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:ManufacturerNameState": {
+              "type": "DataState"
+            },
+            "core:MaximalShowerManualModeState": {
+              "type": "ContinuousState"
+            },
+            "core:MaximalTemperatureManualModeState": {
+              "type": "ContinuousState"
+            },
+            "core:MinimalShowerManualModeState": {
+              "type": "ContinuousState"
+            },
+            "core:MinimalTemperatureManualModeState": {
+              "type": "ContinuousState"
+            },
+            "core:NameState": {
+              "type": "DataState"
+            },
+            "core:NumberOfTankState": {
+              "type": "ContinuousState"
+            },
+            "core:OperatingModeState": {
+              "type": "DiscreteState",
+              "values": [
+                "antifreeze",
+                "auto",
+                "away",
+                "eco",
+                "frostprotection",
+                "manual",
+                "max",
+                "normal",
+                "off",
+                "on",
+                "prog",
+                "program",
+                "boost"
+              ]
+            },
+            "core:PriorityLockTimerState": {
+              "type": "ContinuousState"
+            },
+            "core:RSSILevelState": {
+              "type": "ContinuousState"
+            },
+            "core:SecuredPositionTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:StatusState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "core:TargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:TemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:VersionState": {
+              "type": "ContinuousState"
+            },
+            "core:WaterConsumptionState": {
+              "type": "ContinuousState"
+            },
+            "io:AntiLegionellosisState": {
+              "type": "ContinuousState"
+            },
+            "io:AwayModeDurationState": {
+              "type": "ContinuousState"
+            },
+            "io:BoilerInstallationOptionState": {
+              "type": "DiscreteState",
+              "values": [
+                "boilerOptimising",
+                "boilerPriority",
+                "heatPumpOptimising",
+                "heatPumpPriority"
+              ]
+            },
+            "io:DHWCapacityState": {
+              "type": "ContinuousState"
+            },
+            "io:DHWErrorState": {
+              "type": "DataState"
+            },
+            "io:DHWModeState": {
+              "type": "DiscreteState",
+              "values": [
+                "autoMode",
+                "manualEcoActive",
+                "manualEcoInactive"
+              ]
+            },
+            "io:ElectricBoosterOperatingTimeState": {
+              "type": "ContinuousState"
+            },
+            "io:ElectricalExtraManagementState": {
+              "type": "DiscreteState",
+              "values": [
+                "auto",
+                "deactive"
+              ]
+            },
+            "io:ExtractionOptionState": {
+              "type": "DiscreteState",
+              "values": [
+                "fastExtractionSpeed",
+                "lowExtractionSpeed",
+                "noExtraction"
+              ]
+            },
+            "io:HeatPumpOperatingTimeState": {
+              "type": "ContinuousState"
+            },
+            "io:InstallationState": {
+              "type": "DiscreteState",
+              "values": [
+                "extraBoiler",
+                "extraSolar",
+                "onlyThermodynamic"
+              ]
+            },
+            "io:MiddleWaterTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "io:OperatingModeCapabilitiesState": {
+              "type": "DataState"
+            },
+            "io:OperatingRangeState": {
+              "type": "DiscreteState",
+              "values": [
+                "pac24h_elec24h",
+                "pacProg_elecProg"
+              ]
+            },
+            "io:PowerConsumptionFanState": {
+              "type": "DataState"
+            },
+            "io:PowerHeatElectricalState": {
+              "type": "DataState"
+            },
+            "io:PowerHeatPumpState": {
+              "type": "DataState"
+            },
+            "io:PriorityLockLevelState": {
+              "type": "DiscreteState",
+              "values": [
+                "comfortLevel1",
+                "comfortLevel2",
+                "comfortLevel3",
+                "comfortLevel4",
+                "environmentProtection",
+                "humanProtection",
+                "userLevel1",
+                "userLevel2"
+              ]
+            },
+            "io:PriorityLockOriginatorState": {
+              "type": "DiscreteState",
+              "values": [
+                "LSC",
+                "SAAC",
+                "SFC",
+                "UPS",
+                "externalGateway",
+                "localUser",
+                "myself",
+                "rain",
+                "security",
+                "temperature",
+                "timer",
+                "user",
+                "wind"
+              ]
+            },
+            "io:ProgrammingSlotsState": {
+              "type": "DataState"
+            },
+            "io:RateManagementState": {
+              "type": "DiscreteState",
+              "values": [
+                "forbidden",
+                "no",
+                "recommended",
+                "unsuitable",
+                "wanted"
+              ]
+            },
+            "io:SmartGridOptionState": {
+              "type": "DiscreteState",
+              "values": [
+                "active",
+                "deactive"
+              ]
+            }
+          },
+          "states": {
+            "core:NameState": "**REDACTED**",
+            "core:VersionState": "47373232383032202020",
+            "core:PriorityLockTimerState": 0,
+            "core:CommandLockLevelsState": "[]",
+            "core:StatusState": "available",
+            "core:DiscreteRSSILevelState": "normal",
+            "core:RSSILevelState": 76.0,
+            "io:RateManagementState": "?",
+            "io:OperatingModeCapabilitiesState": {
+              "relaunch": 1,
+              "absence": 1,
+              "rateManagement": 0,
+              "energyDemandStatus": 1
+            },
+            "core:OperatingModeState": {
+              "relaunch": "off",
+              "absence": "off"
+            },
+            "io:DHWErrorState": {
+              "code": 255,
+              "minor": 255,
+              "family": "W",
+              "type": 0
+            },
+            "io:HeatPumpOperatingTimeState": 16129,
+            "io:ElectricBoosterOperatingTimeState": 129,
+            "io:DHWModeState": "autoMode",
+            "core:TemperatureState": 54.5,
+            "core:TargetTemperatureState": 54.5,
+            "io:OperatingRangeState": "pac24h_elec24h",
+            "io:ProgrammingSlotsState": {
+              "slot2": {
+                "start": "12:00",
+                "end": "12:00"
+              },
+              "slot1": {
+                "start": "22:00",
+                "end": "06:00"
+              }
+            },
+            "io:AntiLegionellosisState": 1,
+            "io:ElectricalExtraManagementState": "deactive",
+            "io:MiddleWaterTemperatureState": 45.9,
+            "io:PowerHeatElectricalState": 0,
+            "io:PowerHeatPumpState": 145,
+            "io:PowerConsumptionFanState": 18,
+            "core:DateTimeState": {
+              "month": 12,
+              "hour": 12,
+              "year": 2026,
+              "weekday": 2,
+              "day": 23,
+              "minute": 45,
+              "second": 50
+            },
+            "core:BoostModeDurationState": 0,
+            "io:AwayModeDurationState": "0",
+            "core:ManufacturerNameState": "Thermor",
+            "io:DHWCapacityState": 200
+          },
+          "attributes": {
+            "core:Manufacturer": "Atlantic Group",
+            "core:FirmwareRevision": "G722802"
+          }
+        },
+        {
+          "deviceURL": "io://**REDACTED**/2#2",
+          "controllableName": "io:DHWCumulatedElectricalEnergyConsumptionIOSystemDeviceSensor",
+          "widget": "CumulativeElectricPowerConsumptionSensor",
+          "uiClass": "ElectricitySensor",
+          "type": 2,
+          "available": true,
+          "enabled": true,
+          "commands": {
+            "refreshElectricEnergyConsumption": 0
+          },
+          "declaredStates": {
+            "core:ConsumptionTariff0State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff1State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff2State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff3State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff4State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff5State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff6State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff7State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff8State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff9State": {
+              "type": "ContinuousState"
+            },
+            "core:ElectricEnergyConsumptionState": {
+              "type": "ContinuousState"
+            },
+            "core:StatusState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            }
+          },
+          "states": {
+            "core:StatusState": "available",
+            "core:ElectricEnergyConsumptionState": 3012215,
+            "core:ConsumptionTariff0State": 2178308
+          },
+          "attributes": {
+            "core:Manufacturer": "Atlantic Group",
+            "core:FirmwareRevision": "G722802",
+            "core:PowerSourceType": "mainSupply",
+            "core:MeasuredValueType": "core:ElectricalEnergyInWh"
+          }
+        },
+        {
+          "deviceURL": "io://**REDACTED**/3",
+          "controllableName": "io:StackComponent",
+          "widget": "IOStack",
+          "uiClass": "ProtocolGateway",
+          "type": 5,
+          "available": true,
+          "enabled": true,
+          "commands": {
+            "advancedSomfyDiscover": 1,
+            "discover1WayController": 2,
+            "discoverActuators": 1,
+            "discoverSensors": 1,
+            "discoverSomfyUnsetActuators": 0,
+            "joinNetwork": 0,
+            "resetNetworkSecurity": 0,
+            "shareNetwork": 0
+          },
+          "declaredStates": {},
+          "states": {},
+          "attributes": {}
+        },
+        {
+          "deviceURL": "io://**REDACTED**/4#1",
+          "controllableName": "io:AtlanticPassAPCHeatPumpMainComponent",
+          "widget": "AtlanticPassAPCHeatPump",
+          "uiClass": "HeatingSystem",
+          "type": 1,
+          "available": true,
+          "enabled": true,
+          "commands": {
+            "addLockLevel": 2,
+            "advancedRefresh": 2,
+            "cancelAbsence": 0,
+            "delayedStopIdentify": 1,
+            "getName": 0,
+            "identify": 0,
+            "refreshDeviceSerialNumber": 0,
+            "refreshElectricEnergyConsumption": 0,
+            "refreshErrorCode": 0,
+            "refreshHeatingDerogationAvailability": 0,
+            "refreshOperatingMode": 0,
+            "refreshOutsideTemperature": 0,
+            "refreshTimeProgramById": 1,
+            "refreshZonesNumber": 0,
+            "refreshZonesTargetTemperature": 0,
+            "removeLockLevel": 1,
+            "resetLockLevels": 0,
+            "setAbsenceCoolingTargetTemperature": 1,
+            "setAbsenceEndDateTime": 1,
+            "setAbsenceHeatingTargetTemperature": 1,
+            "setAbsenceStartDateTime": 1,
+            "setName": 1,
+            "setTimeProgramById": 2,
+            "startIdentify": 0,
+            "stopIdentify": 0,
+            "wink": 1,
+            "pairOneWayController": 2,
+            "refreshAbsenceSchedulingAvailability": 0,
+            "refreshDHWAvailability": 0,
+            "refreshEnergyConsumptionAvailability": 0,
+            "refreshOutsideTemperatureSensorAvailability": 0,
+            "refreshProductType": 0,
+            "refreshThermalSchedulingAvailability": 0,
+            "refreshZonesPassAPCCoolingProfile": 0,
+            "refreshZonesPassAPCHeatingProfile": 0,
+            "refreshZonesTemperature": 0,
+            "refreshZonesTemperatureSensorAvailability": 0,
+            "refreshZonesThermalConfiguration": 0,
+            "setPassAPCOperatingMode": 1,
+            "unpairAllOneWayControllers": 0,
+            "unpairOneWayController": 2
+          },
+          "declaredStates": {
+            "core:AbsenceCoolingTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:AbsenceEndDateTimeState": {
+              "type": "DataState"
+            },
+            "core:AbsenceHeatingTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:AbsenceStartDateTimeState": {
+              "type": "DataState"
+            },
+            "core:CommandLockLevelsState": {
+              "type": "DataState"
+            },
+            "core:DeviceSerialNumberState": {
+              "type": "DataState"
+            },
+            "core:DiscreteRSSILevelState": {
+              "type": "DiscreteState",
+              "values": [
+                "good",
+                "low",
+                "normal",
+                "verylow"
+              ]
+            },
+            "core:ECSPowerConsumptionExtra1State": {
+              "type": "ContinuousState"
+            },
+            "core:ECSPowerConsumptionExtra2State": {
+              "type": "ContinuousState"
+            },
+            "core:ECSPowerConsumptionExtra3State": {
+              "type": "ContinuousState"
+            },
+            "core:ECSPowerConsumptionState": {
+              "type": "ContinuousState"
+            },
+            "core:ErrorCodeState": {
+              "type": "DataState"
+            },
+            "core:HeatingDerogationAvailabilityState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "core:HeatingPowerConsumptionExtra1State": {
+              "type": "ContinuousState"
+            },
+            "core:HeatingPowerConsumptionExtra2State": {
+              "type": "ContinuousState"
+            },
+            "core:HeatingPowerConsumptionExtra3State": {
+              "type": "ContinuousState"
+            },
+            "core:HeatingPowerConsumptionState": {
+              "type": "ContinuousState"
+            },
+            "core:NameState": {
+              "type": "DataState"
+            },
+            "core:PriorityLockTimerState": {
+              "type": "ContinuousState"
+            },
+            "core:ProductModelNameState": {
+              "type": "DataState"
+            },
+            "core:RSSILevelState": {
+              "type": "ContinuousState"
+            },
+            "core:StatusState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "core:TimeProgram1State": {
+              "type": "DataState"
+            },
+            "core:TimeProgram2State": {
+              "type": "DataState"
+            },
+            "core:TimeProgram3State": {
+              "type": "DataState"
+            },
+            "core:TimeProgram4State": {
+              "type": "DataState"
+            },
+            "core:VersionState": {
+              "type": "ContinuousState"
+            },
+            "core:ZonesNumberState": {
+              "type": "DataState"
+            },
+            "io:AbsenceSchedulingAvailabilityState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "io:AbsenceSchedulingModeState": {
+              "type": "DiscreteState",
+              "values": [
+                "dateScheduling",
+                "numberOfDaysScheduling"
+              ]
+            },
+            "io:DHWAvailabilityState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "io:EnergyConsumptionAvailabilityState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "io:LastPassAPCOperatingModeState": {
+              "type": "DiscreteState",
+              "values": [
+                "cooling",
+                "drying",
+                "heating",
+                "stop"
+              ]
+            },
+            "io:PassAPCOperatingModeState": {
+              "type": "DiscreteState",
+              "values": [
+                "cooling",
+                "drying",
+                "heating",
+                "stop"
+              ]
+            },
+            "io:PassAPCProductTypeState": {
+              "type": "DiscreteState",
+              "values": [
+                "accumulationDomesticHotWater",
+                "airConditioning",
+                "boiler",
+                "convector",
+                "doubleFlowControlledMechanicalVentilation",
+                "heatPump",
+                "heater",
+                "hybrid",
+                "singleFlowControlledMechanicalVentilation",
+                "thermodynamicDomesticHotWater",
+                "zoneController"
+              ]
+            },
+            "io:PriorityLockLevelState": {
+              "type": "DiscreteState",
+              "values": [
+                "comfortLevel1",
+                "comfortLevel2",
+                "comfortLevel3",
+                "comfortLevel4",
+                "environmentProtection",
+                "humanProtection",
+                "userLevel1",
+                "userLevel2"
+              ]
+            },
+            "io:PriorityLockOriginatorState": {
+              "type": "DiscreteState",
+              "values": [
+                "LSC",
+                "SAAC",
+                "SFC",
+                "UPS",
+                "externalGateway",
+                "localUser",
+                "myself",
+                "rain",
+                "security",
+                "temperature",
+                "timer",
+                "user",
+                "wind"
+              ]
+            },
+            "io:ThermalSchedulingAvailabilityState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "io:ThermalSchedulingModeState": {
+              "type": "DiscreteState",
+              "values": [
+                "heatingAndCoolingCommonScheduling",
+                "heatingAndCoolingSeparatedScheduling"
+              ]
+            }
+          },
+          "states": {
+            "core:NameState": "**REDACTED**",
+            "core:VersionState": "43363637323130202020",
+            "core:CommandLockLevelsState": "[]",
+            "core:StatusState": "available",
+            "core:DiscreteRSSILevelState": "good",
+            "core:RSSILevelState": 100.0,
+            "core:ProductModelNameState": "R002411400",
+            "io:PassAPCProductTypeState": "heatPump",
+            "core:ZonesNumberState": 1,
+            "io:DHWAvailabilityState": "unavailable",
+            "core:HeatingPowerConsumptionState": 14,
+            "core:HeatingPowerConsumptionExtra1State": 3,
+            "core:HeatingPowerConsumptionExtra2State": 3,
+            "core:HeatingPowerConsumptionExtra3State": 0,
+            "core:ECSPowerConsumptionState": 14,
+            "core:ECSPowerConsumptionExtra1State": 1,
+            "core:ECSPowerConsumptionExtra2State": 0,
+            "core:ECSPowerConsumptionExtra3State": 0,
+            "io:EnergyConsumptionAvailabilityState": "available",
+            "io:PassAPCOperatingModeState": "heating",
+            "core:HeatingDerogationAvailabilityState": "available",
+            "io:ThermalSchedulingAvailabilityState": "available",
+            "io:ThermalSchedulingModeState": "heatingAndCoolingSeparatedScheduling",
+            "core:TimeProgram1State": [
+              {
+                "monday": [
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "tuesday": [
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "wednesday": [
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "thursday": [
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "friday": [
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "saturday": [
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "sunday": [
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              }
+            ],
+            "core:TimeProgram2State": [
+              {
+                "monday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "tuesday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "wednesday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "thursday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "friday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "saturday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "sunday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              }
+            ],
+            "core:TimeProgram3State": [
+              {
+                "monday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "tuesday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "wednesday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "thursday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "friday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "saturday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "sunday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              }
+            ],
+            "core:TimeProgram4State": [
+              {
+                "monday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "tuesday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "wednesday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "thursday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "friday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "saturday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              },
+              {
+                "sunday": [
+                  {
+                    "start": "06:00",
+                    "end": "22:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  },
+                  {
+                    "start": "00:00",
+                    "end": "00:00"
+                  }
+                ]
+              }
+            ],
+            "io:AbsenceSchedulingAvailabilityState": "available",
+            "io:AbsenceSchedulingModeState": "dateScheduling",
+            "core:AbsenceHeatingTargetTemperatureState": 8.0,
+            "core:AbsenceCoolingTargetTemperatureState": 35.0,
+            "core:ErrorCodeState": 0,
+            "io:LastPassAPCOperatingModeState": "stop"
+          },
+          "attributes": {
+            "core:Manufacturer": "Atlantic Group",
+            "core:FirmwareRevision": "C667210",
+            "core:ElectricPowerConsumptionStateMeasuredValueType": "core:ElectricalPowerInkW"
+          }
+        },
+        {
+          "deviceURL": "io://**REDACTED**/4#3",
+          "controllableName": "io:AtlanticPassAPCOutsideTemperatureSensor",
+          "widget": "TemperatureSensor",
+          "uiClass": "TemperatureSensor",
+          "type": 2,
+          "available": true,
+          "enabled": true,
+          "commands": {},
+          "declaredStates": {
+            "core:StatusState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "core:TemperatureState": {
+              "type": "ContinuousState"
+            }
+          },
+          "states": {
+            "core:StatusState": "available",
+            "core:TemperatureState": 9.6
+          },
+          "attributes": {
+            "core:Manufacturer": "Atlantic Group",
+            "core:FirmwareRevision": "C667210",
+            "core:MeasuredValueType": "core:TemperatureInCelcius",
+            "core:PowerSourceType": "mainSupply",
+            "core:MaxSensedValue": 45.0,
+            "core:MinSensedValue": -20.0
+          }
+        },
+        {
+          "deviceURL": "io://**REDACTED**/4#4",
+          "controllableName": "io:TotalElectricalEnergyConsumptionSensor",
+          "widget": "CumulativeElectricPowerConsumptionSensor",
+          "uiClass": "ElectricitySensor",
+          "type": 2,
+          "available": true,
+          "enabled": true,
+          "commands": {},
+          "declaredStates": {
+            "core:ConsumptionTariff0State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff1State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff2State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff3State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff4State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff5State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff6State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff7State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff8State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff9State": {
+              "type": "ContinuousState"
+            },
+            "core:ElectricEnergyConsumptionState": {
+              "type": "ContinuousState"
+            },
+            "core:StatusState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            }
+          },
+          "states": {
+            "core:StatusState": "available",
+            "core:ElectricEnergyConsumptionState": 6296000,
+            "core:ConsumptionTariff0State": 6296000
+          },
+          "attributes": {
+            "core:Manufacturer": "Atlantic Group",
+            "core:FirmwareRevision": "C667210",
+            "core:PowerSourceType": "mainSupply",
+            "core:MeasuredValueType": "core:ElectricalEnergyInWh"
+          }
+        },
+        {
+          "deviceURL": "io://**REDACTED**/4#6",
+          "controllableName": "io:HeatingRelatedElectricalEnergyConsumptionSensor",
+          "widget": "CumulativeElectricPowerConsumptionSensor",
+          "uiClass": "ElectricitySensor",
+          "type": 2,
+          "available": true,
+          "enabled": true,
+          "commands": {},
+          "declaredStates": {
+            "core:ConsumptionTariff0State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff1State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff2State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff3State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff4State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff5State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff6State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff7State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff8State": {
+              "type": "ContinuousState"
+            },
+            "core:ConsumptionTariff9State": {
+              "type": "ContinuousState"
+            },
+            "core:ElectricEnergyConsumptionState": {
+              "type": "ContinuousState"
+            },
+            "core:StatusState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            }
+          },
+          "states": {
+            "core:StatusState": "available",
+            "core:ElectricEnergyConsumptionState": 6296000,
+            "core:ConsumptionTariff0State": 6296000
+          },
+          "attributes": {
+            "core:Manufacturer": "Atlantic Group",
+            "core:FirmwareRevision": "C667210",
+            "core:PowerSourceType": "mainSupply",
+            "core:MeasuredValueType": "core:ElectricalEnergyInWh"
+          }
+        },
+        {
+          "deviceURL": "io://**REDACTED**/4#8",
+          "controllableName": "io:AtlanticPassAPCHeatingAndCoolingZoneComponent",
+          "widget": "AtlanticPassAPCHeatingAndCoolingZone",
+          "uiClass": "HeatingSystem",
+          "type": 1,
+          "available": true,
+          "enabled": true,
+          "commands": {
+            "addLockLevel": 2,
+            "advancedRefresh": 2,
+            "refreshComfortCoolingTargetTemperature": 0,
+            "refreshComfortHeatingTargetTemperature": 0,
+            "refreshEcoCoolingTargetTemperature": 0,
+            "refreshEcoHeatingTargetTemperature": 0,
+            "refreshTargetTemperature": 0,
+            "removeLockLevel": 1,
+            "resetLockLevels": 0,
+            "setActiveCoolingTimeProgram": 1,
+            "setActiveHeatingTimeProgram": 1,
+            "setComfortCoolingTargetTemperature": 1,
+            "setComfortHeatingTargetTemperature": 1,
+            "setCoolingOnOffState": 1,
+            "setDerogatedTargetTemperature": 1,
+            "setDerogationOnOffState": 1,
+            "setDerogationTime": 1,
+            "setEcoCoolingTargetTemperature": 1,
+            "setEcoHeatingTargetTemperature": 1,
+            "setHeatingOnOffState": 1,
+            "setName": 1,
+            "refreshDerogationRemainingTime": 0,
+            "refreshPassAPCCoolingMode": 0,
+            "refreshPassAPCCoolingProfile": 0,
+            "refreshPassAPCHeatingMode": 0,
+            "refreshPassAPCHeatingProfile": 0,
+            "setPassAPCCoolingMode": 1,
+            "setPassAPCHeatingMode": 1
+          },
+          "declaredStates": {
+            "core:ActiveCoolingTimeProgramState": {
+              "type": "DataState"
+            },
+            "core:ActiveHeatingTimeProgramState": {
+              "type": "DataState"
+            },
+            "core:ComfortCoolingTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:ComfortHeatingTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:CommandLockLevelsState": {
+              "type": "DataState"
+            },
+            "core:CoolingOnOffState": {
+              "type": "DiscreteState",
+              "values": [
+                "off",
+                "on"
+              ]
+            },
+            "core:DerogatedTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:DerogationOnOffState": {
+              "type": "DiscreteState",
+              "values": [
+                "off",
+                "on"
+              ]
+            },
+            "core:EcoCoolingTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:EcoHeatingTargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:HeatingOnOffState": {
+              "type": "DiscreteState",
+              "values": [
+                "off",
+                "on"
+              ]
+            },
+            "core:NameState": {
+              "type": "DataState"
+            },
+            "core:StatusState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "core:TargetTemperatureState": {
+              "type": "ContinuousState"
+            },
+            "core:ThermalConfigurationState": {
+              "type": "DiscreteState",
+              "values": [
+                "cooling",
+                "heating",
+                "heatingAndCooling"
+              ]
+            },
+            "io:CoolingInternalSchedulingAvailabilityState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "io:DerogationRemainingTimeState": {
+              "type": "DataState"
+            },
+            "io:HeatingInternalSchedulingAvailabilityState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "io:PassAPCCoolingModeState": {
+              "type": "DiscreteState",
+              "values": [
+                "absence",
+                "auto",
+                "comfort",
+                "eco",
+                "externalScheduling",
+                "internalScheduling",
+                "manu",
+                "stop"
+              ]
+            },
+            "io:PassAPCCoolingProfileState": {
+              "type": "DiscreteState",
+              "values": [
+                "absence",
+                "comfort",
+                "derogation",
+                "eco",
+                "externalSetpoint",
+                "frostprotection",
+                "manu",
+                "stop"
+              ]
+            },
+            "io:PassAPCHeatingModeState": {
+              "type": "DiscreteState",
+              "values": [
+                "absence",
+                "auto",
+                "comfort",
+                "eco",
+                "externalScheduling",
+                "internalScheduling",
+                "manu",
+                "stop"
+              ]
+            },
+            "io:PassAPCHeatingProfileState": {
+              "type": "DiscreteState",
+              "values": [
+                "absence",
+                "comfort",
+                "derogation",
+                "eco",
+                "externalSetpoint",
+                "frostprotection",
+                "manu",
+                "stop"
+              ]
+            }
+          },
+          "states": {
+            "core:CommandLockLevelsState": "[]",
+            "core:StatusState": "available",
+            "core:ThermalConfigurationState": "heating",
+            "io:HeatingInternalSchedulingAvailabilityState": "available",
+            "io:PassAPCHeatingModeState": "comfort",
+            "io:CoolingInternalSchedulingAvailabilityState": "unavailable",
+            "io:PassAPCCoolingModeState": "stop",
+            "io:PassAPCHeatingProfileState": "comfort",
+            "io:PassAPCCoolingProfileState": "stop",
+            "core:ComfortHeatingTargetTemperatureState": 21.5,
+            "core:EcoHeatingTargetTemperatureState": 19.5,
+            "core:ComfortCoolingTargetTemperatureState": 24.0,
+            "core:EcoCoolingTargetTemperatureState": 26.0,
+            "core:TargetTemperatureState": 21.5,
+            "core:DerogatedTargetTemperatureState": 17.0,
+            "io:DerogationRemainingTimeState": 0,
+            "core:ActiveHeatingTimeProgramState": "1",
+            "core:ActiveCoolingTimeProgramState": "3",
+            "core:NameState": "**REDACTED**",
+            "core:HeatingOnOffState": "on",
+            "core:CoolingOnOffState": "off",
+            "core:DerogationOnOffState": "off"
+          },
+          "attributes": {}
+        },
+        {
+          "deviceURL": "io://**REDACTED**/4#9",
+          "controllableName": "io:AtlanticPassAPCZoneTemperatureSensor",
+          "widget": "TemperatureSensor",
+          "uiClass": "TemperatureSensor",
+          "type": 2,
+          "available": true,
+          "enabled": true,
+          "commands": {},
+          "declaredStates": {
+            "core:StatusState": {
+              "type": "DiscreteState",
+              "values": [
+                "available",
+                "unavailable"
+              ]
+            },
+            "core:TemperatureState": {
+              "type": "ContinuousState"
+            }
+          },
+          "states": {
+            "core:StatusState": "available",
+            "core:TemperatureState": 20.3
+          },
+          "attributes": {
+            "core:Manufacturer": "Atlantic Group",
+            "core:FirmwareRevision": "C667210",
+            "core:MeasuredValueType": "core:TemperatureInCelcius",
+            "core:PowerSourceType": "mainSupply",
+            "core:MaxSensedValue": 30.0,
+            "core:MinSensedValue": 5.0
+          }
+        }
+      ]
+    },
+    "overkizWrites": [
+      {
+        "at": "2026-12-23T12:19:50+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setHeatingOnOffState",
+              [
+                "off"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T12:19:57+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setHeatingOnOffState",
+              [
+                "on"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T12:20:07+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setHeatingOnOffState",
+              [
+                "off"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T12:20:16+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setHeatingOnOffState",
+              [
+                "on"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T12:20:25+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setHeatingOnOffState",
+              [
+                "off"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T12:20:34+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setHeatingOnOffState",
+              [
+                "on"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T15:28:32+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setDerogatedTargetTemperature",
+              [
+                17.0
+              ]
+            ],
+            [
+              "setDerogationOnOffState",
+              [
+                "on"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T15:30:57+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setDerogationOnOffState",
+              [
+                "off"
+              ]
+            ],
+            [
+              "setPassAPCHeatingMode",
+              [
+                "comfort"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T15:39:50+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setHeatingOnOffState",
+              [
+                "on"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T15:40:00+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setHeatingOnOffState",
+              [
+                "on"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T15:40:11+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setPassAPCHeatingMode",
+              [
+                "internalScheduling"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T15:40:20+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setPassAPCHeatingMode",
+              [
+                "comfort"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T15:40:29+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setPassAPCHeatingMode",
+              [
+                "comfort"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T16:16:50+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setHeatingOnOffState",
+              [
+                "off"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T16:33:31+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setHeatingOnOffState",
+              [
+                "on"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      },
+      {
+        "at": "2026-12-23T16:51:50+00:00",
+        "commands": {
+          "io://**REDACTED**/4#8": [
+            [
+              "setPassAPCHeatingMode",
+              [
+                "comfort"
+              ]
+            ]
+          ]
+        },
+        "result": "done"
+      }
+    ],
+    "setup": {
+      "absence": {
+        "endDate": null,
+        "startDate": null
+      },
+      "address": "**REDACTED**",
+      "area": 98,
+      "currency": "EUR",
+      "id": 23737,
+      "mainDHWEnergy": 1,
+      "mainHeatingEnergy": 1,
+      "name": "zone1",
+      "numberOfPersons": 0,
+      "numberOfRooms": 4,
+      "rateLimit": 30,
+      "setupBuildingDate": 1,
+      "type": 2
+    },
+    "zones": [
+      {
+        "id": 322515,
+        "name": "zoneTechnique",
+        "zoneType": 2,
+        "numberOfDevices": 2
+      }
+    ],
+    "devices": [
+      {
+        "deviceId": 376702,
+        "name": "AEX DEFAULT",
+        "modelId": 244,
+        "productId": 15,
+        "zoneId": 322515,
+        "zoneName": "zoneTechnique",
+        "tags": [],
+        "isConfiguredHere": true,
+        "customName": "AEX DEFAULT",
+        "longName": "AEX DEFAULT",
+        "modelFamily": "Thermodynamic_Water_Heater",
+        "productRange": null,
+        "masterDeviceId": null,
+        "isAvailable": false,
+        "model": {
+          "name": "AEX DEFAULT",
+          "type": "water_heater",
+          "infos": {
+            "modelId": "244",
+            "HVACModesCapabilityId": "{8, 7}",
+            "HVACModes": "{}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "59": "dhw_electricity_consumption",
+            "218": "connectivity_diagnosis"
+          },
+          "suppressed": [],
+          "unmapped": [],
+          "values": {
+            "59": "3012215",
+            "218": "2"
+          },
+          "modificationDates": {
+            "59": 1798045037,
+            "218": 1773120308
+          }
+        }
+      },
+      {
+        "deviceId": 1944851,
+        "name": "Alfea Excellia AI UE: 11kW1Phi, 14kW1Phi App: 6kW",
+        "modelId": 80,
+        "productId": 2,
+        "zoneId": 322515,
+        "zoneName": "zoneTechnique",
+        "tags": [],
+        "isConfiguredHere": false,
+        "customName": "Alfea Excellia AI UE: 11kW1Phi, 14kW1Phi App: 6kW",
+        "longName": "Alfea Excellia AI UE: 11kW1Phi, 14kW1Phi App: 6kW",
+        "modelFamily": "Heat_Pump",
+        "productRange": null,
+        "masterDeviceId": null,
+        "isAvailable": false,
+        "model": {
+          "name": "Alfea Excellia AI UE: 11kW1Phi, 14kW1Phi App: 6kW",
+          "type": "heat_pump",
+          "infos": {
+            "modelId": "80",
+            "HVACModesCapabilityId": "{8, 7}",
+            "HVACModes": "{0: <HVACMode.OFF: 'off'>, 4: <HVACMode.HEAT: 'heat'>}"
+          }
+        },
+        "capabilities": {
+          "mapped": {
+            "4": "cooling_profile_z1",
+            "6": "generator_error_code",
+            "7": "heat_pump_z1",
+            "8": "heat_pump_z2",
+            "9": "extra_heating_power_z2",
+            "11": "extra_dhw_power",
+            "17": "control_setpoint",
+            "19": "temperature_setpoint",
+            "20": "temperature_setpoint_z2",
+            "24": "compressor_starts",
+            "25": "number_of_starts_ch_pump",
+            "26": "number_of_starts_dhw_pump",
+            "28": "number_of_hours_ch_pump",
+            "29": "number_of_hours_dhw_pump",
+            "41": "target_temperature_eco_z1",
+            "57": "heating_electricity_consumption",
+            "60": "total_electricity_consumption",
+            "73": "available_thermostat_modes",
+            "88": "model_name",
+            "93": "zones_count",
+            "96": "target_temperature_comfort_cool_z1",
+            "97": "target_temperature_eco_cool_z1",
+            "101": "heating_periods_z2",
+            "102": "cooling_periods_z2",
+            "103": "heating_periods_z1",
+            "104": "cooling_periods_z1",
+            "106": "nominal_heating_power",
+            "107": "nominal_dhw_power",
+            "109": "flow_water_temperature",
+            "110": "flow_water_temperature_z2",
+            "111": "dhw_temperature",
+            "116": "return_water_temperature",
+            "117": "thermostat_temperature_z1",
+            "119": "outside_temperature",
+            "120": "product_type",
+            "152": "away_mode",
+            "154": "zone_1",
+            "159": "override_remain_time_z1",
+            "169": "radio_signal",
+            "170": "signal_quality",
+            "171": "away_mode_cooling_temperature",
+            "172": "away_mode_temperature",
+            "176": "heating_schedule_available_z1",
+            "180": "outdoor_unit_error_code",
+            "184": "prog_mode",
+            "185": "prog_mode_z2",
+            "188": "home_services",
+            "190": "cooling_schedule_available_z1",
+            "218": "connectivity_diagnosis",
+            "335": "serial_number",
+            "58773": "target_temperature_comfort_z1",
+            "100406": "number_of_starts_burner"
+          },
+          "suppressed": [
+            1
+          ],
+          "unmapped": [],
+          "values": {
+            "1": "1",
+            "4": "0",
+            "6": "0",
+            "7": "4",
+            "8": "3",
+            "9": "3",
+            "11": "1",
+            "17": "21.5",
+            "19": "50.03125",
+            "20": "null",
+            "24": "84428",
+            "25": "1",
+            "26": "0",
+            "28": "4380",
+            "29": "0",
+            "41": "19.5",
+            "57": "6296000",
+            "60": "6296000",
+            "73": "2",
+            "88": "R002411400",
+            "93": "1",
+            "96": "24.0",
+            "97": "26.0",
+            "101": "[{\"monday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"tuesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"wednesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"thursday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"friday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"saturday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"sunday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]}]",
+            "102": "[{\"monday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"tuesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"wednesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"thursday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"friday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"saturday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"sunday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]}]",
+            "103": "[{\"monday\": [{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"tuesday\": [{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"wednesday\": [{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"thursday\": [{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"friday\": [{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"saturday\": [{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"sunday\": [{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]}]",
+            "104": "[{\"monday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"tuesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"wednesday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"thursday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"friday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"saturday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]},{\"sunday\": [{\"start\": \"06:00\",\"end\": \"22:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"},{\"start\": \"00:00\",\"end\": \"00:00\"}]}]",
+            "106": "14",
+            "107": "14",
+            "109": "44.609375",
+            "110": "null",
+            "111": "---",
+            "116": "41.578125",
+            "117": "20.3",
+            "119": "9.6",
+            "120": "5",
+            "152": "0",
+            "154": "Zone 1",
+            "159": "0",
+            "169": "100.0",
+            "170": "0",
+            "171": "35.0",
+            "172": "8.0",
+            "176": "1",
+            "180": "100",
+            "184": "0",
+            "185": null,
+            "188": "1",
+            "190": "0",
+            "218": "2",
+            "335": null,
+            "58773": "21.5",
+            "100406": "29362380"
+          },
+          "modificationDates": {
+            "1": 1798044717,
+            "4": 1700566753,
+            "6": 1792759584,
+            "7": 1798044712,
+            "8": 1730662668,
+            "9": 1730662668,
+            "11": 1730662668,
+            "17": 1798044717,
+            "19": 1774932621,
+            "20": 1742554046,
+            "24": 1774885429,
+            "25": 1735122724,
+            "26": 1727906915,
+            "28": 1773675890,
+            "29": 1700653123,
+            "41": 1794323861,
+            "57": 1798044360,
+            "60": 1798044357,
+            "73": 1700566753,
+            "88": 1700566749,
+            "93": 1700566749,
+            "96": 1700566753,
+            "97": 1700566753,
+            "101": 1773158000,
+            "102": 1763547675,
+            "103": 1763547674,
+            "104": 1763547675,
+            "106": 1730662668,
+            "107": 1700566750,
+            "109": 1774931254,
+            "110": 1773348326,
+            "111": 1773186239,
+            "116": 1774931243,
+            "117": 1798043254,
+            "119": 1798044253,
+            "120": 1700566750,
+            "152": 1794323841,
+            "154": 1701710591,
+            "159": 1798039870,
+            "169": 1792336704,
+            "170": 1792223501,
+            "171": 1700579865,
+            "172": 1700579864,
+            "176": 1786179200,
+            "180": 1791819898,
+            "184": 1798044712,
+            "185": 1797507911,
+            "188": 1700566750,
+            "190": 1700566753,
+            "218": 1773120308,
+            "335": 1700566768,
+            "58773": 1796811220,
+            "100406": 1774885428
+          }
+        }
+      }
+    ],
+    "atlanticSays": {
+      "1": {
+        "name": "ROOM1_PassAPCHeatingProfileState",
+        "description": "Current heating profile for zone 1",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "stop",
+          "1": "comfort",
+          "2": "eco",
+          "3": "externalSetpoint",
+          "4": "absence",
+          "5": "manu",
+          "6": "frostprotection",
+          "7": "derogation"
+        }
+      },
+      "4": {
+        "name": "ROOM1_PassAPCCoolingProfileState",
+        "description": "Current cooling profile for zone 1",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "stop",
+          "1": "comfort",
+          "2": "eco",
+          "3": "externalSetpoint",
+          "4": "absence",
+          "5": "manu",
+          "6": "frostprotection",
+          "7": "derogation"
+        }
+      },
+      "6": {
+        "name": "GENERATOR_Errors",
+        "description": "Error\u00a0code\u00a0of\u00a0the\u00a0generator",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 255.0,
+        "resolution": 1.0
+      },
+      "7": {
+        "name": "ROOM1_SystemOperatingMode",
+        "description": "Defines\u00a0the\u00a0user\u00a0Operating\u00a0mode\u00a0available\u00a0in\u00a0the\u00a0ROOM",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "Off",
+          "1": "Auto",
+          "3": "Cool",
+          "4": "Heat",
+          "5": "EmergencyHeating",
+          "6": "Precooling",
+          "7": "FanOnly",
+          "8": "Dry",
+          "9": "Sleep"
+        }
+      },
+      "8": {
+        "name": "HeatingPowerConsumptionExtra1State",
+        "description": "Electrical Extra power for heating in zone 1",
+        "type": "int",
+        "writable": false,
+        "unit": "kW",
+        "min": 0.0,
+        "max": 20.0,
+        "resolution": 1.0
+      },
+      "9": {
+        "name": "HeatingPowerConsumptionExtra2State",
+        "description": "Electrical Extra power for heating in zone 2",
+        "type": "int",
+        "writable": false,
+        "unit": "kW",
+        "min": 0.0,
+        "max": 20.0,
+        "resolution": 1.0
+      },
+      "11": {
+        "name": "ECSPowerConsumptionExtra1State",
+        "description": "Electrical Extra power for domestic hot water in zone 1",
+        "type": "int",
+        "writable": false,
+        "unit": "kW",
+        "min": 0.0,
+        "max": 20.0,
+        "resolution": 1.0
+      },
+      "17": {
+        "name": "ROOM1_ControlSetpoint",
+        "description": "Current heating temperature setpoint for room 1",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.15,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "19": {
+        "name": "TESC1_NrjFlowSetpointRequest",
+        "description": "Defines the NRJ flow setpoint in circuit 1",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 100.0,
+        "resolution": 0.01
+      },
+      "20": {
+        "name": "TESC2_NrjFlowSetpointRequest",
+        "description": "Defines the NRJ flow setpoint in circuit 2",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 100.0,
+        "resolution": 0.01
+      },
+      "24": {
+        "name": "StartCounterCompressor",
+        "description": "Provides the number of compressor starts by day",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 199999.0,
+        "resolution": 1.0
+      },
+      "25": {
+        "name": "GENERATOR_CHPumpStarts",
+        "description": "Provides the number of electrical heater starts ",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 65535.0,
+        "resolution": 1.0
+      },
+      "26": {
+        "name": "GENERATOR_DHWPumpStarts",
+        "description": "Provides the number of DHW heater starts",
+        "type": "int",
+        "writable": false,
+        "min": 0.0,
+        "max": 65535.0,
+        "resolution": 1.0
+      },
+      "28": {
+        "name": "GENERATOR_HoursCHPumpRunning",
+        "description": "Provides the electrical heater running time",
+        "type": "int",
+        "writable": false,
+        "unit": "s",
+        "min": 0.0,
+        "max": 65535.0,
+        "resolution": 1.0
+      },
+      "29": {
+        "name": "GENERATOR_HoursDHWRunning",
+        "description": "Provides the electrical heater running time",
+        "type": "int",
+        "writable": false,
+        "unit": "s",
+        "min": 0.0,
+        "max": 65535.0,
+        "resolution": 1.0
+      },
+      "41": {
+        "name": "ROOM1_EcoHeatingTargetTemperatureState",
+        "description": "Eco Heating Temperature Setpoint for room 1",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": 7.0,
+        "max": 28.0,
+        "resolution": 0.01
+      },
+      "57": {
+        "name": "HOME_ElecHeatConsumptionCumulated",
+        "description": "Defines\u00a0the\u00a0electricity\u00a0consumption\u00a0for\u00a0heating",
+        "type": "float",
+        "writable": false,
+        "unit": "kWh",
+        "min": 0.0,
+        "max": 2147483.648,
+        "resolution": 0.001
+      },
+      "59": {
+        "name": "HOME_ElecDHWConsumptionCumulated",
+        "description": "Defines\u00a0the\u00a0electricity\u00a0consumption\u00a0for\u00a0DHW\u00a0production",
+        "type": "float",
+        "writable": false,
+        "unit": "kWh",
+        "min": 0.0,
+        "max": 2147483.648,
+        "resolution": 0.001
+      },
+      "60": {
+        "name": "HOME_ElecTotalConsumptionCumulated",
+        "description": "All time total cumulated electrical consumption",
+        "type": "float",
+        "writable": false,
+        "unit": "kWh",
+        "min": 0.0,
+        "max": 2147483.648,
+        "resolution": 0.001
+      },
+      "73": {
+        "name": "ROOM1_ThermostatOperatingModeCapabilities",
+        "description": "Defines\u00a0the\u00a0operating\u00a0mode\u00a0available\u00a0in\u00a0the\u00a0ROOM 1",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "CoolingOnly",
+          "1": "CoolingWithReheat",
+          "2": "HeatingOnly",
+          "3": "HeatingWithReheat",
+          "4": "CoolingAndHeating",
+          "5": "CoolingAndHeatingWithReheat"
+        }
+      },
+      "88": {
+        "name": "ProductIdentification_DEVICE_1",
+        "description": "Defines\u00a0the\u00a0Product\u00a0Identification\u00a0of\u00a0the\u00a0device",
+        "type": "string",
+        "writable": false
+      },
+      "93": {
+        "name": "THAMB_ThermalEnergySupplyPresent",
+        "description": "Defines\u00a0the\u00a0number\u00a0of\u00a0thermal\u00a0Energy\u00a0Supply\u00a0circuit",
+        "type": "int",
+        "writable": false,
+        "unit": "nb",
+        "min": 0.0,
+        "max": 16.0,
+        "resolution": 1.0
+      },
+      "96": {
+        "name": "ROOM1_ComfortCoolingTargetTemperatureState",
+        "description": "Comfort cooling temperature setpoint for room 1",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": 15.0,
+        "max": 35.0,
+        "resolution": 0.01
+      },
+      "97": {
+        "name": "ROOM1_EcoCoolingTargetTemperatureState",
+        "description": "Eco cooling temperature setpoint for room 1",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": 15.0,
+        "max": 35.0,
+        "resolution": 0.01
+      },
+      "101": {
+        "name": "ROOM2_WeekProgrammingTimeSlot_Heating",
+        "description": "Heating programming time slot of the week for zone 2 [0..6] of {Plage1 : tPlage, Plage2 : tPlage, Plage3 : tPlage},  : tPlage : {Hd, Hf}",
+        "type": "string",
+        "writable": true
+      },
+      "102": {
+        "name": "ROOM2_WeekProgrammingTimeSlot_Cooling",
+        "description": "Cooling programming time slot of the week for zone 2 [0..6] of {Plage1 : tPlage, Plage2 : tPlage, Plage3 : tPlage},  : tPlage : {Hd, Hf}",
+        "type": "string",
+        "writable": true
+      },
+      "103": {
+        "name": "ROOM1_WeekProgrammingTimeSlot_Heating",
+        "description": "Heating programming time slot of the week for zone 1 [0..6] of {Plage1 : tPlage, Plage2 : tPlage, Plage3 : tPlage},  : tPlage : {Hd, Hf}",
+        "type": "string",
+        "writable": true
+      },
+      "104": {
+        "name": "ROOM1_WeekProgrammingTimeSlot_Cooling",
+        "description": "Cooling programming time slot of the week for zone 1 [0..6] of {Plage1 : tPlage, Plage2 : tPlage, Plage3 : tPlage},  : tPlage : {Hd, Hf}",
+        "type": "string",
+        "writable": true
+      },
+      "106": {
+        "name": "HeatingPowerConsumptionState",
+        "description": "Provides heating or thermic nominal power",
+        "type": "int",
+        "writable": false,
+        "unit": "kW",
+        "min": 0.0,
+        "max": 20.0,
+        "resolution": 1.0
+      },
+      "107": {
+        "name": "ECSPowerConsumptionState",
+        "description": "Provides DHW nominal power",
+        "type": "int",
+        "writable": false,
+        "unit": "kW",
+        "min": 0.0,
+        "max": 20.0,
+        "resolution": 1.0
+      },
+      "109": {
+        "name": "GENERATOR_WaterOut1",
+        "description": "Boiler\u00a0flow\u00a0water\u00a0temperature\u00a0(\u00b0C) for generator",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 140.0,
+        "resolution": 0.01
+      },
+      "110": {
+        "name": "GENERATOR_WaterOut2",
+        "description": "Boiler\u00a0flow\u00a0water\u00a0temperature\u00a0(\u00b0C) for zone 2",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 140.0,
+        "resolution": 0.01
+      },
+      "111": {
+        "name": "DHW_CurrentTemperature",
+        "description": "Domestic Hot Water temperature in the generator or in the tank",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 140.0,
+        "resolution": 0.01
+      },
+      "116": {
+        "name": "GENRATOR_WaterReturn",
+        "description": "Return\u00a0water\u00a0temperature\u00a0(\u00b0C)",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 0.0,
+        "max": 140.0,
+        "resolution": 0.01
+      },
+      "117": {
+        "name": "ROOM1_AmbientRoom",
+        "description": "Ambient\u00a0temperature\u00a0in\u00a0the\u00a0Room 1",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": 4.0,
+        "max": 40.0,
+        "resolution": 0.01
+      },
+      "119": {
+        "name": "HOME_OutsideTempSensor",
+        "description": "Measurement of the outside temperature given by an external sensor",
+        "type": "float",
+        "writable": false,
+        "unit": "\u00b0C",
+        "min": -40.0,
+        "max": 50.0,
+        "resolution": 0.01
+      },
+      "120": {
+        "name": "ProductType",
+        "description": "Type of the product",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "accumulationDomesticHotWater",
+          "1": "airConditioning",
+          "2": "boiler",
+          "3": "convector",
+          "4": "doubleFlowControlledMechanicalVentilation",
+          "5": "heatPump",
+          "6": "heater",
+          "7": "hybrid",
+          "8": "singleFlowControlledMechanicalVentilation",
+          "9": "thermodynamicDomesticHotWater",
+          "10": "zoneController",
+          "11": "undefined"
+        }
+      },
+      "152": {
+        "name": "HOME_AwayModeStatus",
+        "description": "Status of the away mode",
+        "type": "enum",
+        "writable": false,
+        "min": 0.0,
+        "max": 2.0,
+        "resolution": 1.0,
+        "values": {
+          "0": "Disabled",
+          "1": "Enabled",
+          "2": "Scheduled"
+        }
+      },
+      "154": {
+        "name": "ROOM1_Name",
+        "description": "Defines the name of the room 1",
+        "type": "string",
+        "writable": true
+      },
+      "159": {
+        "name": "ROOM1_OverrideSetpointRemaining ",
+        "description": "Defines\u00a0the\u00a0time\u00a0remaining\u00a0in\u00a0minutes\u00a0for\u00a0which\u00a0a\u00a0setpoint\u00a0hold\u00a0is\u00a0active",
+        "type": "int",
+        "writable": false,
+        "unit": "min",
+        "min": 0.0,
+        "max": 1440.0,
+        "resolution": 1.0
+      },
+      "169": {
+        "name": "RSSIPercentageQuality",
+        "description": "Defines the quality of the RSSI signal in %",
+        "type": "int",
+        "writable": false,
+        "unit": "%",
+        "min": 0.0,
+        "max": 100.0,
+        "resolution": 1.0
+      },
+      "170": {
+        "name": "RSSIQualityState",
+        "description": "Defines the RSSI quality",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "good",
+          "1": "normal",
+          "2": "low",
+          "3": "verylow"
+        }
+      },
+      "171": {
+        "name": "HOME_AwayCooling",
+        "description": "Defines the cooling temperature setpoint in Away mode ",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.2,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "172": {
+        "name": "HOME_AwayHeating",
+        "description": "Defines the heating temperature setpoint in Away mode ",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": -273.2,
+        "max": 327.7,
+        "resolution": 0.01
+      },
+      "176": {
+        "name": "ROOM1_HeatingSchedulingAvailability",
+        "description": "Define the availability heating internal scheduling in room 1",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "unavailable",
+          "1": "available"
+        }
+      },
+      "180": {
+        "name": "ErrorCodeUE",
+        "description": "Extern Unit Error Code",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "0": "11:Serial communication error",
+          "1": "11:Serial communication error",
+          "2": "42:Hydraulic unit heat-exchange thermistor error",
+          "3": "63:Inverter error",
+          "4": "64:Active filter error, PFC error",
+          "5": "71:Discharge thermistor error",
+          "18": "A1:Discharge temperature 1 protection",
+          "19": "A3:Compressor temperature protection",
+          "20": "A5:Low pressure abnormal",
+          "21": "XX:External heat pump",
+          "22": "32:Invalid command communication",
+          "100": "OK",
+          "12": "78:Expansion valve thermistor error",
+          "13": "84:Current sensor error",
+          "14": "86:Pressure sensor error / Pressure switch error",
+          "15": "94:Current trip",
+          "16": "95:Compressor motor control error",
+          "17": "97:Outdoor unit fan 1 motor error",
+          "6": "72:Compressor thermistor error",
+          "7": "73:Heat-exchange thermistor error",
+          "8": "73:Heat-exchange thermistor error",
+          "9": "74:Outdoor thermistor error",
+          "10": "77:Heat sink thermistor error",
+          "11": "77:Heat sink thermistor error"
+        }
+      },
+      "184": {
+        "name": "ROOM1_SystemSetpointMode",
+        "description": "Defines the user Mode in the room 1 : 0: BASIC 1: PROG",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "BASIC",
+          "1": "PROG",
+          "2": "AUTO",
+          "4": "PROG_OFF"
+        }
+      },
+      "185": {
+        "name": "ROOM2_SystemSetpointMode",
+        "description": "Defines the user Mode in the room 2 : 0: BASIC 1: PROG",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "BASIC",
+          "1": "PROG",
+          "2": "AUTO",
+          "4": "PROG_OFF"
+        }
+      },
+      "188": {
+        "name": "HOME_ServicesCapabilities",
+        "description": "Defines\u00a0the\u00a0services\u00a0available\u00a0in\u00a0the\u00a0HOME.",
+        "type": "enum",
+        "writable": false,
+        "values": {
+          "1": "ThermalAmbient",
+          "2": "DHW",
+          "4": "Ventilation",
+          "8": "Ligthing",
+          "16": "Reserved",
+          "256": "Away"
+        }
+      },
+      "190": {
+        "name": "ROOM1_CoolingSchedulingAvailability",
+        "description": "Define the availability cooling internal scheduling in zone 1",
+        "type": "enum",
+        "writable": true,
+        "values": {
+          "0": "unavailable",
+          "1": "available"
+        }
+      },
+      "218": {
+        "name": "ConnectivityDiagnosis",
+        "description": "Defines the connectivity of our system",
+        "type": "int",
+        "writable": false
+      },
+      "335": {
+        "name": "GeneratorSerialNumber",
+        "description": "Define the generator complete serial number",
+        "type": "string",
+        "writable": false
+      },
+      "58773": {
+        "name": "ROOM1_ComfortHeatingTargetTemperatureState",
+        "description": "Defines the comfort heating temperature setpoint for room 1",
+        "type": "float",
+        "writable": true,
+        "unit": "\u00b0C",
+        "min": 7.0,
+        "max": 28.0,
+        "resolution": 0.01
+      },
+      "100406": {
+        "name": "GENERATOR_HoursBurnerRunning",
+        "description": "Number of hours that burner is in operation (i.e. flame on)",
+        "type": "int",
+        "writable": true,
+        "min": 0.0,
+        "max": 65535.0,
+        "resolution": 1.0
+      }
+    }
+  },
+  "issues": [
+    {
+      "config_entry_id": null,
+      "config_subentry_id": null,
+      "created": "2026-12-22T21:19:18.936030+00:00",
+      "dismissed_version": null,
+      "domain": "cozytouch",
+      "is_persistent": false,
+      "issue_id": "overkiz_01MAFSYSBTGYPSA450V73JQRA8"
+    }
+  ]
+}
