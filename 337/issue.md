@@ -51,3 +51,21 @@ Thanks
 ### Versions
 
 Home Assistant OS Core 2026.12.3 | Cozytouch Version 2026.12.9
+
+---
+
+mathieuletyrant :
+
+Thanks for the report and the dump, that helped.
+
+Next release adds an Eco preset on the zone, next to Prog and Comfort (#338). I can't test it on real hardware, so if you can try it and tell me whether the zone really switches to the eco setpoint, that would be great.
+
+For the rest of the Overkiz list, it's already there but under other names:
+- Auto / Home is our Prog preset, the zone follows its schedule
+- Away is the absence on the heat pump device (a switch and two dates)
+- Frost protection has no direct equivalent, the closest is turning the zone off
+- External is for a wired thermostat, I left it out since nobody has one so far
+
+I also added a radio signal sensor on the heat pump and the water heater, disabled by default.
+
+One thing I'm not sure about: in the Cozytouch app itself, do you actually see a way to leave the zone in Eco permanently? From what I can tell the app only offers off, schedule and comfort. A screenshot of that screen would help.
