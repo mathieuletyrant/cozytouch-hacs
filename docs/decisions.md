@@ -4127,14 +4127,25 @@ This is the one zone mode offered that the app does not write on a heat
 pump. What stands for it : the device's own mode list, the official
 integration writing that value for years, and an owner asking. What does
 not : it was sent from here to no device. The issue's screenshots are of
-the two integrations, not of the app ; whether the app shows a zone left
-in eco is unseen.
+the two integrations, not of the app, so the app was read again (Android
+3.35.0, its PassAPC zone class, 2026-12-23) : the modes it lists for a
+zone are off, the program and on, manual on a zone control, and nothing
+else. Eco there is a setpoint and a profile of the program, never a mode
+to choose.
 
 The rest of the official integration's list is not taken. Its `auto` and
 `home` are the program, `prog` here ; `away` is the absence, which has its
 services, switch and dates on the heat pump ; `frost_protection` is the
 mode `stop`, the zone turned off ; `external` is `externalScheduling`, for
 a wired thermostat nobody reported.
+
+**The radio signal is a sensor.** Set beside the official integration's
+entities for the same account, ours lacked one more thing : the signal
+level, `core:RSSILevelState`, on the heat pump and on the water heater
+(100 and 76 in this dump, beside `core:DiscreteRSSILevelState` `good` and
+`normal`). A diagnostic sensor, off by default as theirs is, in % where
+theirs says dB : the value runs to 100. Everything else they show for this
+account is already here under another shape.
 
 The same dump is the second device a zone's writes were read back on :
 sixteen of them, on/off, an override and its end, program and comfort,

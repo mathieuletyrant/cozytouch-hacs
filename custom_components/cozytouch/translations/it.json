@@ -676,6 +676,7 @@
             "overkiz_target_temperature": { "name": "Setpoint" },
             "overkiz_water_temperature": { "name": "Temperatura dell'acqua" },
             "overkiz_middle_water_temperature": { "name": "Temperatura dell'acqua a metà serbatoio" },
+            "overkiz_radio_signal": { "name": "Segnale radio" },
             "overkiz_heat_pump_power": { "name": "Potenza della pompa di calore" },
             "overkiz_booster_power": { "name": "Potenza dell'integrazione elettrica" },
             "override_remain_time_z2":        { "name": "Tempo rimanente della deroga Z2" },

@@ -130,6 +130,7 @@ def test_its_sensors_are_the_water_the_slots_and_what_nothing_else_controls():
         "overkiz_tank_capacity",
         "overkiz_heat_pump_time",
         "overkiz_booster_time",
+        "overkiz_radio_signal",
         "core:ElectricEnergyConsumptionState",
     }
     assert all(
