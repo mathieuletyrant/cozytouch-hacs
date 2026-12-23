@@ -4047,6 +4047,12 @@ in watts : the unit is the official integration's word alone, and both
 read 0 in the dump, the heater idle, so no running value has been seen
 here. `io:PowerConsumptionFanState` reads 18 there and is not shown : the
 official integration does not show it and nothing says what 18 counts.
+The vendor's app does not settle it : Android 3.35.0 names none of the
+four states (the middle temperature, the three powers), in its code or its
+Flutter half, while it does name `io:DHWModeState` (read 2026-12-23). So
+the app shows none of them, and the heater being a VMC model, whose fan
+also extracts the house's air and never stops, is the only hint that 18 is
+watts.
 
 Left out, each for want of a heater to try it on : starting an absence
 (the fork writes the setup's period and two commands, one of them refused
