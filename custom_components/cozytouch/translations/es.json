@@ -319,7 +319,8 @@
                 {
                     "heat": "Siempre",
                     "scheduled_heat": "En franjas personalizadas",
-                    "off_peak_heat": "Horas valle"
+                    "off_peak_heat": "Horas valle",
+                    "self_consumption_heat": "Autoconsumo"
                 }
             },
             "system_service":

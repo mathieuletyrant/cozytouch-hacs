@@ -319,7 +319,8 @@
                 {
                     "heat": "Sempre",
                     "scheduled_heat": "Nelle fasce personalizzate",
-                    "off_peak_heat": "Ore vuote"
+                    "off_peak_heat": "Ore vuote",
+                    "self_consumption_heat": "Autoconsumo"
                 }
             },
             "system_service":

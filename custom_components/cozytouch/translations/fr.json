@@ -319,7 +319,8 @@
                 {
                     "heat": "En permanence",
                     "scheduled_heat": "Sur les plages personnalisées",
-                    "off_peak_heat": "Heures creuses"
+                    "off_peak_heat": "Heures creuses",
+                    "self_consumption_heat": "Autoconsommation"
                 }
             },
             "system_service":
