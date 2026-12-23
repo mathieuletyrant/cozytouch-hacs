@@ -23,6 +23,7 @@ DEROGATION = "core:DerogationOnOffState"
 
 PROG = "internalScheduling"
 COMFORT = "comfort"
+ECO = "eco"
 # What a zone control calls the mode a person sets the temperature in.
 MANUAL = "manu"
 AUTO = "auto"
@@ -105,7 +106,7 @@ def zone_switch(zone: dict, main: dict | None, on: bool) -> list[Step]:
 
 
 def zone_set_mode(zone: dict, main: dict | None, mode: str) -> list[Step]:
-    """Put a zone on its program or on comfort, turning it on if it is off."""
+    """Put a zone in a mode, turning it on if it is off."""
     current = _side(main)
     sequence: list[Step] = []
     if state(zone, DEROGATION) == "on":
@@ -135,7 +136,7 @@ def zone_set_temperature(
         return [(manual, [temperature])]
     if mode in (MANUAL, COMFORT):
         return [(Command(f"setComfort{current}TargetTemperature"), [temperature])]
-    if mode == "eco":
+    if mode == ECO:
         return [(Command(f"setEco{current}TargetTemperature"), [temperature])]
     if mode == PROG:
         duration: list[Step] = (

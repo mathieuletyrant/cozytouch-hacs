@@ -29,12 +29,13 @@ PRESET_OF_MODE = {
     writes.PROG: PRESET_PROG,
     writes.COMFORT: PRESET_COMFORT,
     writes.MANUAL: PRESET_MANUAL,
-    "eco": PRESET_ECO,
+    writes.ECO: PRESET_ECO,
 }
 MODE_OF_PRESET = {
     PRESET_PROG: writes.PROG,
     PRESET_COMFORT: writes.COMFORT,
     PRESET_MANUAL: writes.COMFORT,
+    PRESET_ECO: writes.ECO,
 }
 
 HVAC_OF_SIDE = {writes.HEATING: HVACMode.HEAT, writes.COOLING: HVACMode.COOL}
@@ -144,13 +145,14 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
 
     @property
     def preset_modes(self) -> list[str]:
-        """The two the app writes, and the one the zone is in if another."""
+        """The app's two, eco beside comfort, and the zone's own if another."""
         device = self.device
         if device is None:
             return []
 
         zone_control = writes.is_zone_control(self._main)
-        presets = [PRESET_MANUAL if zone_control else PRESET_COMFORT]
+        # see docs/decisions.md, *A zone can be left in eco*
+        presets = [PRESET_MANUAL] if zone_control else [PRESET_COMFORT, PRESET_ECO]
         drying = state(self._main, writes.OPERATING_MODE) == "drying"
         if writes.prog_is_available(device, self._main) and not (
             zone_control and drying
@@ -216,10 +218,10 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
         await self.async_set_hvac_mode(HVACMode.OFF)
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
-        """Put the zone on its program or on comfort."""
+        """Put the zone on its program, on comfort or on eco."""
         self._zone()
         mode = MODE_OF_PRESET.get(preset_mode)
-        if mode is None:
+        if mode is None or preset_mode not in self.preset_modes:
             raise HomeAssistantError(f"{preset_mode} is shown, not chosen")
         await self._change(writes.zone_set_mode, mode)
 
