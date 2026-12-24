@@ -4133,6 +4133,13 @@ zone are off, the program and on, manual on a zone control, and nothing
 else. Eco there is a setpoint and a profile of the program, never a mode
 to choose.
 
+The owner's own app says the same (three screens, 2026-12-23, on the
+issue) : the zone's screen has two buttons, stop and the program, and a
+temperatures screen with comfort, eco and the absence's heating setpoint
+as three sliders ; the heat pump's has stop and heating. No button for
+comfort either on that zone, which is on its program : the app's "on" is
+read in its code, not seen there.
+
 The rest of the official integration's list is not taken. Its `auto` and
 `home` are the program, `prog` here ; `away` is the absence, which has its
 services, switch and dates on the heat pump ; `frost_protection` is the
