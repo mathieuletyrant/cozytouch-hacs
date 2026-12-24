@@ -82,3 +82,11 @@ See screenshots.
 <img width="1080" height="2400" alt="Screenshot_2026-12-23-22-13-23-485_fr thermor cozytouch" src="https://github.com/user-attachments/assets/b8fdf479-425a-47ba-9997-6d8292c08c82" />
 <img width="1080" height="2400" alt="Screenshot_2026-12-23-22-13-50-667_fr thermor cozytouch" src="https://github.com/user-attachments/assets/fe836dee-3371-415e-bcc6-29d1cb000e10" />
 <img width="1080" height="2400" alt="Screenshot_2026-12-23-22-14-16-496_fr thermor cozytouch" src="https://github.com/user-attachments/assets/36692043-585c-4730-81cf-0d46a372612d" />
+
+---
+
+mathieuletyrant :
+
+Hey,
+Fixed deployed in version 2026.12.10
+Merry Christmas 🎄 
