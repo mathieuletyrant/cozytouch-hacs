@@ -206,7 +206,9 @@ overturn one, edit the line here in the same pull request.
   mode select as in the app (tester's account, no dump after) ; zone
   control is unseen : a zone
   is switched on the side the heat pump is on (`set{Heating,Cooling}OnOffState`),
-  its mode written after (`internalScheduling`, `comfort`), a setpoint goes
+  its mode written after (`internalScheduling`, `comfort`, and `eco`,
+  the one the app does not write on a heat pump : #337, the owner's
+  ask, sent to no device), a setpoint goes
   to the override, comfort or eco by the mode and starts an override on a
   program ; the heat pump is `setPassAPCOperatingMode`. Android 3.35.0,
   read 2026-12-10, sent to no real device yet. Setpoints are numbers ; the

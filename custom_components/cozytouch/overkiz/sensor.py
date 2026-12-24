@@ -9,6 +9,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    PERCENTAGE,
     EntityCategory,
     UnitOfEnergy,
     UnitOfPower,
@@ -180,6 +181,16 @@ ERROR_CODE = SensorEntityDescription(
     entity_category=EntityCategory.DIAGNOSTIC,
 )
 
+# see docs/decisions.md, *A zone can be left in eco*
+RADIO_SIGNAL = SensorEntityDescription(
+    key="core:RSSILevelState",
+    translation_key="overkiz_radio_signal",
+    native_unit_of_measurement=PERCENTAGE,
+    state_class=SensorStateClass.MEASUREMENT,
+    entity_category=EntityCategory.DIAGNOSTIC,
+    entity_registry_enabled_default=False,
+)
+
 # see docs/decisions.md, *The override's time left and the absence's dates*
 DEROGATION_REMAINING = SensorEntityDescription(
     key="io:DerogationRemainingTimeState",
@@ -226,7 +237,13 @@ def _descriptions(
     """Every sensor a device's states make."""
     found = [
         description
-        for description in (*SETPOINTS, *ENUMS, ERROR_CODE, DEROGATION_REMAINING)
+        for description in (
+            *SETPOINTS,
+            *ENUMS,
+            ERROR_CODE,
+            DEROGATION_REMAINING,
+            RADIO_SIGNAL,
+        )
         if state(device, description.key) is not None
         and not _is_a_control(device, main, description.key)
     ]

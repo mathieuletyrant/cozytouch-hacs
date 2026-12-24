@@ -676,6 +676,7 @@
             "overkiz_target_temperature": { "name": "Setpoint" },
             "overkiz_water_temperature": { "name": "Water temperature" },
             "overkiz_middle_water_temperature": { "name": "Middle water temperature" },
+            "overkiz_radio_signal": { "name": "Radio signal" },
             "overkiz_heat_pump_power": { "name": "Heat pump power" },
             "overkiz_booster_power": { "name": "Electric backup power" },
             "override_remain_time_z2":        { "name": "Override Remaining Time Z2" },

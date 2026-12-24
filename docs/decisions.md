@@ -3681,7 +3681,8 @@ Where this leaves the app :
   says ; the tank has its own switch.
 - `drying` is declared and never offered by the app : it is listed only
   while it is the current mode. `manu` and `eco` are modes the app writes
-  on other products ; they read as comfort and eco, and are not offered.
+  on other products ; they read as comfort and eco. `manu` is not offered ;
+  `eco` now is, see *A zone can be left in eco* below.
 - A zone whose `io:{Heating,Cooling}InternalSchedulingAvailabilityState`
   says `unavailable` is not offered prog. That state is #229's ; the app's
   own test for it was not traced.
@@ -4106,6 +4107,56 @@ one running and one idle, are what would say.
 **The first write on hardware** : the tester moved a setpoint on build
 2000.1.4b260 and it took (Alfea Extensa R32, one zone, 2026-12-10), by
 their word and before the dump kept writes. Nothing else is confirmed.
+
+### A zone can be left in eco (issue #337)
+
+An Alfea Excellia AI 14's owner (one zone, a heating and cooling zone
+component, 2026.12.9) asked for eco : the official integration, on the same zone,
+offers it as a preset and ours offered the program and comfort alone, the
+two the app writes. Outside a program the zone could be held at its
+comfort setpoint and never at its eco one, which the device holds, which
+is a number here already, and which nothing else reaches.
+
+So eco is a preset beside comfort, `setPassAPC{Heating,Cooling}Mode eco`
+after the same switch, and a setpoint moved in that mode goes to
+`setEco{Heating,Cooling}TargetTemperature` as it already did when the
+mode was read. Not on a zone control's zone, which the app holds in `manu`
+and which nobody has seen.
+
+This is the one zone mode offered that the app does not write on a heat
+pump. What stands for it : the device's own mode list, the official
+integration writing that value for years, and an owner asking. What does
+not : it was sent from here to no device. The issue's screenshots are of
+the two integrations, not of the app, so the app was read again (Android
+3.35.0, its PassAPC zone class, 2026-12-23) : the modes it lists for a
+zone are off, the program and on, manual on a zone control, and nothing
+else. Eco there is a setpoint and a profile of the program, never a mode
+to choose.
+
+The owner's own app says the same (three screens, 2026-12-23, on the
+issue) : the zone's screen has two buttons, stop and the program, and a
+temperatures screen with comfort, eco and the absence's heating setpoint
+as three sliders ; the heat pump's has stop and heating. No button for
+comfort either on that zone, which is on its program : the app's "on" is
+read in its code, not seen there.
+
+The rest of the official integration's list is not taken. Its `auto` and
+`home` are the program, `prog` here ; `away` is the absence, which has its
+services, switch and dates on the heat pump ; `frost_protection` is the
+mode `stop`, the zone turned off ; `external` is `externalScheduling`, for
+a wired thermostat nobody reported.
+
+**The radio signal is a sensor.** Set beside the official integration's
+entities for the same account, ours lacked one more thing : the signal
+level, `core:RSSILevelState`, on the heat pump and on the water heater
+(100 and 76 in this dump, beside `core:DiscreteRSSILevelState` `good` and
+`normal`). A diagnostic sensor, off by default as theirs is, in % where
+theirs says dB : the value runs to 100. Everything else they show for this
+account is already here under another shape.
+
+The same dump is the second device a zone's writes were read back on :
+sixteen of them, on/off, an override and its end, program and comfort,
+every one `done`.
 
 
 ## `custom_components/cozytouch/device_trigger.py`

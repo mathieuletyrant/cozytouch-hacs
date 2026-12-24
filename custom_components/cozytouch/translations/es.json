@@ -676,6 +676,7 @@
             "overkiz_target_temperature": { "name": "Consigna" },
             "overkiz_water_temperature": { "name": "Temperatura del agua" },
             "overkiz_middle_water_temperature": { "name": "Temperatura del agua en el centro del depósito" },
+            "overkiz_radio_signal": { "name": "Señal de radio" },
             "overkiz_heat_pump_power": { "name": "Potencia de la bomba de calor" },
             "overkiz_booster_power": { "name": "Potencia del apoyo eléctrico" },
             "override_remain_time_z2":        { "name": "Tiempo restante de anulación Z2" },

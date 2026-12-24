@@ -5,8 +5,10 @@ captured : a zone follows the heat pump, so it is turned on and off by the
 switch of whichever side the system is on -- heating, or cooling when it
 cools or dries ; its mode is written after the switch that turns it on ; a
 setpoint goes to the override while one runs, to comfort or eco by the
-mode, and starts an override on a program. The heat pump's mode is one
-command, and every zone is asked to read itself again afterwards.
+mode, and starts an override on a program. Eco as a zone's mode is the one
+the app does not write on a heat pump : the device declares it (#337).
+The heat pump's mode is one command, and every zone is asked to read
+itself again afterwards.
 
 The rest of what the app sends is here too : each setpoint as a number,
 the absence setpoints written as the pair the app sends, an absence dated
@@ -177,14 +179,14 @@ def test_a_zone_offers_off_and_what_the_system_does(system, modes):
     assert climate.hvac_modes == modes
 
 
-def test_the_presets_are_the_program_and_comfort():
+def test_the_presets_are_the_program_comfort_and_eco():
     climate, _ = zone(devices())
 
-    assert climate.preset_modes == ["prog", "comfort"]
+    assert climate.preset_modes == ["prog", "comfort", "eco"]
     assert climate.preset_mode == "prog"
 
 
-def test_a_zone_without_a_program_on_this_side_offers_comfort_alone():
+def test_a_zone_without_a_program_on_this_side_offers_comfort_and_eco():
     climate, _ = zone(
         devices(
             io__HeatingInternalSchedulingAvailabilityState="unavailable",
@@ -192,7 +194,7 @@ def test_a_zone_without_a_program_on_this_side_offers_comfort_alone():
         )
     )
 
-    assert climate.preset_modes == ["comfort"]
+    assert climate.preset_modes == ["comfort", "eco"]
 
 
 @pytest.mark.parametrize(
@@ -209,7 +211,7 @@ def test_a_running_override_is_the_preset_and_is_listed_while_it_runs():
     climate, _ = zone(devices(core__DerogationOnOffState="on"))
 
     assert climate.preset_mode == "override"
-    assert climate.preset_modes == ["prog", "comfort", "override"]
+    assert climate.preset_modes == ["prog", "comfort", "eco", "override"]
 
 
 # --- on and off ------------------------------------------------------------
@@ -267,7 +269,8 @@ def test_turning_on_and_off_are_the_same_switch():
 
 
 @pytest.mark.parametrize(
-    ("preset", "mode"), [("prog", "internalScheduling"), ("comfort", "comfort")]
+    ("preset", "mode"),
+    [("prog", "internalScheduling"), ("comfort", "comfort"), ("eco", "eco")],
 )
 def test_a_preset_is_the_mode_alone_on_a_zone_that_is_on(preset, mode):
     climate, made = zone(devices())
@@ -310,12 +313,11 @@ def test_a_preset_ends_a_running_override_first():
     ]
 
 
-@pytest.mark.parametrize("preset", ["override", "eco"])
-def test_a_preset_that_is_only_shown_is_not_written(preset):
-    climate, made = zone(devices())
+def test_a_preset_that_is_only_shown_is_not_written():
+    climate, made = zone(devices(core__DerogationOnOffState="on"))
 
     with pytest.raises(HomeAssistantError):
-        asyncio.run(climate.async_set_preset_mode(preset))
+        asyncio.run(climate.async_set_preset_mode("override"))
 
     assert made.sent == []
 
@@ -1483,6 +1485,16 @@ def test_a_zone_control_zone_is_set_to_manual_and_not_to_comfort():
     asyncio.run(climate.async_set_preset_mode("manual"))
 
     assert sent(made) == [("setPassAPCHeatingMode", ["manu"])]
+
+
+def test_a_zone_control_zone_is_not_offered_eco():
+    climate, made = zone(zone_control(io__PassAPCHeatingModeState="manu"))
+
+    assert "eco" not in climate.preset_modes
+    with pytest.raises(HomeAssistantError):
+        asyncio.run(climate.async_set_preset_mode("eco"))
+
+    assert made.sent == []
 
 
 def test_a_zone_control_zone_has_no_program_while_drying():

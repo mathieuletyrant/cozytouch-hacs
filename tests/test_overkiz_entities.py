@@ -1009,3 +1009,17 @@ def test_a_read_that_fails_is_kept_for_the_dump():
         asyncio.run(made._async_update_data())
 
     assert made.failures[0]["error"].startswith("refused: RESOURCE_ACCESS_DENIED")
+
+
+def test_a_device_that_reports_its_radio_signal_has_a_sensor_off_by_default():
+    devices = setup_devices()
+    (main,) = [device for device in devices if device["deviceURL"] == f"{BASE}#1"]
+    main["states"] += rows({"core:RSSILevelState": 76.0})
+
+    signal = by_key(build_sensors(coordinator(devices)))[
+        f"{BASE}#1_core:RSSILevelState"
+    ]
+
+    assert signal.native_value == 76.0
+    assert signal.native_unit_of_measurement == "%"
+    assert signal.entity_description.entity_registry_enabled_default is False
