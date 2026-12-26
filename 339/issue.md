@@ -1,4 +1,4 @@
-# Alert for futur "Home Assistant 2027.8.0"
+# [Alert] for futur "Home Assistant 2027.8.0"
 
 MotorSportF1 :
 
