@@ -1973,6 +1973,16 @@ tools' answer now do too (their sections, above and below). It goes when the
 floor passes 2026.8.0, which is not a floor worth having for it -- Home
 Assistant removes `via_device` in 2027.8 and the branch expires on its own.
 
+The Overkiz side declared its own link, a zone's or a tank's to the heat
+pump's main component, and kept the deprecated key : #339's log, on a
+current Home Assistant, names `select.py` and `via_device`. Both halves
+now go through the one `via_device_info`, in `account/device_link.py`,
+where each may import it ; setup registers every Overkiz tile's device
+before the platforms, main components first, as it does the gateways, so
+the lookup finds the heat pump. `overkiz/entity.py` describes a device as
+keywords too. Run on the fixtures in the test Home Assistant, on no
+hardware.
+
 In 2026.11 `DeviceInfo` became a dataclass. It still reads and writes as a
 mapping and keeps `via_device_id` in its annotations, so the check holds
 there ; only a test that merged one into a dict with `|` had to change.
@@ -3984,8 +3994,10 @@ stays a Magellan entity on the room's device, built on the account's sensor.
 
 ruff has no rule for "the parent, but only this sibling", so `TID252` is
 lifted for `magellan/` alone and `tests/test_repo_rules.py`'s `MAY_IMPORT`
-is what holds the whole rule. `overkiz/` reaches nothing of `account/` yet
-and keeps `TID252` ; the domain and the JWT are still passed in.
+is what holds the whole rule. `overkiz/` reached nothing of `account/` then
+and kept `TID252` ; it lost it with #339, for the gateway link both halves
+declare (`account/device_link.py`). The domain and the JWT are still passed
+in.
 
 No logic changed and the snapshots did not move ; nothing was run on
 hardware. Loggers move with the modules (`…account.account`,

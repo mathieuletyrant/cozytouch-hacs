@@ -127,6 +127,8 @@ class Recorder(SimpleNamespace):
         super().__init__(
             data={device["deviceURL"]: device for device in listed},
             domain="cozytouch",
+            hass=None,
+            config_entry=SimpleNamespace(entry_id="entry123"),
             last_update_success=True,
             sent=[],
             delays=[],
@@ -678,7 +680,7 @@ def test_the_tank_is_a_tile_of_its_own_reached_through_the_heat_pump():
     tank = switches[f"overkiz_{TANK}_core:DHWOnOffState"]
 
     assert tank.device_info["identifiers"] == {("cozytouch", TANK)}
-    assert tank.device_info["via_device"] == ("cozytouch", MAIN)
+    assert tank.device_info["via_device_id"] == f"registry-id-of-{MAIN}"
     assert tank.device_info["name"] == "DHW"
 
 

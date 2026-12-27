@@ -11,7 +11,6 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
@@ -27,6 +26,7 @@ from ..account.account import (
     CozytouchUnavailable,
 )
 from ..account.const import DOMAIN
+from ..account.device_link import via_device_info
 from ..account.entry import CozytouchConfigEntry
 from . import faults
 from .capability import get_capability_infos
@@ -822,27 +822,6 @@ def away_window_is_valid(
         and timestampStart < timestampEnd
         and timestampEnd > now
     )
-
-
-# see docs/decisions.md
-_VIA_DEVICE_ID_SUPPORTED = "via_device_id" in DeviceInfo.__annotations__
-
-
-def via_device_info(
-    hass: HomeAssistant, via_device: tuple[str, str], entry_id: str
-) -> dict[str, Any]:
-    """The gateway link, keyed the way the running Home Assistant wants it.
-
-    Empty when the registry does not hold the gateway. See docs/decisions.md.
-    """
-    if not _VIA_DEVICE_ID_SUPPORTED:
-        return {"via_device": via_device}
-
-    gateway = dr.async_get(hass).async_get_device_by_identifier(via_device, entry_id)
-    if gateway is None:
-        return {}
-
-    return {"via_device_id": gateway.id}
 
 
 def device_fields(coordinator: Hub, device_uniq_id: str) -> dict[str, Any]:

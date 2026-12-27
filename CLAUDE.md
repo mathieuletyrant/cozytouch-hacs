@@ -74,8 +74,8 @@ Do not "fix" code to satisfy a rule the config deliberately drops.
 `magellan/` and `overkiz/` import their own folder and `account/`, never
 each other ; `account/` imports itself alone ; only the root, which Home
 Assistant loads, names all three. `tests/test_repo_rules.py` holds that
-(`MAY_IMPORT`), and two tidy-import rules most of it (no absolute
-`custom_components.cozytouch`, no `from ..` in `overkiz/`).
+(`MAY_IMPORT`), and two tidy-import rules part of it (no absolute
+`custom_components.cozytouch`, no `from ..` in `account/`).
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
 `model.py`, `model_overrides.py`, `room.py`, `tank.py`, `air.py`, `masks.py`, `capability.py`, `capability_table.py`, `writes.py` — as `pyproject.toml` scopes it ; CI runs it in
