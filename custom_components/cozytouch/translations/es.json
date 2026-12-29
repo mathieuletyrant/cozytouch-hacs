@@ -107,7 +107,8 @@
                         {
                             "basic": "Básico",
                             "prog": "Prog",
-                            "override": "Anulación"
+                            "override": "Anulación",
+                            "frost_protection": "Antihielo"
                         }
                     },
                     "swing_mode":
@@ -140,7 +141,8 @@
                         {
                             "basic": "Básico",
                             "prog": "Prog",
-                            "override": "Anulación"
+                            "override": "Anulación",
+                            "frost_protection": "Antihielo"
                         }
                     },
                     "swing_mode":
@@ -166,7 +168,8 @@
                         {
                             "basic": "Básico",
                             "prog": "Prog",
-                            "override": "Anulación"
+                            "override": "Anulación",
+                            "frost_protection": "Antihielo"
                         }
                     }
                 }
@@ -182,7 +185,8 @@
                         {
                             "basic": "Básico",
                             "prog": "Prog",
-                            "override": "Anulación"
+                            "override": "Anulación",
+                            "frost_protection": "Antihielo"
                         }
                     }
                 }
@@ -198,7 +202,8 @@
                         {
                             "basic": "Básico",
                             "prog": "Prog",
-                            "override": "Anulación"
+                            "override": "Anulación",
+                            "frost_protection": "Antihielo"
                         }
                     }
                 }
@@ -214,7 +219,8 @@
                         {
                             "basic": "Básico",
                             "prog": "Prog",
-                            "override": "Anulación"
+                            "override": "Anulación",
+                            "frost_protection": "Antihielo"
                         }
                     }
                 }
@@ -229,7 +235,8 @@
                         {
                             "manual": "Manual",
                             "prog": "Prog",
-                            "override": "Anulación"
+                            "override": "Anulación",
+                            "frost_protection": "Antihielo"
                         }
                     }
                 }
