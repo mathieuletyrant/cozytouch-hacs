@@ -1,0 +1,34 @@
+--- before
++++ after
+@@ -520,5 +520,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -724,5 +725,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -928,5 +930,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -1132,5 +1135,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,

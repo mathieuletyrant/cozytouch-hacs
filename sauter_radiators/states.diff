@@ -1,0 +1,82 @@
+--- before
++++ after
+@@ -121,5 +121,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -334,5 +335,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -581,5 +583,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -828,5 +831,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -1066,5 +1070,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -1304,5 +1309,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -1508,5 +1514,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -1746,5 +1753,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -1984,5 +1992,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
+@@ -2222,5 +2231,6 @@
+     "basic",
+     "prog",
+-    "override"
++    "override",
++    "frost_protection"
+    ],
+    "@supported_features": 401,
