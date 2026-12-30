@@ -240,3 +240,40 @@ Recovery was fully automatic, without any manual intervention or integration rel
 The retry and session retention mechanism is working as expected in this scenario.
 
 Thanks again for your work!
+
+---
+
+minimicro34 :
+
+Hi Mathieu,
+
+A final follow-up to my December 17 report, still running `2027.1.4b240`.
+
+Today, December 30, another Atlantic Cloud outage occurred:
+
+- 11:56:36 — HTTP 500 detected on the Atlantic devices service.
+- 11:57:56 — Setup view TimeoutError, with last values and session retained.
+- All four connectivity sensors immediately switched to `off`.
+- Retry scheduled after 59 seconds.
+- 11:59:05 — Automatic recovery after 1 failed request over 1 minute and 8 seconds.
+- All four connectivity sensors returned to `on`, with their diagnostic attributes reset.
+- All three climate entities retained their previous states throughout the outage.
+
+Recovery occurred without any manual intervention or integration reload.
+
+Combined with the longer outage observed on December 15, I can now confirm:
+
+- Progressive retry backoff.
+- Last known value retention.
+- Correct 10-minute grace period behavior.
+- Connectivity state and diagnostic attributes.
+- Automatic recovery after both short and prolonged outages.
+- Session retention, as reported by the integration logs.
+
+An outage Repair was also created and disappeared during a subsequent Home Assistant restart. Its automatic clearance without a restart therefore remains to be validated.
+
+Token preservation itself could not be independently verified either.
+
+Overall, the resilience improvements are working very well on my installation.
+
+Thanks again for implementing these improvements! 🙂
