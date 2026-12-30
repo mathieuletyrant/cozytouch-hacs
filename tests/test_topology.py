@@ -18,14 +18,11 @@ from _harness import declared
 import pytest
 
 from custom_components.cozytouch import _register_devices
+from custom_components.cozytouch.account import device_link
 from custom_components.cozytouch.account.const import DOMAIN
-from custom_components.cozytouch.magellan import hub as hub_module
+from custom_components.cozytouch.account.device_link import via_device_info
 from custom_components.cozytouch.magellan.binary_sensor import CloudConnectivity
-from custom_components.cozytouch.magellan.hub import (
-    Hub,
-    device_info_for,
-    via_device_info,
-)
+from custom_components.cozytouch.magellan.hub import Hub, device_info_for
 from custom_components.cozytouch.magellan.model import CozytouchDeviceType
 
 GATEWAY_ID = 1000
@@ -146,9 +143,9 @@ def registry_lookup(monkeypatch):
     so these read the same at the floor and at the pin.
     """
     monkeypatch.setattr(
-        hub_module.dr, "async_get", lambda hass: hass.data["device_registry"]
+        device_link.dr, "async_get", lambda hass: hass.data["device_registry"]
     )
-    monkeypatch.setattr(hub_module, "_VIA_DEVICE_ID_SUPPORTED", True)
+    monkeypatch.setattr(device_link, "_VIA_DEVICE_ID_SUPPORTED", True)
 
 
 class FakeRegistry:
@@ -241,7 +238,7 @@ def test_no_link_is_declared_for_a_gateway_the_registry_does_not_hold():
 
 def test_the_floor_still_gets_the_only_key_it_knows(monkeypatch):
     """DeviceInfo has no `via_device_id` before 2026.8; the floor is below it."""
-    monkeypatch.setattr(hub_module, "_VIA_DEVICE_ID_SUPPORTED", False)
+    monkeypatch.setattr(device_link, "_VIA_DEVICE_ID_SUPPORTED", False)
 
     assert via_device_info(FakeHass(), (DOMAIN, "abc123"), "entry123") == {
         "via_device": (DOMAIN, "abc123")

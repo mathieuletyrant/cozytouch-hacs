@@ -25,6 +25,8 @@ from .magellan.issues import async_check_faults
 from .magellan.model import driven_over_overkiz
 from .move import async_watch_move
 from .overkiz.coordinator import OverkizCoordinator
+from .overkiz.devices import is_appliance, main_url
+from .overkiz.entity import device_fields as overkiz_device_fields
 from .services import async_register_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -102,6 +104,23 @@ def _register_devices(
             config_entry_id=entry.entry_id,
             config_subentry_id=subentry_id,
             **device_fields(hub, subentry_id),
+        )
+
+
+def _register_overkiz_devices(
+    device_registry: dr.DeviceRegistry,
+    entry: CozytouchConfigEntry,
+    overkiz: OverkizCoordinator,
+) -> None:
+    """Create every Overkiz tile's device before any platform needs it.
+
+    Main components first, for the same reason as the gateways above.
+    """
+    tiles = [url for url, device in overkiz.data.items() if is_appliance(device)]
+    for url in sorted(tiles, key=lambda url: url != main_url(url)):
+        device_registry.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            **overkiz_device_fields(overkiz, url),
         )
 
 
@@ -309,6 +328,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     # Before the platforms, not as a side effect of their first entity. See
     # docs/decisions.md.
     _register_devices(dr.async_get(hass), entry, hubs)
+    if overkiz is not None:
+        _register_overkiz_devices(dr.async_get(hass), entry, overkiz)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 

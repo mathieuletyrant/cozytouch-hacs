@@ -30,7 +30,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch import _retire_overkiz_devices
+from custom_components.cozytouch import (
+    _register_overkiz_devices,
+    _retire_overkiz_devices,
+)
+from custom_components.cozytouch.account import device_link
 from custom_components.cozytouch.account.coordinator import (
     POLL_INTERVAL as MAGELLAN_POLL,
 )
@@ -182,7 +186,13 @@ def setup_devices():
 
 def coordinator(devices=None):
     data = {device["deviceURL"]: device for device in devices or setup_devices()}
-    return SimpleNamespace(data=data, domain="cozytouch", last_update_success=True)
+    return SimpleNamespace(
+        data=data,
+        domain="cozytouch",
+        hass=None,
+        config_entry=SimpleNamespace(entry_id="entry123"),
+        last_update_success=True,
+    )
 
 
 def by_key(sensors):
@@ -262,9 +272,41 @@ def test_the_zone_is_reached_through_the_heat_pump_and_carries_its_model():
     info = sensors[f"{BASE}#8_core:TargetTemperatureState"].device_info
 
     assert info["name"] == "Zone 1"
-    assert info["via_device"] == ("cozytouch", f"{BASE}#1")
+    assert info["via_device_id"] == f"registry-id-of-{BASE}#1"
     assert info["model"] == "R000000000"
     assert info["manufacturer"] == "Atlantic Group"
+
+
+def test_a_zone_names_no_heat_pump_the_registry_does_not_hold(monkeypatch):
+    """A `via_device_id` naming nothing raises ; no link is the answer."""
+    nothing = SimpleNamespace(async_get_device_by_identifier=lambda *_: None)
+    monkeypatch.setattr(device_link.dr, "async_get", lambda hass: nothing)
+
+    sensors = by_key(build_sensors(coordinator()))
+    info = sensors[f"{BASE}#8_core:TargetTemperatureState"].device_info
+
+    assert "via_device_id" not in info
+    assert "via_device" not in info
+
+
+def test_the_heat_pump_is_registered_before_the_zone_that_names_it():
+    """The platforms start together, and a zone's link is a lookup of its heat
+    pump in the registry : setup registers both itself, the heat pump first.
+    """
+    created = []
+    registry = SimpleNamespace(async_get_or_create=lambda **kw: created.append(kw))
+    listed = list(reversed(setup_devices()))
+
+    _register_overkiz_devices(
+        registry, SimpleNamespace(entry_id="entry123"), coordinator(listed)
+    )
+
+    assert [device["identifiers"] for device in created] == [
+        {("cozytouch", f"{BASE}#1")},
+        {("cozytouch", f"{BASE}#8")},
+    ]
+    assert {device["config_entry_id"] for device in created} == {"entry123"}
+    assert created[1]["via_device_id"] == f"registry-id-of-{BASE}#1"
 
 
 def test_the_three_meters_are_named_apart_and_read_in_watt_hours():
