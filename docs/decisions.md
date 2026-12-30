@@ -7553,7 +7553,11 @@ restarts in the entity's restore data. The programme's setpoints are not
 remembered. With nothing remembered, the lowest of the range is written.
 
 Tried on one radiator room behind a CozyBox : entering, leaving for basic and
-for prog, the latter's setpoint showing about 80 seconds later.
+for prog, the latter's setpoint showing about 80 seconds later ; then basic
+again after prog and frost protection, and after a restart, both giving back
+the manual setpoint.
 
-Limits. What the heater does with `boost_mode` (104044) on while the preset is
-chosen is not known : the preset does not write it.
+`boost_mode` (104044) is not written by the preset. Tried once, for a few
+minutes : with boost on, choosing frost protection left boost on in HA and in
+the app, and the setpoint at 7. HA showed `heating` while the radiator was not
+heating. Boost is the room's own switch, so it is left to it.
