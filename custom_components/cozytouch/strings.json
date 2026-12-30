@@ -107,7 +107,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     },
                     "swing_mode":
@@ -140,7 +141,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     },
                     "swing_mode":
@@ -166,7 +168,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     }
                 }
@@ -182,7 +185,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     }
                 }
@@ -198,7 +202,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     }
                 }
@@ -214,7 +219,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     }
                 }
@@ -229,7 +235,8 @@
                         {
                             "manual": "Manual",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     }
                 }

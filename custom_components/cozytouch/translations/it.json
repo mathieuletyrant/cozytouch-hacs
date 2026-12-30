@@ -107,7 +107,8 @@
                         {
                             "basic": "Base",
                             "prog": "Prog",
-                            "override": "Forzatura"
+                            "override": "Forzatura",
+                            "frost_protection": "Antigelo"
                         }
                     },
                     "swing_mode":
@@ -140,7 +141,8 @@
                         {
                             "basic": "Base",
                             "prog": "Prog",
-                            "override": "Forzatura"
+                            "override": "Forzatura",
+                            "frost_protection": "Antigelo"
                         }
                     },
                     "swing_mode":
@@ -166,7 +168,8 @@
                         {
                             "basic": "Base",
                             "prog": "Prog",
-                            "override": "Forzatura"
+                            "override": "Forzatura",
+                            "frost_protection": "Antigelo"
                         }
                     }
                 }
@@ -182,7 +185,8 @@
                         {
                             "basic": "Base",
                             "prog": "Prog",
-                            "override": "Forzatura"
+                            "override": "Forzatura",
+                            "frost_protection": "Antigelo"
                         }
                     }
                 }
@@ -198,7 +202,8 @@
                         {
                             "basic": "Base",
                             "prog": "Prog",
-                            "override": "Forzatura"
+                            "override": "Forzatura",
+                            "frost_protection": "Antigelo"
                         }
                     }
                 }
@@ -214,7 +219,8 @@
                         {
                             "basic": "Base",
                             "prog": "Prog",
-                            "override": "Forzatura"
+                            "override": "Forzatura",
+                            "frost_protection": "Antigelo"
                         }
                     }
                 }
@@ -229,7 +235,8 @@
                         {
                             "manual": "Manuale",
                             "prog": "Prog",
-                            "override": "Forzatura"
+                            "override": "Forzatura",
+                            "frost_protection": "Antigelo"
                         }
                     }
                 }

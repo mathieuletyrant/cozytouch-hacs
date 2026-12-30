@@ -246,6 +246,18 @@ def _climate_entity(
     capability.type = CapabilityType.CLIMATE
     capability.category = CapabilityCategory.SENSOR
 
+    # A heater that states its frost protection temperature : offered as a
+    # preset, since it sits under the adjustment range (160).
+    if (
+        103199 in availableCapabilityIds
+        and (
+            modelInfos.type in ELECTRIC_HEATERS
+            or not modelInfos.get("coolingAvailable", True)
+        )
+        and "systemServiceCapabilityId" not in capability
+    ):
+        capability.frostTemperatureCapabilityId = 103199
+
     if "fanModes" in modelInfos and 100801 in availableCapabilityIds:
         capability.fanModeCapabilityId = 100801
 

@@ -107,7 +107,8 @@
                         {
                             "basic": "Basique",
                             "prog": "Prog",
-                            "override": "Dérogation"
+                            "override": "Dérogation",
+                            "frost_protection": "Hors-gel"
                         }
                     },
                     "swing_mode":
@@ -140,7 +141,8 @@
                         {
                             "basic": "Basique",
                             "prog": "Prog",
-                            "override": "Dérogation"
+                            "override": "Dérogation",
+                            "frost_protection": "Hors-gel"
                         }
                     },
                     "swing_mode":
@@ -166,7 +168,8 @@
                         {
                             "basic": "Basique",
                             "prog": "Prog",
-                            "override": "Dérogation"
+                            "override": "Dérogation",
+                            "frost_protection": "Hors-gel"
                         }
                     }
                 }
@@ -182,7 +185,8 @@
                         {
                             "basic": "Basique",
                             "prog": "Prog",
-                            "override": "Dérogation"
+                            "override": "Dérogation",
+                            "frost_protection": "Hors-gel"
                         }
                     }
                 }
@@ -198,7 +202,8 @@
                         {
                             "basic": "Basique",
                             "prog": "Prog",
-                            "override": "Dérogation"
+                            "override": "Dérogation",
+                            "frost_protection": "Hors-gel"
                         }
                     }
                 }
@@ -214,7 +219,8 @@
                         {
                             "basic": "Basique",
                             "prog": "Prog",
-                            "override": "Dérogation"
+                            "override": "Dérogation",
+                            "frost_protection": "Hors-gel"
                         }
                     }
                 }
@@ -229,7 +235,8 @@
                         {
                             "manual": "Manuel",
                             "prog": "Prog",
-                            "override": "Dérogation"
+                            "override": "Dérogation",
+                            "frost_protection": "Hors-gel"
                         }
                     }
                 }

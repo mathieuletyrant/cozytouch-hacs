@@ -215,6 +215,7 @@ class CapabilityInfos(AttributeDict):
     highestValueCapabilityId: int
     lowestCoolValueCapabilityId: int
     highestCoolValueCapabilityId: int
+    frostTemperatureCapabilityId: int
     stepCapabilityId: int
     hvacActionCapabilityId: int
     heatingActiveCapabilityId: int

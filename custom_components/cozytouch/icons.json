@@ -6,6 +6,18 @@
             "hot_water_program": { "default": "mdi:calendar-clock" }
         },
         "climate": {
+            "room": {
+                "state_attributes": {
+                    "preset_mode": {
+                        "state": {
+                            "basic": "mdi:thermometer",
+                            "prog": "mdi:clock-outline",
+                            "override": "mdi:timer-sand-complete",
+                            "frost_protection": "mdi:snowflake-thermometer"
+                        }
+                    }
+                }
+            },
             "air_conditioner": {
                 "state_attributes": {
                     "fan_mode": {
@@ -31,7 +43,8 @@
                         "state": {
                             "basic": "mdi:thermometer",
                             "prog": "mdi:clock-outline",
-                            "override": "mdi:timer-sand-complete"
+                            "override": "mdi:timer-sand-complete",
+                            "frost_protection": "mdi:snowflake-thermometer"
                         }
                     }
                 }
@@ -42,7 +55,8 @@
                         "state": {
                             "basic": "mdi:thermostat",
                             "prog": "mdi:thermostat-auto",
-                            "override": "mdi:thermostat-cog"
+                            "override": "mdi:thermostat-cog",
+                            "frost_protection": "mdi:snowflake-thermometer"
                         }
                     }
                 }
@@ -53,7 +67,8 @@
                         "state": {
                             "basic": "mdi:thermostat",
                             "prog": "mdi:thermostat-auto",
-                            "override": "mdi:thermostat-cog"
+                            "override": "mdi:thermostat-cog",
+                            "frost_protection": "mdi:snowflake-thermometer"
                         }
                     }
                 }

@@ -7538,3 +7538,26 @@ the Aérolia, which separates nothing.
 
 118, 117's second zone, and 117 itself on a boiler or a heat pump :
 whether those are a thermostat's reading or a room's, no report says.
+
+## Frost protection is a preset on a heater that states it
+
+A room's electric heater reports `antifrost_temperature` (103199, 7 degrees)
+under the range its setpoint is adjusted in (160/161, 12 to 28), so no stepper
+reaches it. The app holds it by writing 40 at that value. `frost_protection`
+does the same, programme and override off first, and a manual setpoint equal to
+103199 reads back as the preset. 103199 alone gates it, as for the reading
+(*The third one, not taken*) ; cooling devices are left out.
+
+Leaving the preset by hand writes back the last manual setpoint, kept across
+restarts in the entity's restore data. The programme's setpoints are not
+remembered. With nothing remembered, the lowest of the range is written.
+
+Tried on one radiator room behind a CozyBox : entering, leaving for basic and
+for prog, the latter's setpoint showing about 80 seconds later ; then basic
+again after prog and frost protection, and after a restart, both giving back
+the manual setpoint.
+
+`boost_mode` (104044) is not written by the preset. Tried once, for a few
+minutes : with boost on, choosing frost protection left boost on in HA and in
+the app, and the setpoint at 7. HA showed `heating` while the radiator was not
+heating. Boost is the room's own switch, so it is left to it.
