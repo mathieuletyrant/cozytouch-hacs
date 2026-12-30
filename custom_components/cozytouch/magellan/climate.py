@@ -22,6 +22,11 @@ from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import (
+    ExtraStoredData,
+    RestoredExtraData,
+    RestoreEntity,
+)
 
 from ..account.const import DOMAIN
 from ..account.entry import CozytouchConfigEntry
@@ -102,7 +107,7 @@ async def async_setup_entry(
     )
 
 
-class CozytouchClimate(ClimateEntity, CozytouchSensor):
+class CozytouchClimate(ClimateEntity, CozytouchSensor, RestoreEntity):
     """Climate class."""
 
     if _NATIVE_TEMPERATURES:
@@ -498,6 +503,23 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
                 landed=self._show_override if plan.overrides else None,
             )
 
+    @property
+    def extra_restore_state_data(self) -> ExtraStoredData:
+        """The manual setpoint to leave frost protection for."""
+        return RestoredExtraData(
+            {"setpoint_before_frost": getattr(self, "_setpoint_before_frost", None)}
+        )
+
+    async def async_added_to_hass(self) -> None:
+        """Take back the setpoint remembered before the restart."""
+        await super().async_added_to_hass()
+        if last := await self.async_get_last_extra_data():
+            self._restore_frost(last.as_dict())
+
+    def _restore_frost(self, saved: dict) -> None:
+        if getattr(self, "_setpoint_before_frost", None) is None:
+            self._setpoint_before_frost = saved.get("setpoint_before_frost")
+
     def _frost_temperature(self) -> float | None:
         if "frostTemperatureCapabilityId" not in self._capability:
             return None
@@ -514,8 +536,13 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
             self._attr_preset_mode = PRESET_FROST
             return
 
-        # Kept to go back to when frost protection is left.
-        if self._native_value > frost:
+        # Kept to go back to when frost protection is left : a manual setpoint
+        # only, not the programme's, nor one read between our own writes.
+        if (
+            manual
+            and not getattr(self, "_entering_frost", False)
+            and self._native_value > frost
+        ):
             self._setpoint_before_frost = self._native_value
         if self._attr_preset_mode == PRESET_FROST:
             self._attr_preset_mode = self._attr_preset_modes[0]
@@ -536,7 +563,11 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
         def show() -> None:
             self._attr_preset_mode = PRESET_FROST
 
-        await self.coordinator.write(steps, Rule.ALL, landed=show)
+        self._entering_frost = True
+        try:
+            await self.coordinator.write(steps, Rule.ALL, landed=show)
+        finally:
+            self._entering_frost = False
 
     def _show_override(self) -> None:
         self._attr_preset_mode = PRESET_OVERRIDE
