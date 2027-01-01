@@ -41,6 +41,12 @@ from .migration import (
 
 _LOGGER = logging.getLogger(__name__)
 
+PASSWORD = selector.TextSelector(
+    selector.TextSelectorConfig(
+        type=selector.TextSelectorType.PASSWORD, autocomplete="current-password"
+    )
+)
+
 
 async def validate_input(hass: HomeAssistant, data: dict) -> Client:
     """Validate the user input allows us to connect.
@@ -107,7 +113,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
     # 2.2: the per-day program sensors of a calendar-covered block are
     # disabled by default, and async_migrate_entry disables the ones an
     # existing install already registered. See docs/decisions.md.
-    MINOR_VERSION = 5
+    MINOR_VERSION = 6
 
     def __init__(self) -> None:
         """Init the flow."""
@@ -165,7 +171,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
-                {vol.Required("username"): str, vol.Required("password"): str}
+                {vol.Required("username"): str, vol.Required("password"): PASSWORD}
             ),
             errors=errors,
         )
@@ -312,7 +318,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required("password"): str}),
+            data_schema=vol.Schema({vol.Required("password"): PASSWORD}),
             description_placeholders={"username": entry.data["username"]},
             errors=errors,
         )

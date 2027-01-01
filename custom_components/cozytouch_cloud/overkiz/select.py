@@ -1,4 +1,4 @@
-"""The choices : the heat pump's mode, a boiler's hot water mode, a program."""
+"""The choices : the heat pump's mode, the hot water's."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
 from homeassistant.exceptions import HomeAssistantError
 
-from . import program, writes
+from . import writes
 from .commands import Command
 from .coordinator import OverkizCoordinator
 from .devices import (
@@ -191,52 +191,14 @@ class OverkizSelect(OverkizEntity, SelectEntity):
         )
 
 
-class OverkizActiveProgram(OverkizEntity, SelectEntity):
-    """Which of the heat pump's programs a zone follows on a side.
+def is_withdrawn(unique_id: str) -> bool:
+    """Whether an earlier version made this select and none is made now.
 
-    The app never changes it : see docs/decisions.md.
+    Which program a zone follows : see docs/decisions.md.
     """
-
-    _attr_entity_registry_enabled_default = False
-
-    def __init__(self, coordinator: OverkizCoordinator, url: str, side: str) -> None:
-        """Under the zone's tile, one per side."""
-        self._state = f"core:Active{program.SIDES[side]}TimeProgramState"
-        self._command = Command(f"setActive{program.SIDES[side]}TimeProgram")
-        super().__init__(coordinator, url, url, self._state)
-        self._attr_translation_key = f"overkiz_active_{side}_program"
-
-    @property
-    def current_option(self) -> str | None:
-        """The program's number."""
-        device = self.device
-        value = state(device, self._state) if device else None
-        return str(value) if value is not None else None
-
-    @property
-    def options(self) -> list[str]:
-        """The programs the heat pump holds."""
-        main = main_of(self._url, self.coordinator.data)
-        return program.held(main) if main else []
-
-    async def async_select_option(self, option_chosen: str) -> None:
-        """Name another program for the zone to follow."""
-        await self.coordinator.async_execute(
-            {self._url: [(self._command, [option_chosen])]}
-        )
-
-
-def active_program_sides(zone: dict, main: dict | None) -> list[str]:
-    """The sides a zone can be given another program on."""
-    if main is None or len(program.held(main)) < 2:
-        return []
-    return [
-        side
-        for side, name in program.SIDES.items()
-        if Command(f"setActive{name}TimeProgram") in commands(zone)
-        and state(zone, f"core:Active{name}TimeProgramState") is not None
-        and not (side == "cooling" and program.is_common(main))
-    ]
+    return unique_id.startswith("overkiz_") and unique_id.endswith(
+        ("_core:ActiveHeatingTimeProgramState", "_core:ActiveCoolingTimeProgramState")
+    )
 
 
 def build_selects(coordinator: OverkizCoordinator) -> list[SelectEntity]:
@@ -247,9 +209,4 @@ def build_selects(coordinator: OverkizCoordinator) -> list[SelectEntity]:
         for url, device in devices.items()
         for description in SELECTS
         if select_for(device, main_of(url, devices), description.key) is description
-    ] + [
-        OverkizActiveProgram(coordinator, url, side)
-        for url, device in devices.items()
-        if is_zone(device)
-        for side in active_program_sides(device, main_of(url, devices))
     ]

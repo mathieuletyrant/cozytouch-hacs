@@ -66,8 +66,6 @@ class Command(StrEnum):
     SET_DEROGATED_TARGET_TEMPERATURE = "setDerogatedTargetTemperature"
     SET_DEROGATION_TIME = "setDerogationTime"
     SET_DEROGATION_ON_OFF_STATE = "setDerogationOnOffState"
-    SET_ACTIVE_HEATING_TIME_PROGRAM = "setActiveHeatingTimeProgram"
-    SET_ACTIVE_COOLING_TIME_PROGRAM = "setActiveCoolingTimeProgram"
     REFRESH_PASS_APC_HEATING_MODE = "refreshPassAPCHeatingMode"
     REFRESH_PASS_APC_COOLING_MODE = "refreshPassAPCCoolingMode"
     REFRESH_PASS_APC_HEATING_PROFILE = "refreshPassAPCHeatingProfile"
@@ -152,8 +150,6 @@ COMMANDS: dict[Command, Spec] = {
             Command.SET_DEROGATED_TARGET_TEMPERATURE: ((float,), Source.APP),
             Command.SET_DEROGATION_TIME: ((int,), Source.APP),
             Command.SET_DEROGATION_ON_OFF_STATE: ((str,), Source.APP),
-            Command.SET_ACTIVE_HEATING_TIME_PROGRAM: ((str,), Source.GUESS),
-            Command.SET_ACTIVE_COOLING_TIME_PROGRAM: ((str,), Source.GUESS),
             Command.REFRESH_PASS_APC_HEATING_MODE: ((), Source.APP),
             Command.REFRESH_PASS_APC_COOLING_MODE: ((), Source.APP),
             Command.REFRESH_PASS_APC_HEATING_PROFILE: ((), Source.APP),

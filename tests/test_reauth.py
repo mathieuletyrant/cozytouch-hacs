@@ -420,6 +420,16 @@ def test_the_username_is_not_up_for_editing():
     assert list(result["data_schema"].schema) == ["password"]
 
 
+def test_the_password_is_hidden_while_it_is_typed():
+    """Adding the account and signing in again : both forms mask the field."""
+    flow, _ = make_flow(FakeEntry())
+    flow._alongside = True
+
+    for step in (flow.async_step_user, flow.async_step_reauth_confirm):
+        field = asyncio.run(step())["data_schema"].schema["password"]
+        assert field.config["type"] == "password"
+
+
 def test_one_dialog_settles_the_whole_account(monkeypatch):
     """One entry per account, so the credentials exist in exactly one place.
 

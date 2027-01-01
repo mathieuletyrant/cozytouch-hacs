@@ -83,7 +83,6 @@ def test_every_name_built_from_a_side_is_in_the_catalogue(side):
         f"set{side}TargetTemperature",
         f"setComfort{side}TargetTemperature",
         f"setEco{side}TargetTemperature",
-        f"setActive{side}TimeProgram",
         f"refreshPassAPC{side}Mode",
         f"refreshPassAPC{side}Profile",
         f"refreshZonesPassAPC{side}Profile",

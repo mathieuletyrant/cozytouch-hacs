@@ -304,6 +304,8 @@ overturn one, edit the line here in the same pull request.
 - **The licence is MIT**, the maintainer's call (2026-12-11), without
   asking gduteil : 1 744 of 19 500 Python lines were still theirs that day.
   The catalogue (hacs/default) wants an OSI licence and no ignored check.
+  The review on hacs/default#17833 (2027-01-01) asks for gduteil's public
+  permission, other contributors' too, or a rewrite of their lines : open.
   `docs/decisions.md`, *The licence is MIT*.
 
 ## Rejected — do not re-propose

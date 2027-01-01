@@ -362,8 +362,6 @@
                     "peak_offpeak": "Heures pleines / heures creuses"
                 }
             },
-            "overkiz_active_cooling_program": { "name": "Programme de rafraîchissement actif" },
-            "overkiz_active_heating_program": { "name": "Programme de chauffage actif" },
             "overkiz_dhw_mode": {
                 "name": "Mode eau chaude",
                 "state": {
