@@ -245,7 +245,7 @@ def test_the_migration_disables_a_covered_block_and_bumps_the_entry(monkeypatch)
     result, registry, bumps = migrate(monkeypatch, make_entry(), entities)
 
     assert result is True
-    assert bumps == [2, 3, 4, 5]
+    assert bumps == [2, 3, 4, 5, 6]
     assert sorted(registry.disabled) == [
         (f"sensor.{uid}", er.RegistryEntryDisabler.INTEGRATION)
         for uid in sorted(block_uids(SUBENTRY_ID, 196))
@@ -278,7 +278,7 @@ def test_an_entry_already_at_2_2_is_never_disabled_again(monkeypatch):
 
     assert result is True
     assert registry.disabled == []
-    assert bumps == [3, 4, 5]
+    assert bumps == [3, 4, 5, 6]
 
 
 def test_a_version_1_entry_still_asks_to_be_added_again(monkeypatch):
@@ -311,7 +311,7 @@ def test_the_migration_drops_the_number_312_used_to_build(monkeypatch):
 
     assert result is True
     assert registry.removed == [f"number.{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_312"]
-    assert bumps == [3, 4, 5]
+    assert bumps == [3, 4, 5, 6]
 
 
 def test_an_entry_already_at_2_3_only_moves_on(monkeypatch):
@@ -323,7 +323,7 @@ def test_an_entry_already_at_2_3_only_moves_on(monkeypatch):
 
     assert result is True
     assert registry.removed == []
-    assert bumps == [4, 5]
+    assert bumps == [4, 5, 6]
 
 
 # --- 2.4 : the air circulation became a fan -------------------------------
@@ -346,7 +346,7 @@ def test_the_migration_drops_the_switch_the_fan_replaced(monkeypatch):
     assert registry.removed == [
         f"switch.{UNIQUE_ID_PREFIX}_{SUBENTRY_ID}_switch_102024"
     ]
-    assert bumps == [4, 5]
+    assert bumps == [4, 5, 6]
 
 
 def test_the_migration_disables_the_speed_select_rather_than_dropping_it(
@@ -383,4 +383,25 @@ def test_a_speed_select_re_enabled_after_2_5_stays_re_enabled(monkeypatch):
     )
 
     assert registry.disabled == []
-    assert bumps == []
+    assert bumps == [6]
+
+
+# --- 2.6 : the program a zone follows is offered no more -------------------
+
+
+def test_the_migration_drops_the_select_of_a_zones_program(monkeypatch):
+    """Removed, since nothing builds it any more ; the other selects stay."""
+    url = "io://1234-5678-9012/1#2"
+    withdrawn = [
+        registered(f"overkiz_{url}_core:Active{side}TimeProgramState", domain="select")
+        for side in ("Heating", "Cooling")
+    ]
+    kept = registered(f"overkiz_{url}_core:OperatingModeState", domain="select")
+
+    result, registry, bumps = migrate(
+        monkeypatch, make_entry(minor_version=5), [*withdrawn, kept]
+    )
+
+    assert result is True
+    assert registry.removed == [entity.entity_id for entity in withdrawn]
+    assert bumps == [6]

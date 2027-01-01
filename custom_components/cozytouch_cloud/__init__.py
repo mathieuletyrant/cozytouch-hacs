@@ -29,6 +29,7 @@ from .migration import async_legacy_runs, async_take_over
 from .overkiz.coordinator import OverkizCoordinator
 from .overkiz.devices import is_appliance, main_url
 from .overkiz.entity import device_fields as overkiz_device_fields
+from .overkiz.select import is_withdrawn
 from .services import async_register_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -167,7 +168,8 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     disables the per-day program sensors a calendar makes redundant, once and
     not per start. 2.3 drops the number entity capability 312 used to build.
     2.4 drops the air-circulation switch and disables its speed select, both
-    of which the fan now is. See docs/decisions.md.
+    of which the fan now is. 2.6 drops the select of the program a zone
+    follows. See docs/decisions.md.
     """
     if entry.version != 2:
         return False
@@ -231,6 +233,16 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 )
 
         hass.config_entries.async_update_entry(entry, minor_version=5)
+
+    if entry.minor_version < 6:
+        # Which program a zone follows is offered no more. See
+        # docs/decisions.md.
+        registry = er.async_get(hass)
+        for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+            if entity.domain == "select" and is_withdrawn(entity.unique_id):
+                registry.async_remove(entity.entity_id)
+
+        hass.config_entries.async_update_entry(entry, minor_version=6)
 
     return True
 

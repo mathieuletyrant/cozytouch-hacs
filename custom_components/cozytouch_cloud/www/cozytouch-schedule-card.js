@@ -407,8 +407,6 @@ export const addPeriod = (periods) => {
   ]);
 };
 
-/* Anything put in the card's markup that is not written in this file : the
- * config, Home Assistant's errors, what the device's program holds. */
 export const escapeHtml = (value) =>
   String(value).replace(
     /[&<>"']/g,

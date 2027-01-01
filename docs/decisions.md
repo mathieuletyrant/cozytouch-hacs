@@ -4100,8 +4100,8 @@ Its main component's widget holds the word `Zone`, so a zone is now a
 parameter -- the number as the state reads it, a string -- is a guess. A
 select per side, off by default, sent it until 2027.1.6. The review on
 hacs/default#17833 refused that : off by default still writes a guess to a
-heat pump. It is gone, and its registry entries with it ; a capture of the
-command carried out on hardware is what would bring it back.
+heat pump. It is gone, and the 2.6 migration drops its registry entries ; a
+capture of the command carried out on hardware is what would bring it back.
 
 **Nothing else dates an absence.** The app's heat pump has the two dates
 and `cancelAbsence` and no `setAbsenceMode` ; under a scheduling mode
