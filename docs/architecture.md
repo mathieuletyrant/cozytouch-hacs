@@ -711,11 +711,12 @@ from it when a change makes an entry untrue.
   `Capability_101`…, 105906/105907 as `Target 105906`…, and 312 is commented
   `For test`. The coverage test skips them by regex, which is why they have no
   translations.
-- **A version 1 config entry cannot be loaded.** One entry per device became
+- **A version 1 `cozytouch_cloud` entry cannot be loaded.** One entry per device became
   one entry per account with a subentry per device, and no
   `async_migrate_entry` was written — nobody was running the integration yet.
   Such an entry lands in `MIGRATION_ERROR`, and the fix is to remove the
-  integration and add it again.
+  integration and add it again. gduteil/cozytouch 1.4's version 1 entries,
+  under `cozytouch`, are another matter : the config flow takes them over.
 - **`create_unknown` is account-wide**, so turning it on to investigate one
   device adds raw entities on all of them.
 

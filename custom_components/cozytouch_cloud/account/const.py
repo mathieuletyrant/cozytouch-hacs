@@ -8,6 +8,9 @@ DOMAIN = "cozytouch_cloud"
 LEGACY_DOMAIN = "cozytouch"
 UNIQUE_ID_PREFIX = LEGACY_DOMAIN
 
+# The one type of subentry : a device of the account.
+SUBENTRY_TYPE = "device"
+
 COZYTOUCH_ATLANTIC_API = "https://apis.groupe-atlantic.com"
 COZYTOUCH_CLIENT_ID = (
     "Q3RfMUpWeVRtSUxYOEllZkE3YVVOQmpGblpVYToyRWNORHpfZHkzNDJVSnFvMlo3cFNKTnZVdjBh"

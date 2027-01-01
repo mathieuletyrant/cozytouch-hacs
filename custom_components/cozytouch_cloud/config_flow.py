@@ -28,16 +28,18 @@ from homeassistant.helpers import selector
 # here again would put two different classes under one name, either of which
 # could shadow the other depending on import order.
 from .account.account import CannotConnect, CozytouchAccount, InvalidAuth
-from .account.const import DOMAIN
+from .account.const import DOMAIN, SUBENTRY_TYPE
 from .magellan.client import Client
-from .migration import import_data, legacy_entries, legacy_is_running
+from .migration import (
+    TAKEN_OVER_VERSION,
+    account_unique_id,
+    import_data,
+    import_device_entries,
+    legacy_account,
+    legacy_is_running,
+)
 
 _LOGGER = logging.getLogger(__name__)
-
-# The subentry type the devices are added as. One type: every device on a
-# Cozytouch account is the same kind of thing to this integration, a numeric
-# id whose capabilities have to be translated.
-SUBENTRY_TYPE = "device"
 
 
 async def validate_input(hass: HomeAssistant, data: dict) -> Client:
@@ -129,7 +131,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         """Handle the initial step: the account."""
-        if user_input is None and not self._alongside and legacy_entries(self.hass):
+        if user_input is None and not self._alongside and legacy_account(self.hass):
             return await self.async_step_choose()
         errors = {}
         if user_input is not None:
@@ -148,7 +150,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 # One entry per account, so a second attempt at the same
                 # username stops here instead of doubling every poll.
                 await self.async_set_unique_id(
-                    "cozytouch_" + user_input["username"].lower()
+                    account_unique_id(user_input["username"])
                 )
                 self._abort_if_unique_id_configured()
 
@@ -181,21 +183,27 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
 
     async def async_step_take_over(self, user_input=None):
         """Carry over an account the old cozytouch domain still holds."""
-        old = legacy_entries(self.hass)[0]
-        await self.async_set_unique_id(old.unique_id)
+        olds = legacy_account(self.hass)
+        if not olds:
+            return self.async_abort(reason="already_configured")
+        if olds[0].version == TAKEN_OVER_VERSION:
+            moved = import_data(olds[0])
+            await self.async_set_unique_id(olds[0].unique_id)
+        else:
+            moved = import_device_entries(olds)
+            await self.async_set_unique_id(account_unique_id(moved["title"]))
         self._abort_if_unique_id_configured()
         if user_input is None:
             return self.async_show_form(
                 step_id="take_over",
-                description_placeholders={"title": old.title},
+                description_placeholders={"title": moved["title"]},
             )
-        if legacy_is_running(old):
+        for old in filter(legacy_is_running, olds):
             # The old code is still installed : stop it polling, so the two
             # never run together, and free its entities to be moved.
             await self.hass.config_entries.async_set_disabled_by(
                 old.entry_id, ConfigEntryDisabler.USER
             )
-        moved = import_data(old)
         return self.async_create_entry(
             title=moved["title"],
             data=moved["data"],

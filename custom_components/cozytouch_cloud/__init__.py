@@ -289,6 +289,8 @@ def _retire_overkiz_devices(
 async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) -> bool:
     """Set up Atlantic Cozytouch from a config entry."""
     await async_take_over(hass, entry)
+    # Home Assistant ran it before the entities of 1.4 were here to clean up.
+    await async_migrate_entry(hass, entry)
     account = CozytouchAccount(hass, entry.data["username"], entry.data["password"])
     account.set_dump_json(_setting(entry, "dump_json"))
     client = Client(account)
