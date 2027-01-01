@@ -21,9 +21,9 @@ from types import SimpleNamespace
 from _harness import declared, set_up
 import pytest
 
-from custom_components.cozytouch import diagnostics, sensor as sensor_platform
-from custom_components.cozytouch.account import consumption
-from custom_components.cozytouch.magellan.client import Client
+from custom_components.cozytouch_cloud import diagnostics, sensor as sensor_platform
+from custom_components.cozytouch_cloud.account import consumption
+from custom_components.cozytouch_cloud.magellan.client import Client
 from homeassistant.components.sensor.const import (
     DEVICE_CLASS_STATE_CLASSES,
     SensorDeviceClass,
@@ -207,7 +207,7 @@ def test_they_belong_to_the_setup_not_to_a_device():
 
     assert entity.unique_id == "cozytouch_entry123_consumption_energy_today"
     info = declared(entity.device_info)
-    assert info["identifiers"] == {("cozytouch", "entry123")}
+    assert info["identifiers"] == {("cozytouch_cloud", "entry123")}
     assert info["name"] == "Maison"
 
 

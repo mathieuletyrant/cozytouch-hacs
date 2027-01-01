@@ -21,10 +21,12 @@ import zoneinfo
 from _harness import TRANSLATIONS
 import pytest
 
-from custom_components.cozytouch.magellan.capability_table import CAPABILITIES
-from custom_components.cozytouch.magellan.const import CozytouchCapabilityVariableType
-from custom_components.cozytouch.magellan.infos import CapabilityInfos
-from custom_components.cozytouch.magellan.sensor import (
+from custom_components.cozytouch_cloud.magellan.capability_table import CAPABILITIES
+from custom_components.cozytouch_cloud.magellan.const import (
+    CozytouchCapabilityVariableType,
+)
+from custom_components.cozytouch_cloud.magellan.infos import CapabilityInfos
+from custom_components.cozytouch_cloud.magellan.sensor import (
     CozytouchAwayModeSensor,
     CozytouchAwayModeTimestampSensor,
     CozytouchErrorCodeSensor,

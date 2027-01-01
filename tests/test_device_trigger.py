@@ -20,8 +20,8 @@ from types import SimpleNamespace
 from _harness import TRANSLATIONS
 import pytest
 
-from custom_components.cozytouch import device_trigger
-from custom_components.cozytouch.magellan import const
+from custom_components.cozytouch_cloud import device_trigger
+from custom_components.cozytouch_cloud.magellan import const
 from homeassistant.components.device_automation.exceptions import (
     InvalidDeviceAutomationConfig,
 )
@@ -250,7 +250,7 @@ def test_a_program_trigger_watches_the_seven_day_sensors(monkeypatch):
     """By registry id, not entity id : renaming an entity changes the second."""
     config = {
         "platform": "device",
-        "domain": "cozytouch",
+        "domain": "cozytouch_cloud",
         "device_id": DEVICE_ID,
         "type": "heating_schedule_changed",
     }
@@ -271,7 +271,7 @@ def test_a_program_trigger_ignores_the_trip_through_unavailable(monkeypatch):
     """
     config = {
         "platform": "device",
-        "domain": "cozytouch",
+        "domain": "cozytouch_cloud",
         "device_id": DEVICE_ID,
         "type": "cooling_schedule_changed",
     }
@@ -291,7 +291,7 @@ def test_a_device_that_lost_its_program_is_refused_rather_than_left_silent(
     """
     config = {
         "platform": "device",
-        "domain": "cozytouch",
+        "domain": "cozytouch_cloud",
         "device_id": DEVICE_ID,
         "type": "heating_schedule_changed",
     }
@@ -316,7 +316,7 @@ def test_a_preset_trigger_watches_the_attribute_and_not_the_state(
     """
     config = {
         "platform": "device",
-        "domain": "cozytouch",
+        "domain": "cozytouch_cloud",
         "device_id": DEVICE_ID,
         "entity_id": CLIMATE_REGISTRY_ID,
         "type": trigger_type,
@@ -333,7 +333,7 @@ def test_a_preset_trigger_carries_for_when_it_was_given_one(monkeypatch):
     """"Overridden for two hours" is the case `for` exists for."""
     config = {
         "platform": "device",
-        "domain": "cozytouch",
+        "domain": "cozytouch_cloud",
         "device_id": DEVICE_ID,
         "entity_id": CLIMATE_REGISTRY_ID,
         "type": "schedule_overridden",
@@ -378,7 +378,7 @@ def test_the_preset_triggers_name_presets_the_climate_entity_can_report():
     """These three are strings, and nothing but this test ties them to the
     ones climate.py assigns.
     """
-    from custom_components.cozytouch.magellan.climate import (
+    from custom_components.cozytouch_cloud.magellan.climate import (
         PRESET_BASIC,
         PRESET_OVERRIDE,
         PRESET_PROG,

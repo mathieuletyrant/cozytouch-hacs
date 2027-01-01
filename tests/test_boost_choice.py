@@ -20,13 +20,13 @@ functions for them, Boost and Dry mode (Android 3.35.0), and a switch beside
 
 import pytest
 
-from custom_components.cozytouch.magellan.air import BOOST_TYPES, has_both_boosts
-from custom_components.cozytouch.magellan.capability import get_capability_infos
-from custom_components.cozytouch.magellan.infos import (
+from custom_components.cozytouch_cloud.magellan.air import BOOST_TYPES, has_both_boosts
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.infos import (
     CapabilityCategory,
     CapabilityType,
 )
-from custom_components.cozytouch.magellan.model import get_device_model_infos
+from custom_components.cozytouch_cloud.magellan.model import get_device_model_infos
 
 
 def boost_with_fan(controls):

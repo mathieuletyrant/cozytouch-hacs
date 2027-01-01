@@ -17,11 +17,11 @@ series can be matched to the Overkiz device it meters.
 import asyncio
 from types import SimpleNamespace
 
-from custom_components.cozytouch import diagnostics
-from custom_components.cozytouch.account.account import device_urls
-from custom_components.cozytouch.diagnostics import series_urls
-from custom_components.cozytouch.magellan.client import Client
-from custom_components.cozytouch.overkiz.dump import Addresses
+from custom_components.cozytouch_cloud import diagnostics
+from custom_components.cozytouch_cloud.account.account import device_urls
+from custom_components.cozytouch_cloud.diagnostics import series_urls
+from custom_components.cozytouch_cloud.magellan.client import Client
+from custom_components.cozytouch_cloud.overkiz.dump import Addresses
 
 # #252's three series, with made-up URLs in the Overkiz shape.
 NAEMA = [

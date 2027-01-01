@@ -23,12 +23,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.overkiz import writes
-from custom_components.cozytouch.overkiz.number import build_numbers
-from custom_components.cozytouch.overkiz.select import build_selects
-from custom_components.cozytouch.overkiz.sensor import build_sensors, slots
-from custom_components.cozytouch.overkiz.switch import build_switches
-from custom_components.cozytouch.overkiz.water_heater import (
+from custom_components.cozytouch_cloud.overkiz import writes
+from custom_components.cozytouch_cloud.overkiz.number import build_numbers
+from custom_components.cozytouch_cloud.overkiz.select import build_selects
+from custom_components.cozytouch_cloud.overkiz.sensor import build_sensors, slots
+from custom_components.cozytouch_cloud.overkiz.switch import build_switches
+from custom_components.cozytouch_cloud.overkiz.water_heater import (
     OverkizHeater,
     build_water_heaters,
 )

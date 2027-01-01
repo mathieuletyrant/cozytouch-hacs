@@ -10,13 +10,13 @@ them, is `Hub.write` : see tests/test_write_execution.py.
 
 import pytest
 
-from custom_components.cozytouch.magellan import writes
-from custom_components.cozytouch.magellan.const import (
+from custom_components.cozytouch_cloud.magellan import writes
+from custom_components.cozytouch_cloud.magellan.const import (
     PRESET_BASIC,
     PRESET_OVERRIDE,
     PRESET_PROG,
 )
-from custom_components.cozytouch.magellan.writes import Rule
+from custom_components.cozytouch_cloud.magellan.writes import Rule
 from homeassistant.components.climate.const import (
     PRESET_ACTIVITY,
     PRESET_BOOST,

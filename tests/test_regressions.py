@@ -12,10 +12,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch.account import account as account_module
-from custom_components.cozytouch.account.account import CozytouchAccount
-from custom_components.cozytouch.magellan.client import Client
-from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch_cloud.account import account as account_module
+from custom_components.cozytouch_cloud.account.account import CozytouchAccount
+from custom_components.cozytouch_cloud.magellan.client import Client
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 
 
 def setup_payload(zones, devices=()):

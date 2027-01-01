@@ -22,7 +22,7 @@ def gateway_lookup(monkeypatch):
     """Stand-in coordinators carry no hass : the link is looked up here, and
     declared by registry id at the floor as at the pin.
     """
-    from custom_components.cozytouch.account import device_link
+    from custom_components.cozytouch_cloud.account import device_link
 
     monkeypatch.setattr(
         device_link.dr, "async_get", lambda hass: _EveryDeviceRegistered()

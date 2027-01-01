@@ -8,7 +8,7 @@ import asyncio
 
 from test_hvac_action import entity
 
-from custom_components.cozytouch.magellan.climate import CozytouchClimate
+from custom_components.cozytouch_cloud.magellan.climate import CozytouchClimate
 from homeassistant.components.climate import HVACMode
 
 ROOM = {7: "4", 40: "19.0", 184: "0", 157: "0", 103199: "7.0"}

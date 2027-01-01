@@ -27,10 +27,10 @@ import re
 from _harness import TRANSLATIONS
 import pytest
 
-from custom_components.cozytouch.magellan import capability, capability_table
-from custom_components.cozytouch.magellan.capability import get_capability_infos
-from custom_components.cozytouch.magellan.capability_table import CAPABILITIES
-from custom_components.cozytouch.magellan.model import (
+from custom_components.cozytouch_cloud.magellan import capability, capability_table
+from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
+from custom_components.cozytouch_cloud.magellan.capability_table import CAPABILITIES
+from custom_components.cozytouch_cloud.magellan.model import (
     CozytouchDeviceType,
     get_model_infos,
 )

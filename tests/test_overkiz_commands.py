@@ -13,15 +13,17 @@ import re
 
 import pytest
 
-from custom_components.cozytouch.overkiz import writes
-from custom_components.cozytouch.overkiz.commands import (
+from custom_components.cozytouch_cloud.overkiz import writes
+from custom_components.cozytouch_cloud.overkiz.commands import (
     COMMANDS,
     Command,
     Source,
     Target,
 )
 
-PACKAGE = Path(__file__).parents[1] / "custom_components" / "cozytouch" / "overkiz"
+PACKAGE = (
+    Path(__file__).parents[1] / "custom_components" / "cozytouch_cloud" / "overkiz"
+)
 NAME = re.compile(r"^(set|refresh|cancel)[A-Z]\w+$")
 MODULES = sorted(p for p in PACKAGE.glob("*.py") if p.name != "commands.py")
 

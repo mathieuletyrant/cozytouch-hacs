@@ -10,10 +10,10 @@ SUBENTRY_ID = "sub-1"
 # The rest is a glob, so a language contributed later is held to the same
 # completeness without anyone editing this line.
 TRANSLATIONS = (
-    "custom_components/cozytouch/strings.json",
+    "custom_components/cozytouch_cloud/strings.json",
     *sorted(
         str(path)
-        for path in pathlib.Path("custom_components/cozytouch/translations").glob(
+        for path in pathlib.Path("custom_components/cozytouch_cloud/translations").glob(
             "*.json"
         )
     ),

@@ -14,8 +14,8 @@ tests/test_freshness.py calls the other device-field readers: it touches
 
 from types import SimpleNamespace
 
-from custom_components.cozytouch.magellan.binary_sensor import DeviceAvailability
-from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch_cloud.magellan.binary_sensor import DeviceAvailability
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 
 DEVICE_ID = 1001
 OTHER_DEVICE_ID = 1002

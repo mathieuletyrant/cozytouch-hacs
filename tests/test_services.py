@@ -20,13 +20,14 @@ from _harness import TRANSLATIONS
 import pytest
 import voluptuous as vol
 
-from custom_components.cozytouch import services
-from custom_components.cozytouch.magellan import program
-from custom_components.cozytouch.magellan.const import PROGRAM_DAYS
-from custom_components.cozytouch.magellan.hub import Hub
+from custom_components.cozytouch_cloud import services
+from custom_components.cozytouch_cloud.magellan import program
+from custom_components.cozytouch_cloud.magellan.const import PROGRAM_DAYS
+from custom_components.cozytouch_cloud.magellan.hub import Hub
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers.service import SERVICE_DESCRIPTION_CACHE
 
 SUBENTRY_ID = "sub-1"
 
@@ -70,8 +71,12 @@ class FakeServices:
     def async_register(self, domain, service, func, schema=None, **kwargs):
         self.registered[(domain, service)] = (func, schema, kwargs)
 
+    def supports_response(self, domain, service):
+        kwargs = self.registered[(domain, service)][2]
+        return kwargs.get("supports_response", SupportsResponse.NONE)
 
-def make_hass(monkeypatch, hub, platform="cozytouch", domain="cozytouch",
+
+def make_hass(monkeypatch, hub, platform="cozytouch_cloud", domain="cozytouch_cloud",
               state=ConfigEntryState.LOADED, registry_entry=...):
     """A stand-in exposing only what the services read.
 
@@ -107,13 +112,14 @@ def make_hass(monkeypatch, hub, platform="cozytouch", domain="cozytouch",
     return SimpleNamespace(
         services=FakeServices(),
         config_entries=SimpleNamespace(async_get_entry=lambda entry_id: entry),
+        data={},
     )
 
 
 def registered(hass, name):
     """The handler async_register_services put on the bus."""
     services.async_register_services(hass)
-    return hass.services.registered[("cozytouch", name)][0]
+    return hass.services.registered[("cozytouch_cloud", name)][0]
 
 
 def call_with(**data):
@@ -485,7 +491,7 @@ def test_the_read_service_answers_rather_than_only_acting(monkeypatch):
     hass = make_hass(monkeypatch, FakeHub())
     services.async_register_services(hass)
 
-    kwargs = hass.services.registered[("cozytouch", "get_schedule")][2]
+    kwargs = hass.services.registered[("cozytouch_cloud", "get_schedule")][2]
 
     assert kwargs["supports_response"] is SupportsResponse.ONLY
 
@@ -497,12 +503,72 @@ def test_the_services_are_registered_once_for_every_config_entry(monkeypatch):
     services.async_register_services(hass)
     services.async_register_services(hass)
 
-    assert sorted(name for _, name in hass.services.registered) == [
-        "clear_away_mode",
-        "get_schedule",
-        "set_away_mode",
-        "set_schedule",
+    names = ["clear_away_mode", "get_schedule", "set_away_mode", "set_schedule"]
+    assert sorted(hass.services.registered) == sorted(
+        [("cozytouch_cloud", name) for name in names]
+        + [("cozytouch", name) for name in names]
+    )
+
+
+def test_the_old_names_carry_a_description_of_their_own(monkeypatch):
+    """Home Assistant's own `cozytouch` has no services.yaml to describe them.
+
+    Without an entry in the cache it looks for that file at every start and
+    logs "Failed to load services.yaml for integration: cozytouch" (#276).
+    """
+    hass = make_hass(monkeypatch, FakeHub())
+
+    services.async_register_services(hass)
+
+    described = hass.data[SERVICE_DESCRIPTION_CACHE]
+    assert sorted(described) == [
+        ("cozytouch", name)
+        for name in ("clear_away_mode", "get_schedule", "set_away_mode", "set_schedule")
     ]
+    assert described[("cozytouch", "get_schedule")] == {
+        "name": "",
+        "description": "Moved to cozytouch_cloud.get_schedule.",
+        "fields": {},
+        "response": {"optional": False},
+    }
+
+
+def test_the_old_names_are_left_to_code_still_running_under_them(monkeypatch):
+    """gduteil/cozytouch registers nothing once set_schedule exists."""
+    hass = make_hass(monkeypatch, FakeHub())
+
+    services.async_register_services(hass, old_names=False)
+
+    assert {domain for domain, _ in hass.services.registered} == {"cozytouch_cloud"}
+
+
+def test_an_old_name_already_registered_is_not_taken(monkeypatch):
+    hass = make_hass(monkeypatch, FakeHub())
+    theirs = object()
+    hass.services.registered[("cozytouch", "set_schedule")] = (theirs, None)
+
+    services.async_register_services(hass)
+
+    assert hass.services.registered[("cozytouch", "set_schedule")][0] is theirs
+
+
+def test_the_old_service_names_still_answer_and_say_they_moved(monkeypatch):
+    """A script written before the move keeps working, and is told so."""
+    hass = make_hass(monkeypatch, FakeHub(days(196)))
+    raised = []
+    monkeypatch.setattr(
+        services.ir,
+        "async_create_issue",
+        lambda _hass, domain, issue_id, **kwargs: raised.append((domain, issue_id)),
+    )
+    services.async_register_services(hass)
+    handler, schema, *_ = hass.services.registered[("cozytouch", "get_schedule")]
+    call = SimpleNamespace(
+        data=schema({"entity_id": "climate.salon", "program": "heating"})
+    )
+
+    assert asyncio.run(handler(call)) is not None
+    assert raised == [("cozytouch_cloud", "legacy_service_get_schedule")]
 
 
 # --- the strings behind the form ----------------------------------------

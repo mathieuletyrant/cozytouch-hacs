@@ -14,7 +14,7 @@ import re
 
 import pytest
 
-import custom_components.cozytouch as package
+import custom_components.cozytouch_cloud as package
 
 ASSIGNED = re.compile(r"self\.(_attr_\w+)\s*(?::[^=]+)?=(?!=)")
 

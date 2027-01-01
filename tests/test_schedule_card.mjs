@@ -16,7 +16,7 @@ import {
   inPeriod,
   writePeriod,
   writeSlot,
-} from "../custom_components/cozytouch/www/cozytouch-schedule-card.js";
+} from "../custom_components/cozytouch_cloud/www/cozytouch-schedule-card.js";
 
 const DAY = [
   { time: "00:00", temperature: 17 },

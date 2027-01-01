@@ -11,7 +11,7 @@ an instance, then use the matching feature file as the recipe. `R` is the
 - An instance started by this run, per `../SKILL.md` *Launch*, on a port
   nobody else holds (`TEST_HA_PORT=8124` when 8123 is taken).
 - `R doctor` shows both processes running, the intended HA version,
-  `cozytouch entry: loaded`, and the intended dump.
+  `cozytouch_cloud entry: loaded`, and the intended dump.
 - Unless a recipe says otherwise, the dump is the default
   `scripts/test_ha/navizone.json` : a gateway `HUB` and three rooms named
   `ROOM_0`, `ROOM_1`, `ROOM_2` (zones *Chambre parentale*, *Bureau*,
