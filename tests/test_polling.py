@@ -920,8 +920,7 @@ def hub_over(account, deviceId=1):
     hub._account = account
     hub._deviceId = deviceId
     hub._entry = None
-    hub._timestamp_away_mode_start = None
-    hub._timestamp_away_mode_end = None
+    hub.away_window = (None, None)
 
     return hub
 
@@ -972,8 +971,7 @@ def test_a_window_the_pickers_hold_is_not_sent_by_a_poll(monkeypatch):
 
     hub.set_away_mode = record
     hub.async_set_updated_data = lambda data: None
-    hub._timestamp_away_mode_start = 1000
-    hub._timestamp_away_mode_end = 2000
+    hub.away_window = (1000, 2000)
 
     asyncio.run(hub.async_account_updated())
 

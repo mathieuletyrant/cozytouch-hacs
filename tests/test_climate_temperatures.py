@@ -42,8 +42,8 @@ def test_the_entity_declares_the_names_the_installed_release_reads(entity):
 
 def test_the_values_come_from_the_device_under_either_name():
     entity = object.__new__(CozytouchClimate)
-    entity._current_value = 21.5
-    entity._native_value = 19.0
+    entity._current = 21.5
+    entity._target = 19.0
     prefix = "native_" if native_release() else ""
 
     assert getattr(entity, f"{prefix}current_temperature") == 21.5

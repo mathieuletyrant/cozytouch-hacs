@@ -1,7 +1,7 @@
-"""Binary sensors for Atlantic Cozytouch integration."""
+"""Whether the account answers, and whether the cloud sees the device."""
+
 from __future__ import annotations
 
-import logging
 from typing import Any
 
 from homeassistant.components.binary_sensor import (
@@ -9,31 +9,27 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
 )
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from ..account.const import UNIQUE_ID_PREFIX
 from ..account.entry import CozytouchConfigEntry
 from .hub import CozytouchDeviceEntity, Hub, device_fields
 
-_LOGGER = logging.getLogger(__name__)
 
-
-# config flow setup
-async def async_setup_entry(
-    hass: HomeAssistant,
+def add_entities(
     config_entry: CozytouchConfigEntry,
-    async_add_entities: AddEntitiesCallback,
-):
-    """Set up entry."""
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Add both to every device."""
     # Per device rather than per account : it is the device page it shows up
     # on. See docs/decisions.md.
     for subentry_id, subentry in config_entry.subentries.items():
         hub = config_entry.runtime_data.hubs[subentry_id]
         async_add_entities(
             [
-                CloudConnectivity(hub, subentry.title, subentry_id),
+                CloudConnectivity(hub, subentry_id, subentry.title),
                 DeviceAvailability(hub, subentry_id),
             ],
             True,
@@ -41,36 +37,51 @@ async def async_setup_entry(
         )
 
 
-class CloudConnectivity(CozytouchDeviceEntity, BinarySensorEntity):
-    """Cloud connectivity to the Atlantic Cozytouch integration."""
+class _ConnectivitySensor(CozytouchDeviceEntity, BinarySensorEntity):
+    """A diagnostic told at each update, and unknown before the first."""
 
-    _attr_has_entity_name = True
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_name = "Cozytouch"
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _key: str
 
-    def __init__(self, coordinator: Hub, title: str, uniq_id: str) -> None:
-        """Initialize the Cloud connectivity binary sensor."""
-        super().__init__(coordinator)
-        self._title = title
-        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{uniq_id}_cloud_connectivity"
-        self._device_uniq_id = uniq_id
+    def __init__(self, coordinator: Hub, subentry_id: str) -> None:
+        """Key the sensor on the device, since no capability makes it."""
+        super().__init__(coordinator, subentry_id)
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{subentry_id}_{self._key}"
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return the device info, under the entry title rather than the model."""
-        fields = device_fields(self.coordinator, self._device_uniq_id)
-        return DeviceInfo(**(fields | {"name": self._title}))
+    def _connected(self) -> bool | None:
+        raise NotImplementedError
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator.
+        """Ask again whether it is connected."""
+        self._attr_is_on = self._connected()
+        super()._handle_coordinator_update()
 
-        Off as soon as Atlantic stops answering, though the other entities
-        keep their values a while. See docs/decisions.md.
-        """
-        self._attr_is_on = self.coordinator.account.reachable
-        self.async_write_ha_state()
+
+class CloudConnectivity(_ConnectivitySensor):
+    """Whether Atlantic's cloud answers the account.
+
+    Off as soon as it stops, though the other entities keep their values a
+    while. See docs/decisions.md.
+    """
+
+    _attr_name = "Cozytouch"
+    _key = "cloud_connectivity"
+
+    def __init__(self, coordinator: Hub, subentry_id: str, title: str) -> None:
+        """Keep the subentry's title, which names the device."""
+        super().__init__(coordinator, subentry_id)
+        self._title = title
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """The device, under the subentry's title rather than the model."""
+        fields = device_fields(self.coordinator, self._subentry_id)
+        return DeviceInfo(**(fields | {"name": self._title}))
+
+    def _connected(self) -> bool:
+        return self.coordinator.account.reachable
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -86,7 +97,7 @@ class CloudConnectivity(CozytouchDeviceEntity, BinarySensorEntity):
         }
 
 
-class DeviceAvailability(CozytouchDeviceEntity, BinarySensorEntity):
+class DeviceAvailability(_ConnectivitySensor):
     """Whether the cloud reports this device as reachable (`isAvailable`).
 
     The cloud's per-device flag, where CloudConnectivity is the account's
@@ -94,19 +105,8 @@ class DeviceAvailability(CozytouchDeviceEntity, BinarySensorEntity):
     the field is absent. See docs/decisions.md.
     """
 
-    _attr_has_entity_name = True
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_translation_key = "device_availability"
-    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _key = "device_availability"
 
-    def __init__(self, coordinator: Hub, uniq_id: str) -> None:
-        """Initialize the device availability binary sensor."""
-        super().__init__(coordinator)
-        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{uniq_id}_device_availability"
-        self._device_uniq_id = uniq_id
-
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator."""
-        self._attr_is_on = self.coordinator.get_is_available()
-        self.async_write_ha_state()
+    def _connected(self) -> bool | None:
+        return self.coordinator.get_is_available()

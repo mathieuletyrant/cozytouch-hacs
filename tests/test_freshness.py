@@ -202,7 +202,7 @@ def test_the_sensor_follows_the_device_between_polls():
     """native_value is read on demand, so a fresh poll shows without a rebuild."""
     dates = [CAPTURED]
     hub = SimpleNamespace(get_last_modification_date=lambda: dates[-1])
-    sensor = CozytouchLastUpdateSensor(coordinator=hub, config_uniq_id="entry123")
+    sensor = CozytouchLastUpdateSensor(coordinator=hub, subentry_id="entry123")
 
     dates.append(CAPTURED + 30)
 
@@ -276,7 +276,7 @@ def test_the_poll_sensor_follows_the_account_between_polls():
     """native_value is read on demand, so a fresh poll shows without a rebuild."""
     dates = [POLLED]
     hub = SimpleNamespace(get_last_poll=lambda: dates[-1])
-    sensor = CozytouchLastPollSensor(coordinator=hub, config_uniq_id="entry123")
+    sensor = CozytouchLastPollSensor(coordinator=hub, subentry_id="entry123")
 
     dates.append(POLLED + datetime.timedelta(seconds=30))
 
@@ -291,7 +291,7 @@ def test_the_poll_sensor_survives_the_failure_it_dates():
     docs/decisions.md carries the argument.
     """
     hub = SimpleNamespace(get_last_poll=lambda: POLLED, last_update_success=False)
-    sensor = CozytouchLastPollSensor(coordinator=hub, config_uniq_id="entry123")
+    sensor = CozytouchLastPollSensor(coordinator=hub, subentry_id="entry123")
 
     assert sensor.available is True
 

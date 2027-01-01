@@ -82,7 +82,7 @@ def calendar_of(values=None, week=103):
     program = "heating" if week in (101, 103) else "cooling"
     return CozytouchPeriodCalendar(
         coordinator=hub,
-        config_uniq_id=SUBENTRY_ID,
+        subentry_id=SUBENTRY_ID,
         program=program,
         zone=zone,
         week=week,

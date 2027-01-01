@@ -101,7 +101,7 @@ def calendar_over(day_programs, program="heating", first=None):
 
     return CozytouchProgramCalendar(
         coordinator=make_hub(values),
-        config_uniq_id=SUBENTRY_ID,
+        subentry_id=SUBENTRY_ID,
         program=program,
         first=first,
     )
@@ -398,7 +398,7 @@ def writable(day_programs, program="heating", extra=None):
     hub.write = partial(Hub.write, hub)
 
     calendar = CozytouchProgramCalendar(
-        coordinator=hub, config_uniq_id=SUBENTRY_ID, program=program, first=first
+        coordinator=hub, subentry_id=SUBENTRY_ID, program=program, first=first
     )
 
     return calendar, written

@@ -73,8 +73,7 @@ def select(values, written=None):
     return CozytouchSelect(
         coordinator=coordinator,
         capability=capability,
-        config_title="Ballon",
-        config_uniq_id="sub-1",
+        subentry_id="sub-1",
     )
 
 
@@ -86,7 +85,6 @@ def test_the_select_offers_the_two_the_app_writes():
 @pytest.mark.parametrize(("value", "option"), [("0", "heat"), ("1", "scheduled_heat")])
 def test_the_select_reads_the_range(value, option):
     entity = select({230: value, 105012: "3"})
-    entity.get_value()
 
     assert entity.current_option == option
 
@@ -112,7 +110,6 @@ def test_choosing_permanent_heating_writes_0():
 def test_off_peak_reads_as_itself_and_is_not_offered_once_left():
     """No capture reads 230 = 2 ; the select shows it while it holds."""
     entity = select({230: "2", 105012: "7"})
-    entity.get_value()
 
     assert entity.current_option == "off_peak_heat"
     assert "off_peak_heat" not in entity._choices
@@ -121,7 +118,6 @@ def test_off_peak_reads_as_itself_and_is_not_offered_once_left():
 def test_self_consumption_reads_as_itself_and_is_not_offered():
     """The catalogue's fourth value ; no capture holds it either."""
     entity = select({230: "3", 105012: "15"})
-    entity.get_value()
 
     assert entity.current_option == "self_consumption_heat"
     assert "self_consumption_heat" not in entity._choices

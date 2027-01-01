@@ -304,8 +304,7 @@ def hub_over(account):
     hub = object.__new__(Hub)
     hub._account = account
     hub._deviceId = 1
-    hub._timestamp_away_mode_start = None
-    hub._timestamp_away_mode_end = None
+    hub.away_window = (None, None)
 
     return hub
 

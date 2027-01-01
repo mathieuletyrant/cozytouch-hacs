@@ -164,7 +164,8 @@ overturn one, edit the line here in the same pull request.
   through `bits_of`, held by three
   rules in `tests/test_repo_rules.py` (#288). 105011's bit 4 is `auto`, the
   catalogue's name, and the option it offers is `eco_plus` : both stay.
-- **Extended programs use triplets** (100320/100327); legacy runs (196/203) keep pairs. `docs/decisions.md`, *Issue #233*.
+- **A slot is three wide on 100320 and 100327**, two on 196 and 203 : a slot
+  of the wrong width is refused. `docs/decisions.md`, *Issue #233*.
 - **A lifestyle program is a week of occupancy states** : 100334-100339 and
   100341 (never 100340), ten `[minutes, state]` pairs ; 1 presence, 2
   absence, 3 night, drawn at the setpoints 100198, 100196 and 100197, each
@@ -304,9 +305,11 @@ overturn one, edit the line here in the same pull request.
 - **The licence is MIT**, the maintainer's call (2026-12-11), without
   asking gduteil : 1 744 of 19 500 Python lines were still theirs that day.
   The catalogue (hacs/default) wants an OSI licence and no ignored check.
-  The review on hacs/default#17833 (2027-01-01) asks for gduteil's public
-  permission, other contributors' too, or a rewrite of their lines : open.
-  `docs/decisions.md`, *The licence is MIT*.
+  The review on hacs/default#17833 (2027-01-01) asked for permission or a
+  rewrite ; the maintainer chose the rewrite : 1 333 inherited lines down to
+  357, which are imports, imposed signatures, API names and labels. Do not
+  reorder or rename those to move a blame. `docs/decisions.md`, *The
+  inherited lines were rewritten*.
 
 ## Rejected — do not re-propose
 

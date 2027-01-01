@@ -11,12 +11,7 @@ from dataclasses import dataclass
 from homeassistant.const import UnitOfEnergy, UnitOfPower, UnitOfPressure, UnitOfTime
 
 from .air import SPEED_SETS
-from .const import (
-    PROGRAM_BLOCKS,
-    SERVICE_VALUES,
-    CozytouchCapabilityVariableType,
-    program_block,
-)
+from .const import JSON_ARRAY, PROGRAM_BLOCKS, SERVICE_VALUES, program_block
 from .infos import (
     CapabilityCategory,
     CapabilityInfos,
@@ -835,7 +830,7 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=False,
     ),
     91: Entity(
-        # the 3-way valve; see docs/decisions.md
+        # Where the 3-way valve sends the water. See docs/decisions.md.
         name="active_circuit",
         type=CapabilityType.STRING,
         icon="mdi:valve",
@@ -910,28 +905,28 @@ CAPABILITIES: dict[int, Entity] = {
         type=CapabilityType.STRING,
         category=CapabilityCategory.DIAG,
         enabled_by_default=False,
-        extra={"value_type": CozytouchCapabilityVariableType.ARRAY},
+        extra={"value_type": JSON_ARRAY},
     ),
     102: Entity(
         name="cooling_periods_z2",
         type=CapabilityType.STRING,
         category=CapabilityCategory.DIAG,
         enabled_by_default=False,
-        extra={"value_type": CozytouchCapabilityVariableType.ARRAY},
+        extra={"value_type": JSON_ARRAY},
     ),
     103: Entity(
         name="heating_periods_z1",
         type=CapabilityType.STRING,
         category=CapabilityCategory.DIAG,
         enabled_by_default=False,
-        extra={"value_type": CozytouchCapabilityVariableType.ARRAY},
+        extra={"value_type": JSON_ARRAY},
     ),
     104: Entity(
         name="cooling_periods_z1",
         type=CapabilityType.STRING,
         category=CapabilityCategory.DIAG,
         enabled_by_default=False,
-        extra={"value_type": CozytouchCapabilityVariableType.ARRAY},
+        extra={"value_type": JSON_ARRAY},
     ),
     106: Entity(
         name="nominal_heating_power",

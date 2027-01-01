@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .account.entry import CozytouchConfigEntry
 from .magellan import climate as magellan
@@ -13,10 +13,10 @@ from .overkiz.climate import build_climates
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: CozytouchConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the Magellan devices' entities, then the Overkiz ones."""
-    await magellan.async_setup_entry(hass, config_entry, async_add_entities)
+    magellan.add_entities(config_entry, async_add_entities)
 
     if overkiz := config_entry.runtime_data.overkiz:
         async_add_entities(build_climates(overkiz))

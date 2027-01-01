@@ -1,12 +1,12 @@
-"""Sensors for Atlantic Cozytouch integration."""
+"""The sensors of the Magellan devices : readings, dates and consumption."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import datetime
-import json
-import logging
+from functools import partial
+from typing import Any, NamedTuple
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -25,10 +25,8 @@ from homeassistant.const import (
     UnitOfVolume,
     UnitOfVolumeFlowRate,
 )
-from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.util import dt as dt_util
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from ..account import consumption
 from ..account.const import UNIQUE_ID_PREFIX
@@ -38,9 +36,10 @@ from ..account.consumption_entities import (
     consumption_descriptions,
 )
 from ..account.entry import CozytouchConfigEntry
-from . import faults
-from .capability import describe_capability_value, read_setpoint
-from .const import CozytouchCapabilityVariableType
+from . import readings
+from .capability import describe_capability_value
+from .const import JSON_ARRAY
+from .entity import CapabilityEntity
 from .hub import (
     CozytouchDeviceEntity,
     Hub,
@@ -48,55 +47,27 @@ from .hub import (
     device_info_for,
     device_of,
 )
-from .infos import CapabilityCategory, CapabilityType
-
-_LOGGER = logging.getLogger(__name__)
+from .infos import CapabilityInfos, CapabilityType
 
 
-def decode_error_code(raw: str | None) -> str | None:
-    """Turn a fault-code matrix into the codes that are actually active.
-
-    The raw string comes back unchanged when it does not parse. See
-    docs/decisions.md.
-    """
-    if raw is None:
-        return None
-
-    rows = faults.active_rows(raw)
-    if rows is None:
-        return raw
-
-    return ", ".join(faults.code_of(row) for row in rows) or faults.HEALTHY
-
-
-# config flow setup
-async def async_setup_entry(
-    hass: HomeAssistant,
+def add_entities(
     config_entry: CozytouchConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Modern (thru config entry) sensors setup."""
-    _LOGGER.debug("%s: setting up sensor plateform", config_entry.title)
-    # SENSOR_BUILDERS is at the foot of this module, because it names the
-    # classes below.
+    """Add what each device reads, then what is known of it beside that."""
     add_capability_entities(config_entry, async_add_entities, SENSOR_BUILDERS)
 
-    # The two dates are not built from a capability, so they are not in the
-    # table above : one comes with every capability rather than being one of
-    # them, the other belongs to the account. Each is created only when the
-    # device reports it, the same rule the capability flags follow -- an entity
-    # nobody's hardware backs is worse than no entity. The poll date is always
-    # there in production, since connect() reads the setup view before any
-    # platform loads.
-    for subentry_id in config_entry.subentries:
-        hub = config_entry.runtime_data.hubs[subentry_id]
-
-        dates = []
-        if hub.get_last_modification_date() is not None:
-            dates.append(CozytouchLastUpdateSensor(hub, subentry_id))
-        if hub.get_last_poll() is not None:
-            dates.append(CozytouchLastPollSensor(hub, subentry_id))
-
+    # No capability makes these two dates : one comes with all of them, the
+    # other is the account's. Each only where there is one to show.
+    for subentry_id, hub in config_entry.runtime_data.hubs.items():
+        dates = [
+            sensor(hub, subentry_id)
+            for sensor, date in (
+                (CozytouchLastUpdateSensor, hub.get_last_modification_date()),
+                (CozytouchLastPollSensor, hub.get_last_poll()),
+            )
+            if date is not None
+        ]
         if dates:
             async_add_entities(dates, True, config_subentry_id=subentry_id)
 
@@ -106,390 +77,128 @@ async def async_setup_entry(
         async_add_entities(consumed, False, config_subentry_id=subentry_id)
 
 
-class CozytouchSensor(SensorEntity, CozytouchDeviceEntity):
-    """Common class for sensors."""
-
-    _attr_has_entity_name = True
-    _attr_should_poll = False
+class CozytouchSensor(CapabilityEntity, SensorEntity):
+    """A capability shown as the device sends it, or as its row names it."""
 
     def __init__(
-        self,
-        coordinator: Hub,
-        capability,
-        config_title: str,
-        config_uniq_id: str,
-        attr_uniq_id: str | None = None,
-        name: str | None = None,
-        translation_key: str | None = None,
-        icon: str | None = None,
-        value_type: CozytouchCapabilityVariableType | None = None,
+        self, coordinator: Hub, capability: CapabilityInfos, subentry_id: str
     ) -> None:
-        """Initialize a sensor."""
-        super().__init__(coordinator)
-
-        self._capability = capability
-        self._config_title = config_title
-        self._last_value: str | None = None
-        self._raw_value: str | None = None
-        self._device_uniq_id = config_uniq_id
-
-        # Only set _attr_name when there is a name to set. Assigning None here
-        # would tell HA this entity *is* the device, which collapses every
-        # entity to the device name and skips the translation key entirely.
-        if name:
-            self._attr_name = name
-
-        if value_type:
-            self._value_type = value_type
-        elif "value_type" in self._capability:
-            self._value_type = self._capability.value_type
-        else:
-            self._value_type = None
-
-        if attr_uniq_id:
-            self._attr_unique_id = attr_uniq_id
-        else:
-            capabilityId = self._capability.capabilityId
-            self._attr_unique_id = (
-                f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_{capabilityId!s}"
-            )
-
+        """Keep the capability's own name for one no translation covers."""
+        super().__init__(coordinator, capability, subentry_id)
         self.entity_description = SensorEntityDescription(
-            key="capability_" + str(capability.capabilityId),
-            name=name if name else self._capability.name,
+            key=f"capability_{capability.capabilityId}", name=capability.name
         )
 
-        self._attr_translation_key = (
-            translation_key if translation_key else self.entity_description.name
-        )
+    def _described(self) -> str | None:
+        raw = self._reported()
+        if raw is None or self._capability.get("value_type") == JSON_ARRAY:
+            return None
+        return describe_capability_value(self._capability.capabilityId, raw)
 
-        # A capability can ask to arrive switched off. It is still mapped, named
-        # and searchable in the entity registry, but it holds no state and costs
-        # nothing in the recorder until someone turns it on. That is the right
-        # default for the values the API reports about itself -- supported-mode
-        # bitmasks, scheduling constants -- which are worth having available and
-        # not worth showing to everybody.
-        self._attr_entity_registry_enabled_default = self._capability.get(
-            "enabled_by_default", True
-        )
-
-        if "category" in self._capability:
-            if self._capability.category == CapabilityCategory.DIAG:
-                self._attr_entity_category = EntityCategory.DIAGNOSTIC
-            elif self._capability.category == CapabilityCategory.CONFIG:
-                self._attr_entity_category = EntityCategory.CONFIG
-            else:
-                self._attr_entity_category = None
-
-        if icon:
-            self._attr_icon = icon
-        elif "icon" in self._capability:
-            self._attr_icon = self._capability.icon
-
-    def get_value(self):
-        """Retrieve value from hub."""
-        if self._value_type == CozytouchCapabilityVariableType.ARRAY:
+    @property
+    def native_value(self) -> Any:
+        """The row's word for the value, or the value where it has none."""
+        if self._capability.get("value_type") == JSON_ARRAY:
             return "array"
-
-        try:
-            value = self.coordinator.get_capability_value(
-                self._capability.capabilityId
-            )
-            if value is None:
-                self._raw_value = None
-                return None
-            described = describe_capability_value(
-                self._capability.capabilityId, value
-            )
-            if described is not None:
-                # The number stays available as an attribute: these entities are
-                # here to investigate hardware, and a reader chasing a bit the
-                # tables do not name needs what the device actually said.
-                self._raw_value = value
-                return described
-            self._raw_value = None
-            if self._value_type == CozytouchCapabilityVariableType.BOOL:
-                return bool(value)
-            if self._value_type == CozytouchCapabilityVariableType.FLOAT:
-                return float(value)
-            if self._value_type == CozytouchCapabilityVariableType.INT:
-                return int(value)
-        except ValueError:
-            return value
-
-        return value
+        return self._reported() if (said := self._described()) is None else said
 
     @property
-    def native_value(self):
-        """Value of the sensor."""
-        return self._last_value
-
-    @property
-    def extra_state_attributes(self) -> dict[str, str] | None:
-        """The value as the device sent it, when this sensor decoded one."""
-        if self._raw_value is None:
-            return None
-        return {"raw": self._raw_value}
-
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """Update the value of the sensor from the hub."""
-        # Get last seen value from controller
-        value = self.get_value()
-        # _LOGGER.info("%s: update %s (%s)", self._config_title, self._attr_name, value)
-
-        # Handle entity availability
-        if value is None:
-            if self._attr_available and not self.coordinator.online:
-                _LOGGER.debug(
-                    "%s: marking the %s sensor as unavailable:"
-                    " Cozytouch connection lost",
-                    self._config_title,
-                    self.name,
-                )
-                self._attr_available = False
-        elif not self._attr_available:
-            _LOGGER.info(
-                "%s: marking the %s sensor as available now !",
-                self._config_title,
-                self.name,
-            )
-            self._attr_available = True
-
-        # Save value
-        self._last_value = value
-        self.async_write_ha_state()
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """The number behind the words, for whoever investigates a device."""
+        return None if self._described() is None else {"raw": self._reported()}
 
 
-class CozytouchAwayModeTimestampSensor(CozytouchSensor):
-    """Class for away mode timestamp sensor."""
+class CozytouchDecodedSensor(CozytouchSensor):
+    """A capability whose string is an encoding, read by one function of it."""
 
     def __init__(
         self,
-        capability,
-        config_title: str,
-        config_uniq_id: str,
         coordinator: Hub,
-        translation_key: str | None = None,
-        icon: str | None = None,
-        separator: str | None = None,
-        timestamp_index: int | None = None,
-        attr_uniq_id: str | None = None,
+        capability: CapabilityInfos,
+        subentry_id: str,
+        decode: Callable[[CapabilityInfos, str | None], Any],
     ) -> None:
-        """Initialize an away mode timestamp Sensor."""
-        super().__init__(
-            capability=capability,
-            config_title=config_title,
-            config_uniq_id=config_uniq_id,
-            attr_uniq_id=attr_uniq_id,
-            coordinator=coordinator,
-            translation_key=translation_key,
-            icon=icon,
-            value_type=CozytouchCapabilityVariableType.STRING,
-        )
-        self._separator = separator
-        self._timestamp_index = timestamp_index
+        """Initialize the sensor with the way its value reads."""
+        super().__init__(coordinator, capability, subentry_id)
+        self._decode = decode
 
-    def get_value(self) -> str:
-        """Retrieve value from hub."""
-        value = self.coordinator.get_capability_value(self._capability.capabilityId)
-        if value is not None:
-            value = value.translate(str.maketrans("", "", "[]"))
-            timestamps = value.split(self._separator, 2)
-            if len(timestamps) == 2:
-                if timestamps[0] != "0" and timestamps[1] != "0":
-                    timestamp = int(timestamps[self._timestamp_index])
-                    # A plain unix timestamp : the setup's own absence reads
-                    # the same instant. See docs/decisions.md.
-                    ts = datetime.datetime.fromtimestamp(
-                        timestamp, tz=dt_util.DEFAULT_TIME_ZONE
-                    )
+    @property
+    def native_value(self) -> Any:
+        """The value decoded, None where it says nothing."""
+        return self._decode(self._capability, self._reported())
 
-                    return ts.strftime("%H:%M %d/%m/%Y")
-
-                # None rather than a word of our own: Home Assistant already
-                # has one for a state it does not know, in every language it
-                # ships. See docs/decisions.md.
-                return None
-
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Nothing beside the state."""
         return None
 
 
-class CozytouchBinarySensor(BinarySensorEntity, CozytouchSensor):
-    """Class for binary sensor."""
-
-    @property
-    def is_on(self) -> bool:
-        """Return last state value."""
-        value_on = "1"
-        if "value_on" in self._capability:
-            value_on = self._capability.value_on
-
-        return self._last_value == value_on
-
-
-class CozytouchAwayModeSensor(CozytouchSensor):
-    """Class for away mode sensor."""
-
-    def get_value(self) -> str:
-        """Retrieve value from hub."""
-        value = self.coordinator.get_capability_value(self._capability.capabilityId)
-        # Keys, which the translations turn into words ; a value none of the
-        # three is unknown rather than a word of our own.
-        return {
-            self._capability.value_off: "off",
-            self._capability.value_pending: "pending",
-            self._capability.value_on: "on",
-        }.get(value)
-
-
-class CozytouchUnitSensor(CozytouchSensor):
-    """Class for unit sensor."""
+class CozytouchAbsenceDateSensor(CozytouchDecodedSensor):
+    """One end of the absence window, as text."""
 
     def __init__(
         self,
-        capability,
-        config_title: str,
-        config_uniq_id: str,
         coordinator: Hub,
-        device_class: SensorDeviceClass,
-        native_unit_of_measurement,
-        display_factor: float | None = 1.0,
-        state_class: SensorStateClass | None = None,
-        suggested_precision: int | None = None,
-        name: str | None = None,
-        icon: str | None = None,
+        capability: CapabilityInfos,
+        subentry_id: str,
+        index: int,
     ) -> None:
-        """Initialize an unit Sensor."""
+        """Name the sensor after its end, since both share one capability."""
         super().__init__(
-            capability=capability,
-            config_title=config_title,
-            config_uniq_id=config_uniq_id,
-            coordinator=coordinator,
-            name=name,
-            icon=icon,
-            value_type=CozytouchCapabilityVariableType.FLOAT,
+            coordinator,
+            capability,
+            subentry_id,
+            lambda _, raw: readings.absence_bound(raw, index),
         )
-        self._attr_native_unit_of_measurement = native_unit_of_measurement
-        self._attr_suggested_display_precision = suggested_precision
-        if device_class:
-            self._attr_device_class = device_class
-
-        if state_class:
-            self._attr_state_class = state_class
-
-        self._display_factor = display_factor
-
-    def get_value(self):
-        """Retrieve value from hub and convert it if needed."""
-        value = super().get_value()
-        if value is not None and self._display_factor != 1.0:
-            return float(value) * self._display_factor
-
-        return value
-
-    @property
-    def native_value(self) -> float | None:
-        """Value of the sensor."""
-        # Against None and the empty string, not against falsiness: a reading
-        # of zero is a reading. See docs/decisions.md.
-        if self._last_value is None or self._last_value == "":
-            return None
-
-        try:
-            return float(self._last_value)
-        except ValueError:
-            return 0.0
+        self._attr_unique_id = f"{subentry_id}_{index}"
+        self._attr_translation_key = capability.timestamps[index].name
+        self._attr_icon = capability.timestamps[index].icon
 
 
-class CozytouchTimezoneSensor(CozytouchSensor):
-    """Class for timezone sensor."""
+class Measure(NamedTuple):
+    """How Home Assistant is told of a kind of quantity."""
 
-    def get_value(self) -> str:
-        """Retrieve value from hub."""
-        value = self.coordinator.get_capability_value(self._capability.capabilityId)
-        if value is not None:
-            # Floor division rather than %d over a true division: the operand
-            # is positive in both branches, so it truncates the same way.
-            if float(value) > 0:
-                strValue = f"GMT+{int(value) // 3600}"
-            elif float(value) < 0:
-                strValue = f"GMT-{abs(int(value)) // 3600}"
-            else:
-                strValue = "GMT"
-
-            return strValue
-
-        return None
+    device_class: SensorDeviceClass | None
+    state_class: SensorStateClass
+    unit: str
 
 
-class CozytouchProgSensor(CozytouchSensor):
-    """Class for Prog sensor."""
+class CozytouchMeasureSensor(CozytouchDecodedSensor):
+    """A quantity in a unit, kept in the statistics.
 
-    def get_value(self) -> str:
-        """Retrieve value from hub."""
-        capabilityId = self._capability.capabilityId
-        value = self.coordinator.get_capability_value(capabilityId)
-        if value is not None:
-            progList = json.loads(value)
+    The unit is the kind's usual one unless the row states its own, since
+    the vendor picks per capability -- kW on one power, W on the next.
+    """
 
-            strValue = ""
-            for prog in progList:
-                if len(prog) >= 2 and (prog[0] != 0 or prog[1] != 0):
-                    hours = int(prog[0] / 60)
-                    minutes = int(prog[0] % 60)
-
-                    if strValue != "":
-                        strValue += " / "
-                    strValue += f"{hours:02d}:{minutes:02d} "
-                    # int() rather than the value itself: the setpoint arrives
-                    # from JSON and can be a float, which %d used to truncate.
-                    strValue += (
-                        f" {int(read_setpoint(capabilityId, prog[1]))}°C"
-                    )
-
-            return strValue
-
-        return None
-
-
-class CozytouchProgTimeSensor(CozytouchSensor):
-    """Class for ProgTime sensor."""
-
-    def get_value(self) -> str:
-        """Retrieve value from hub."""
-        value = self.coordinator.get_capability_value(self._capability.capabilityId)
-        if value is not None:
-            progList = json.loads(value)
-
-            strValue = ""
-            for prog in progList:
-                if len(prog) >= 2 and (prog[0] != 0 or prog[1] != 0):
-                    hoursfrom = int(prog[0] / 60)
-                    minutesfrom = int(prog[0] % 60)
-
-                    hoursto = int(prog[1] / 60)
-                    minutesto = int(prog[1] % 60)
-
-                    if strValue != "":
-                        strValue += " / "
-                    strValue += (
-                        f"{hoursfrom:02d}:{minutesfrom:02d}"
-                        f"-{hoursto:02d}:{minutesto:02d}"
-                    )
-
-            return strValue
-
-        return None
+    def __init__(
+        self,
+        coordinator: Hub,
+        capability: CapabilityInfos,
+        subentry_id: str,
+        measure: Measure,
+    ) -> None:
+        """Initialize the sensor as a quantity of this kind."""
+        unit = capability.get("displayed_unit_of_measurement", measure.unit)
+        # see docs/decisions.md
+        factor = 0.001 if unit == UnitOfEnergy.KILO_WATT_HOUR else 1.0
+        super().__init__(
+            coordinator,
+            capability,
+            subentry_id,
+            lambda _, raw: readings.quantity(raw, factor),
+        )
+        self._attr_device_class = measure.device_class
+        self._attr_state_class = measure.state_class
+        self._attr_native_unit_of_measurement = unit
 
 
 class CozytouchErrorCodeSensor(CozytouchSensor):
     """A fault-code capability, decoded to the codes that are active."""
 
-    def get_value(self) -> str | None:
-        """Retrieve value from hub and decode the fault matrix."""
-        value = self.coordinator.get_capability_value(self._capability.capabilityId)
-        return decode_error_code(value)
+    @property
+    def native_value(self) -> str | None:
+        """The active codes, or that there is none."""
+        return readings.decode_error_code(self._reported())
 
     @property
     def extra_state_attributes(self) -> dict[str, str] | None:
@@ -519,27 +228,18 @@ class CozytouchErrorCodeSensor(CozytouchSensor):
 class _CozytouchDeviceTimestampSensor(CozytouchDeviceEntity, SensorEntity):
     """A diagnostic timestamp that answers for the whole device."""
 
-    _attr_has_entity_name = True
-    _attr_should_poll = False
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
-    def __init__(self, coordinator: Hub, config_uniq_id: str) -> None:
+    def __init__(self, coordinator: Hub, subentry_id: str) -> None:
         """Initialize the timestamp sensor."""
-        super().__init__(coordinator)
-
-        self._device_uniq_id = config_uniq_id
+        super().__init__(coordinator, subentry_id)
         # Not keyed on a capability id like every other entity here, because it
         # answers for all of them. The translation key is a name no capability
         # can take: capability.py only ever produces ids.
         self._attr_unique_id = (
-            f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_{self._attr_translation_key}"
+            f"{UNIQUE_ID_PREFIX}_{subentry_id}_{self._attr_translation_key}"
         )
-
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """Publish whatever the poll just brought back."""
-        self.async_write_ha_state()
 
 
 class CozytouchLastUpdateSensor(_CozytouchDeviceTimestampSensor):
@@ -652,7 +352,7 @@ class CozytouchZoneConsumptionSensor(CozytouchConsumptionSensor):
         super().__init__(coordinator, account, config_entry, description)
         self._zoneId = zoneId
         self._hub = hub
-        self._device_uniq_id = subentry_id
+        self._subentry_id = subentry_id
         self._attr_unique_id = (
             f"{UNIQUE_ID_PREFIX}_{subentry_id}_consumption_{description.key}"
         )
@@ -660,130 +360,106 @@ class CozytouchZoneConsumptionSensor(CozytouchConsumptionSensor):
     @property
     def device_info(self) -> DeviceInfo:
         """The device of the room, as its other entities declare it."""
-        return device_info_for(self._hub, self._device_uniq_id)
+        return device_info_for(self._hub, self._subentry_id)
 
 
-def _unit(device_class, state_class, unit):
-    """A CozytouchUnitSensor builder for a type that has a usual unit.
-
-    Usual, not fixed: a row may state its own with
-    `displayed_unit_of_measurement`, the key `_energy` below already reads,
-    because one device class covers several units and the vendor picks per
-    capability -- kW on one power reading and W on the next. Home Assistant
-    rejects a unit its device class does not cover, which is the check that
-    keeps the override honest. See docs/decisions.md.
-    """
-
-    def build(coordinator, capability, config_title: str, config_uniq_id: str):
-        return CozytouchUnitSensor(
-            coordinator=coordinator,
-            capability=capability,
-            config_title=config_title,
-            config_uniq_id=config_uniq_id,
-            device_class=device_class,
-            state_class=state_class,
-            native_unit_of_measurement=capability.get(
-                "displayed_unit_of_measurement", unit
-            ),
-        )
-
-    return build
+def _absence(capability: CapabilityInfos, raw: str | None) -> str | None:
+    """The absence's state, as the key its translation has."""
+    return {
+        capability.value_off: "off",
+        capability.value_pending: "pending",
+        capability.value_on: "on",
+    }.get(raw)
 
 
-def _energy(coordinator, capability, config_title: str, config_uniq_id: str):
-    """An energy counter, in whichever of the two units the mapping asked for."""
-    unit = capability.get("displayed_unit_of_measurement", UnitOfEnergy.WATT_HOUR)
-    return CozytouchUnitSensor(
-        coordinator=coordinator,
-        capability=capability,
-        config_title=config_title,
-        config_uniq_id=config_uniq_id,
-        device_class=SensorDeviceClass.ENERGY,
-        state_class=SensorStateClass.TOTAL_INCREASING,
-        native_unit_of_measurement=unit,
-        display_factor=0.001 if unit == UnitOfEnergy.KILO_WATT_HOUR else 1.0,
-    )
+def _on_off(capability: CapabilityInfos, raw: str | None) -> str:
+    return "on" if raw == capability.get("value_on", "1") else "off"
 
 
-def _away_mode_timestamps(coordinator, capability, config_title, config_uniq_id):
-    """The two ends of the away window, which are one capability."""
+def _absence_dates(
+    coordinator: Hub, capability: CapabilityInfos, subentry_id: str
+) -> list[CozytouchAbsenceDateSensor]:
+    """The two ends of the absence window, which are one capability."""
     return [
-        CozytouchAwayModeTimestampSensor(
-            capability=capability,
-            config_title=config_title,
-            config_uniq_id=config_uniq_id,
-            attr_uniq_id=f"{config_uniq_id}_{index}",
-            coordinator=coordinator,
-            translation_key=timestamp.name,
-            icon=timestamp.icon,
-            separator=",",
-            timestamp_index=index,
-        )
-        for index, timestamp in enumerate(capability.timestamps)
+        CozytouchAbsenceDateSensor(coordinator, capability, subentry_id, index)
+        for index in range(len(capability.timestamps))
     ]
 
 
-# MEASUREMENT on everything that reads an instant value, TOTAL_INCREASING on
-# what counts; VOLUME_STORAGE and not VOLUME on a tank; no device class on a
-# percentage. Each of those is a combination HA rejects or misreads otherwise
-# -- see docs/decisions.md.
-SENSOR_BUILDERS = {
-    CapabilityType.STRING: CozytouchSensor,
-    CapabilityType.SYSTEM_SERVICE: CozytouchSensor,
-    CapabilityType.INT: CozytouchSensor,
-    CapabilityType.CLIMATE: CozytouchSensor,
-    CapabilityType.SWITCH: CozytouchBinarySensor,
-    CapabilityType.BINARY: CozytouchBinarySensor,
-    CapabilityType.AWAY_MODE_SWITCH: CozytouchAwayModeSensor,
-    CapabilityType.AWAY_MODE_TIMESTAMPS: _away_mode_timestamps,
-    CapabilityType.TIME: _unit(
-        SensorDeviceClass.DURATION,
-        SensorStateClass.MEASUREMENT,
-        UnitOfTime.MINUTES,
+# What each type's string reads as, where it is not shown as it comes.
+DECODERS: dict[CapabilityType, Callable[[CapabilityInfos, str | None], Any]] = {
+    CapabilityType.SWITCH: _on_off,
+    CapabilityType.BINARY: _on_off,
+    CapabilityType.AWAY_MODE_SWITCH: _absence,
+    CapabilityType.TIMEZONE: lambda _, raw: readings.utc_offset(raw),
+    CapabilityType.PROG: lambda capability, raw: readings.setpoint_slots(
+        capability.capabilityId, raw
     ),
-    CapabilityType.TIMEZONE: CozytouchTimezoneSensor,
-    CapabilityType.ERROR_CODE: CozytouchErrorCodeSensor,
-    CapabilityType.PROG: CozytouchProgSensor,
-    CapabilityType.PROGTIME: CozytouchProgTimeSensor,
-    CapabilityType.ENERGY: _energy,
-    CapabilityType.TEMPERATURE: _unit(
-        SensorDeviceClass.TEMPERATURE,
-        SensorStateClass.MEASUREMENT,
-        UnitOfTemperature.CELSIUS,
-    ),
-    CapabilityType.PRESSURE: _unit(
-        SensorDeviceClass.PRESSURE,
-        SensorStateClass.MEASUREMENT,
-        UnitOfPressure.BAR,
-    ),
-    CapabilityType.SIGNAL: _unit(
-        SensorDeviceClass.SIGNAL_STRENGTH,
-        SensorStateClass.MEASUREMENT,
-        UnitOfSoundPressure.DECIBEL,
-    ),
-    CapabilityType.VOLUME: _unit(
-        SensorDeviceClass.VOLUME_STORAGE,
-        SensorStateClass.MEASUREMENT,
-        UnitOfVolume.LITERS,
-    ),
-    CapabilityType.WATER_CONSUMPTION: _unit(
-        SensorDeviceClass.WATER,
+    CapabilityType.PROGTIME: lambda _, raw: readings.time_ranges(raw),
+}
+
+# An instant value is a MEASUREMENT and a counter TOTAL_INCREASING ; a tank
+# is VOLUME_STORAGE, not VOLUME ; a percentage has no device class. Home
+# Assistant rejects or misreads the other pairs, and a unit its device class
+# does not cover. See docs/decisions.md.
+MEASURES = {
+    CapabilityType.ENERGY: Measure(
+        SensorDeviceClass.ENERGY,
         SensorStateClass.TOTAL_INCREASING,
-        UnitOfVolume.LITERS,
+        UnitOfEnergy.WATT_HOUR,
     ),
-    CapabilityType.POWER: _unit(
-        SensorDeviceClass.POWER,
-        SensorStateClass.MEASUREMENT,
-        UnitOfPower.KILO_WATT,
-    ),
-    CapabilityType.FLOW_RATE: _unit(
+    CapabilityType.FLOW_RATE: Measure(
         SensorDeviceClass.VOLUME_FLOW_RATE,
         SensorStateClass.MEASUREMENT,
         UnitOfVolumeFlowRate.LITERS_PER_MINUTE,
     ),
-    CapabilityType.PERCENTAGE: _unit(
-        None,
-        SensorStateClass.MEASUREMENT,
-        PERCENTAGE,
+    CapabilityType.PERCENTAGE: Measure(
+        None, SensorStateClass.MEASUREMENT, PERCENTAGE
     ),
+    CapabilityType.POWER: Measure(
+        SensorDeviceClass.POWER, SensorStateClass.MEASUREMENT, UnitOfPower.KILO_WATT
+    ),
+    CapabilityType.PRESSURE: Measure(
+        SensorDeviceClass.PRESSURE, SensorStateClass.MEASUREMENT, UnitOfPressure.BAR
+    ),
+    CapabilityType.SIGNAL: Measure(
+        SensorDeviceClass.SIGNAL_STRENGTH,
+        SensorStateClass.MEASUREMENT,
+        UnitOfSoundPressure.DECIBEL,
+    ),
+    CapabilityType.TEMPERATURE: Measure(
+        SensorDeviceClass.TEMPERATURE,
+        SensorStateClass.MEASUREMENT,
+        UnitOfTemperature.CELSIUS,
+    ),
+    CapabilityType.TIME: Measure(
+        SensorDeviceClass.DURATION, SensorStateClass.MEASUREMENT, UnitOfTime.MINUTES
+    ),
+    CapabilityType.VOLUME: Measure(
+        SensorDeviceClass.VOLUME_STORAGE,
+        SensorStateClass.MEASUREMENT,
+        UnitOfVolume.LITERS,
+    ),
+    CapabilityType.WATER_CONSUMPTION: Measure(
+        SensorDeviceClass.WATER,
+        SensorStateClass.TOTAL_INCREASING,
+        UnitOfVolume.LITERS,
+    ),
+}
+
+SENSOR_BUILDERS: dict[CapabilityType, Callable] = {
+    CapabilityType.STRING: CozytouchSensor,
+    CapabilityType.SYSTEM_SERVICE: CozytouchSensor,
+    CapabilityType.INT: CozytouchSensor,
+    CapabilityType.CLIMATE: CozytouchSensor,
+    **{
+        kind: partial(CozytouchDecodedSensor, decode=decode)
+        for kind, decode in DECODERS.items()
+    },
+    **{
+        kind: partial(CozytouchMeasureSensor, measure=measure)
+        for kind, measure in MEASURES.items()
+    },
+    CapabilityType.AWAY_MODE_TIMESTAMPS: _absence_dates,
+    CapabilityType.ERROR_CODE: CozytouchErrorCodeSensor,
 }

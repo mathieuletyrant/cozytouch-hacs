@@ -67,8 +67,7 @@ def select(values):
     return CozytouchSelect(
         coordinator=coordinator,
         capability=capability,
-        config_title="Ballon",
-        config_uniq_id="sub-1",
+        subentry_id="sub-1",
     )
 
 
@@ -78,7 +77,6 @@ def test_the_select_offers_what_the_tank_declares():
 
 def test_a_tank_in_eco_comfort_schedule_reads_it():
     entity = select({87: "2", 105011: "32003"})
-    entity.get_value()
 
     assert entity.current_option == "eco_comfort_schedule"
 
@@ -86,7 +84,6 @@ def test_a_tank_in_eco_comfort_schedule_reads_it():
 def test_a_mode_outside_the_list_reads_unknown_rather_than_stale():
     """A value no mode is written as : the four of 87 are 0, 2, 3 and 4."""
     entity = select({87: "1", 105011: "7941"})
-    entity.get_value()
 
     assert entity.current_option is None
 
@@ -99,7 +96,6 @@ def test_a_mode_the_tank_is_in_is_offered_though_undeclared():
     }
 
     entity = select({87: "2", 105011: "32001"})
-    entity.get_value()
 
     assert entity.options == ["manual", "eco_comfort_schedule"]
     assert entity.current_option == "eco_comfort_schedule"
@@ -116,6 +112,4 @@ def test_an_empty_mode_adds_nothing():
 def test_a_mode_the_device_sends_empty_reads_unknown_rather_than_raising():
     """#229's Alfea lists 87 with no value : int(None) raised on every poll."""
     entity = select({87: None})
-    assert entity.get_value() is None
-
     assert entity.current_option is None

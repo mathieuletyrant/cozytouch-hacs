@@ -31,6 +31,14 @@ def declared(device_info) -> dict:
     return dict(device_info)
 
 
+def unbuilt(cls, **attributes):
+    """An entity holding only `attributes`, its constructor never run."""
+    entity = object.__new__(cls)
+    for name, value in attributes.items():
+        setattr(entity, name, value)
+    return entity
+
+
 def entry_over(hub, deviceId=1001):
     """An account entry holding one device, which is what a subentry is."""
     return SimpleNamespace(
@@ -51,15 +59,14 @@ def entry_over(hub, deviceId=1001):
 
 
 def set_up(platform, entry):
-    """Run a platform's async_setup_entry and return the entities it added."""
+    """Run a platform, root or Magellan, and return the entities it added."""
     entities = []
-    asyncio.run(
-        platform.async_setup_entry(
-            None,
-            entry,
-            lambda new, update_before_add, config_subentry_id=None: entities.extend(
-                new
-            ),
-        )
-    )
+
+    def add(new, update_before_add, config_subentry_id=None):
+        entities.extend(new)
+
+    if hasattr(platform, "add_entities"):
+        platform.add_entities(entry, add)
+    else:
+        asyncio.run(platform.async_setup_entry(None, entry, add))
     return entities

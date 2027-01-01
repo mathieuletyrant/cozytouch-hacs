@@ -86,8 +86,7 @@ def make_fan(on=True, speed="2", speeds=SPEEDS, duration="120", grid=True):
     fan = CozytouchFan(
         coordinator=coordinator,
         capability=capability,
-        config_title="Chambre",
-        config_uniq_id="sub-1",
+        subentry_id="sub-1",
     )
     fan.written = written
 

@@ -5,6 +5,8 @@ reads, and the handful of ids no row can decide. The rows themselves are in
 `capability_table.py`, which is the file to open to add a device.
 """
 
+from typing import NamedTuple
+
 from .air import BOOST_WITH_FAN
 from .capability_table import (
     CAPABILITIES,
@@ -90,6 +92,27 @@ def read_setpoint(capabilityId: int | None, value):
     return setpoint / 100 if setpoint > 40 else setpoint
 
 
+# The four ids that can carry an HVAC mode. A product steers on one or two of
+# them and still reports the others; those get no entity, and their row exists
+# so the reading beside the climate one reads as a word rather than a number.
+HVAC_MODE_IDS = (1, 2, 7, 8)
+
+
+class HeatPumpZone(NamedTuple):
+    """One of the two zones a heat pump steers on its own."""
+
+    name: str
+    target: int
+    current: int
+    currentFlag: str
+
+
+HEAT_PUMP_ZONES = (
+    HeatPumpZone("heat_pump_z1", 17, 117, "currentTemperatureAvailableZ1"),
+    HeatPumpZone("heat_pump_z2", 18, 118, "currentTemperatureAvailableZ2"),
+)
+
+
 def _wire_override(capability: CapabilityInfos) -> None:
     capability.progOverrideCapabilityId = 157
     capability.progOverrideTotalTimeCapabilityId = 158
@@ -165,7 +188,7 @@ def _climate_entity(
     bounds, the mode and the program from half a dozen other ids, and which of
     them exist depends on the product and on what the device reports.
     """
-    # Default Ids
+    # What most of them have ; the types below change some of it.
     capability.targetCapabilityId = 40
     capability.lowestValueCapabilityId = 160
     capability.highestValueCapabilityId = 161
@@ -216,27 +239,15 @@ def _climate_entity(
         _wire_cooling(capability)
         _wire_presets(capability, modelInfos, availableCapabilityIds)
     elif modelInfos.type == CozytouchDeviceType.HEAT_PUMP:
-        if capabilityId in (1, 7):
-            capability.name = "heat_pump_z1"
-            capability.targetCapabilityId = 17
-            if (
-                modelInfos.get("currentTemperatureAvailableZ1", True)
-                and 117 in availableCapabilityIds
-            ):
-                capability.currentValueCapabilityId = 117
-            else:
-                capability.currentValueCapabilityId = None
-        else:
-            capability.name = "heat_pump_z2"
-            capability.targetCapabilityId = 18
-            if (
-                modelInfos.get("currentTemperatureAvailableZ2", True)
-                and 118 in availableCapabilityIds
-            ):
-                capability.currentValueCapabilityId = 118
-            else:
-                capability.currentValueCapabilityId = None
-
+        zone = HEAT_PUMP_ZONES[0 if capabilityId in (1, 7) else 1]
+        capability.name = zone.name
+        capability.targetCapabilityId = zone.target
+        capability.currentValueCapabilityId = (
+            zone.current
+            if modelInfos.get(zone.currentFlag, True)
+            and zone.current in availableCapabilityIds
+            else None
+        )
         del capability.lowestValueCapabilityId
         del capability.highestValueCapabilityId
         capability.icon = "mdi:heat-pump"
@@ -279,6 +290,44 @@ def _climate_entity(
     return capability
 
 
+def _from_row(
+    capability: CapabilityInfos,
+    modelInfos: ModelInfos,
+    capabilityValue: str,
+    availableCapabilityIds: set[int],
+) -> CapabilityInfos:
+    """The id's row, and what this device makes of it beyond the row."""
+    capabilityId = capability.capabilityId
+    capability = CAPABILITIES[capabilityId].resolve(
+        capability, modelInfos, capabilityValue
+    )
+    if capabilityId == 100078 and modelInfos.get("winkable", False):
+        # Writable only where the vendor's app offers the button, which
+        # its device classes decide rather than the device. See
+        # docs/decisions.md.
+        capability.type = CapabilityType.SWITCH
+    if modelInfos.get(ROOM_OPTIONS.get(capabilityId, ""), False):
+        capability.type = CapabilityType.SWITCH
+        capability.category = CapabilityCategory.SENSOR
+        del capability.enabled_by_default
+    if capabilityId == BOOST_WITH_FAN and "boostTypes" in modelInfos:
+        capability.type = CapabilityType.SELECT
+        capability.category = CapabilityCategory.SENSOR
+        capability.modelList = "boostTypes"
+        capability.icon = "mdi:fan"
+        del capability.enabled_by_default
+    if capabilityId == HEATING_RANGE and "dhwHeatingRanges" in modelInfos:
+        capability.type = CapabilityType.SELECT
+        capability.category = CapabilityCategory.SENSOR
+        capability.modelList = "dhwHeatingRanges"
+        capability.icon = "mdi:calendar-clock"
+        del capability.enabled_by_default
+    if hidden_by_a_calendar(capabilityId, availableCapabilityIds):
+        capability.enabled_by_default = False
+
+    return capability
+
+
 def get_capability_infos(
     modelInfos: ModelInfos,
     capabilityId: int,
@@ -302,50 +351,15 @@ def get_capability_infos(
         modelId=modelInfos.modelId, capabilityId=capabilityId
     )
 
-    if capabilityId in (1, 2, 7, 8):
-        # The four ids that can carry an HVAC mode. A product steers on one or
-        # two of them and still reports the others; those get no entity, and
-        # their row below exists so the reading beside the climate one reads as
-        # a word rather than a number.
+    if capabilityId in HVAC_MODE_IDS:
         if capabilityId not in modelInfos.HVACModesCapabilityId:
             return CapabilityInfos()
-
-        capability = _climate_entity(
+        return _climate_entity(
             capability, capabilityId, modelInfos, availableCapabilityIds
         )
 
-    elif capabilityId in SUPPRESSED_CAPABILITIES:
+    if capabilityId in SUPPRESSED_CAPABILITIES:
         return CapabilityInfos()
-
-    elif capabilityId in CAPABILITIES:
-        capability = CAPABILITIES[capabilityId].resolve(
-            capability, modelInfos, capabilityValue
-        )
-        if capabilityId == 100078 and modelInfos.get("winkable", False):
-            # Writable only where the vendor's app offers the button, which
-            # its device classes decide rather than the device. See
-            # docs/decisions.md.
-            capability.type = CapabilityType.SWITCH
-        if modelInfos.get(ROOM_OPTIONS.get(capabilityId, ""), False):
-            capability.type = CapabilityType.SWITCH
-            capability.category = CapabilityCategory.SENSOR
-            del capability.enabled_by_default
-        if capabilityId == BOOST_WITH_FAN and "boostTypes" in modelInfos:
-            capability.type = CapabilityType.SELECT
-            capability.category = CapabilityCategory.SENSOR
-            capability.modelList = "boostTypes"
-            capability.icon = "mdi:fan"
-            del capability.enabled_by_default
-        if capabilityId == HEATING_RANGE and "dhwHeatingRanges" in modelInfos:
-            capability.type = CapabilityType.SELECT
-            capability.category = CapabilityCategory.SENSOR
-            capability.modelList = "dhwHeatingRanges"
-            capability.icon = "mdi:calendar-clock"
-            del capability.enabled_by_default
-        if hidden_by_a_calendar(capabilityId, availableCapabilityIds):
-            capability.enabled_by_default = False
-
-    else:
+    if capabilityId not in CAPABILITIES:
         return None
-
-    return capability
+    return _from_row(capability, modelInfos, capabilityValue, availableCapabilityIds)

@@ -11,8 +11,6 @@ from typing import NamedTuple
 
 from homeassistant.components.climate.const import HVACMode
 
-from .const import CozytouchCapabilityVariableType
-
 
 class CozytouchDeviceType(StrEnum):
     """What a device is, which `model.py` decides."""
@@ -193,7 +191,7 @@ class CapabilityInfos(AttributeDict):
     category: CapabilityCategory
     icon: str
     timestamps: tuple[TimestampInfos, ...]
-    value_type: CozytouchCapabilityVariableType
+    value_type: int
     displayed_unit_of_measurement: str
     enabled_by_default: bool
     modelList: str

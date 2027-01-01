@@ -1,17 +1,7 @@
-"""Constants of the Magellan half : variable types, modes, program blocks."""
+"""Constants of the Magellan half : modes, presets, program blocks."""
 
-from enum import IntEnum
-
-
-class CozytouchCapabilityVariableType(IntEnum):
-    """Capabilities types."""
-
-    STRING = 0
-    BOOL = 1
-    FLOAT = 2
-    INT = 3
-    ARRAY = 4
-
+# What `value_type` is on a row whose value is JSON, too long to be a state.
+JSON_ARRAY = 4
 
 SWING_MODE_UP = "up"
 SWING_MODE_MIDDLE_UP = "middle_up"

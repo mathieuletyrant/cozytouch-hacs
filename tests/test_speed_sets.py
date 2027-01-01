@@ -91,8 +91,7 @@ def speed_select(changes=None):
     return CozytouchSelect(
         coordinator=coordinator(modelInfos, values),
         capability=capability,
-        config_title="Salon",
-        config_uniq_id="sub-1",
+        subentry_id="sub-1",
     )
 
 
@@ -104,8 +103,7 @@ def fan(changes=None):
     return CozytouchFan(
         coordinator=coordinator(modelInfos, values),
         capability=capability,
-        config_title="Salon",
-        config_uniq_id="sub-1",
+        subentry_id="sub-1",
     )
 
 
@@ -204,7 +202,6 @@ def test_the_speed_select_offers_the_declared_set():
 def test_a_speed_the_unit_runs_but_does_not_offer_reads_as_itself(value, option):
     """Home Assistant shows no option it does not list, hence the extra one."""
     entity = speed_select({102004: value})
-    entity.get_value()
 
     assert entity.current_option == option
     assert entity.options == ["low", "medium", "high", option]
@@ -213,9 +210,7 @@ def test_a_speed_the_unit_runs_but_does_not_offer_reads_as_itself(value, option)
 def test_the_extra_option_leaves_with_the_speed():
     modelInfos, values = room({102004: "4"})
     entity = speed_select({102004: "4"})
-    entity.get_value()
     entity.coordinator = coordinator(modelInfos, {**values, AIR_CIRCULATION_SPEED: "2"})
-    entity.get_value()
 
     assert entity.current_option == "medium"
     assert entity.options == ["low", "medium", "high"]
@@ -223,7 +218,6 @@ def test_the_extra_option_leaves_with_the_speed():
 
 def test_a_value_nothing_names_still_reads_unknown():
     entity = speed_select({102004: "9"})
-    entity.get_value()
 
     assert entity.current_option is None
     assert entity.options == ["low", "medium", "high"]

@@ -23,8 +23,6 @@ def room(values, mode="basic"):
     )
     fake._attr_preset_modes = ["basic", "prog", "override", "frost_protection"]
     fake._attr_preset_mode = mode
-    for name in ("_frost_temperature", "_read_frost", "_set_frost", "_restore_frost"):
-        setattr(fake, name, getattr(CozytouchClimate, name).__get__(fake))
     written = []
 
     async def write(steps, rule=None, landed=None):

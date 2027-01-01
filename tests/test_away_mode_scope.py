@@ -60,7 +60,7 @@ def test_the_room_pair_builds_no_datetime():
 def test_the_gateway_pair_still_builds_both_ends():
     """The switch is there, so the two ends of the window stay writable."""
     built = build(GATEWAY_TIMESTAMPS, {GATEWAY_SWITCH: "0"})
-    assert [entity._timestamp_index for entity in built] == [0, 1]
+    assert [entity._bound for entity in built] == [0, 1]
 
 
 def test_the_room_pair_is_mapped_as_timestamps():
@@ -86,7 +86,7 @@ def timestamps_reported(modelId, capabilityIds):
         ]
     )
     hub._deviceId = 1
-    hub._create_unknown = False
+    hub._name_unknown = False
     return [
         capability.capabilityId
         for capability in Hub.get_capabilities_for_device(hub)

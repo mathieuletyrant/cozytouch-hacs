@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .account.consumption_entities import consumption_sensors
 from .account.entry import CozytouchConfigEntry
@@ -15,10 +15,10 @@ from .overkiz.sensor import build_sensors, replaced
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: CozytouchConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the Magellan devices' entities, the Overkiz ones, then the setup's."""
-    await magellan.async_setup_entry(hass, config_entry, async_add_entities)
+    magellan.add_entities(config_entry, async_add_entities)
 
     if overkiz := config_entry.runtime_data.overkiz:
         # A setpoint was a sensor before it could be written : see

@@ -1,4 +1,4 @@
-"""Water heater entity for Atlantic Cozytouch integration."""
+"""The water heater of a tank, beside its mode select."""
 
 from __future__ import annotations
 
@@ -7,14 +7,13 @@ from homeassistant.components.water_heater import (
     WaterHeaterEntityFeature,
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.core import callback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from ..account.const import UNIQUE_ID_PREFIX
 from ..account.entry import CozytouchConfigEntry
+from .entity import CapabilityEntity
 from .hub import Hub, add_capability_entities
-from .infos import CapabilityType
-from .sensor import CozytouchSensor
+from .infos import CapabilityInfos, CapabilityType
 from .tank import declared_dhw_modes
 
 DEFAULT_MIN_TEMPERATURE = 50.0
@@ -24,7 +23,9 @@ DEFAULT_MAX_TEMPERATURE = 65.0
 NATIVE_TEMPERATURES = hasattr(WaterHeaterEntity, "native_temperature_unit")
 
 
-def water_heater_for(coordinator: Hub, capability, **kwargs):
+def water_heater_for(
+    coordinator: Hub, capability: CapabilityInfos, subentry_id: str
+):
     """One entity per tank, built beside its mode select.
 
     The ids it reads come from the mode's row, so a tank wired differently
@@ -34,17 +35,14 @@ def water_heater_for(coordinator: Hub, capability, **kwargs):
         return []
     if coordinator.get_capability_value(capability.setpointCapabilityId, None) is None:
         return []
-    return CozytouchWaterHeater(
-        coordinator=coordinator, capability=capability, **kwargs
-    )
+    return CozytouchWaterHeater(coordinator, capability, subentry_id)
 
 
-async def async_setup_entry(
-    hass: HomeAssistant,
+def add_entities(
     config_entry: CozytouchConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up entry."""
+    """Add a water heater per tank that has a setpoint."""
     add_capability_entities(
         config_entry,
         async_add_entities,
@@ -62,7 +60,7 @@ def _as_float(value) -> float | None:
         return None
 
 
-class CozytouchWaterHeater(WaterHeaterEntity, CozytouchSensor):
+class CozytouchWaterHeater(CapabilityEntity, WaterHeaterEntity):
     """The tank : its setpoint, its mode, and the water in it."""
 
     _attr_supported_features = (
@@ -70,25 +68,15 @@ class CozytouchWaterHeater(WaterHeaterEntity, CozytouchSensor):
         | WaterHeaterEntityFeature.OPERATION_MODE
     )
 
+    _id_kind = "water_heater_"
+
     def __init__(
-        self,
-        coordinator: Hub,
-        capability,
-        config_title: str,
-        config_uniq_id: str,
+        self, coordinator: Hub, capability: CapabilityInfos, subentry_id: str
     ) -> None:
-        """Initialize a water heater entity."""
-        super().__init__(
-            coordinator=coordinator,
-            capability=capability,
-            config_title=config_title,
-            config_uniq_id=config_uniq_id,
-            attr_uniq_id=(
-                f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_water_heater_{capability.capabilityId!s}"
-            ),
-            translation_key="hot_water",
-            icon="mdi:water-boiler",
-        )
+        """Take the modes the tank declares, and a range until it states one."""
+        super().__init__(coordinator, capability, subentry_id)
+        self._attr_translation_key = "hot_water"
+        self._attr_icon = "mdi:water-boiler"
         modes = dict(
             self.coordinator.get_model_infos().get(capability.modelList, {})
         )
@@ -168,8 +156,7 @@ class CozytouchWaterHeater(WaterHeaterEntity, CozytouchSensor):
             None if mode is None else self._modes.get(int(mode))
         )
 
-        self._attr_available = self.coordinator.online
-        self.async_write_ha_state()
+        super()._handle_coordinator_update()
 
     async def async_set_temperature(self, **kwargs) -> None:
         """Write the setpoint the temperature number writes."""

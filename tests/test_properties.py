@@ -39,8 +39,8 @@ from custom_components.cozytouch_cloud.magellan.program import (
     parse_periods,
     parse_slots,
 )
+from custom_components.cozytouch_cloud.magellan.readings import decode_error_code
 from custom_components.cozytouch_cloud.magellan.room import read_mask
-from custom_components.cozytouch_cloud.magellan.sensor import decode_error_code
 from custom_components.cozytouch_cloud.services import DAY_GROUPS, expand_days
 
 # What a capability value can be on the wire : a string, and sometimes one
@@ -66,13 +66,14 @@ days = st.lists(
 # --- Schedules (#234) -------------------------------------------------------
 
 
-@given(days, st.booleans())
-def test_a_written_day_reads_back_as_written(slots, extended):
-    matrix = json.loads(build_matrix(slots, extended))
+@given(days, st.sampled_from([(100320, 3), (196, 2)]))
+def test_a_written_day_reads_back_as_written(slots, run):
+    first, width = run
+    matrix = json.loads(build_matrix(slots, first))
 
     assert len(matrix) == MAX_SLOTS
-    assert {len(entry) for entry in matrix} == {3 if extended else 2}
-    assert parse_slots(build_matrix(slots, extended)) == [
+    assert {len(entry) for entry in matrix} == {width}
+    assert parse_slots(build_matrix(slots, first)) == [
         {"time": f"{slot['time']:%H:%M}", "temperature": slot["temperature"]}
         for slot in sorted(slots, key=lambda slot: slot["time"])
     ]

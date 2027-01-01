@@ -47,8 +47,8 @@ class FakeHub:
         self.written = []
         self.refreshed = 0
 
-    def get_capability_value(self, capabilityId, defaultIfNotExist="0"):
-        return self.values.get(capabilityId, defaultIfNotExist)
+    def get_capability_value(self, capabilityId, default="0"):
+        return self.values.get(capabilityId, default)
 
     async def set_capability_value(self, capabilityId, value):
         self.written.append((capabilityId, value))
@@ -684,40 +684,29 @@ def test_a_period_that_ends_before_it_starts_is_refused():
         program.apply_period(DAY, "17:00", "09:00", 21)
 
 
-def test_the_extended_runs_store_triplets():
-    """The 100320 runs take [minute, setpoint, 0] per slot, as the app writes them.
+@pytest.mark.parametrize(
+    ("first", "width"), [(100320, 3), (100327, 3), (196, 2), (203, 2)]
+)
+def test_a_day_is_written_as_wide_as_its_run_holds_it(first, width):
+    """A slot of the wrong width is refused, "execution ended in state 4".
 
-    A pair there is refused with "execution ended in state 4"
-    (docs/decisions.md).
+    Whatever the width, the day reads back as it was given.
     """
-    value = program.build_matrix(
+    day = {"06:30": 20.5, "22:00": 17}
+    stored = program.build_matrix(
         [
-            {"time": time(7, 0), "temperature": 21},
-            {"time": time(9, 0), "temperature": 17},
+            {"time": time.fromisoformat(at), "temperature": degrees}
+            for at, degrees in day.items()
         ],
-        extended=True,
+        first,
     )
 
-    assert json.loads(value) == [[420, 21, 0], [540, 17, 0]] + [[0, 0, 0]] * 8
-
-
-def test_only_the_100320_and_100327_runs_are_extended():
-    assert program.stores_extended(100320)
-    assert program.stores_extended(100327)
-    assert not program.stores_extended(196)
-    assert not program.stores_extended(203)
-
-
-def test_a_triplet_program_reads_back_as_the_slots_that_were_written():
-    slots = [
-        {"time": time(7, 0), "temperature": 21},
-        {"time": time(9, 0), "temperature": 17},
-    ]
-    stored = program.build_matrix(slots, extended=True)
-
-    assert program.parse_slots(stored, 100320) == [
-        {"time": "07:00", "temperature": 21},
-        {"time": "09:00", "temperature": 17},
+    written = json.loads(stored)
+    assert [slot[:2] for slot in written[:3]] == [[390, 20.5], [1320, 17], [0, 0]]
+    assert {len(slot) for slot in written} == {width}
+    assert not any(any(slot[2:]) for slot in written)
+    assert program.parse_slots(stored, first) == [
+        {"time": at, "temperature": degrees} for at, degrees in day.items()
     ]
 
 

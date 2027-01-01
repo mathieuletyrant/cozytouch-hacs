@@ -46,8 +46,8 @@
             "reauth_successful": "La ré-authentification a réussi"
         },
         "error": {
-            "cannot_connect": "Connexion aux serveurs Atlantic Cozytouch impossible",
-            "invalid_auth": "Authentication invalide",
+            "cannot_connect": "Les serveurs d'Atlantic ne répondent pas, réessayez plus tard",
+            "invalid_auth": "Atlantic refuse cet e-mail ou ce mot de passe",
             "unknown": "Erreur inconnue"
         }
     },
@@ -68,7 +68,7 @@
             },
             "abort": {
                 "invalid_auth": "Atlantic refuse le mot de passe enregistré pour ce compte ; reconnectez-le au préalable",
-                "cannot_connect": "Connexion aux serveurs Atlantic Cozytouch impossible",
+                "cannot_connect": "Les serveurs d'Atlantic ne répondent pas, réessayez plus tard",
                 "no_new_devices": "Tous les appareils déclarés par ce compte sont déjà configurés"
             }
         }

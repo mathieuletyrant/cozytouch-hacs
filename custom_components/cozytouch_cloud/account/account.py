@@ -15,6 +15,7 @@ import copy
 from datetime import UTC, datetime
 import json
 import logging
+from pathlib import Path
 import random
 from typing import Any
 
@@ -42,8 +43,7 @@ def token_form(username: str, password: str) -> dict[str, str]:
         "password": password,
     }
 
-# Timeout for all HTTP requests. Without this, a hung Atlantic API server
-# will stall a poll forever, blocking every subsequent one.
+# No request may outlast this : one left hanging holds every poll behind it.
 REQUEST_TIMEOUT = ClientTimeout(total=30)
 
 # How much of a refused request's answer a log line keeps.
@@ -79,6 +79,11 @@ CONSUMPTION_INTERVAL = 900
 # See docs/decisions.md.
 TARIFF_INTERVAL = 3600
 TARIFF_WRITES_KEPT = 10
+
+# How long a token lasts when its answer does not say, and how long before its
+# end it is replaced, in seconds.
+TOKEN_LIFETIME = 3600
+TOKEN_MARGIN = 60
 
 # Keys of the setup view worth keeping. The rest of the payload is per-device.
 SETUP_FIELDS = (
@@ -148,7 +153,8 @@ class CozytouchAccount:
         self._password = password
 
         self._access_token = ""
-        self._token_expiry: float = 0  # Unix timestamp; 0 = unknown/expired
+        # When the token is to be replaced, as a unix time : at once without one.
+        self._token_expiry = 0.0
         # Turns several reconnects arriving at once into one login.
         self._connect_lock = asyncio.Lock()
         # Set by a 429, and honoured by every caller before it spends a
@@ -433,10 +439,9 @@ class CozytouchAccount:
 
             _LOGGER.debug("Logged in: %s", report)
 
-            self._access_token = token["access_token"]
-            # Track token expiry; fall back to 1 hour if not provided
-            expires_in = token.get("expires_in", 3600)
-            self._token_expiry = datetime.now(UTC).timestamp() + expires_in - 60
+        self._access_token = token["access_token"]
+        lifetime = token.get("expires_in", TOKEN_LIFETIME) - TOKEN_MARGIN
+        self._token_expiry = datetime.now(UTC).timestamp() + lifetime
 
     async def _read_setup(self) -> None:
         """GET setupviewv2, which is everything the integration knows."""
@@ -457,9 +462,6 @@ class CozytouchAccount:
                 raise CozytouchUnavailable(f"HTTP {response.status}")
 
             json_data = await response.json()
-
-            # An empty list or an error dict would blow up on json_data[0]
-            # below; treat it as a failed connection so setup is retried
             if not isinstance(json_data, list) or not json_data:
                 _LOGGER.warning(
                     "connect: unexpected setup payload (%s)",
@@ -518,18 +520,17 @@ class CozytouchAccount:
 
         Flipping `online` is how every failure path here asks for a reconnect.
         """
-        if self.online and datetime.now(UTC).timestamp() >= self._token_expiry:
-            _LOGGER.info("Token expired or about to expire, re-authenticating")
-            self.online = False
+        if not self.online or datetime.now(UTC).timestamp() < self._token_expiry:
+            return
+
+        _LOGGER.info("The token is spent, the next poll logs in again")
+        self.online = False
 
     def _read_view(self, json_data) -> None:
         """Keep what the view says of the setup, then hand it to its readers."""
         if self._dump_json:
-            with open(
-                self._hass.config.config_dir + "/Cozytouch.json", "w", encoding="utf-8"
-            ) as outfile:
-                json_object = json.dumps(json_data, indent=4)
-                outfile.write(json_object)
+            dump = Path(self._hass.config.config_dir, "Cozytouch.json")
+            dump.write_text(json.dumps(json_data, indent=4), encoding="utf-8")
 
         # Refreshed on every setup view, not just the first : a zone renamed
         # in the app has to reach the entity names it feeds.
@@ -781,21 +782,19 @@ class CozytouchAccount:
 
     async def set_absence(self, timestampStart, timestampEnd) -> bool:
         """PUT the absence window on the setup, which is the account's."""
-        json_data = {
+        # The setup whole, with an empty window where there is none to set.
+        setup = {
             key: copy.deepcopy(self.setup[key])
             for key in SETUP_WRITABLE_FIELDS
             if key in self.setup
         }
-
-        json_data["absence"] = {}
-        if timestampStart is not None and timestampEnd is not None:
-            json_data["absence"]["startDate"] = timestampStart
-            json_data["absence"]["endDate"] = timestampEnd
+        window = {"startDate": timestampStart, "endDate": timestampEnd}
+        setup["absence"] = {} if None in window.values() else window
 
         try:
             async with self._session.put(
                 COZYTOUCH_ATLANTIC_API + "/magellan/v2/setups/" + str(self.setup["id"]),
-                json=json_data,
+                json=setup,
                 headers=self.headers(),
                 timeout=REQUEST_TIMEOUT,
             ) as response:
@@ -826,11 +825,8 @@ class CozytouchAccount:
 
         None rather than the id as a string. See docs/decisions.md.
         """
-        for zone in self.zones:
-            if "id" in zone and zone["id"] == zoneId:
-                return zone["name"]
-
-        return None
+        names = {zone["id"]: zone["name"] for zone in self.zones if "id" in zone}
+        return names.get(zoneId)
 
 
 def login_report(
@@ -853,7 +849,7 @@ def login_report(
 
 
 class CannotConnect(exceptions.HomeAssistantError):
-    """Error to indicate we cannot connect."""
+    """Atlantic could not be asked, or its answer could not be used."""
 
 
 class InvalidAuth(exceptions.HomeAssistantError):
