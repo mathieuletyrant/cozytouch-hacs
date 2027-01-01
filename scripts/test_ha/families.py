@@ -53,7 +53,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 MANIFEST = HERE / "families" / "families.json"
 DEFAULT_OUT = ROOT / ".test-ha-families"
-REPOSITORY = "mathieuletyrant/cozytouch-hacs"
+REPOSITORY = "mathieuletyrant/cozytouch-cloud"
 SIDES = ("before", "after")
 
 # Entities whose dialog is worth a picture of its own : the device page

@@ -62,7 +62,7 @@ know why this exists and how to verify it? If yes, post it.
 
 ## This repo
 
-Pull requests target `mathieuletyrant/cozytouch-hacs`, base `main`.
+Pull requests target `mathieuletyrant/cozytouch-cloud`, base `main`.
 
 `How to check` is normally `.venv/bin/pytest tests/ -q`, or the one test file
 the change touches. A docs-only PR still says so, with `ruff check .`.

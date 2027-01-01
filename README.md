@@ -7,7 +7,7 @@
 **Your Atlantic, Thermor and Sauter devices in Home Assistant, through the Cozytouch cloud.**
 Boilers, heat pumps, water heaters, towel rails, radiators and air conditioners.
 
-[![Release](https://img.shields.io/github/v/release/mathieuletyrant/cozytouch-hacs?color=3b5bdb)](https://github.com/mathieuletyrant/cozytouch-hacs/releases)
+[![Release](https://img.shields.io/github/v/release/mathieuletyrant/cozytouch-cloud?color=3b5bdb)](https://github.com/mathieuletyrant/cozytouch-cloud/releases)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-41bdf5?logo=homeassistant&logoColor=white)
 [![Custom repository](https://img.shields.io/badge/Marketplace%20%2F%20HACS-custom%20repository-41bdf5)](#-installation)
 [![Discord](https://img.shields.io/badge/Discord-join-5865f2?logo=discord&logoColor=white)](https://discord.gg/DyVCfaaT9w)
@@ -59,10 +59,10 @@ somebody who owns one asks. Missing or wrong ?
 
 ### With the Marketplace or HACS
 
-[![Open in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mathieuletyrant&repository=cozytouch-hacs&category=integration)
+[![Open in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mathieuletyrant&repository=cozytouch-cloud&category=integration)
 
 Or by hand: **⋮ → Custom repositories**, add
-`https://github.com/mathieuletyrant/cozytouch-hacs`, type **Integration**.
+`https://github.com/mathieuletyrant/cozytouch-cloud`, type **Integration**.
 Open **Cozytouch Cloud**, **Install**, then restart Home Assistant. The Marketplace
 (Home Assistant 2026.11+) needs a GitHub account connected for custom
 repositories.
@@ -124,7 +124,7 @@ heat pump's page; both actions reach it through any of its entities.
 
 ## ❓ Something missing or wrong
 
-Open a [device report](https://github.com/mathieuletyrant/cozytouch-hacs/issues/new?template=device_report.yml)
+Open a [device report](https://github.com/mathieuletyrant/cozytouch-cloud/issues/new?template=device_report.yml)
 with three things:
 
 1. **The diagnostics file**: **Settings → Devices & Services → Cozytouch Cloud → ⋮ →

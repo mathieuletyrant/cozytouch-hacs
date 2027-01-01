@@ -6724,6 +6724,22 @@ for scripts already written, and the developer tools show the new ones in
 full. Seen on the test HA (2026.11.1, navizone.json) : the error with the
 entry on the new domain and no code under `cozytouch`, none after.
 
+### The repository is called cozytouch-cloud
+
+HACS refuses a default repository with "HACS" in its name : its bot said so
+on hacs/default#17831, within a minute of opening (2027-01-01). So
+`cozytouch-hacs` became `cozytouch-cloud` the same day, after 2027.1.4.
+GitHub redirects the old name for as long as no repository takes it again :
+never create another `cozytouch-hacs`.
+
+2026.12's move notice looks for the old name in the update entity's
+`release_url` (`move.py`, `REPOSITORY`), or for the `cozytouch` icon in its
+picture. Read in the Marketplace shipped with HA 2026.11.1 : it follows a
+rename on its next refresh, which changes the first, and keeps the installed
+domain, which leaves the second. So the notice should stay there. The HACS
+custom integration on an older Home Assistant was not read, and may lose it ;
+2026.12 is released and cannot be changed.
+
 ### What the Marketplace logs until the release
 
 Also #276 : `mathieuletyrant/cozytouch-hacs changed its domain from

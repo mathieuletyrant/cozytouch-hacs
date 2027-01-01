@@ -25,7 +25,7 @@ import re
 import subprocess
 import sys
 
-REPOS = ("mathieuletyrant/cozytouch-hacs", "gduteil/cozytouch")
+REPOS = ("mathieuletyrant/cozytouch-cloud", "gduteil/cozytouch")
 FILE_URL = re.compile(r"https://github\.com/\S+?\.json")
 
 
