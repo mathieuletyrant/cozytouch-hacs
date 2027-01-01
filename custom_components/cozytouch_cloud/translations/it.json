@@ -362,8 +362,6 @@
                     "peak_offpeak": "Ore di punta e fuori punta"
                 }
             },
-            "overkiz_active_cooling_program": { "name": "Programma di raffrescamento attivo" },
-            "overkiz_active_heating_program": { "name": "Programma di riscaldamento attivo" },
             "overkiz_dhw_mode": {
                 "name": "Modalità acqua calda",
                 "state": {

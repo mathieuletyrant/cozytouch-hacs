@@ -31,7 +31,6 @@ def room(values, mode="basic"):
         written.extend(steps)
 
     fake.coordinator.write = write
-    fake._attr_min_temp = 12.0
     return fake, written
 
 
@@ -71,11 +70,11 @@ def test_leaving_it_puts_the_previous_setpoint_back():
     assert written[-1] == (40, "19.0")
 
 
-def test_with_nothing_remembered_it_leaves_for_the_lowest_setpoint():
+def test_with_nothing_remembered_no_setpoint_is_made_up():
     fake, written = room(ROOM | {40: "7"})
     CozytouchClimate._handle_coordinator_update(fake)
     asyncio.run(CozytouchClimate.async_set_preset_mode(fake, "basic"))
-    assert written[-1] == (40, "12.0")
+    assert written == [(184, "0"), (157, "0")]
 
 
 def test_the_programme_brings_its_own_setpoint():

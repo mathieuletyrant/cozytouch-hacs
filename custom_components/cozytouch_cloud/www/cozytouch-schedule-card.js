@@ -407,6 +407,15 @@ export const addPeriod = (periods) => {
   ]);
 };
 
+/* Anything put in the card's markup that is not written in this file : the
+ * config, Home Assistant's errors, what the device's program holds. */
+export const escapeHtml = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (found) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[found]
+  );
+
 // The card's base in a browser, and something importable outside one : the
 // pure helpers above are held to their rules by tests/test_schedule_card.mjs,
 // which runs in node and has no DOM.
@@ -552,7 +561,8 @@ class CozytouchScheduleCard extends CardBase {
   _render() {
     if (!this._shadow) this._shadow = this.attachShadow({ mode: "open" });
 
-    const [kind, message] = this._status.split("|");
+    const [kind, ...rest] = this._status.split("|");
+    const message = rest.join("|");
     const days = DAYS.filter((day) => this._days[day]);
     const title =
       this._config.title || this._t[this._config.program] || this._config.program;
@@ -563,7 +573,7 @@ class CozytouchScheduleCard extends CardBase {
       <style>${STYLE}</style>
       <ha-card>
         <div class="head" id="head">
-          <h2>${title}</h2>
+          <h2>${escapeHtml(title)}</h2>
           ${this._nowChip()}
           <span class="caret">${this._open ? "\u25B2" : "\u25BC"}</span>
         </div>
@@ -597,7 +607,7 @@ class CozytouchScheduleCard extends CardBase {
     if (temperature === null) return "";
     return `<div class="now" style="background:${this._colour(temperature)}">
       <span class="at">${toClock(minute)}</span>
-      <span>${temperature.toLocaleString(this._language)}°</span>
+      <span>${escapeHtml(temperature.toLocaleString(this._language))}°</span>
     </div>`;
   }
 
@@ -612,9 +622,10 @@ class CozytouchScheduleCard extends CardBase {
    * program answered when its slots carry a state. */
   _value(day, index, slot) {
     if (slot.state === undefined) {
-      return `<input type="number" value="${slot.temperature}"
-                 min="${this._config.min}" max="${this._config.max}"
-                 step="${this._config.step}"
+      return `<input type="number" value="${escapeHtml(slot.temperature)}"
+                 min="${escapeHtml(this._config.min)}"
+                 max="${escapeHtml(this._config.max)}"
+                 step="${escapeHtml(this._config.step)}"
                  data-day="${day}" data-index="${index}" data-field="temperature">
           <span class="unit">°</span>`;
     }
@@ -626,15 +637,17 @@ class CozytouchScheduleCard extends CardBase {
         level && level.temperature !== null
           ? ` · ${level.temperature.toLocaleString(this._language)}°`
           : "";
-      return `<option value="${state}" ${state === slot.state ? "selected" : ""}
-                >${this._t[state] || state}${degrees}</option>`;
+      return `<option value="${escapeHtml(state)}" ${state === slot.state ? "selected" : ""}
+                >${escapeHtml((this._t[state] || state) + degrees)}</option>`;
     });
     return `<select data-day="${day}" data-index="${index}" data-field="state"
               >${options.join("")}</select>`;
   }
 
   _empty(kind, message) {
-    return `<div class="msg ${kind || ""}">${message || this._t.loading}</div>`;
+    return `<div class="msg ${kind || ""}">${escapeHtml(
+      message || this._t.loading
+    )}</div>`;
   }
 
   _week(days, kind, message) {
@@ -656,7 +669,7 @@ class CozytouchScheduleCard extends CardBase {
           this._t.save
         }${pending ? ` (${pending})` : ""}</button>
         <button class="action" id="reload">${this._t.reload}</button>
-        <div class="msg ${kind || ""}">${message || ""}</div>
+        <div class="msg ${kind || ""}">${escapeHtml(message || "")}</div>
       </div>`;
   }
 
@@ -666,15 +679,15 @@ class CozytouchScheduleCard extends CardBase {
       .map((period, index) =>
         this._readOnly
           ? `<div class="slot period fixed">
-          <span>${period.start}</span>
+          <span>${escapeHtml(period.start)}</span>
           <span class="unit">→</span>
-          <span>${period.end}</span>
+          <span>${escapeHtml(period.end)}</span>
         </div>`
           : `<div class="slot period">
-          <input type="time" value="${period.start}"
+          <input type="time" value="${escapeHtml(period.start)}"
                  data-day="${day}" data-index="${index}" data-field="start">
           <span class="unit">→</span>
-          <input type="time" value="${period.end}"
+          <input type="time" value="${escapeHtml(period.end)}"
                  data-day="${day}" data-index="${index}" data-field="end">
           <button data-drop="${day}" data-index="${index}"
                   title="${this._t.removePeriod}">×</button>
@@ -707,7 +720,7 @@ class CozytouchScheduleCard extends CardBase {
         const fixed = slots.length === 1;
         return `<div class="slot ${fixed ? "fixed" : ""}"
                   style="background:${this._colour(slot.temperature)}">
-          <input type="time" value="${slot.time}"
+          <input type="time" value="${escapeHtml(slot.time)}"
                  data-day="${day}" data-index="${index}" data-field="time">
           ${this._value(day, index, slot)}
           ${

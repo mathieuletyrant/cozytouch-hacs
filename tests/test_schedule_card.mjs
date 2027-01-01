@@ -12,6 +12,7 @@ import {
   nowInWeek,
   addPeriod,
   addSlot,
+  escapeHtml,
   inChargeAt,
   inPeriod,
   writePeriod,
@@ -273,4 +274,12 @@ test("the limit is the one the program answered", () => {
 test("a state is changed with the temperature it stands for", () => {
   const next = writeSlot(STATES, 0, { state: "absence", temperature: 16 });
   assert.deepEqual(next[0], { time: "06:00", state: "absence", temperature: 16 });
+});
+
+test("text from outside the card cannot become markup", () => {
+  assert.equal(
+    escapeHtml(`<img src=x onerror="a('b')">&`),
+    "&lt;img src=x onerror=&quot;a(&#39;b&#39;)&quot;&gt;&amp;"
+  );
+  assert.equal(escapeHtml(19.5), "19.5");
 });

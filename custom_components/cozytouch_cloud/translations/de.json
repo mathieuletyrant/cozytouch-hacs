@@ -362,8 +362,6 @@
                     "peak_offpeak": "Hoch- und Niedertarif"
                 }
             },
-            "overkiz_active_cooling_program": { "name": "Aktives Kühlprogramm" },
-            "overkiz_active_heating_program": { "name": "Aktives Heizprogramm" },
             "overkiz_dhw_mode": {
                 "name": "Warmwassermodus",
                 "state": {

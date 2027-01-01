@@ -46,7 +46,7 @@ from custom_components.cozytouch_cloud.overkiz.climate import build_climates
 from custom_components.cozytouch_cloud.overkiz.datetime import build_datetimes
 from custom_components.cozytouch_cloud.overkiz.dump import Addresses, describe_writes
 from custom_components.cozytouch_cloud.overkiz.number import build_numbers
-from custom_components.cozytouch_cloud.overkiz.select import build_selects
+from custom_components.cozytouch_cloud.overkiz.select import build_selects, is_withdrawn
 from custom_components.cozytouch_cloud.overkiz.sensor import build_sensors, replaced
 from custom_components.cozytouch_cloud.overkiz.switch import build_switches
 from custom_components.cozytouch_cloud.overkiz.water_heater import build_water_heaters
@@ -1594,53 +1594,25 @@ def test_a_manual_setpoint_a_zone_takes_is_a_number():
 # --- which program a zone follows ------------------------------------------
 
 
-SEPARATED = "heatingAndCoolingSeparatedScheduling"
-
-
-def with_programs(listed, numbers=("1", "3"), mode=SEPARATED):
+def test_which_program_a_zone_follows_is_not_offered():
+    """The app never sends the command, so its parameter would be a guess."""
+    listed = devices()
     main, zone = listed[1], listed[6]
-    for number in numbers:
+    for number in ("1", "3"):
         set_state(main, f"core:TimeProgram{number}State", [])
-    set_state(main, "io:ThermalSchedulingModeState", mode)
-    zone["definition"]["commands"] += [
-        {"commandName": "setActiveHeatingTimeProgram"},
-        {"commandName": "setActiveCoolingTimeProgram"},
-    ]
-    set_state(zone, "core:ActiveHeatingTimeProgramState", "1")
-    set_state(zone, "core:ActiveCoolingTimeProgramState", "3")
-    return listed
-
-
-def active(made):
-    return [s for s in build_selects(made) if "TimeProgram" in s.unique_id]
-
-
-def test_a_zone_can_be_given_another_program_per_side_off_by_default():
-    made = Recorder(with_programs(devices()))
-
-    heating, cooling = active(made)
-
-    assert heating.options == ["1", "3"]
-    assert (heating.current_option, cooling.current_option) == ("1", "3")
-    assert heating.entity_registry_enabled_default is False
-
-    asyncio.run(cooling.async_select_option("1"))
-    ((commands, _),) = made.sent
-    assert commands == {ZONE: [("setActiveCoolingTimeProgram", ["1"])]}
-
-
-def test_one_program_for_both_sides_leaves_one_choice():
-    made = Recorder(
-        with_programs(devices(), mode="heatingAndCoolingCommonScheduling")
+    zone["definition"]["commands"].append(
+        {"commandName": "setActiveHeatingTimeProgram"}
     )
+    set_state(zone, "core:ActiveHeatingTimeProgramState", "1")
 
-    assert len(active(made)) == 1
+    assert not [s for s in build_selects(Recorder(listed)) if ZONE in s.unique_id]
 
 
-def test_a_heat_pump_holding_one_program_leaves_nothing_to_choose():
-    made = Recorder(with_programs(devices(), numbers=("1",)))
+def test_the_select_an_earlier_version_made_of_it_is_named_for_removal():
+    made = f"overkiz_{ZONE}_core:ActiveHeatingTimeProgramState"
+    kept = f"overkiz_{MAIN}_{writes.OPERATING_MODE}"
 
-    assert active(made) == []
+    assert [is_withdrawn(unique_id) for unique_id in (made, kept)] == [True, False]
 
 
 # --- sensors an earlier build made of what is a number now -----------------

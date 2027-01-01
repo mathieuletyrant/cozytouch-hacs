@@ -362,8 +362,6 @@
                     "peak_offpeak": "Peak and off-peak"
                 }
             },
-            "overkiz_active_cooling_program": { "name": "Active cooling program" },
-            "overkiz_active_heating_program": { "name": "Active heating program" },
             "overkiz_dhw_mode": {
                 "name": "Hot water mode",
                 "state": {

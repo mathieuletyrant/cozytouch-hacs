@@ -637,13 +637,12 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor, RestoreEntity):
         steps = writes.preset(
             self._capability, preset_mode, self.coordinator.get_capability_value
         )
-        # Leaving frost protection by hand puts a comfort setpoint back ; the
-        # programme brings its own.
+        # Leaving frost protection by hand puts back the setpoint read before
+        # it, if one was ; the programme brings its own.
         if self._attr_preset_mode == PRESET_FROST and preset_mode != PRESET_PROG:
             previous = getattr(self, "_setpoint_before_frost", None)
-            if previous is None:
-                previous = self._attr_min_temp
-            steps.append((self._capability.targetCapabilityId, str(previous)))
+            if previous is not None:
+                steps.append((self._capability.targetCapabilityId, str(previous)))
 
         # Every write is attempted even after one is refused. See
         # docs/decisions.md.

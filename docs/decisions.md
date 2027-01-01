@@ -4095,11 +4095,13 @@ Android 3.35.0, 2026-12-10 :
 Its main component's widget holds the word `Zone`, so a zone is now a
 `HeatingSystem` with the word that is not part 1.
 
-**Which program a zone follows can be changed, off by default.** The zone
-declares `setActive{Heating,Cooling}TimeProgram` ; the app never sends
-them, so the parameter -- the number as the state reads it, a string -- is
-a guess. A select per side, among the programs the heat pump holds, where
-it holds more than one ; one side under common scheduling.
+**Which program a zone follows is not offered.** The zone declares
+`setActive{Heating,Cooling}TimeProgram` ; the app never sends them, so the
+parameter -- the number as the state reads it, a string -- is a guess. A
+select per side, off by default, sent it until 2027.1.6. The review on
+hacs/default#17833 refused that : off by default still writes a guess to a
+heat pump. It is gone, and its registry entries with it ; a capture of the
+command carried out on hardware is what would bring it back.
 
 **Nothing else dates an absence.** The app's heat pump has the two dates
 and `cancelAbsence` and no `setAbsenceMode` ; under a scheduling mode
@@ -7765,7 +7767,10 @@ does the same, programme and override off first, and a manual setpoint equal to
 
 Leaving the preset by hand writes back the last manual setpoint, kept across
 restarts in the entity's restore data. The programme's setpoints are not
-remembered. With nothing remembered, the lowest of the range is written.
+remembered. With nothing remembered, no setpoint is written : the device stays
+at 103199, so the preset reads frost protection again until a temperature is
+chosen. The lowest of the range was written there until 2027.1.6, a setpoint
+nobody had asked for (review on hacs/default#17833).
 
 Tried on one radiator room behind a CozyBox : entering, leaving for basic and
 for prog, the latter's setpoint showing about 80 seconds later ; then basic
