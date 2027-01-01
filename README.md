@@ -44,6 +44,7 @@ somebody who owns one asks. Missing or wrong ?
 
 - 📊 **Sensors** per device: temperatures, energy, Wi-Fi signal, decoded error codes
 - ⚡ **Today's consumption**: energy (peak and off-peak), cost and water, where the installation reports it
+- 📅 **Energy dashboard**: each past day on its own date, heating and hot water apart, room by room where the installation reports it
 - 💶 **Energy price**: the plan (base, or peak and off-peak) and the price per kWh the Cozytouch app uses for that cost
 - 🔔 **Device triggers** for program changes and overrides
 - 🛠️ **Repairs** for device faults, in Atlantic's own words
@@ -121,6 +122,19 @@ data:
 
 An Overkiz heat pump has its own *Absence* switch and its two dates, on the
 heat pump's page; both actions reach it through any of its entities.
+
+## 📅 Energy dashboard
+
+Atlantic publishes one reading per day, often the day after. The integration
+puts each finished day on its own date, the last month included, in histories
+made for the Energy dashboard. In **Settings → Dashboards → Energy**, add a
+consumption and pick the one named after your home or room, such as
+**Maison heating**. Its cost has a history of its own, **Maison heating cost**.
+
+- **Pick the history or the sensor, not both.** **Energy Today** measures the
+  same consumption: adding it too counts it twice.
+- **The whole day shows at noon.** Atlantic gives no hourly detail.
+- **The current day is missing** until it is over and published.
 
 ## ❓ Something missing or wrong
 

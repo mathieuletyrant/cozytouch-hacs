@@ -1137,5 +1137,14 @@
                 "periods":  { "name": "Zeiträume", "description": "Komfortzeiträume für eine Zone, die ihr Programm so hält, jeweils mit Beginn und Ende. Höchstens drei pro Tag ; eine leere Liste ist ein Tag ohne Zeitraum." }
             }
         }
+    },
+    "common": {
+        "history_heating": "{place} Heizung",
+        "history_heating_cost": "{place} Heizung Kosten",
+        "history_hot_water": "{place} Warmwasser",
+        "history_hot_water_cost": "{place} Warmwasser Kosten",
+        "history_energy": "{place} Energie",
+        "history_energy_cost": "{place} Energie Kosten",
+        "history_water": "{place} Wasser"
     }
 }

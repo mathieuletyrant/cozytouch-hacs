@@ -7,6 +7,8 @@ This is what the Energy dashboard reads.
 ## Sub-features
 
 - `consumption-today` shows today's consumption.
+- `consumption-history` : each past day on its own date in the Energy
+  dashboard.
 - `consumption-absent` : a setup that reports none gets no sensor.
 
 ## How to get to it (user POV)
@@ -26,6 +28,10 @@ Preconditions:
 - **Value.** Compare with the dump : the fake serves its `consumptions`
   moved so the latest day is today, so today's sensor equals the dump's
   latest day.
+- **History.** With `families/extensa_s_duo.json`, *Outils de
+  développement → Statistiques* lists `cozytouch_cloud:3000_home_heating`
+  and its three siblings. Add them to the Energy dashboard and show the last
+  30 days. After `R restart`, `hass.log` has no new `day(s) written`.
 - **Absent.** Start with the default `navizone.json`, whose setup reports
   no consumption. `R states maison` lists no consumption sensor.
 - **Proof.** Screenshot the `Maison` device page
