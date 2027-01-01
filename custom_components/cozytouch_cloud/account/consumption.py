@@ -136,6 +136,18 @@ class Past:
     cost: dict[datetime.date, float] = field(default_factory=dict)
 
 
+def _day_of(period) -> datetime.date | None:
+    """The calendar day a period names, None where its date is not one."""
+    stamp = period.get("date") if isinstance(period, dict) else None
+    if not isinstance(stamp, int):
+        return None
+    try:
+        # see docs/decisions.md
+        return datetime.datetime.fromtimestamp(stamp, datetime.UTC).date()
+    except (OverflowError, OSError, ValueError):
+        return None
+
+
 def finished_days(
     payload, today: datetime.date
 ) -> dict[tuple[int, int | None, int | None], Past]:
@@ -171,13 +183,8 @@ def finished_days(
         past.currency = past.currency or CURRENCIES.get(series.get("currency"))
 
         for period in periods:
-            if not isinstance(period, dict) or not isinstance(period.get("date"), int):
-                continue
-
-            # Midnight UTC, and the calendar day it names, whatever the home's
-            # time zone.
-            date = datetime.datetime.fromtimestamp(period["date"], datetime.UTC).date()
-            if date >= today:
+            date = _day_of(period)
+            if date is None or date >= today:
                 continue
 
             for what, key in (("quantity", "consumedQuantity"), ("cost", "cost")):

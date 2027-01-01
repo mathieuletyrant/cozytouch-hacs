@@ -102,6 +102,15 @@ def test_the_current_day_waits_and_an_empty_one_is_missing():
     assert of(answer, today=day(13)) == {day(11): 0, day(12): 5}
 
 
+@pytest.mark.parametrize("stamp", [10**20, -(10**12), "1796601600", None])
+def test_a_date_that_is_none_costs_its_period_alone(stamp):
+    """The poll of every device runs through here : it must not raise."""
+    answer = [series((day(1), 3, 0), (day(2), 4, 0))]
+    answer[0]["consumptionPeriods"][1]["date"] = stamp
+
+    assert of(answer) == {day(1): 3}
+
+
 # ------------------------------------------------------------- the day's hour
 
 

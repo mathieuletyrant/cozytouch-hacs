@@ -113,8 +113,7 @@ class ConsumptionHistory:
         if not past or past == self._seen:
             return
 
-        # Before the import : one that fails is made up for by the next day's,
-        # which carries the month again, rather than retried every minute.
+        # Before the import, not after : see docs/decisions.md.
         self._seen = past
         self._task = self._entry.async_create_background_task(
             self._hass, self.async_import(past), f"{DOMAIN}_consumption_history"
@@ -148,7 +147,6 @@ class ConsumptionHistory:
                 unit_class,
                 unit,
             )
-            # Water is billed at 0 on every day seen : no cost is known for it.
             if kind == consumption.ELECTRICITY and series.currency and series.cost:
                 await self._write(
                     f"{statistic}_cost",
