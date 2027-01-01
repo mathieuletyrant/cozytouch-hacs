@@ -226,6 +226,9 @@ OVERKIZ_WRITES = {
     "setPassAPCDHWMode": "io:PassAPCDHWModeState",
     "setComfortTargetDHWTemperature": "core:ComfortTargetDHWTemperatureState",
     "setEcoTargetDHWTemperature": "core:EcoTargetDHWTemperatureState",
+    "setDHWMode": "io:DHWModeState",
+    "setBoostModeDuration": "core:BoostModeDurationState",
+    "setCurrentOperatingMode": "core:OperatingModeState",
 }
 
 
@@ -634,7 +637,11 @@ class FakeAtlantic:
                     for gone in ABSENCE_DATES.values():
                         if gone in states:
                             states[gone]["value"] = {}
-            if "core:TargetTemperatureState" in states:
+                if name == "setTargetTemperature":
+                    states["core:TargetTemperatureState"]["value"] = parameters[0]
+            if {"core:TargetTemperatureState", "core:DerogationOnOffState"} <= set(
+                states
+            ):
                 _hold_setpoint(states)
             changed = [
                 _as_event(name, row["value"])

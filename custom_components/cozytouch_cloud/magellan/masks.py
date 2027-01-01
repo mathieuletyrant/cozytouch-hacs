@@ -29,6 +29,21 @@ class Generator(IntFlag):
     ELECTRIC_TOWEL_DRYER_I2G = 256
 
 
+class AirControl(IntFlag):
+    """What the unit can be asked : `ventilation_controls_available` (100004)
+    and `ventilation_controls_supported` (100021).
+    """
+
+    TEMPERATURE = 1
+    HYGROMETRY = 2
+    EMERGENCY_TEMPERATURE = 4
+    POWERFUL_MODE = 8
+    BOOST_WITH_FAN = 16
+    BOOST_WITHOUT_FAN = 32
+    HORIZONTAL_BLADE_POSITION = 64
+    VERTICAL_BLADE_POSITION = 128
+
+
 class Estimation(IntFlag):
     """What the room can sense : `ventilation_options_available` (100024)."""
 

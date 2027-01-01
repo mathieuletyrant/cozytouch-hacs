@@ -127,12 +127,13 @@ known-first-party = ["homeassistant", "custom_components", "tests"]
 # The absolute name is how tests and scripts reach the package ; inside it,
 # see the tidy-imports block below.
 "!custom_components/**" = ["TID251"]
-# `from ..account` is the one way up the Magellan half takes, and the rule
+# `from ..account` is the one way up a protocol's half takes, and the rule
 # cannot tell it from `from ..overkiz` : tests/test_repo_rules.py does.
 "custom_components/cozytouch_cloud/magellan/**" = ["TID252"]
+"custom_components/cozytouch_cloud/overkiz/**" = ["TID252"]
 
-# Two rules keep `account/` and `overkiz/` to their own folder, and
-# `magellan/` off the absolute name : see docs/decisions.md, *Three folders,
+# Two rules keep `account/` to its own folder and the protocols off the
+# absolute name : see docs/decisions.md, *Three folders,
 # and what seals them*.
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "parents"

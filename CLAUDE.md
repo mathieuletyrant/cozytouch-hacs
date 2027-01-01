@@ -74,8 +74,8 @@ Do not "fix" code to satisfy a rule the config deliberately drops.
 `magellan/` and `overkiz/` import their own folder and `account/`, never
 each other ; `account/` imports itself alone ; only the root, which Home
 Assistant loads, names all three. `tests/test_repo_rules.py` holds that
-(`MAY_IMPORT`), and two tidy-import rules most of it (no absolute
-`custom_components.cozytouch_cloud`, no `from ..` in `overkiz/`).
+(`MAY_IMPORT`), and two tidy-import rules part of it (no absolute
+`custom_components.cozytouch_cloud`, no `from ..` in `account/`).
 
 Types are checked by pyright, but only on the typed core — `infos.py`,
 `model.py`, `model_overrides.py`, `room.py`, `tank.py`, `air.py`, `masks.py`, `capability.py`, `capability_table.py`, `writes.py` — as `pyproject.toml` scopes it ; CI runs it in
@@ -208,7 +208,9 @@ issue's number whenever an issue or comment is posted or edited ; read them
 with `git fetch origin issue-attachments` and
 `git show FETCH_HEAD:<issue>/sources.tsv` ; the issue's own text is
 `<issue>/issue.md` beside them, which is what the AI review reads. For an issue older than the
-workflow, dispatch it with the number.
+workflow, dispatch it with the number. A dispatch also takes several numbers and
+another public repository (`repo`), whose issues land under
+`<owner>/<repo>/<issue>/` : gduteil/cozytouch's captures are read that way.
 
 The `Create entities for unknown capabilities` option turns each unnamed
 capability into an entity, which is for working out what a value means rather

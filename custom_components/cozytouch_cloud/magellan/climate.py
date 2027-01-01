@@ -22,12 +22,17 @@ from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import (
+    ExtraStoredData,
+    RestoredExtraData,
+    RestoreEntity,
+)
 
 from ..account.const import UNIQUE_ID_PREFIX
 from ..account.entry import CozytouchConfigEntry
 from . import writes
 from .air import narrowed_modes
-from .const import PRESET_BASIC, PRESET_OVERRIDE, PRESET_PROG, SERVICE_OFF
+from .const import PRESET_BASIC, PRESET_FROST, PRESET_OVERRIDE, PRESET_PROG, SERVICE_OFF
 from .hub import Hub, add_capability_entities
 from .infos import CapabilityType
 from .sensor import CozytouchSensor
@@ -102,7 +107,7 @@ async def async_setup_entry(
     )
 
 
-class CozytouchClimate(ClimateEntity, CozytouchSensor):
+class CozytouchClimate(ClimateEntity, CozytouchSensor, RestoreEntity):
     """Climate class."""
 
     if _NATIVE_TEMPERATURES:
@@ -280,6 +285,14 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
             if PRESET_NONE not in self._attr_preset_modes :
                 self._attr_preset_mode = PRESET_BASIC
 
+        if "frostTemperatureCapabilityId" in self._capability:
+            self._attr_supported_features |= ClimateEntityFeature.PRESET_MODE
+            # Without a programme, "none" is the way out of frost protection.
+            if not self._attr_preset_modes:
+                self._attr_preset_modes.append(PRESET_NONE)
+                self._attr_preset_mode = PRESET_NONE
+            self._attr_preset_modes.append(PRESET_FROST)
+
         # Away is shown, not chosen : it is listed while an absence is under
         # way, and the switch or the service sets it. See docs/decisions.md.
         self._presets_at_home = list(self._attr_preset_modes)
@@ -427,6 +440,9 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
             else:
                 self._attr_preset_mode = PRESET_PROG
 
+        if "frostTemperatureCapabilityId" in self._capability:
+            self._read_frost()
+
         if self._presets_at_home and self.coordinator.reports_absence():
             if self.coordinator.absence_under_way():
                 self._attr_preset_modes = [*self._presets_at_home, PRESET_AWAY]
@@ -487,6 +503,72 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
                 landed=self._show_override if plan.overrides else None,
             )
 
+    @property
+    def extra_restore_state_data(self) -> ExtraStoredData:
+        """The manual setpoint to leave frost protection for."""
+        return RestoredExtraData(
+            {"setpoint_before_frost": getattr(self, "_setpoint_before_frost", None)}
+        )
+
+    async def async_added_to_hass(self) -> None:
+        """Take back the setpoint remembered before the restart."""
+        await super().async_added_to_hass()
+        if last := await self.async_get_last_extra_data():
+            self._restore_frost(last.as_dict())
+
+    def _restore_frost(self, saved: dict) -> None:
+        if getattr(self, "_setpoint_before_frost", None) is None:
+            self._setpoint_before_frost = saved.get("setpoint_before_frost")
+
+    def _frost_temperature(self) -> float | None:
+        if "frostTemperatureCapabilityId" not in self._capability:
+            return None
+        return _read(self, "frostTemperatureCapabilityId", float)
+
+    def _read_frost(self) -> None:
+        """Frost protection is a manual setpoint at the device's own value."""
+        frost = self._frost_temperature()
+        if frost is None or self._native_value is None:
+            return
+
+        manual = self._attr_preset_mode not in (PRESET_PROG, PRESET_OVERRIDE)
+        if manual and self._native_value == frost:
+            self._attr_preset_mode = PRESET_FROST
+            return
+
+        # Kept to go back to when frost protection is left : a manual setpoint
+        # only, not the programme's, nor one read between our own writes.
+        if (
+            manual
+            and not getattr(self, "_entering_frost", False)
+            and self._native_value > frost
+        ):
+            self._setpoint_before_frost = self._native_value
+        if self._attr_preset_mode == PRESET_FROST:
+            self._attr_preset_mode = self._attr_preset_modes[0]
+
+    async def _set_frost(self, frost: float) -> None:
+        """Programme and override off, then the frost protection setpoint."""
+        steps = writes.preset(
+            self._capability, PRESET_BASIC, self.coordinator.get_capability_value
+        )
+        if self._attr_hvac_mode == HVACMode.OFF:
+            steps += [
+                (self._capability.capabilityId, str(value))
+                for value, mode in self._modelInfos.HVACModes.items()
+                if mode == HVACMode.HEAT
+            ]
+        steps.append((self._capability.targetCapabilityId, str(frost)))
+
+        def show() -> None:
+            self._attr_preset_mode = PRESET_FROST
+
+        self._entering_frost = True
+        try:
+            await self.coordinator.write(steps, Rule.ALL, landed=show)
+        finally:
+            self._entering_frost = False
+
     def _show_override(self) -> None:
         self._attr_preset_mode = PRESET_OVERRIDE
 
@@ -544,15 +626,25 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor):
         if preset_mode == PRESET_AWAY:
             return
 
+        if preset_mode == PRESET_FROST:
+            if (frost := self._frost_temperature()) is not None:
+                await self._set_frost(frost)
+            return
+
         def show() -> None:
             self._attr_preset_mode = preset_mode
 
+        steps = writes.preset(
+            self._capability, preset_mode, self.coordinator.get_capability_value
+        )
+        # Leaving frost protection by hand puts a comfort setpoint back ; the
+        # programme brings its own.
+        if self._attr_preset_mode == PRESET_FROST and preset_mode != PRESET_PROG:
+            previous = getattr(self, "_setpoint_before_frost", None)
+            if previous is None:
+                previous = self._attr_min_temp
+            steps.append((self._capability.targetCapabilityId, str(previous)))
+
         # Every write is attempted even after one is refused. See
         # docs/decisions.md.
-        await self.coordinator.write(
-            writes.preset(
-                self._capability, preset_mode, self.coordinator.get_capability_value
-            ),
-            Rule.ALL,
-            landed=show,
-        )
+        await self.coordinator.write(steps, Rule.ALL, landed=show)

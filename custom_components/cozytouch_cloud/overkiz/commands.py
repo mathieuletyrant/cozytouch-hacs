@@ -28,6 +28,8 @@ class Source(StrEnum):
     OFFICIAL = "official"
     # A refresh with no parameter, sent where the device declares it.
     DECLARED = "declared"
+    # Another integration sends it, and reports a device carrying it out.
+    FORK = "fork"
     # Declared by a device and sent by nobody we read : parameters guessed.
     GUESS = "guess"
 
@@ -85,6 +87,15 @@ class Command(StrEnum):
     REFRESH_COMFORT_TARGET_DHW_TEMPERATURE = "refreshComfortTargetDHWTemperature"
     REFRESH_ECO_TARGET_DHW_TEMPERATURE = "refreshEcoTargetDHWTemperature"
     REFRESH_TARGET_DHW_TEMPERATURE = "refreshTargetDHWTemperature"
+
+    # a water heater of its own, on no heat pump
+    SET_DHW_MODE = "setDHWMode"
+    SET_TARGET_TEMPERATURE = "setTargetTemperature"
+    SET_BOOST_MODE_DURATION = "setBoostModeDuration"
+    SET_CURRENT_OPERATING_MODE = "setCurrentOperatingMode"
+    REFRESH_DHW_MODE = "refreshDHWMode"
+    REFRESH_BOOST_MODE_DURATION = "refreshBoostModeDuration"
+    REFRESH_CURRENT_OPERATING_MODE = "refreshCurrentOperatingMode"
 
 
 @dataclass(frozen=True)
@@ -165,6 +176,13 @@ COMMANDS: dict[Command, Spec] = {
             Command.REFRESH_COMFORT_TARGET_DHW_TEMPERATURE: ((), Source.DECLARED),
             Command.REFRESH_ECO_TARGET_DHW_TEMPERATURE: ((), Source.DECLARED),
             Command.REFRESH_TARGET_DHW_TEMPERATURE: ((), Source.DECLARED),
+            Command.SET_DHW_MODE: ((str,), Source.OFFICIAL),
+            Command.SET_TARGET_TEMPERATURE: ((int,), Source.FORK),
+            Command.SET_BOOST_MODE_DURATION: ((int,), Source.OFFICIAL),
+            Command.SET_CURRENT_OPERATING_MODE: ((dict,), Source.OFFICIAL),
+            Command.REFRESH_DHW_MODE: ((), Source.DECLARED),
+            Command.REFRESH_BOOST_MODE_DURATION: ((), Source.DECLARED),
+            Command.REFRESH_CURRENT_OPERATING_MODE: ((), Source.DECLARED),
         },
     ),
 }

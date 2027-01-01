@@ -46,6 +46,9 @@ def token_form(username: str, password: str) -> dict[str, str]:
 # will stall a poll forever, blocking every subsequent one.
 REQUEST_TIMEOUT = ClientTimeout(total=30)
 
+# How much of a refused request's answer a log line keeps.
+ANSWER_TEXT_LOGGED = 500
+
 # How long to stop asking after a 429 that does not say. A guess, deliberately
 # long -- see docs/decisions.md.
 RATE_LIMIT_BACKOFF = 300.0
@@ -803,10 +806,15 @@ class CozytouchAccount:
                     self.note_rate_limited(response, "the absence window")
                     return False
 
+                # The answer, never the request : that one carries the token.
+                try:
+                    answer = (await response.text())[:ANSWER_TEXT_LOGGED]
+                except UnicodeDecodeError:
+                    answer = ""
                 _LOGGER.error(
-                    "Set away mode : response %d (%s)",
+                    "The absence window was refused: HTTP %d (%s)",
                     response.status,
-                    str(response.request_info),
+                    answer,
                 )
         except (TimeoutError, ClientError) as err:
             _LOGGER.warning("Network error writing the absence window: %s", why(err))

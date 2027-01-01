@@ -9,10 +9,13 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    PERCENTAGE,
     EntityCategory,
     UnitOfEnergy,
+    UnitOfPower,
     UnitOfTemperature,
     UnitOfTime,
+    UnitOfVolume,
 )
 
 from .absence import STATES as ABSENCE_STATES, absence_date, is_dated_here
@@ -21,6 +24,7 @@ from .devices import (
     attribute,
     declared,
     declared_values,
+    is_hot_water,
     is_zone,
     main_of,
     option,
@@ -31,6 +35,7 @@ from .entity import OverkizEntity
 from .number import number_for
 from .select import select_for
 from .switch import switch_for
+from .writes import HEATER_BOOST_DAYS, is_heater
 
 ENERGY_UNITS = {
     "core:ElectricalEnergyInWh": UnitOfEnergy.WATT_HOUR,
@@ -52,6 +57,16 @@ def _temperature(key: str, translation_key: str | None) -> SensorEntityDescripti
         translation_key=translation_key,
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+    )
+
+
+def _power(key: str, translation_key: str) -> SensorEntityDescription:
+    return SensorEntityDescription(
+        key=key,
+        translation_key=translation_key,
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
         state_class=SensorStateClass.MEASUREMENT,
     )
 
@@ -94,12 +109,86 @@ ENUMS = (
     _enum("io:PassAPCCoolingProfileState", "overkiz_cooling_profile"),
     _enum("io:PassAPCDHWModeState", "overkiz_dhw_mode"),
     _enum("io:PassAPCDHWProfileState", "overkiz_dhw_profile"),
+    _enum("io:DHWModeState", "overkiz_heater_mode"),
 )
+# A water heater of its own : see docs/decisions.md.
+SLOTS = "io:ProgrammingSlotsState"
+NO_SLOT = "00:00"
+HEATER = (
+    _temperature(
+        "io:MiddleWaterTemperatureState", "overkiz_middle_water_temperature"
+    ),
+    # The unit is the official integration's : see docs/decisions.md.
+    _power("io:PowerHeatPumpState", "overkiz_heat_pump_power"),
+    _power("io:PowerHeatElectricalState", "overkiz_booster_power"),
+    SensorEntityDescription(
+        key=HEATER_BOOST_DAYS,
+        translation_key="overkiz_boost_remaining",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.DAYS,
+    ),
+    SensorEntityDescription(
+        key="io:AwayModeDurationState", translation_key="overkiz_away_duration"
+    ),
+    SensorEntityDescription(key=SLOTS, translation_key="overkiz_heating_slots"),
+    SensorEntityDescription(
+        key="io:OperatingRangeState",
+        translation_key="overkiz_operating_range",
+        device_class=SensorDeviceClass.ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorEntityDescription(
+        key="io:DHWCapacityState",
+        translation_key="overkiz_tank_capacity",
+        device_class=SensorDeviceClass.VOLUME_STORAGE,
+        native_unit_of_measurement=UnitOfVolume.LITERS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorEntityDescription(
+        key="io:HeatPumpOperatingTimeState",
+        translation_key="overkiz_heat_pump_time",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorEntityDescription(
+        key="io:ElectricBoosterOperatingTimeState",
+        translation_key="overkiz_booster_time",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+)
+
+
+def slots(value) -> str | None:
+    """The slots a heater may heat in, as one line ; an unused one left out."""
+    if not isinstance(value, dict):
+        return None
+    spans = [
+        f"{slot['start']}-{slot['end']}"
+        for _, slot in sorted(value.items())
+        if isinstance(slot, dict)
+        and slot.get("start")
+        and slot.get("end")
+        and (slot["start"], slot["end"]) != (NO_SLOT, NO_SLOT)
+    ]
+    return ", ".join(spans) or None
 
 ERROR_CODE = SensorEntityDescription(
     key="core:ErrorCodeState",
     translation_key="overkiz_error_code",
     entity_category=EntityCategory.DIAGNOSTIC,
+)
+
+# see docs/decisions.md, *A zone can be left in eco*
+RADIO_SIGNAL = SensorEntityDescription(
+    key="core:RSSILevelState",
+    translation_key="overkiz_radio_signal",
+    native_unit_of_measurement=PERCENTAGE,
+    state_class=SensorStateClass.MEASUREMENT,
+    entity_category=EntityCategory.DIAGNOSTIC,
+    entity_registry_enabled_default=False,
 )
 
 # see docs/decisions.md, *The override's time left and the absence's dates*
@@ -134,16 +223,36 @@ def _is_a_control(device: dict, main: dict | None, key: str) -> bool:
     )
 
 
+def _temperature_name(device: dict) -> str:
+    return (
+        "overkiz_water_temperature"
+        if is_hot_water(device)
+        else "overkiz_outside_temperature"
+    )
+
+
 def _descriptions(
     device: dict, main: dict | None, zone_owned: bool
 ) -> list[SensorEntityDescription]:
     """Every sensor a device's states make."""
     found = [
         description
-        for description in (*SETPOINTS, *ENUMS, ERROR_CODE, DEROGATION_REMAINING)
+        for description in (
+            *SETPOINTS,
+            *ENUMS,
+            ERROR_CODE,
+            DEROGATION_REMAINING,
+            RADIO_SIGNAL,
+        )
         if state(device, description.key) is not None
         and not _is_a_control(device, main, description.key)
     ]
+    if is_heater(device):
+        found.extend(
+            description
+            for description in HEATER
+            if state(device, description.key) is not None
+        )
     found.extend(
         description
         for description in ABSENCE_DATES
@@ -155,7 +264,7 @@ def _descriptions(
         found.append(
             _temperature(
                 "core:TemperatureState",
-                None if zone_owned else "overkiz_outside_temperature",
+                None if zone_owned else _temperature_name(device),
             )
         )
 
@@ -210,6 +319,8 @@ class OverkizSensor(OverkizEntity, SensorEntity):
             return option(value)
         if self.entity_description.device_class is SensorDeviceClass.TIMESTAMP:
             return absence_date(value)
+        if self.entity_description.key == SLOTS:
+            return slots(value)
         return value
 
 

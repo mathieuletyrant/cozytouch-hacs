@@ -30,7 +30,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.cozytouch_cloud import _retire_overkiz_devices
+from custom_components.cozytouch_cloud import (
+    _register_overkiz_devices,
+    _retire_overkiz_devices,
+)
+from custom_components.cozytouch_cloud.account import device_link
 from custom_components.cozytouch_cloud.account.coordinator import (
     POLL_INTERVAL as MAGELLAN_POLL,
 )
@@ -182,7 +186,13 @@ def setup_devices():
 
 def coordinator(devices=None):
     data = {device["deviceURL"]: device for device in devices or setup_devices()}
-    return SimpleNamespace(data=data, domain="cozytouch", last_update_success=True)
+    return SimpleNamespace(
+        data=data,
+        domain="cozytouch",
+        hass=None,
+        config_entry=SimpleNamespace(entry_id="entry123"),
+        last_update_success=True,
+    )
 
 
 def by_key(sensors):
@@ -262,9 +272,41 @@ def test_the_zone_is_reached_through_the_heat_pump_and_carries_its_model():
     info = sensors[f"{BASE}#8_core:TargetTemperatureState"].device_info
 
     assert info["name"] == "Zone 1"
-    assert info["via_device"] == ("cozytouch", f"{BASE}#1")
+    assert info["via_device_id"] == f"registry-id-of-{BASE}#1"
     assert info["model"] == "R000000000"
     assert info["manufacturer"] == "Atlantic Group"
+
+
+def test_a_zone_names_no_heat_pump_the_registry_does_not_hold(monkeypatch):
+    """A `via_device_id` naming nothing raises ; no link is the answer."""
+    nothing = SimpleNamespace(async_get_device_by_identifier=lambda *_: None)
+    monkeypatch.setattr(device_link.dr, "async_get", lambda hass: nothing)
+
+    sensors = by_key(build_sensors(coordinator()))
+    info = sensors[f"{BASE}#8_core:TargetTemperatureState"].device_info
+
+    assert "via_device_id" not in info
+    assert "via_device" not in info
+
+
+def test_the_heat_pump_is_registered_before_the_zone_that_names_it():
+    """The platforms start together, and a zone's link is a lookup of its heat
+    pump in the registry : setup registers both itself, the heat pump first.
+    """
+    created = []
+    registry = SimpleNamespace(async_get_or_create=lambda **kw: created.append(kw))
+    listed = list(reversed(setup_devices()))
+
+    _register_overkiz_devices(
+        registry, SimpleNamespace(entry_id="entry123"), coordinator(listed)
+    )
+
+    assert [device["identifiers"] for device in created] == [
+        {("cozytouch", f"{BASE}#1")},
+        {("cozytouch", f"{BASE}#8")},
+    ]
+    assert {device["config_entry_id"] for device in created} == {"entry123"}
+    assert created[1]["via_device_id"] == f"registry-id-of-{BASE}#1"
 
 
 def test_the_three_meters_are_named_apart_and_read_in_watt_hours():
@@ -1009,3 +1051,17 @@ def test_a_read_that_fails_is_kept_for_the_dump():
         asyncio.run(made._async_update_data())
 
     assert made.failures[0]["error"].startswith("refused: RESOURCE_ACCESS_DENIED")
+
+
+def test_a_device_that_reports_its_radio_signal_has_a_sensor_off_by_default():
+    devices = setup_devices()
+    (main,) = [device for device in devices if device["deviceURL"] == f"{BASE}#1"]
+    main["states"] += rows({"core:RSSILevelState": 76.0})
+
+    signal = by_key(build_sensors(coordinator(devices)))[
+        f"{BASE}#1_core:RSSILevelState"
+    ]
+
+    assert signal.native_value == 76.0
+    assert signal.native_unit_of_measurement == "%"
+    assert signal.entity_description.entity_registry_enabled_default is False

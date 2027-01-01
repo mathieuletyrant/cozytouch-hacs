@@ -119,7 +119,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     },
                     "swing_mode":
@@ -152,7 +153,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     },
                     "swing_mode":
@@ -178,7 +180,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     }
                 }
@@ -194,7 +197,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     }
                 }
@@ -210,7 +214,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     }
                 }
@@ -226,7 +231,8 @@
                         {
                             "basic": "Basic",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     }
                 }
@@ -241,7 +247,8 @@
                         {
                             "manual": "Manual",
                             "prog": "Prog",
-                            "override": "Override"
+                            "override": "Override",
+                            "frost_protection": "Frost protection"
                         }
                     }
                 }
@@ -274,6 +281,7 @@
             "tariff_peak_price": { "name": "Peak price" },
             "overkiz_absence_cooling": { "name": "Absence setpoint (cooling)" },
             "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
+            "overkiz_boost_days": { "name": "Boost duration" },
             "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
             "overkiz_comfort_heating": { "name": "Comfort setpoint (heating)" },
             "overkiz_cooling_target": { "name": "Cooling setpoint" },
@@ -283,6 +291,7 @@
             "overkiz_dhw_eco": { "name": "Hot water eco setpoint" },
             "overkiz_eco_cooling": { "name": "Eco setpoint (cooling)" },
             "overkiz_eco_heating": { "name": "Eco setpoint (heating)" },
+            "overkiz_heater_target": { "name": "Setpoint" },
             "overkiz_heating_target": { "name": "Heating setpoint" }
         },
         "select": {
@@ -299,6 +308,15 @@
                 }
             },
             "air_circulation_total_time": { "name": "Air Circulation Total Time" },
+            "boost_with_fan":
+            {
+                "name": "Boost Type",
+                "state":
+                {
+                    "boost": "Boost",
+                    "drying": "Drying"
+                }
+            },
             "override_total_time": { "name": "Override Total Time" },
             "override_total_time_z1": { "name": "Override Total Time Z1" },
             "override_total_time_z2": { "name": "Override Total Time Z2" },
@@ -320,7 +338,8 @@
                 {
                     "heat": "Always",
                     "scheduled_heat": "During custom time slots",
-                    "off_peak_heat": "Off-peak hours"
+                    "off_peak_heat": "Off-peak hours",
+                    "self_consumption_heat": "Self-consumption"
                 }
             },
             "system_service":
@@ -358,6 +377,14 @@
                     "stop": "Off"
                 }
             },
+            "overkiz_heater_mode": {
+                "name": "Heating mode",
+                "state": {
+                    "auto_mode": "Automatic",
+                    "manual_eco_active": "Manual, eco",
+                    "manual_eco_inactive": "Manual"
+                }
+            },
             "overkiz_operating_mode": {
                 "name": "Operating mode",
                 "state": {
@@ -384,7 +411,6 @@
             "boiler_contact":                 { "name": "Boiler Contact" },
             "boiler_error_code":              { "name": "Boiler Error Code" },
             "boiler_switch_type":             { "name": "Boiler Switch Type" },
-            "boiler_water_temperature_z2":    { "name": "Boiler Water Temp. Z2" },
             "boost_duration":                 { "name": "Boost Duration" },
             "boost_duration_max":             { "name": "Maximum Boost Duration" },
             "boost_duration_min":             { "name": "Minimum Boost Duration" },
@@ -417,6 +443,7 @@
             "cop_threshold":                  { "name": "COP Threshold" },
             "daily_schedule_transitions":     { "name": "Daily Schedule Transitions" },
             "development_index":              { "name": "Development Index" },
+            "device_serial_number":           { "name": "Device Serial Number" },
             "device_type":                    { "name": "Device Type" },
             "dhw_available":                  { "name": "DHW Available" },
             "dhw_circulator_status":          { "name": "DHW Circulator" },
@@ -430,6 +457,7 @@
             "dhw_comfort_setpoint":           { "name": "DHW Comfort Setpoint" },
             "dhw_current_flow":               { "name": "DHW Flow Rate" },
             "dhw_eco_setpoint":               { "name": "DHW Eco Setpoint" },
+            "dhw_electricity_consumption":    { "name": "DHW Electricity Consumption" },
             "dhw_extra_electric_heater":      { "name": "DHW Backup Heater" },
             "dhw_heat_hot_water_status":      { "name": "DHW Production" },
             "dhw_lowest_water_setpoint":      { "name": "Lowest DHW Setpoint" },
@@ -479,11 +507,16 @@
             "flow_temperature_at_twenty":     { "name": "Flow Temp. at 20 °C" },
             "flow_temperature_offset_cool":   { "name": "Flow Temp. Offset Cooling" },
             "flow_temperature_offset_heat":   { "name": "Flow Temp. Offset Heating" },
+            "flow_water_temperature":         { "name": "Flow Water Temp." },
+            "flow_water_temperature_z2":      { "name": "Flow Water Temp. Z2" },
             "fuel_dhw_consumption":           { "name": "Fuel DHW Consumption" },
             "fuel_heating_consumption":       { "name": "Fuel Heating Consumption" },
             "fuel_tank_capacity":             { "name": "Fuel Tank Capacity" },
             "fuel_total_consumption":         { "name": "Total Fuel Consumption" },
+            "gas_dhw_consumption":            { "name": "Gas DHW Consumption" },
+            "gas_heating_consumption":        { "name": "Gas Heating Consumption" },
             "gas_price":                      { "name": "Gas Price" },
+            "gas_total_consumption":          { "name": "Total Gas Consumption" },
             "generator_burner_flame":         { "name": "Burner Flame Current" },
             "generator_dhw_burner_hours":     { "name": "DHW Burner Hours" },
             "generator_dhw_burner_starts":    { "name": "DHW Burner Starts" },
@@ -500,6 +533,7 @@
             "heat_cool_request":              { "name": "Heating/Cooling Request" },
             "heat_cool_switch_type":          { "name": "Heating/Cooling Switch Type" },
             "heating_cooling_switch_temperature": { "name": "Heating/Cooling Switch Temp." },
+            "heating_electricity_consumption": { "name": "Heating Electricity Consumption" },
             "heating_periods_z1":             { "name": "Heating Periods Z1" },
             "heating_periods_z2":             { "name": "Heating Periods Z2" },
             "heating_schedule_available_z1":  { "name": "Heating Schedule Available Z1" },
@@ -516,6 +550,7 @@
             "louver_position":                { "name": "Louver Position" },
             "main_error_code":                { "name": "Main Error Code" },
             "main_error_code_display":        { "name": "Main Error Code (Display)" },
+            "main_serial_number":             { "name": "Main Serial Number" },
             "mixing_valve_z1":                { "name": "Mixing Valve Z1" },
             "mixing_valve_z2":                { "name": "Mixing Valve Z2" },
             "nominal_dhw_power":              { "name": "Nominal DHW Power" },
@@ -533,6 +568,9 @@
             "overkiz_absence_end": { "name": "Absence end" },
             "overkiz_absence_heating": { "name": "Absence setpoint (heating)" },
             "overkiz_absence_start": { "name": "Absence start" },
+            "overkiz_away_duration": { "name": "Absence duration" },
+            "overkiz_boost_remaining": { "name": "Boost time left" },
+            "overkiz_booster_time": { "name": "Electric backup running time" },
             "overkiz_comfort_cooling": { "name": "Comfort setpoint (cooling)" },
             "overkiz_comfort_heating": { "name": "Comfort setpoint (heating)" },
             "overkiz_cooling_mode": {
@@ -600,6 +638,15 @@
             "overkiz_energy_heating": { "name": "Heating energy" },
             "overkiz_energy_total": { "name": "Total energy" },
             "overkiz_error_code": { "name": "Error code" },
+            "overkiz_heat_pump_time": { "name": "Heat pump running time" },
+            "overkiz_heater_mode": {
+                "name": "Heating mode",
+                "state": {
+                    "auto_mode": "Automatic",
+                    "manual_eco_active": "Manual, eco",
+                    "manual_eco_inactive": "Manual"
+                }
+            },
             "overkiz_heating_mode": {
                 "name": "Heating mode",
                 "state": {
@@ -626,6 +673,7 @@
                     "stop": "Off"
                 }
             },
+            "overkiz_heating_slots": { "name": "Time slots" },
             "overkiz_operating_mode": {
                 "name": "Operating mode",
                 "state": {
@@ -635,14 +683,30 @@
                     "stop": "Off"
                 }
             },
+            "overkiz_operating_range": {
+                "name": "Heating hours",
+                "state": {
+                    "pac24h_elec24h": "Around the clock",
+                    "pac_prog_elec_prog": "In the time slots"
+                }
+            },
             "overkiz_outside_temperature": { "name": "Outside temp." },
+            "overkiz_tank_capacity": { "name": "Tank capacity" },
             "overkiz_target_temperature": { "name": "Setpoint" },
+            "overkiz_water_temperature": { "name": "Water temperature" },
+            "overkiz_middle_water_temperature": { "name": "Middle water temperature" },
+            "overkiz_radio_signal": { "name": "Radio signal" },
+            "overkiz_heat_pump_power": { "name": "Heat pump power" },
+            "overkiz_booster_power": { "name": "Electric backup power" },
             "override_remain_time_z2":        { "name": "Override Remaining Time Z2" },
             "override_setpoint_activation_z2": { "name": "Override Active Z2" },
             "peak_electricity_price":         { "name": "Peak Electricity Price" },
             "prog_mode_z2":                   { "name": "Programme Mode Z2" },
             "requested_thermal_comfort":      { "name": "Requested Thermal Comfort" },
+            "return_water_temperature":       { "name": "Return Water Temp." },
+            "room":                           { "name": "Room Mode" },
             "room_active_errors":             { "name": "Room Active Errors" },
+            "room_temperature":               { "name": "Room Temp." },
             "room_type":                      { "name": "Room Type" },
             "second_heating_circuit_available": { "name": "Second Heating Circuit Available" },
             "signal_quality":                 { "name": "Signal Quality" },
@@ -693,14 +757,12 @@
             "ble_pairing_compatibility": { "name": "BLE Pairing Compatibility" },
             "circuit_room_count":       { "name": "Circuit Room Count" },
             "product_type":             { "name": "Product Type" },
-            "boiler_water_temperature": { "name": "Boiler Water Temp." },
             "boost_mode":               { "name": "Boost Mode" },
             "boost_target_temperature": { "name": "Boost Target Temp." },
             "boost_total_time":         { "name": "Boost Total Time" },
             "boost_remaining_time":     { "name": "Boost Remaining Time" },
             "central_heating":          { "name": "Central Heating" },
             "central_heating_enabled":  { "name": "Central Heating Enabled" },
-            "ch_power_consumption":     { "name": "CH Power consumption" },
             "cold_water_temperature":   { "name": "Cold Water Temp." },
             "connectivity_display_capabilities": { "name": "Connectivity Display Capabilities" },
             "cooling_temperature_max":  { "name": "Cooling Temp. Max" },
@@ -711,7 +773,6 @@
             "dhw_instant_power":        { "name": "DHW Instant Power" },
             "dhw_panel_capabilities":   { "name": "DHW Panel Capabilities" },
             "dhw_panel_data":           { "name": "DHW Panel Data" },
-            "dhw_power_consumption":    { "name": "DHW Power consumption" },
             "dhw_pump":                 { "name": "DHW Pump" },
             "dhw_system_operating_mode": { "name": "DHW System Operating Mode" },
             "dhw_system_services_state": { "name": "DHW System Services State" },
@@ -797,10 +858,8 @@
             "override_remain_time":     { "name": "Override Remaining Time" },
             "override_remain_time_z1":  { "name": "Override Remaining Time Z1" },
             "override_remain_time_z2":  { "name": "Override Remaining Time Z2" },
-            "power_consumption":        { "name": "Power consumption" },
             "powerful_mode":            { "name": "Powerful Mode" },
             "presence_mode":            { "name": "Presence Mode" },
-            "product_number":           { "name": "Product Number" },
             "prog_01":                  { "name": "Prog 01 (Mon)" },
             "prog_01_z1":               { "name": "Prog 01 (Mon Z1)" },
             "prog_02":                  { "name": "Prog 02 (Tue)" },
@@ -885,7 +944,6 @@
             "thermostat_temperature_z1":{ "name": "Thermostat Temp. Z1" },
             "thermostat_temperature_z2":{ "name": "Thermostat Temp. Z2" },
             "timezone":                 { "name": "Timezone" },
-            "total_power_consumption":  { "name": "Total Power consumption" },
             "unexpected_events":        { "name": "Unexpected Events" },
             "v40_applied_setpoint":     { "name": "V40 Charge Target" },
             "v40_setpoint_filled_by_user": { "name": "V40 Charge Target Set By User" },
@@ -937,6 +995,15 @@
                     "eco_plus": "Eco+",
                     "manual":   "Manual",
                     "prog":     "Prog"
+                }
+            },
+            "overkiz_heater": {
+                "name": "Water heater",
+                "state": {
+                    "auto_mode": "Automatic",
+                    "boost": "Boost",
+                    "manual_eco_active": "Manual, eco",
+                    "manual_eco_inactive": "Manual"
                 }
             },
             "overkiz_hot_water": {

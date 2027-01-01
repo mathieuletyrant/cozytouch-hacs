@@ -552,7 +552,11 @@ def compare(args: argparse.Namespace) -> int:
                         "Pages : " + ", ".join(f"`{c}`" for c in changed) + "\n"
                     )
                 if diff:
-                    details.append(f"```diff\n{diff}\n```\n")
+                    details.append(
+                        "<details>\n<summary>States : "
+                        f"{len(diff.splitlines())} lines of diff</summary>\n\n"
+                        f"```diff\n{diff}\n```\n\n</details>\n"
+                    )
             else:
                 verdict = "identical"
         lines.append(
@@ -641,6 +645,7 @@ def publish(args: argparse.Namespace) -> int:
     git("worktree", "prune")
     git("worktree", "add", "--quiet", "--detach", str(tree), "HEAD")
     kept: dict[str, list[str]] = {}
+    names: dict[str, dict[str, str]] = {}
     try:
         inside = ["-C", str(tree)]
         git(*inside, "checkout", "--quiet", "--orphan", "family-shots-publish")
@@ -654,6 +659,13 @@ def publish(args: argparse.Namespace) -> int:
                 *folder.glob("states.diff"),
             ]:
                 copy = tree / family["name"] / image.relative_to(folder)
+                if copy.parent.name == "changed":
+                    # see docs/decisions.md
+                    count = len(names.setdefault(family["name"], {})) + 1
+                    copy = copy.with_name(f"{count}.png")
+                    names[family["name"]][copy.relative_to(tree).as_posix()] = (
+                        image.stem
+                    )
                 copy.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(image, copy)
                 kept.setdefault(family["name"], []).append(
@@ -716,7 +728,8 @@ def publish(args: argparse.Namespace) -> int:
             "",
         ]
         for path in moved:
-            lines += [f"`{path}` : before left, after right", "", shown(path), ""]
+            page = names[family["name"]][path]
+            lines += [f"`{page}` : before left, after right", "", shown(path), ""]
         lines += [shown(p) for p in paths if "/sheet-" in p]
         lines += ["", "</details>", ""]
     if kept.get("by-hand"):

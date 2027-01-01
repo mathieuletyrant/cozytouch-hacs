@@ -58,6 +58,8 @@ class Recorder(SimpleNamespace):
         super().__init__(
             data={device["deviceURL"]: device for device in listed},
             domain="cozytouch",
+            hass=None,
+            config_entry=SimpleNamespace(entry_id="entry123"),
             last_update_success=True,
             sent=[],
         )

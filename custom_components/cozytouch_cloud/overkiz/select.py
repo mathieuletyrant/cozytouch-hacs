@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
+from homeassistant.exceptions import HomeAssistantError
 
 from . import program, writes
 from .commands import Command
@@ -28,6 +29,10 @@ PRODUCT_TYPE = "io:PassAPCProductTypeState"
 
 def _on_a_heat_pump(device: dict, main: dict | None) -> bool:
     return not is_zone(device) and not is_hot_water(device)
+
+
+def _on_a_heater(device: dict, main: dict | None) -> bool:
+    return writes.is_heater(device)
 
 
 def _on_a_boilers_tank(device: dict, main: dict | None) -> bool:
@@ -58,6 +63,13 @@ SELECTS = (
         translation_key="overkiz_dhw_mode",
         offered=("comfort", "eco", "internalScheduling"),
         applies=_on_a_boilers_tank,
+    ),
+    OverkizSelectDescription(
+        key=writes.HEATER_MODE,
+        command=Command.SET_DHW_MODE,
+        translation_key="overkiz_heater_mode",
+        offered=writes.HEATER_MODES,
+        applies=_on_a_heater,
     ),
 )
 
@@ -168,9 +180,14 @@ class OverkizSelect(OverkizEntity, SelectEntity):
             )
             return
 
+        sequence: list[writes.Step] = [(description.command, [value])]
+        if description.key == writes.HEATER_MODE and device:
+            try:
+                sequence = writes.heater_set_mode(device, value)
+            except writes.NotPossible as err:
+                raise HomeAssistantError(f"Not possible: {err}") from err
         await self.coordinator.async_execute(
-            {self._url: [(description.command, [value])]},
-            {self._url: self._refreshes()},
+            {self._url: sequence}, {self._url: self._refreshes()}
         )
 
 

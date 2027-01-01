@@ -1973,6 +1973,16 @@ tools' answer now do too (their sections, above and below). It goes when the
 floor passes 2026.8.0, which is not a floor worth having for it -- Home
 Assistant removes `via_device` in 2027.8 and the branch expires on its own.
 
+The Overkiz side declared its own link, a zone's or a tank's to the heat
+pump's main component, and kept the deprecated key : #339's log, on a
+current Home Assistant, names `select.py` and `via_device`. Both halves
+now go through the one `via_device_info`, in `account/device_link.py`,
+where each may import it ; setup registers every Overkiz tile's device
+before the platforms, main components first, as it does the gateways, so
+the lookup finds the heat pump. `overkiz/entity.py` describes a device as
+keywords too. Run on the fixtures in the test Home Assistant, on no
+hardware.
+
 In 2026.11 `DeviceInfo` became a dataclass. It still reads and writes as a
 mapping and keeps `via_device_id` in its annotations, so the check holds
 there ; only a test that merged one into a dict with `|` had to change.
@@ -3681,7 +3691,8 @@ Where this leaves the app :
   says ; the tank has its own switch.
 - `drying` is declared and never offered by the app : it is listed only
   while it is the current mode. `manu` and `eco` are modes the app writes
-  on other products ; they read as comfort and eco, and are not offered.
+  on other products ; they read as comfort and eco. `manu` is not offered ;
+  `eco` now is, see *A zone can be left in eco* below.
 - A zone whose `io:{Heating,Cooling}InternalSchedulingAvailabilityState`
   says `unavailable` is not offered prog. That state is #229's ; the app's
   own test for it was not traced.
@@ -3983,12 +3994,87 @@ stays a Magellan entity on the room's device, built on the account's sensor.
 
 ruff has no rule for "the parent, but only this sibling", so `TID252` is
 lifted for `magellan/` alone and `tests/test_repo_rules.py`'s `MAY_IMPORT`
-is what holds the whole rule. `overkiz/` reaches nothing of `account/` yet
-and keeps `TID252` ; the domain and the JWT are still passed in.
+is what holds the whole rule. `overkiz/` reached nothing of `account/` then
+and kept `TID252` ; it lost it with #339, for the gateway link both halves
+declare (`account/device_link.py`). The domain and the JWT are still passed
+in.
 
 No logic changed and the snapshots did not move ; nothing was run on
 hardware. Loggers move with the modules (`…account.account`,
 `…magellan.client`).
+
+**A water heater on no heat pump.** A Sauter Pagosa, a thermodynamic water
+heater, is on the Overkiz side alone : its account's setup view lists no
+device, the same login answers 200, and the setup holds the heater
+(`io:AtlanticDomesticHotWaterProductionV3IOComponent`, a
+`WaterHeatingSystem`) and its energy meter. Nobody here owns one. All of
+it is read off gduteil/cozytouch#210, which carries a fork tuned on one
+heater (Daelle84/Pagosa) and a recording of its setup, now the `pagosa`
+family ; Home Assistant's own overkiz integration drives the V2 of the
+same component with the same commands. Before this the heater showed a
+temperature called "outside", a setpoint and its energy, and nothing to
+change.
+
+It is told by `io:DHWModeState` on a hot water device, never by its name,
+so another heater of that shape gets the same entities. What it gets :
+
+- its mode, `setDHWMode` among `autoMode`, `manualEcoInactive` and
+  `manualEcoActive` ;
+- its one setpoint, `setTargetTemperature`, whole degrees, 50 to 62 and
+  55 at most in eco, refused here in the automatic mode : the fork's
+  bounds, measured on that heater, and the official integration's 50-62 ;
+- its boost : `setBoostModeDuration` then `setCurrentOperatingMode` with
+  `relaunch: on`, ended by the flag alone. The command carries both flags
+  of `core:OperatingModeState`, so the absence goes out as it stands. The
+  days (1 to 7) are kept in Home Assistant, as the override's hours are :
+  the heater reads 0 with no boost running, and 0 is refused ;
+- sensors : the water, the days of boost left, the absence's duration,
+  the two time slots on one line, the heating hours, the capacity, and
+  the two running times, off by default and without a unit (the official
+  integration says seconds, which 8362 for a heat pump's whole life is
+  not) ;
+- a water heater entity over the same writes.
+
+After every change the heater is asked to read its mode, its setpoint,
+its boost and its flags again, where it declares the refresh ; the fork
+asks for one or two of them by change. An absence is the flag unless
+`io:AwayModeDurationState` reads `0` : the flag stayed on for hours after
+one ended there. During one, nothing is written but the end of a boost.
+
+A Thermor Aéromax VMC 4 (#333, 2026-12-22, the V2 component,
+`io:AtlanticDomesticHotWaterProductionV2_AEX_IOComponent`, beside an Alfea
+Excellia AI on the same account) is told the same way and gets the same
+entities ; its owner changed the mode from Home Assistant and the dump's
+`overkizWrites` reads `done`. It reports one more temperature,
+`io:MiddleWaterTemperatureState`, which the Pagosa does not : a sensor of
+its own, "Middle water temperature", the official integration's name. On
+that one dump it reads 53 while `core:TemperatureState` and the setpoint
+both read 50 ; the Pagosa's `core:TemperatureState` reads 52 for a setpoint
+of 50, so it is no copy of the setpoint there. Which of the two is the
+water somebody draws is not known from one reading : the water heater
+entity keeps `core:TemperatureState` as its current temperature, where the
+official integration shows the middle one. The `aeromax` family is its
+fixture. Two of its powers are sensors too, `io:PowerHeatPumpState` and
+`io:PowerHeatElectricalState`, the heat pump's and the electric backup's,
+in watts : the unit is the official integration's word alone, and both
+read 0 in the dump, the heater idle, so no running value has been seen
+here. `io:PowerConsumptionFanState` reads 18 there and is not shown : the
+official integration does not show it and nothing says what 18 counts.
+The vendor's app does not settle it : Android 3.35.0 names none of the
+four states (the middle temperature, the three powers), in its code or its
+Flutter half, while it does name `io:DHWModeState` (read 2026-12-23). So
+the app shows none of them, and the heater being a VMC model, whose fan
+also extracts the house's air and never stops, is the only hint that 18 is
+watts.
+
+Left out, each for want of a heater to try it on : starting an absence
+(the fork writes the setup's period and two commands, one of them refused
+even from the app), writing the time slots (both in one command, the
+heater renumbering them) and the heating hours. That fork also met a 429
+on the full setup read every 240 s, a day long ; the setup is read once a
+session and daily here, and a 429 is still not told apart from any other
+refusal. Sent to the fake cloud only (2026-12-14) : nothing here has
+reached a heater.
 
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
@@ -4033,6 +4119,56 @@ one running and one idle, are what would say.
 **The first write on hardware** : the tester moved a setpoint on build
 2000.1.4b260 and it took (Alfea Extensa R32, one zone, 2026-12-10), by
 their word and before the dump kept writes. Nothing else is confirmed.
+
+### A zone can be left in eco (issue #337)
+
+An Alfea Excellia AI 14's owner (one zone, a heating and cooling zone
+component, 2026.12.9) asked for eco : the official integration, on the same zone,
+offers it as a preset and ours offered the program and comfort alone, the
+two the app writes. Outside a program the zone could be held at its
+comfort setpoint and never at its eco one, which the device holds, which
+is a number here already, and which nothing else reaches.
+
+So eco is a preset beside comfort, `setPassAPC{Heating,Cooling}Mode eco`
+after the same switch, and a setpoint moved in that mode goes to
+`setEco{Heating,Cooling}TargetTemperature` as it already did when the
+mode was read. Not on a zone control's zone, which the app holds in `manu`
+and which nobody has seen.
+
+This is the one zone mode offered that the app does not write on a heat
+pump. What stands for it : the device's own mode list, the official
+integration writing that value for years, and an owner asking. What does
+not : it was sent from here to no device. The issue's screenshots are of
+the two integrations, not of the app, so the app was read again (Android
+3.35.0, its PassAPC zone class, 2026-12-23) : the modes it lists for a
+zone are off, the program and on, manual on a zone control, and nothing
+else. Eco there is a setpoint and a profile of the program, never a mode
+to choose.
+
+The owner's own app says the same (three screens, 2026-12-23, on the
+issue) : the zone's screen has two buttons, stop and the program, and a
+temperatures screen with comfort, eco and the absence's heating setpoint
+as three sliders ; the heat pump's has stop and heating. No button for
+comfort either on that zone, which is on its program : the app's "on" is
+read in its code, not seen there.
+
+The rest of the official integration's list is not taken. Its `auto` and
+`home` are the program, `prog` here ; `away` is the absence, which has its
+services, switch and dates on the heat pump ; `frost_protection` is the
+mode `stop`, the zone turned off ; `external` is `externalScheduling`, for
+a wired thermostat nobody reported.
+
+**The radio signal is a sensor.** Set beside the official integration's
+entities for the same account, ours lacked one more thing : the signal
+level, `core:RSSILevelState`, on the heat pump and on the water heater
+(100 and 76 in this dump, beside `core:DiscreteRSSILevelState` `good` and
+`normal`). A diagnostic sensor, off by default as theirs is, in % where
+theirs says dB : the value runs to 100. Everything else they show for this
+account is already here under another shape.
+
+The same dump is the second device a zone's writes were read back on :
+sixteen of them, on/off, an override and its end, program and comfort,
+every one `done`.
 
 
 ## `custom_components/cozytouch_cloud/device_trigger.py`
@@ -4256,9 +4392,10 @@ It is a fan now, and the ids live on the row rather than in the platform:
     ),
 
 `fan.py` knows no capability id at all, so a second device whose fan is some
-other pair of ids costs a row and no code. The duration is deliberately not on
-that row: a Home Assistant fan has no notion of one, so 102021 stays the
-`DURATION_SELECT` it was, beside the fan rather than inside it.
+other pair of ids costs a row and no code. A Home Assistant fan has no notion
+of a duration, so 102021 stays the `DURATION_SELECT` it was, beside the fan
+rather than inside it ; its ids joined the row later, for the start alone
+(*A start writes its duration first, as the app's launch does*).
 
 The speeds come from the model (`AirCirculationSpeeds`), which is what turns
 the API's `1`, `2`, `3` into the 0-100 Home Assistant speaks -- 33, 66, 100.
@@ -4281,6 +4418,44 @@ What this costs: an automation pointing at the old switch stops working, and
 says nothing when it does. That is the same trade 2.2 made for the per-day
 program sensors, and the reason the entity is removed rather than left to rot
 is that an unavailable entity is a worse silence than a missing one.
+
+### A start writes its duration first, as the app's launch does
+
+Seen on the maintainer's Navizone, 2026-12-14 : the duration select had read
+unknown for days (102021 off the grid), the fan was turned on from Home
+Assistant, and the three rooms ran air circulation with 00:00 on their timer.
+Choosing 03:00 afterwards wrote 102021 = 180 and the countdown (102023) started
+from it.
+
+The Android app cannot get there. Its `LaunchAirMixingUseCase` takes a speed
+and minutes, and writes the duration (`AIR_MIXING_DURATION`, 102021) before
+anything else. Its default, `IAirMixingFeature.getDefaultDuration`, is twice
+the step (102022) kept between the minimum (102025) and the maximum (102026)
+-- 30 minutes on the 15-300 grid every room reporting 102021 declares ; the
+app's fallbacks are 15 for the step and the minimum, 14400 for the maximum.
+
+So a start -- `turn_on`, or a speed asked of a stopped fan -- writes 102021
+first : the device's own duration when it holds one, the app's default when
+it holds 0, nothing or something that is not a number. The ids are on the row,
+so `fan.py` still names none. A device that does not report 102021 starts as
+it did, and a speed changed on a running fan writes no duration.
+
+### Where the app shows air circulation
+
+Read from the same decompiled app : `GacomaTransverseRoom.getComposableSteeringScreens`
+adds the air circulation screen only when the room's thermal ambiance scope
+(358) reads true and its *available* air-mixing modes (102006) carry the fan
+bit, 128. Where 358 is false, it shows a fan screen instead when the
+available services carry `Service.FAN`, 128 too. The older fragment path
+(`getDevicesInRoom`, deprecated) asked only whether the *supported* modes
+(102005) carry the fan.
+
+The maintainer's rooms read 358 = 1, 102005 = 413 (fan supported) and
+102006 = 285 (no fan), 102006 unchanged since August. So the current app
+shows them no air circulation, which is what the maintainer saw on
+2026-12-14, and nothing Home Assistant wrote caused it. Home Assistant keeps
+the fan : the room accepts the writes and runs it. When the app last showed
+it, and in which version, is not known.
 
 ## `custom_components/cozytouch_cloud/llm.py`
 
@@ -6500,7 +6675,8 @@ to whoever ran the beta (*A beta is a prerelease named after its issue*).
 A second one, 2027.1.2b240 (2026-12-10), carries what `main` gained since :
 the Overkiz devices and the split into `magellan/` and `overkiz/`. It is
 the first build of the split to run on the maintainer's Navizone, whose
-install was already on the new domain. The release is 2027.1.2 or later.
+install was already on the new domain. 2027.1.3b240 and 2027.1.4b240
+followed, so the release is 2027.1.4 : the lowest number above them all.
 
 ### Beside gduteil/cozytouch
 
@@ -6915,6 +7091,16 @@ screenshots until then, was removed the same day at the maintainer's
 word : a token to hold in every environment, and a third party between a
 picture and its pull request.
 
+A changed page is published under a number, `changed/1.png`, its name
+kept in the caption. On #315 (2026-12-14) the comment came back with two
+of its three changed pages as escaped text, the tag wrapped in backticks :
+`atlanticelectricaltoweldryer.png` and
+`pagosa--water_heater_pagosa_chauffe_eau.png`, while `pagosa.png` and
+every sheet showed. The script wrote the same tag for all three ; what
+rewrote two is between `gh api` and GitHub, unread. A Markdown image
+fared worse, every one rewritten. Short names came back whole, and that
+is all that is known : the length is the guess, not a finding.
+
 The job is green on a difference : most pull requests mean to show
 somewhere. `--check` is for the ones that must not.
 
@@ -7295,10 +7481,204 @@ The masks of 105012 and 223 became `DhwHeatingRange`, which shares its four
 bits with `dhw_panel_capabilities` (336) : the repository rule against a
 mask listed twice now matches labels as well as bits.
 
-Limits. Nobody has written 230 from here : the write is the app's, read in
-its code, and the issue asks one owner of a 3, 7, 11 or 15 tank to write
-0 then 1 and see the tank and the app follow before the merge. The app
+The owner's test the issue asked for had been made already, on the tracker
+this repository came from (#321) : a Lineo Connecté 120 L, 2026-10-18, 230
+written 0 then 1 through `set_capability_value`. Both read back, and the
+app showed each once closed and reopened. 2 was not tried, as the app never
+writes it. The same owner had first chosen Prog in the mode select : the
+app then showed neither Manual nor Eco+ and the tank did not heat in its
+slots, which is the two things this entry keeps apart.
+
+Limits. One heater, its owner's word, no dump after ; written with the
+older integration's call, not through `Hub.write`, and not from this
+select. The app
 does something else for a tank of 100 L or less when it switches to the
 time ranges, not read ; such a tank (1669 is one) gets the same select,
 untested. An install that had enabled the diagnostic keeps that sensor in
 its registry, unavailable, until it is deleted.
+
+### A second tank, and what permanent heating does
+
+An Explorer V5 270 L (1642), read and written by its owner on 2026-12-16
+and 17, on the tracker this repository came from (its pull request 235, a
+select of that integration's own) : `dhw_operating_mode` (230) = 1,
+`dhw_system_operating_mode` (223) = 3,
+`supported_dhw_system_operating_modes` (105012) = 15, and the app beside it
+offers two choices, permanently and during the slots. 230 written 0 then 1 :
+both read back within a poll, the value's modification time moving each
+time.
+
+- **Permanently allows heating, it does not force it.** Outside the slots,
+  target 60 °C and the middle probe at 54.6 °C : nothing within 10 minutes ;
+  target 55 °C, probe at 51.6 °C : nothing within 20. Drawn down to 14.9 °C,
+  target 55 °C : `heating_status` (99) on at the first poll, under a
+  minute, and off within 15 seconds of 230 going back to 1.
+- **223 is narrower than 105012 there**, 3 against 15, and the app follows
+  223. The rule here gives the same two options on that tank, since it
+  never offers more than the two the app writes ; 223 is not read for it.
+  A tank whose 223 lacks a bit 105012 has would get a choice the app does
+  not show : none is in the corpus.
+- **3 is self-consumption**, `Heat_SelfConsumption` in the catalogue's
+  `DHWOperatingRange`, bit 8 of the two masks. It reads as itself like
+  off-peak, and is no more offered ; no capture holds it.
+
+Limits. One tank, its owner's account of it, no dump seen here ; written
+from the other integration's select, not this one.
+
+## A heater chooses its boost where it declares both (issue #319)
+
+A towel rail with a fan heater has two boosts : frame and fan, about 2 kW,
+or frame alone, "drying", about 1 kW. `boost_mode` (104044) starts whichever
+was used last, from here as from the app, whose Doris screen offers no
+choice either. `boost_with_fan` (103114, `ROOM_FanActivationDuringBoost`,
+`accessType` 7 in the catalogue) is the choice, and was a diagnostic
+reading, off by default.
+
+It was written once on hardware : a Sauter Marapi 2 1750 W (2418), by its
+owner, with the row turned into a switch on 2026.10.1b1. 0 then a boost :
+no fan. 1 then a boost : fan. Told by ear, standing by the rail ; the value
+read back within a poll. A boost already running keeps its type.
+
+The id alone decides nothing, because radiator rooms behind a hub report it
+too and have no fan. `ventilation_controls_available` (100004) does :
+
+| capture | 100004 | boost with fan (16) | without (32) | 103114 |
+| ------- | ------ | ------------------- | ------------ | ------ |
+| Doris 2000 W (1577) | 49 | yes | yes | 0 |
+| Nefertiti 1500 W (1837, 1862) | 49 | yes | yes | 1 |
+| Riva 5 (1560, #233) | 49 | yes | yes | 0 |
+| Marapi 2 750 W (2416, #298) | 33 | no | yes | 0 |
+| a Sauter towel rail's room (#237) | 17 | yes | no | 1 |
+| a radiator's room (#237, #68) | 1 | no | no | 1 |
+
+A device declaring both bits carries `boostTypes`, set in `air.py`, and its
+103114 is a select. Every other device keeps the reading it had : one boost
+is nothing to choose between. The mask is `AirControl` in `masks.py`, which
+the two rows' labels are now derived from.
+
+A select and not a switch. It was a switch first, named after the row,
+"Boost with fan", and beside `boost_mode` it read as a second boost to
+start, when it starts nothing : the maintainer asked what the difference
+was (2026-12-15). The app has two functions for the two boosts, "Boost" and
+"Dry mode" (Android 3.35.0, the native screens' strings : "How much time
+would you like to spend in Dry mode?"), so the select is "Boost type" with
+those two options, 1 the boost, 0 drying. `boost_mode` still starts it.
+
+Limits. That the app's "Dry mode" is the boost without the fan is the
+report's reading, where its owner calls it "drying" ; no call site ties the
+string to 103114. One device written, and not one of those in the table : no dump of
+the 2418 was seen, so that it reads 49 is assumed from the Doris of the
+same report. The Riva 5 is a radiator, and what its two boosts are is
+unknown ; it gets the switch because it declares them. The boost's end time
+read back was thirty minutes for both types on the Marapi, against the
+fifteen `boost_with_fan_duration` (103119) gives : durations are left
+alone. Not checked on the Navizone, which reports none of these.
+
+## Rows named after a boiler, renamed
+
+The table began as one boiler's capture, and a dozen rows kept that
+boiler's words on devices that are none. Raised by gduteil/cozytouch#231,
+about a Thermor Aérolia V6 R32 Duo (1699, `productId` 54, generator 1391)
+whose dump was not seen here : an exhaust temperature on a machine with no
+flue, and two meters both called `power_consumption`. A walk of the twenty family
+fixtures, every device resolved against the table, found the rest : two
+ids under one name on one device, or a name that says another device.
+
+| id  | Catalogue                           | Was                         | Is                                | Where        |
+| --- | ----------------------------------- | --------------------------- | --------------------------------- | ------------ |
+| 44  | `HOME_GazHeatConsumptionCumulated`  | `ch_power_consumption`      | `gas_heating_consumption`         | everywhere   |
+| 45  | `HOME_GazDHWConsumptionCumulated`   | `dhw_power_consumption`     | `gas_dhw_consumption`             | everywhere   |
+| 46  | `HOME_GazTotalConsumptionCumulated` | `total_power_consumption`   | `gas_total_consumption`           | everywhere   |
+| 57  | `HOME_ElecHeatConsumptionCumulated` | `power_consumption`         | `heating_electricity_consumption` | everywhere   |
+| 59  | `HOME_ElecDHWConsumptionCumulated`  | `power_consumption`         | `dhw_electricity_consumption`     | everywhere   |
+| 94  | `SerialNumber_DEVICE_1`             | `product_number`            | `device_serial_number`            | everywhere   |
+| 98  | `SerialNumber_MAIN`                 | `product_number`            | `main_serial_number`              | everywhere   |
+| 109 | `GENERATOR_WaterOut1`               | `boiler_water_temperature`  | `flow_water_temperature`          | everywhere   |
+| 110 | `GENERATOR_WaterOut2`               | `boiler_water_temperature_z2` | `flow_water_temperature_z2`     | everywhere   |
+| 116 | `GENRATOR_WaterReturn`              | `exhaust_temperature`       | `return_water_temperature`        | `HEAT_PUMP`  |
+| 117 | `ROOM1_AmbientRoom`                 | `thermostat_temperature_z1` | `room_temperature`                | `ONE_ROOM`   |
+| 158 | `ROOM1_OverrideSetpointDuration`    | `override_total_time_z1`    | `override_total_time`             | `ONE_ROOM`   |
+| 159 | `ROOM1_OverrideSetpointRemaining`   | `override_remain_time_z1`   | `override_remain_time`            | `ONE_ROOM`   |
+
+**The shared row moves where the catalogue's meaning is one for every
+device.** 57 and 59 are the electricity for heating and for hot water,
+whoever reports them : the Calypso Split's interface (1353) showed two
+"Power consumption" as the heat pump did. 44 to 46 are the gas meters and
+did not say so : the Hybrellia (2145) reports 44, 45, 57 and 59 together,
+which is why the Aérolia's pull request's `dhw_power_consumption` for 59
+was not taken, 45 holding that name. 94 and 98 are two serial numbers, both
+on the Naema 3 Micro (1444) ; 335 keeps `serial_number`. 109 is the flow
+water of a generator, a boiler's included, and a water circuit's own
+(`Water circuit`, typed `THERMOSTAT` like a boiler's thermostat, so no
+`per_type` could have told them apart). 110 is the same water for the
+second zone and follows it, though no fixture reports it.
+
+**116 is renamed on `HEAT_PUMP` alone**, which covers the heat pump
+(`productId` 54) and its generator (58-61), where it is reported. A boiler
+keeps `exhaust_temperature` and its `exhaustTemperatureAvailable` flag :
+the catalogue says return water there too, but the Naema fixtures read 116
+equal to 109, idle, and no boiler's owner has said which it is.
+
+**`ONE_ROOM`** is a towel rail, a radiator, a room behind a gateway and an
+air conditioner : one room, so no `_z1` to tell from a `_z2`, and what 117
+measures is the room, not a thermostat. 158 and 159 already dropped the
+suffix on the two heaters. A boiler, a heat pump and the room behind an
+Alfea keep the zone names.
+
+What the Aérolia's pull request says it read, heating idle : 116 at 18.9
+°C under 109 at 20.08, 57 at 145 kWh, 59 at 12.3. What the fixtures here
+read, generator by generator :
+
+| Generator                    | 109 flow | 116 return |
+| ---------------------------- | -------- | ---------- |
+| Alfea Extensa S Duo (2327)   | 34.86    | 32.39      |
+| Alfea Excellia S (1391)      | 23.07    | 23.22      |
+| Hybrellia (2146)             | 31.20    | 35.01      |
+
+One fits a return under its flow, one is idle, and the Hybrellia's return
+is above its flow, which the name does not explain : a boiler beside the
+heat pump, or a capture taken as it stopped. The names are the catalogue's,
+not a measurement's.
+
+Limits. The Aérolia's dump was not seen, only the readings its pull request
+gives. The walk sees the devices of the fixtures and no other. Nothing was
+checked on hardware but the Navizone's rooms, which report 117, 158 and
+159. An existing install keeps its entities and their ids, the unique id
+being the capability's ; the displayed name changes, in every language.
+
+### Left alone
+
+192 and 193, the two points of the heating curve, which the same pull
+request turns into numbers on the catalogue's `accessType` 7, with bounds
+of its own. That is not a control (see *`accessType` answers a different
+question*) : they stay readings until an app screen shows the setting.
+
+25, 26, 28 and 29 : the catalogue speaks of an electrical heater's starts
+and running time where the table says CH and DHW pump. All four read 0 on
+the Aérolia, which separates nothing.
+
+118, 117's second zone, and 117 itself on a boiler or a heat pump :
+whether those are a thermostat's reading or a room's, no report says.
+
+## Frost protection is a preset on a heater that states it
+
+A room's electric heater reports `antifrost_temperature` (103199, 7 degrees)
+under the range its setpoint is adjusted in (160/161, 12 to 28), so no stepper
+reaches it. The app holds it by writing 40 at that value. `frost_protection`
+does the same, programme and override off first, and a manual setpoint equal to
+103199 reads back as the preset. 103199 alone gates it, as for the reading
+(*The third one, not taken*) ; cooling devices are left out.
+
+Leaving the preset by hand writes back the last manual setpoint, kept across
+restarts in the entity's restore data. The programme's setpoints are not
+remembered. With nothing remembered, the lowest of the range is written.
+
+Tried on one radiator room behind a CozyBox : entering, leaving for basic and
+for prog, the latter's setpoint showing about 80 seconds later ; then basic
+again after prog and frost protection, and after a restart, both giving back
+the manual setpoint.
+
+`boost_mode` (104044) is not written by the preset. Tried once, for a few
+minutes : with boost on, choosing frost protection left boost on in HA and in
+the app, and the setpoint at 7. HA showed `heating` while the radiator was not
+heating. Boost is the room's own switch, so it is left to it.

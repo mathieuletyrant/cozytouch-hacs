@@ -147,9 +147,56 @@ def preset(capability: Mapping[str, Any], asked: str, read: Read) -> list[Step]:
     return steps
 
 
-def fan_speed(speed: Step | None, start: Step, running: bool) -> list[Step]:
-    """A speed where the fan has speeds, then the start a stopped one needs."""
+def fan_speed(
+    speed: Step | None, start: Step, running: bool, duration: Step | None = None
+) -> list[Step]:
+    """A speed where the fan has speeds, then what a stopped one needs to start.
+
+    Starting is the duration, then the start itself.
+    """
     steps: list[Step] = [speed] if speed else []
     if not running:
+        if duration:
+            steps.append(duration)
         steps.append(start)
     return steps
+
+
+_ABSENT = object()
+
+
+def _as_int(value: Any, fallback: int) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return fallback
+
+
+def fan_duration(
+    capability: Mapping[str, Any], read: Read
+) -> Step | None:
+    """The duration a start writes first, as the app's launch does.
+
+    The device's own duration when it holds one, otherwise the app's default :
+    two steps, kept inside the device's bounds (30 minutes on a 15-300 grid).
+    None for a device reporting no duration. See docs/decisions.md.
+    """
+    durationId = capability.get("durationCapabilityId")
+    if durationId is None:
+        return None
+    value = read(durationId, _ABSENT)
+    if value is _ABSENT:
+        return None
+    if (current := _as_int(value, 0)) > 0:
+        return (durationId, str(current))
+
+    def bound(idField: str, fallback: int) -> int:
+        capabilityId = capability.get(idField)
+        if capabilityId is None:
+            return fallback
+        return _as_int(read(capabilityId, None), fallback)
+
+    step = bound("durationStepCapabilityId", 15)
+    lowest = bound("durationMinCapabilityId", 15)
+    highest = bound("durationMaxCapabilityId", 14400)
+    return (durationId, str(min(max(step * 2, lowest), highest)))

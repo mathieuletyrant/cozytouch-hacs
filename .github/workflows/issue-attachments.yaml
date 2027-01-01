@@ -13,9 +13,14 @@ name: Issue attachments
 # issue, so the copy exposes nothing new ; delete a folder once its issue is
 # closed if the branch grows.
 #
+# A dispatch can name another public repository (`repo`) and several issues
+# at once : the captures on gduteil/cozytouch, which this project forked,
+# exist nowhere else. Those land under `<owner>/<repo>/<issue>/`, ours stay
+# at `<issue>/`.
+#
 # The issue text is written by anyone, so it is never interpolated into a
 # command : the script reads it through the API, takes only URLs under
-# github.com/user-attachments/, and names each file from the URL alone.
+# github.com/user-attachments/ or the repository's own /files/, and names each file from the URL alone.
 on:
   issues:
     types: [opened, edited]
@@ -24,8 +29,11 @@ on:
   workflow_dispatch:
     inputs:
       issue:
-        description: Issue number
+        description: Issue number, or several separated by spaces
         required: true
+      repo:
+        description: Another public repository to read the issues from (owner/name)
+        required: false
 
 permissions:
   contents: write
@@ -46,20 +54,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          ISSUE: ${{ inputs.issue || github.event.issue.number }}
+          SOURCE: ${{ inputs.repo || github.repository }}
+          ISSUES: ${{ inputs.issue || github.event.issue.number }}
           SERVER: ${{ github.server_url }}
         run: |
           set -euo pipefail
-          case "$ISSUE" in ''|*[!0-9]*) echo "Not an issue number: $ISSUE"; exit 1;; esac
-
-          {
-            gh api "repos/$REPO/issues/$ISSUE" --jq '"# \(.title)\n\n\(.user.login) :\n\n\(.body // "")"'
-            gh api --paginate "repos/$REPO/issues/$ISSUE/comments" \
-              --jq '.[] | "\n---\n\n\(.user.login) :\n\n\(.body // "")"'
-          } > "$RUNNER_TEMP/text.md"
-
-          grep -oE 'https://github\.com/user-attachments/(assets|files)/[A-Za-z0-9._/-]+' "$RUNNER_TEMP/text.md" \
-            | sort -u > "$RUNNER_TEMP/urls.txt" || true
+          if ! printf '%s' "$ISSUES" | grep -qE '^[0-9]+( +[0-9]+)*$'; then
+            echo "Not issue numbers: $ISSUES"; exit 1
+          fi
+          if ! printf '%s' "$SOURCE" | grep -qE '^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$'; then
+            echo "Not a repository: $SOURCE"; exit 1
+          fi
+          case "$SOURCE" in *..*) echo "Not a repository: $SOURCE"; exit 1;; esac
+          prefix=""
+          [ "$SOURCE" = "$REPO" ] || prefix="$SOURCE/"
+          # Attachments before mid-2024 sit under the repository's own path.
+          pattern="https://github\.com/(user-attachments/(assets|files)|${SOURCE//./\\.}/files)/[A-Za-z0-9._/-]+"
 
           git init -q work
           cd work
@@ -73,45 +83,63 @@ jobs:
             git checkout -q --orphan issue-attachments
           fi
 
-          mkdir -p "$ISSUE"
-          cp "$RUNNER_TEMP/text.md" "$ISSUE/issue.md"
-          : > "$ISSUE/sources.tsv"
-          while read -r url; do
-            last=${url##*/}
-            tmp=$(mktemp)
-            # 25 MB is far above any dump or screenshot seen ; anything bigger
-            # is not a report.
-            if ! curl -fsSL --max-filesize 26214400 -o "$tmp" "$url"; then
-              echo "Could not fetch $url"
-              printf '%s\t%s\n' "-" "$url" >> "$ISSUE/sources.tsv"
-              continue
-            fi
-            case "$url" in
-              */files/*)
-                name=$(printf '%s' "$last" | tr -c 'A-Za-z0-9._-' '_')
-                ;;
-              *)
-                case "$(file -b --mime-type "$tmp")" in
-                  image/png) ext=png ;;
-                  image/jpeg) ext=jpg ;;
-                  image/gif) ext=gif ;;
-                  image/webp) ext=webp ;;
-                  video/mp4) ext=mp4 ;;
-                  video/quicktime) ext=mov ;;
-                  *) ext=bin ;;
-                esac
-                name="$(printf '%s' "$last" | tr -c 'A-Za-z0-9-' '_').$ext"
-                ;;
-            esac
-            mv "$tmp" "$ISSUE/$name"
-            printf '%s\t%s\n' "$name" "$url" >> "$ISSUE/sources.tsv"
-          done < "$RUNNER_TEMP/urls.txt"
+          for ISSUE in $ISSUES; do
+            dir="$prefix$ISSUE"
+            {
+              gh api "repos/$SOURCE/issues/$ISSUE" --jq '"# \(.title)\n\n\(.user.login) :\n\n\(.body // "")"'
+              gh api --paginate "repos/$SOURCE/issues/$ISSUE/comments" \
+                --jq '.[] | "\n---\n\n\(.user.login) :\n\n\(.body // "")"'
+            } > "$RUNNER_TEMP/text.md"
 
-          git add -A "$ISSUE"
+            grep -oE "$pattern" "$RUNNER_TEMP/text.md" \
+              | sort -u > "$RUNNER_TEMP/urls.txt" || true
+
+            mkdir -p "$dir"
+            cp "$RUNNER_TEMP/text.md" "$dir/issue.md"
+            : > "$dir/sources.tsv"
+            while read -r url; do
+              last=${url##*/}
+              tmp=$(mktemp)
+              # 25 MB is far above any dump or screenshot seen ; anything bigger
+              # is not a report.
+              if ! curl -fsSL --max-filesize 26214400 -o "$tmp" "$url"; then
+                echo "Could not fetch $url"
+                printf '%s\t%s\n' "-" "$url" >> "$dir/sources.tsv"
+                continue
+              fi
+              case "$url" in
+                */files/*)
+                  # Elsewhere the upload's number goes first : two files of
+                  # one issue are often both called Cozytouch.json.
+                  name=$(printf '%s' "$last" | tr -c 'A-Za-z0-9._-' '_')
+                  if [ -n "$prefix" ]; then
+                    number=${url%/*}
+                    name="${number##*/}-$name"
+                  fi
+                  ;;
+                *)
+                  case "$(file -b --mime-type "$tmp")" in
+                    image/png) ext=png ;;
+                    image/jpeg) ext=jpg ;;
+                    image/gif) ext=gif ;;
+                    image/webp) ext=webp ;;
+                    video/mp4) ext=mp4 ;;
+                    video/quicktime) ext=mov ;;
+                    *) ext=bin ;;
+                  esac
+                  name="$(printf '%s' "$last" | tr -c 'A-Za-z0-9-' '_').$ext"
+                  ;;
+              esac
+              mv "$tmp" "$dir/$name"
+              printf '%s\t%s\n' "$name" "$url" >> "$dir/sources.tsv"
+            done < "$RUNNER_TEMP/urls.txt"
+            git add -A "$dir"
+          done
+
           if git diff --cached --quiet; then
-            echo "Nothing new for #$ISSUE."
+            echo "Nothing new for $SOURCE $ISSUES."
             exit 0
           fi
-          git commit -q -m "Copy #$ISSUE and its attachments"
+          git commit -q -m "Copy $SOURCE $ISSUES and their attachments"
           git push -q origin HEAD:issue-attachments
           git show --stat --format= HEAD

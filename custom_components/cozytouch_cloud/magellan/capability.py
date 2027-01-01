@@ -5,6 +5,7 @@ reads, and the handful of ids no row can decide. The rows themselves are in
 `capability_table.py`, which is the file to open to add a device.
 """
 
+from .air import BOOST_WITH_FAN
 from .capability_table import (
     CAPABILITIES,
     ELECTRIC_HEATERS,
@@ -245,6 +246,18 @@ def _climate_entity(
     capability.type = CapabilityType.CLIMATE
     capability.category = CapabilityCategory.SENSOR
 
+    # A heater that states its frost protection temperature : offered as a
+    # preset, since it sits under the adjustment range (160).
+    if (
+        103199 in availableCapabilityIds
+        and (
+            modelInfos.type in ELECTRIC_HEATERS
+            or not modelInfos.get("coolingAvailable", True)
+        )
+        and "systemServiceCapabilityId" not in capability
+    ):
+        capability.frostTemperatureCapabilityId = 103199
+
     if "fanModes" in modelInfos and 100801 in availableCapabilityIds:
         capability.fanModeCapabilityId = 100801
 
@@ -316,6 +329,12 @@ def get_capability_infos(
         if modelInfos.get(ROOM_OPTIONS.get(capabilityId, ""), False):
             capability.type = CapabilityType.SWITCH
             capability.category = CapabilityCategory.SENSOR
+            del capability.enabled_by_default
+        if capabilityId == BOOST_WITH_FAN and "boostTypes" in modelInfos:
+            capability.type = CapabilityType.SELECT
+            capability.category = CapabilityCategory.SENSOR
+            capability.modelList = "boostTypes"
+            capability.icon = "mdi:fan"
             del capability.enabled_by_default
         if capabilityId == HEATING_RANGE and "dhwHeatingRanges" in modelInfos:
             capability.type = CapabilityType.SELECT

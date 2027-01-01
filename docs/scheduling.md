@@ -84,7 +84,7 @@ asks for. `set_schedule` takes a `state` per slot in place of the
 temperature :
 
 ```yaml
-- action: cozytouch.set_schedule
+- action: cozytouch_cloud.set_schedule
   target:
     entity_id: climate.salon
   data:

@@ -26,6 +26,7 @@ from .infos import (
 )
 from .masks import (
     HVAC_MODE_BITS,
+    AirControl,
     DhwHeatingRange,
     DhwMode,
     Estimation,
@@ -39,6 +40,9 @@ from .model import CozytouchDeviceType
 # differ from the default differ together. See capability.py for why the API
 # splits them at all.
 ELECTRIC_HEATERS = (CozytouchDeviceType.TOWEL_RACK, CozytouchDeviceType.RADIATOR)
+
+# One room and no second zone, so no `_z1` to tell apart. See docs/decisions.md.
+ONE_ROOM = (*ELECTRIC_HEATERS, CozytouchDeviceType.ROOM, CozytouchDeviceType.AC)
 
 # What the Cozytouch app drags its hot-water cursor between, whichever id the
 # tank stores the setpoint in. See docs/decisions.md.
@@ -75,16 +79,7 @@ _AIR_CIRCULATION_MODE_BITS = (
 
 _VENTILATION_OPTION_BITS = bits_of(Estimation)
 
-_VENTILATION_CONTROL_BITS = (
-    (1, "temperature"),
-    (2, "hygrometry"),
-    (4, "emergency_temperature"),
-    (8, "powerful_mode"),
-    (16, "boost_with_fan"),
-    (32, "boost_without_fan"),
-    (64, "horizontal_blade_position"),
-    (128, "vertical_blade_position"),
-)
+_VENTILATION_CONTROL_BITS = bits_of(AirControl)
 
 # The speed selectors name a whole set rather than one speed, so each value
 # spells its set out. A third mechanism next to the two tables above, and the
@@ -507,7 +502,7 @@ CAPABILITIES: dict[int, Entity] = {
         },
     ),
     44: Entity(
-        name="ch_power_consumption",
+        name="gas_heating_consumption",
         type=CapabilityType.ENERGY,
         enabled_by_default=True,
         icon="mdi:radiator",
@@ -516,7 +511,7 @@ CAPABILITIES: dict[int, Entity] = {
         },
     ),
     45: Entity(
-        name="dhw_power_consumption",
+        name="gas_dhw_consumption",
         type=CapabilityType.ENERGY,
         enabled_by_default=True,
         icon="mdi:faucet",
@@ -525,7 +520,7 @@ CAPABILITIES: dict[int, Entity] = {
         },
     ),
     46: Entity(
-        name="total_power_consumption",
+        name="gas_total_consumption",
         type=CapabilityType.ENERGY,
         enabled_by_default=True,
         icon="mdi:water-boiler",
@@ -589,7 +584,7 @@ CAPABILITIES: dict[int, Entity] = {
         reads_as=_VALVE,
     ),
     57: Entity(
-        name="power_consumption",
+        name="heating_electricity_consumption",
         type=CapabilityType.ENERGY,
         enabled_by_default=True,
         extra={
@@ -604,7 +599,7 @@ CAPABILITIES: dict[int, Entity] = {
         extra={"displayed_unit_of_measurement": UnitOfEnergy.KILO_WATT_HOUR},
     ),
     59: Entity(
-        name="power_consumption",
+        name="dhw_electricity_consumption",
         type=CapabilityType.ENERGY,
         enabled_by_default=True,
         extra={
@@ -864,7 +859,7 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=False,
     ),
     94: Entity(
-        name="product_number",
+        name="device_serial_number",
         type=CapabilityType.STRING,
         enabled_by_default=True,
         category=CapabilityCategory.DIAG,
@@ -883,7 +878,7 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=False,
     ),
     98: Entity(
-        name="product_number",
+        name="main_serial_number",
         type=CapabilityType.STRING,
         enabled_by_default=True,
         category=CapabilityCategory.DIAG,
@@ -951,12 +946,12 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=False,
     ),
     109: Entity(
-        name="boiler_water_temperature",
+        name="flow_water_temperature",
         type=CapabilityType.TEMPERATURE,
         enabled_by_default=True,
     ),
     110: Entity(
-        name="boiler_water_temperature_z2",
+        name="flow_water_temperature_z2",
         type=CapabilityType.TEMPERATURE,
         category=CapabilityCategory.DIAG,
         enabled_by_default=False,
@@ -989,11 +984,16 @@ CAPABILITIES: dict[int, Entity] = {
         type=CapabilityType.TEMPERATURE,
         enabled_by_default=True,
         needs_flag="exhaustTemperatureAvailable",
+        # see docs/decisions.md, *Rows named after a boiler, renamed*
+        per_type={
+            (CozytouchDeviceType.HEAT_PUMP,): {"name": "return_water_temperature"},
+        },
     ),
     117: Entity(
         name="thermostat_temperature_z1",
         type=CapabilityType.TEMPERATURE,
         enabled_by_default=True,
+        per_type={ONE_ROOM: {"name": "room_temperature"}},
     ),
     118: Entity(
         name="thermostat_temperature_z2",
@@ -1123,14 +1123,14 @@ CAPABILITIES: dict[int, Entity] = {
         enabled_by_default=True,
         icon="mdi:clock-outline",
         extra={"lowest_value": 60, "highest_value": 1440, "step": 60},
-        per_type={ELECTRIC_HEATERS: {"name": "override_total_time"}},
+        per_type={ONE_ROOM: {"name": "override_total_time"}},
     ),
     159: Entity(
         name="override_remain_time_z1",
         type=CapabilityType.TIME,
         enabled_by_default=True,
         icon="mdi:clock-outline",
-        per_type={ELECTRIC_HEATERS: {"name": "override_remain_time"}},
+        per_type={ONE_ROOM: {"name": "override_remain_time"}},
     ),
     160: Entity(
         name="temperature_adjustment_min",
@@ -1639,6 +1639,7 @@ CAPABILITIES: dict[int, Entity] = {
             "0": "heat",
             "1": "scheduled_heat",
             "2": "off_peak_heat",
+            "3": "self_consumption_heat",
         },
         category=CapabilityCategory.DIAG,
         enabled_by_default=False,
@@ -3063,6 +3064,11 @@ CAPABILITIES: dict[int, Entity] = {
         extra={
             "speedCapabilityId": 102004,
             "modelList": "AirCirculationSpeeds",
+            # See docs/decisions.md.
+            "durationCapabilityId": 102021,
+            "durationStepCapabilityId": 102022,
+            "durationMinCapabilityId": 102025,
+            "durationMaxCapabilityId": 102026,
         },
     ),
     102025: Entity(
