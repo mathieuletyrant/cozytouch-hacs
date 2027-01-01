@@ -1,0 +1,16 @@
+--- before
++++ after
+@@ -137,5 +137,5 @@
+  },
+  "hybrellia (HYBRELLIA)": {
+-  "binary_sensor.hybrellia_cozytouch": {
++  "binary_sensor.hybrellia_cozytouch_2": {
+    "@consecutive_failures": 0,
+    "@device_class": "connectivity",
+@@ -289,5 +289,5 @@
+  },
+  "hybrellia-bis (HYBRELLIA)": {
+-  "binary_sensor.hybrellia_cozytouch_2": {
++  "binary_sensor.hybrellia_cozytouch": {
+    "@consecutive_failures": 0,
+    "@device_class": "connectivity",
