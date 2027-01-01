@@ -27,7 +27,7 @@ somebody who owns one asks. Missing or wrong ?
 >
 > - **From 2026.12**: open **Settings → Repairs** and follow *Move to Cozytouch Cloud*.
 > - **From an older version**: in the Marketplace, install **2026.12.0** first (⋮ → choose a version), then follow the notice.
-> - **From gduteil/cozytouch 2026.10**: install this one next to it, restart, then **Add integration → Cozytouch Cloud** takes your account over.
+> - **From gduteil/cozytouch 1.4 or 2026.10**: install this one next to it, restart, then **Add integration → Cozytouch Cloud** takes your account over.
 > - **Never** click *Update*, and never *Delete and uninstall* the old one before your account has moved.
 
 ## ✨ Features

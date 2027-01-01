@@ -6753,8 +6753,37 @@ Running both is what #240 got wrong, three ways :
 So `async_legacy_runs` asks whether code installed under `cozytouch` still
 has an enabled entry, and while it does this integration leaves the old
 names and the old URL to it. Once that entry is taken over or removed, the
-next start takes both back. An entry of another shape (version 1, one per
-device) is not offered for take-over : it has no subentries to carry.
+next start takes both back.
+
+### gduteil/cozytouch 1.4 is taken over too
+
+1.4 is what its users run, and its entries are version 1, one per device. A
+Calypso owner on 1.4 installed 2027.1.5 beside it and got the login form,
+with no word about a take-over (2027-01-01).
+
+Read in the 1.4 tag : its unique ids are `cozytouch_<entry id>_...` where
+ours are `cozytouch_<subentry id>_...`, with the same endings, selects
+included, and a device is known by the entry id as ours is by the subentry's.
+So the entries of one account (same username, whatever its case) become one
+entry, and each old entry id is kept as a subentry id : no unique id changes.
+`create_unknown` is on for the account when one device had it, since those
+entities would be lost otherwise. The password is that of an entry that
+still loads. `async_migrate_entry` then runs again, as 1.4's entities
+predate its cleanups.
+
+An account already set up under `cozytouch_cloud` is not offered : an update
+can leave 1.4's entries behind in error. Somebody who added the account
+beside 1.4 deletes the new one first, then adds it again.
+
+Checked on the test HA (2026.11.1) with the real 1.4 installed, every device
+of two dumps. `calypso` : 167 of 168 entities kept, the one gone being the
+number of capability 312 (`dhw_current_control_target`) that 2.3 removes,
+seven devices kept with their ids. `navizone.json` : 106 of 106. A renamed
+entity kept its name, and a restart changed nothing. Fifty-nine of the 168
+and sixteen of the 106 are things this integration does not build (an eco
+switch the device lacks, a setpoint shown as a number) : they stay in the
+registry, unavailable, for their history, and their owner may delete them.
+Not run on a real account yet.
 
 ### The old names carry their own description
 
