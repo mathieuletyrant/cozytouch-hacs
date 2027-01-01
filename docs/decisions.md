@@ -6731,7 +6731,7 @@ followed, so the release is 2027.1.4 : the lowest number above them all.
 
 The upstream stopped at 2026.10.0, and its users are the ones a beta of
 this release is offered to, with "run it beside yours" as the pitch. Its
-code installs under `cozytouch` and its entries have this one's shape
+code installs under `cozytouch` and 2026.10.0's entries have this one's shape
 (version 2.5, a subentry per device), so the take-over reads them as it
 reads ours : on the test HA (2026.11.1, navizone.json, gduteil's main
 fetched 2026-12-10), 282 entities and 4 devices moved, a renamed entity

@@ -276,7 +276,7 @@ overturn one, edit the line here in the same pull request.
   on the test HA, 2027-01-01 ; no real account yet. `docs/decisions.md`,
   *gduteil/cozytouch 1.4 is taken over too*.
 
-- **gduteil/cozytouch's entries have this one's shape** (2026.10.0, version
+- **gduteil/cozytouch 2026.10.0's entries have this one's shape** (version
   2.5, subentries), so the 2027 take-over carries them ; run alongside, it
   owns `cozytouch.*` and `/cozytouch/` card URL, which Cozytouch Cloud
   leaves it while it has an enabled entry. Test HA, 2026-12-10.

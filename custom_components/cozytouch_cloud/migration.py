@@ -229,7 +229,7 @@ async def _async_take_over_device_entries(
             devices.async_update_device(
                 device.id,
                 new_identifiers={
-                    (DOMAIN, value) if domain == LEGACY_DOMAIN else (domain, value)
+                    (DOMAIN if domain == LEGACY_DOMAIN else domain, value)
                     for domain, value in device.identifiers
                 },
                 remove_config_entry_id=old_id,

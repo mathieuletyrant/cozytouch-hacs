@@ -377,6 +377,15 @@ def test_an_account_set_up_here_is_not_offered_again():
     assert migration.legacy_account(holding([device_entry("A", 1)], ours)) == []
 
 
+def test_a_second_account_is_offered_once_the_first_is_taken():
+    ours = [SimpleNamespace(unique_id="cozytouch_me@example.com")]
+    other = device_entry("B", 2, username="else@example.com")
+
+    assert migration.legacy_account(
+        holding([device_entry("A", 1), other], ours)
+    ) == [other]
+
+
 def test_an_entry_without_its_account_is_left_out():
     bare = device_entry("A", 1)
     del bare.data["deviceId"]
