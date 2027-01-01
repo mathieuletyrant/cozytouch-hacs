@@ -328,7 +328,7 @@ def test_no_platform_waits_for_a_type_nothing_produces():
     so the time platform created no entity on any device and the durations
     stayed read-only. sensor.py held a `power` branch the same way, and that one
     would have raised on the first device to reach it: it passed a keyword
-    CozytouchUnitSensor does not take.
+    its class did not take.
     """
     assert not set(types_the_platforms_consume()) - types_the_mapping_produces()
 

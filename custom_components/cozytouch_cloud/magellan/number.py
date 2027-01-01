@@ -1,32 +1,26 @@
-"""Number entities Atlantic Cozytouch integration."""
+"""The numbers of the Magellan devices : setpoints and durations."""
 
 from __future__ import annotations
 
 import json
-import logging
 
-from homeassistant.components.number import NumberDeviceClass, NumberEntity
+from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
 from homeassistant.const import UnitOfTemperature, UnitOfTime
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.core import callback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from ..account.const import UNIQUE_ID_PREFIX
 from ..account.entry import CozytouchConfigEntry
+from .entity import CapabilityEntity
 from .hub import Hub, add_capability_entities
-from .infos import CapabilityType
-from .sensor import CozytouchSensor
+from .infos import CapabilityInfos, CapabilityType
 from .writes import setpoint
 
-_LOGGER = logging.getLogger(__name__)
 
-
-# config flow setup
-async def async_setup_entry(
-    hass: HomeAssistant,
+def add_entities(
     config_entry: CozytouchConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up entry."""
+    """Add a number per capability that is set within a range."""
     add_capability_entities(
         config_entry,
         async_add_entities,
@@ -38,119 +32,91 @@ async def async_setup_entry(
     )
 
 
-
 def clamp(value: float, lowest: float, highest: float) -> float:
     """`value` held between the two bounds, the lower one winning a tie."""
     return max(lowest, min(value, highest))
 
 
-class CozytouchAdjustmentNumber(NumberEntity, CozytouchSensor):
+class CozytouchAdjustmentNumber(CapabilityEntity, NumberEntity):
     """A capability somebody can set, in whatever unit it is set in.
 
-    The subclasses differ in three things and nothing else: what they declare
-    about themselves, how an API value becomes a displayed one, and how a
-    displayed one goes back. See docs/decisions.md.
+    A subclass says its unit, the range and step of a row that names none,
+    and how a value is written. See docs/decisions.md.
     """
 
-    _attr_mode = "auto"
+    _id_kind = "number_"
+    _attr_mode = NumberMode.AUTO
+    _usual_step: float
+    _usual_highest: float
 
     def __init__(
-        self,
-        coordinator: Hub,
-        capability,
-        config_title: str,
-        config_uniq_id: str,
-        name: str | None = None,
-        icon: str | None = None,
+        self, coordinator: Hub, capability: CapabilityInfos, subentry_id: str
     ) -> None:
-        """Initialize a Number entity."""
-        capabilityId = capability.capabilityId
-        super().__init__(
-            coordinator=coordinator,
-            capability=capability,
-            config_title=config_title,
-            config_uniq_id=config_uniq_id,
-            attr_uniq_id=f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_number_{capabilityId!s}",
-            name=name,
-            icon=icon,
+        """Take the range from the row, then from the device."""
+        super().__init__(coordinator, capability, subentry_id)
+        self._attr_native_step = capability.get("step", self._usual_step)
+        self._attr_native_min_value = capability.get("lowest_value", 0)
+        self._attr_native_max_value = capability.get(
+            "highest_value", self._usual_highest
         )
-        self._native_value = 0
-
-    @property
-    def native_value(self) -> float | None:
-        """Value of the sensor."""
-        return self._native_value
+        self._read_bounds()
 
     def _read_bounds(self) -> None:
         """Take the range from the device, for the entities that have one."""
 
-    def _from_api(self, value: float) -> float:
-        """The displayed value for what the API reports."""
-        return value
+    def _within(self, value: float) -> float:
+        return clamp(value, self._attr_native_min_value, self._attr_native_max_value)
 
     def _to_api(self, value: float) -> str:
         """What to send for the value somebody set."""
         return str(value)
 
+    @property
+    def native_value(self) -> float | None:
+        """What the device holds, inside the range it is offered in."""
+        reported = self._reported()
+        return None if reported is None else self._within(float(reported))
+
     @callback
     def _handle_coordinator_update(self) -> None:
-        """Update the value of the sensor from the hub."""
-        value = float(
-            self.coordinator.get_capability_value(self._capability.capabilityId)
-        )
+        """Follow a range that moves with the device."""
         self._read_bounds()
-
-        self._native_value = clamp(
-            self._from_api(value),
-            self._attr_native_min_value,
-            self._attr_native_max_value,
-        )
-        self.async_write_ha_state()
+        super()._handle_coordinator_update()
 
     async def async_set_native_value(self, value: float) -> None:
-        """Update the current value."""
-        new_value = clamp(
-            value, self._attr_native_min_value, self._attr_native_max_value
-        )
-
+        """Write the value, as a setpoint where the room runs a programme."""
         # A room setpoint under the programme overrides it, as the thermostat
         # does. See docs/decisions.md.
         plan = setpoint(
             self._capability,
             self._capability.capabilityId,
-            self._to_api(new_value),
+            self._to_api(self._within(value)),
             self.coordinator.get_capability_value,
         )
         await self.coordinator.write(plan.steps, plan.rule)
 
 
 class TemperatureAdjustmentNumber(CozytouchAdjustmentNumber):
-    """Temperature adjustment class."""
+    """A temperature, in the range the device states where it states one."""
 
-    def __init__(self, coordinator: Hub, capability, **kwargs) -> None:
-        """Initialize a Number entity."""
-        super().__init__(coordinator=coordinator, capability=capability, **kwargs)
-        self._attr_device_class = NumberDeviceClass.TEMPERATURE
-        self._attr_native_step = capability.get("step", 0.5)
-        self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
-        self._attr_native_min_value = capability.get("lowest_value", 0)
-        self._attr_native_max_value = capability.get("highest_value", 60.0)
+    _attr_device_class = NumberDeviceClass.TEMPERATURE
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _usual_step = 0.5
+    _usual_highest = 60.0
+
+    def _stated(self, key: str) -> float | None:
+        """The bound the capability wired under `key` reads, if it reads one."""
+        if key not in self._capability:
+            return None
+        bound = self.coordinator.get_capability_value(self._capability[key], None)
+        return float(bound) if bound else None
 
     def _read_bounds(self) -> None:
         """The only one of these whose range moves with the hardware."""
-        if "lowestValueCapabilityId" in self._capability:
-            lowestValue = self.coordinator.get_capability_value(
-                self._capability.lowestValueCapabilityId, None
-            )
-            if lowestValue:
-                self._attr_native_min_value = float(lowestValue)
-
-        if "highestValueCapabilityId" in self._capability:
-            highestValue = self.coordinator.get_capability_value(
-                self._capability.highestValueCapabilityId, None
-            )
-            if highestValue:
-                self._attr_native_max_value = float(highestValue)
+        if (lowest := self._stated("lowestValueCapabilityId")) is not None:
+            self._attr_native_min_value = lowest
+        if (highest := self._stated("highestValueCapabilityId")) is not None:
+            self._attr_native_max_value = highest
 
 
 # The levels of a lifestyle program. See docs/decisions.md (gduteil#228).
@@ -188,12 +154,11 @@ class LevelSetpointNumber(TemperatureAdjustmentNumber):
                 min(HIGHEST_ABSENCE, presence[0] - 1),
             )
 
-    @callback
-    def _handle_coordinator_update(self) -> None:
+    @property
+    def native_value(self) -> float | None:
+        """The level's temperature, unknown where its pair does not read."""
         level = self._level(self._capability.capabilityId)
-        self._read_bounds()
-        self._native_value = level[0] if level else None
-        self.async_write_ha_state()
+        return level[0] if level else None
 
     async def async_set_native_value(self, value: float) -> None:
         """Write the pair, keeping the off flag the level reports."""
@@ -211,16 +176,12 @@ class LevelSetpointNumber(TemperatureAdjustmentNumber):
 
 
 class MinutesAdjustmentNumber(CozytouchAdjustmentNumber):
-    """Minutes adjustment number class."""
+    """A duration in whole minutes."""
 
-    def __init__(self, coordinator: Hub, capability, **kwargs) -> None:
-        """Initialize a Number entity."""
-        super().__init__(coordinator=coordinator, capability=capability, **kwargs)
-        self._attr_device_class = None
-        self._attr_native_unit_of_measurement = UnitOfTime.MINUTES
-        self._attr_native_step = capability.get("step", 1)
-        self._attr_native_min_value = capability.get("lowest_value", 0)
-        self._attr_native_max_value = capability.get("highest_value", 60)
+    _attr_device_class = None
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _usual_step = 1
+    _usual_highest = 60
 
     def _to_api(self, value: float) -> str:
         return str(int(value))

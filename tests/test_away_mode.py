@@ -16,6 +16,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 from types import SimpleNamespace
 
+from _harness import unbuilt
 import pytest
 from test_services import make_hass
 import voluptuous as vol
@@ -48,8 +49,7 @@ def hub_over(account, reported, siblings=None, log=None):
         account=account,
         online=account.online,
         reported=reported,
-        _timestamp_away_mode_start=None,
-        _timestamp_away_mode_end=None,
+        away_window=(None, None),
         refreshed=0,
     )
     log = [] if log is None else log
@@ -67,7 +67,6 @@ def hub_over(account, reported, siblings=None, log=None):
     hub.async_request_refresh = async_request_refresh
     hub._account_hubs = lambda: [hub, *(siblings or [])]
     for name in (
-        "away_mode_init",
         "away_mode_switches",
         "reported_away_window",
         "_follow_reported_away_window",
@@ -75,8 +74,6 @@ def hub_over(account, reported, siblings=None, log=None):
         "is_away",
         "set_away_mode",
         "set_away_mode_bound",
-        "get_away_mode_start",
-        "get_away_mode_end",
     ):
         setattr(hub, name, partial(getattr(Hub, name), hub))
     return hub
@@ -146,7 +143,7 @@ def test_every_device_of_the_account_is_switched_with_it():
         (id(heater), 227, "2"),
     ]
     assert room.refreshed == 0
-    assert heater.get_away_mode_start() == START
+    assert heater.away_window[0] == START
 
 
 def test_a_device_that_refuses_to_mirror_the_window_is_not_an_error():
@@ -205,12 +202,17 @@ def test_which_windows_are_worth_sending(start, end, valid):
 
 
 def switch_over(hub):
-    return SimpleNamespace(coordinator=hub, _nb_ignore=0, _state=False)
+    return unbuilt(
+        CozytouchAwayModeSwitch,
+        coordinator=hub,
+        _capability=SimpleNamespace(capabilityId=152),
+        _off="0",
+    )
 
 
 def test_the_switch_sends_the_window_the_pickers_hold():
     hub = hub_over(FakeAccount(), {152: "0", 222: "[0,0]"})
-    hub.away_mode_init(START, END)
+    hub.away_window = (START, END)
 
     asyncio.run(CozytouchAwayModeSwitch.async_turn_on(switch_over(hub)))
 
@@ -237,8 +239,6 @@ def test_a_refused_switch_reads_the_device_again_at_once(turn, reported):
 
     hub.set_away_mode = refused
     switch = switch_over(hub)
-    switch._capability = SimpleNamespace(capabilityId=152)
-    switch._value_off = "0"
 
     with pytest.raises(HomeAssistantError):
         asyncio.run(turn(switch))
@@ -249,7 +249,7 @@ def test_a_refused_switch_reads_the_device_again_at_once(turn, reported):
 def test_the_switch_replaces_a_window_already_over():
     """It used to send a past window as it was."""
     hub = hub_over(FakeAccount(), {152: "0", 222: "[0,0]"})
-    hub.away_mode_init(1000, 2000)
+    hub.away_window = (1000, 2000)
 
     asyncio.run(CozytouchAwayModeSwitch.async_turn_on(switch_over(hub)))
 
@@ -261,7 +261,7 @@ def test_the_switch_replaces_a_window_already_over():
 def test_the_switch_starts_now_when_only_the_end_was_picked():
     """The start picker reads as now until somebody moves it."""
     hub = hub_over(FakeAccount(), {152: "0", 222: "[0,0]"})
-    hub.away_mode_init(None, END)
+    hub.away_window = (None, END)
 
     asyncio.run(CozytouchAwayModeSwitch.async_turn_on(switch_over(hub)))
 
@@ -272,11 +272,11 @@ def test_the_switch_starts_now_when_only_the_end_was_picked():
 
 def test_clearing_puts_the_pickers_back_to_empty():
     hub = hub_over(FakeAccount(), {152: "1", 222: f"[{START},{END}]"})
-    hub.away_mode_init(START, END)
+    hub.away_window = (START, END)
 
     asyncio.run(hub.set_away_mode(None, None))
 
-    assert (hub.get_away_mode_start(), hub.get_away_mode_end()) == (None, None)
+    assert (hub.away_window[0], hub.away_window[1]) == (None, None)
 
 
 def test_the_switch_off_clears_the_window():
@@ -399,21 +399,21 @@ def test_a_refusal_from_atlantic_is_an_error(monkeypatch):
 def test_an_absence_set_elsewhere_is_what_the_pickers_follow():
     """The vendor app set this one ; the pickers held something else."""
     hub = hub_over(FakeAccount(), {152: "1", 222: "[1790238529,1790584129]"})
-    hub.away_mode_init(START, END)
+    hub.away_window = (START, END)
 
     hub._follow_reported_away_window()
 
-    assert hub.get_away_mode_start() == 1790238529
-    assert hub.get_away_mode_end() == 1790584129
+    assert hub.away_window[0] == 1790238529
+    assert hub.away_window[1] == 1790584129
 
 
 def test_while_off_the_pickers_keep_what_was_picked():
     hub = hub_over(FakeAccount(), {152: "0", 222: "[1000,2000]"})
-    hub.away_mode_init(START, END)
+    hub.away_window = (START, END)
 
     hub._follow_reported_away_window()
 
-    assert (hub.get_away_mode_start(), hub.get_away_mode_end()) == (START, END)
+    assert (hub.away_window[0], hub.away_window[1]) == (START, END)
 
 
 @pytest.mark.parametrize(

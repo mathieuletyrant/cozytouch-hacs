@@ -1,4 +1,5 @@
-"""The Atlantic Cozytouch integration."""
+"""One Atlantic account as a config entry, each of its devices a subentry."""
+
 from __future__ import annotations
 
 import logging
@@ -287,7 +288,7 @@ def _retire_overkiz_devices(
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) -> bool:
-    """Set up Atlantic Cozytouch from a config entry."""
+    """Log in, read the account, and hand its devices to the platforms."""
     await async_take_over(hass, entry)
     # Home Assistant ran it before the entities of 1.4 were here to clean up.
     await async_migrate_entry(hass, entry)
@@ -302,7 +303,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     # Retried with backoff until the network is back ; a refused password
     # comes out as ConfigEntryAuthFailed instead. See docs/decisions.md.
     if not await account.connect_or_auth_failed():
-        raise ConfigEntryNotReady("Cannot connect to Atlantic Cozytouch API")
+        raise ConfigEntryNotReady("Atlantic does not answer the login")
 
     overkiz = await _async_overkiz(hass, entry, client)
     if overkiz is not None and overkiz.shows_devices():
@@ -315,15 +316,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     create_unknown = _setting(entry, "create_unknown")
     hubs: dict[str, Hub] = {}
     for subentry_id, subentry in entry.subentries.items():
-        hub = Hub(
+        hubs[subentry_id] = Hub(
             hass,
             client,
             subentry.data["deviceId"],
             config_entry=entry,
             subentry_id=subentry_id,
+            name_unknown=create_unknown,
         )
-        hub.set_create_entities_for_unknown_entities(create_unknown)
-        hubs[subentry_id] = hub
 
     history = ConsumptionHistory(hass, entry)
 
@@ -355,5 +355,5 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) -> bool:
-    """Unload a config entry."""
+    """Take the entities away, and the coordinators with them."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

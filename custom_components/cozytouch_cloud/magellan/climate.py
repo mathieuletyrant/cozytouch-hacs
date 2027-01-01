@@ -1,8 +1,8 @@
-"""Climate entities Atlantic Cozytouch integration."""
+"""The thermostats of the Magellan devices : rooms, zones and boilers."""
 
 from __future__ import annotations
 
-import logging
+from typing import Any
 
 from homeassistant.components.climate import (
     ClimateEntity,
@@ -18,27 +18,24 @@ from homeassistant.components.climate.const import (
     PRESET_NONE,
     SWING_ON,
 )
-from homeassistant.const import UnitOfTemperature
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import (
     ExtraStoredData,
     RestoredExtraData,
     RestoreEntity,
 )
 
-from ..account.const import UNIQUE_ID_PREFIX
 from ..account.entry import CozytouchConfigEntry
 from . import writes
 from .air import narrowed_modes
 from .const import PRESET_BASIC, PRESET_FROST, PRESET_OVERRIDE, PRESET_PROG, SERVICE_OFF
+from .entity import CapabilityEntity
 from .hub import Hub, add_capability_entities
-from .infos import CapabilityType
-from .sensor import CozytouchSensor
+from .infos import CapabilityInfos, CapabilityType
 from .writes import Rule
-
-_LOGGER = logging.getLogger(__name__)
 
 FAN_QUIET = "quiet"
 
@@ -48,36 +45,6 @@ SUPPORTED_HVAC_MODES_CAPABILITY_ID = 100022
 
 # see docs/decisions.md
 _NATIVE_TEMPERATURES = hasattr(ClimateEntity, "native_current_temperature")
-
-
-def _read(entity, key, cast):
-    """A capability the entity wired up, cast ; None while the cloud sends none."""
-    # see docs/decisions.md
-    value = entity.coordinator.get_capability_value(getattr(entity._capability, key))
-    return None if value is None else cast(value)
-
-
-def _bound(entity, coolKey, key) -> float | None:
-    """The setpoint bound in force : the cooling one while cooling, if any."""
-    if (
-        entity._attr_hvac_mode in (HVACMode.COOL, HVACMode.DRY, HVACMode.AUTO)
-        and coolKey in entity._capability
-    ):
-        key = coolKey
-    elif key not in entity._capability:
-        return None
-    return _read(entity, key, float)
-
-
-def _read_mode(entity, overrideKey, override, modeKey, tableKey) -> str | None:
-    """The fan or swing mode reported, the on/off override winning."""
-    capability = entity._capability
-    if overrideKey in capability and _read(entity, overrideKey, int):
-        return override
-    if modeKey in capability:
-        value = _read(entity, modeKey, int)
-        return getattr(entity._modelInfos, tableKey).get(value)
-    return None
 
 
 # The effective mode capability uses the same value scale as the requested mode,
@@ -93,13 +60,26 @@ HVAC_ACTIONS = {
 }
 
 
-# config flow setup
-async def async_setup_entry(
-    hass: HomeAssistant,
+# The presets that are a switch of the device's own, in the order they are
+# offered ; on together, the last one is what the room does.
+SWITCHED_PRESETS = (
+    ("activityCapabilityId", PRESET_ACTIVITY),
+    ("ecoCapabilityId", PRESET_ECO),
+    ("boostCapabilityId", PRESET_BOOST),
+)
+
+COOLING = (HVACMode.COOL, HVACMode.DRY)
+
+# A fan or swing mode's ids, and the mode an on/off switch of its own is.
+FAN = ("quietModeCapabilityId", FAN_QUIET, "fanModeCapabilityId")
+SWING = ("swingOnCapabilityId", SWING_ON, "swingModeCapabilityId")
+
+
+def add_entities(
     config_entry: CozytouchConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up entry."""
+    """Add a thermostat per capability that carries a mode."""
     add_capability_entities(
         config_entry,
         async_add_entities,
@@ -107,112 +87,111 @@ async def async_setup_entry(
     )
 
 
-class CozytouchClimate(ClimateEntity, CozytouchSensor, RestoreEntity):
-    """Climate class."""
+class CozytouchClimate(CapabilityEntity, ClimateEntity, RestoreEntity):
+    """A mode, the setpoint it goes with, and what the device adds to them.
+
+    Only what the capability wires up is offered : each optional feature is
+    the presence of its id, which the mapping decides.
+    """
+
+    _id_kind = "climate_"
+
+    # Until the device states its own.
+    _attr_min_temp = 0
+    _attr_max_temp = 30
+    _attr_target_temperature_step = 0.5
+
+    _current: float | None = None
+    _target: float | None = None
 
     if _NATIVE_TEMPERATURES:
         _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
 
         @property
-        def native_current_temperature(self):
-            """Return current temperature."""
-            return self._current_value
+        def native_current_temperature(self) -> float | None:
+            """The temperature of the room, or of the water."""
+            return self._current
 
         @property
-        def native_target_temperature(self):
-            """Return target temperature."""
-            return self._native_value
+        def native_target_temperature(self) -> float | None:
+            """The setpoint of the mode running."""
+            return self._target
 
     else:
         _attr_temperature_unit = UnitOfTemperature.CELSIUS
 
         @property
-        def current_temperature(self):
-            """Return current temperature."""
-            return self._current_value
+        def current_temperature(self) -> float | None:
+            """The temperature of the room, or of the water."""
+            return self._current
 
         @property
-        def target_temperature(self):
-            """Return target temperature."""
-            return self._native_value
+        def target_temperature(self) -> float | None:
+            """The setpoint of the mode running."""
+            return self._target
 
     def __init__(
-        self,
-        capability,
-        config_title: str,
-        config_uniq_id: str,
-        coordinator: Hub,
-        name: str | None = None,
+        self, coordinator: Hub, capability: CapabilityInfos, subentry_id: str
     ) -> None:
-        """Initialize a climate entity."""
-        capabilityId = capability.capabilityId
-        super().__init__(
-            coordinator=coordinator,
-            capability=capability,
-            config_title=config_title,
-            config_uniq_id=config_uniq_id,
-            attr_uniq_id=f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_climate_{capabilityId!s}",
-            name=name,
-            translation_key=name,
-        )
-
-        self._modelInfos = self.coordinator.get_model_infos()
-
-        self._native_value = 0
-        self._current_value = None
-        self._attr_target_temperature_step = 0.5
-        # The device states its own setpoint granularity, so prefer it over the
-        # hardcoded half degree when it reports one
-        stepId = self._capability.get("stepCapabilityId", None)
-        if stepId:
-            step = self.coordinator.get_capability_value(stepId)
-            if step is not None and float(step) > 0:
-                self._attr_target_temperature_step = float(step)
-
-        self._attr_min_temp = 0
-        self._attr_max_temp = 30
+        """Offer what the model names and the device wires up."""
+        super().__init__(coordinator, capability, subentry_id)
+        self._modelInfos = coordinator.get_model_infos()
         self._attr_supported_features = (
             ClimateEntityFeature.TARGET_TEMPERATURE
             | ClimateEntityFeature.TURN_OFF
             | ClimateEntityFeature.TURN_ON
         )
 
+        if step := self._read("stepCapabilityId", float):
+            self._attr_target_temperature_step = step
+
         self._modes = narrowed_modes(
             self._modelInfos.HVACModes,
-            self.coordinator.get_capability_value(
-                SUPPORTED_HVAC_MODES_CAPABILITY_ID, None
-            ),
+            coordinator.get_capability_value(SUPPORTED_HVAC_MODES_CAPABILITY_ID, None),
         )
         self._attr_hvac_modes = self._offered_modes()
         self._attr_hvac_mode = HVACMode.OFF
 
-        # Fan modes
-        if "fanModes" in self._modelInfos and "fanModeCapabilityId" in self._capability:
-            self._attr_fan_modes = self._configure_modes(
-                ClimateEntityFeature.FAN_MODE,
-                self._modelInfos.fanModes,
-                "quietModeCapabilityId",
-                FAN_QUIET,
-            )
-            if self._attr_fan_modes:
-                self._attr_fan_mode = self._attr_fan_modes[0]
+        if fanModes := self._offered("fanModes", FAN):
+            self._attr_supported_features |= ClimateEntityFeature.FAN_MODE
+            self._attr_fan_modes = fanModes
+            self._attr_fan_mode = fanModes[0]
 
-        # Swing modes
-        if (
-            "swingModes" in self._modelInfos
-            and "swingModeCapabilityId" in self._capability
-        ):
-            self._attr_swing_modes = self._configure_modes(
-                ClimateEntityFeature.SWING_MODE,
-                self._modelInfos.swingModes,
-                "swingOnCapabilityId",
-                SWING_ON,
-            )
-            if self._attr_swing_modes:
-                self._attr_swing_mode = self._attr_swing_modes[0]
+        if swingModes := self._offered("swingModes", SWING):
+            self._attr_supported_features |= ClimateEntityFeature.SWING_MODE
+            self._attr_swing_modes = swingModes
+            self._attr_swing_mode = swingModes[0]
 
-        # Presets
         self._configure_presets()
+
+    def _read(self, key: str, cast: type) -> Any:
+        """What the id wired under `key` reads, None where there is nothing.
+
+        An id the cloud sends empty is nothing, as one not wired. See
+        docs/decisions.md.
+        """
+        capabilityId = self._capability.get(key)
+        if capabilityId is None:
+            return None
+        value = self.coordinator.get_capability_value(capabilityId)
+        return None if value is None else cast(value)
+
+    def _offered(self, table: str, ids: tuple[str, str, str]) -> list[str]:
+        """The fan or swing modes of the model, for a device that has any."""
+        switchKey, switched, modeKey = ids
+        if modeKey not in self._capability or table not in self._modelInfos:
+            return []
+        offered = list(self._modelInfos[table].values())
+        return [*offered, switched] if switchKey in self._capability else offered
+
+    def _running(self, table: str, ids: tuple[str, str, str]) -> str | None:
+        """The fan or swing mode running, its switch winning over the rest."""
+        switchKey, switched, modeKey = ids
+        if self._read(switchKey, int):
+            return switched
+        if (value := self._read(modeKey, int)) is None:
+            return None
+        return self._modelInfos[table].get(value)
 
     def _house_service(self) -> str | None:
         """What 102020 says the whole system runs, None where there is none."""
@@ -239,110 +218,84 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor, RestoreEntity):
                 modes.append(running)
         return modes
 
-    def _configure_modes(self, feature, table, extraKey, extra) -> list[str]:
-        self._attr_supported_features |= feature
-        modes = list(table.values())
-        if extraKey in self._capability:
-            modes.append(extra)
-        return modes
+    def _configure_presets(self) -> None:
+        """List the presets, the way back to manual first."""
+        wired = self._capability
+        presets = [preset for key, preset in SWITCHED_PRESETS if key in wired]
+        if presets:
+            presets.insert(0, PRESET_NONE)
 
-    def _configure_presets(self):
-        self._attr_preset_modes = []
-        if (
-            "progCapabilityId" in self._capability
-            or "activityCapabilityId" in self._capability
-            or "ecoCapabilityId" in self._capability
-            or "boostCapabilityId" in self._capability
-        ):
-            self._attr_supported_features |= ClimateEntityFeature.PRESET_MODE
-
-        if (
-            "activityCapabilityId" in self._capability
-            or "ecoCapabilityId" in self._capability
-            or "boostCapabilityId" in self._capability
-        ):
-            self._attr_preset_modes.append(PRESET_NONE)
-            self._attr_preset_mode = PRESET_NONE
-
-        if "activityCapabilityId" in self._capability:
-            self._attr_preset_modes.append(PRESET_ACTIVITY)
-
-        if "ecoCapabilityId" in self._capability:
-            self._attr_preset_modes.append(PRESET_ECO)
-
-        if "boostCapabilityId" in self._capability:
-            self._attr_preset_modes.append(PRESET_BOOST)
-
-        if "progCapabilityId" in self._capability:
+        if "progCapabilityId" in wired:
             # One way back to manual. See docs/decisions.md.
-            if PRESET_NONE not in self._attr_preset_modes:
-                self._attr_preset_modes.append(PRESET_BASIC)
-            self._attr_preset_modes.append(PRESET_PROG)
+            presets = presets or [PRESET_BASIC]
+            presets.append(PRESET_PROG)
+            if "progOverrideCapabilityId" in wired:
+                presets.append(PRESET_OVERRIDE)
 
-            if "progOverrideCapabilityId" in self._capability:
-                self._attr_preset_modes.append(PRESET_OVERRIDE)
-
-            if PRESET_NONE not in self._attr_preset_modes :
-                self._attr_preset_mode = PRESET_BASIC
-
-        if "frostTemperatureCapabilityId" in self._capability:
-            self._attr_supported_features |= ClimateEntityFeature.PRESET_MODE
+        if "frostTemperatureCapabilityId" in wired:
             # Without a programme, "none" is the way out of frost protection.
-            if not self._attr_preset_modes:
-                self._attr_preset_modes.append(PRESET_NONE)
-                self._attr_preset_mode = PRESET_NONE
-            self._attr_preset_modes.append(PRESET_FROST)
+            presets = [*(presets or [PRESET_NONE]), PRESET_FROST]
 
         # Away is shown, not chosen : it is listed while an absence is under
         # way, and the switch or the service sets it. See docs/decisions.md.
-        self._presets_at_home = list(self._attr_preset_modes)
         if self.coordinator.reports_absence():
+            presets = presets or [PRESET_NONE]
+
+        self._presets_at_home = presets
+        self._attr_preset_modes = list(presets)
+        if presets:
             self._attr_supported_features |= ClimateEntityFeature.PRESET_MODE
-            if not self._presets_at_home:
-                self._presets_at_home = [PRESET_NONE]
-                self._attr_preset_modes = [PRESET_NONE]
-                self._attr_preset_mode = PRESET_NONE
+            self._attr_preset_mode = presets[0]
 
     @callback
-    def _handle_coordinator_update(self) -> None:  # noqa: C901
-        """Update the values from the hub.
+    def _handle_coordinator_update(self) -> None:
+        """Read the device back, the mode first since the rest depends on it."""
+        self._read_hvac_mode()
+        self._read_hvac_action()
+        self._read_temperatures()
 
-        Over the complexity ceiling because a climate entity is the one place
-        every capability the model wired up has to be read back: each block
-        here is one optional feature, guarded by whether the device reported
-        the id behind it.
-        """
-        # HVAC Mode
+        # Kept where the device says nothing of them.
+        if fan_mode := self._running("fanModes", FAN):
+            self._attr_fan_mode = fan_mode
+        if swing_mode := self._running("swingModes", SWING):
+            self._attr_swing_mode = swing_mode
+
+        self._read_preset()
+        super()._handle_coordinator_update()
+
+    def _read_hvac_mode(self) -> None:
+        """The mode asked for ; one the model does not name changes nothing."""
         if "systemServiceCapabilityId" in self._capability:
             self._attr_hvac_modes = self._offered_modes()
-        HVACModes = self._modelInfos.HVACModes
-        currentMode = _read(self, "capabilityId", int)
-        if currentMode is None:
+
+        asked = self._read("capabilityId", int)
+        if asked is None:
             self._attr_hvac_mode = None
-        elif currentMode in HVACModes:
-            self._attr_hvac_mode = HVACModes[currentMode]
+        elif asked in self._modelInfos.HVACModes:
+            self._attr_hvac_mode = self._modelInfos.HVACModes[asked]
 
-        # Effective mode, which can differ from the requested one: on a zoned
-        # install only the master picks the mode, so a slave keeps its own
-        # request here while actually running whatever the master imposes.
-        actionId = self._capability.get("hvacActionCapabilityId", None)
-        if actionId:
-            actionRaw = self.coordinator.get_capability_value(actionId)
-            if actionRaw is not None:
-                actionMode = HVACModes.get(int(actionRaw), None)
-                self._attr_hvac_action = HVAC_ACTIONS.get(actionMode)
+    def _read_hvac_action(self) -> None:
+        """What the device does, which its mode alone does not say.
 
-        # Which mode is running is not whether the element is drawing: a
-        # radiator that has reached its setpoint stays on, and idles.
-        activeId = self._capability.get("heatingActiveCapabilityId", None)
-        if activeId and self._attr_hvac_action == HVACAction.HEATING:
-            activeRaw = self.coordinator.get_capability_value(activeId)
-            if activeRaw is not None and int(activeRaw) == 0:
-                self._attr_hvac_action = HVACAction.IDLE
+        On a zoned install the master picks the mode : a slave keeps its own
+        request while running what the master imposes.
+        """
+        effective = self._read("hvacActionCapabilityId", int)
+        if effective is not None:
+            self._attr_hvac_action = HVAC_ACTIONS.get(
+                self._modelInfos.HVACModes.get(effective)
+            )
 
-        # Air circulation reads back as mode 0 on the effective mode capability,
-        # which would otherwise be reported as "off" while the unit blows air
-        if self._air_circulation_active():
+        # A radiator at its setpoint stays on, and idles.
+        if (
+            self._attr_hvac_action == HVACAction.HEATING
+            and self._read("heatingActiveCapabilityId", int) == 0
+        ):
+            self._attr_hvac_action = HVACAction.IDLE
+
+        # Air circulation reads back as an effective mode of 0, which is off,
+        # while the unit blows air.
+        if self._read("airCirculationCapabilityId", int) == 1:
             self._attr_hvac_action = HVACAction.FAN
 
         # An absence stops an air conditioner and leaves its mode as it was,
@@ -354,154 +307,104 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor, RestoreEntity):
         ):
             self._attr_hvac_action = HVACAction.OFF
 
-        # Target value
-        if self._attr_hvac_mode in (
-            HVACMode.OFF,
-            HVACMode.FAN_ONLY
+    def _setpoint_key(self) -> str:
+        """Where the setpoint of the mode running is, the cooling one apart."""
+        cooling = self._attr_hvac_mode in COOLING
+        if cooling and "targetCoolCapabilityId" in self._capability:
+            return "targetCoolCapabilityId"
+        return "targetCapabilityId"
+
+    def _read_temperatures(self) -> None:
+        """The setpoint, the temperature, and the range of the mode running."""
+        idle = self._attr_hvac_mode in (HVACMode.OFF, HVACMode.FAN_ONLY)
+        self._target = None if idle else self._read(self._setpoint_key(), float)
+
+        # 103150 is not read here. See docs/decisions.md.
+        self._current = self._read("currentValueCapabilityId", float)
+
+        # Automatic mode has the cooling range, with the heating setpoint.
+        cools = self._attr_hvac_mode in (*COOLING, HVACMode.AUTO)
+        for attribute, coolKey, key in (
+            (
+                "_attr_min_temp",
+                "lowestCoolValueCapabilityId",
+                "lowestValueCapabilityId",
+            ),
+            (
+                "_attr_max_temp",
+                "highestCoolValueCapabilityId",
+                "highestValueCapabilityId",
+            ),
         ):
-            self._native_value = None
-        elif (
-            self._attr_hvac_mode in (
-                HVACMode.COOL,
-                HVACMode.DRY )
-            and "targetCoolCapabilityId" in self._capability
-        ):
-            self._native_value = _read(self, "targetCoolCapabilityId", float)
-        else:
-            self._native_value = _read(self, "targetCapabilityId", float)
+            bound = self._read(
+                coolKey if cools and coolKey in self._capability else key, float
+            )
+            if bound is not None:
+                setattr(self, attribute, bound)
 
-        # Current value
-        currentValueId = self._capability.get("currentValueCapabilityId", None)
-        if currentValueId:
-            # 103150 is not read here. See docs/decisions.md.
-            self._current_value = _read(self, "currentValueCapabilityId", float)
-
-        lowest = _bound(self, "lowestCoolValueCapabilityId", "lowestValueCapabilityId")
-        if lowest is not None:
-            self._attr_min_temp = lowest
-
-        highest = _bound(
-            self, "highestCoolValueCapabilityId", "highestValueCapabilityId"
-        )
-        if highest is not None:
-            self._attr_max_temp = highest
-
-        fanMode = _read_mode(
-            self, "quietModeCapabilityId", FAN_QUIET, "fanModeCapabilityId", "fanModes"
-        )
-        if fanMode is not None:
-            self._attr_fan_mode = fanMode
-
-        swingMode = _read_mode(
-            self, "swingOnCapabilityId", SWING_ON, "swingModeCapabilityId", "swingModes"
-        )
-        if swingMode is not None:
-            self._attr_swing_mode = swingMode
-
-        # Presets
-        activityModeValue, ecoModeValue = 0, 0
-        if "activityCapabilityId" in self._capability:
-            activity = _read(self, "activityCapabilityId", int)
-            activityModeValue = activity or 0
-            if activity == 1:
-                self._attr_preset_mode = PRESET_ACTIVITY
-            elif activity is not None:
-                self._attr_preset_mode = PRESET_NONE
-
-        if "ecoCapabilityId" in self._capability:
-            eco = _read(self, "ecoCapabilityId", int)
-            ecoModeValue = eco or 0
-            if eco == 1:
-                self._attr_preset_mode = PRESET_ECO
-            elif eco is not None and activityModeValue == 0:
-                self._attr_preset_mode = PRESET_NONE
-
-        if "boostCapabilityId" in self._capability:
-            boost = _read(self, "boostCapabilityId", int)
-            if boost == 1:
-                self._attr_preset_mode = PRESET_BOOST
-            elif boost is not None and activityModeValue == 0 and ecoModeValue == 0:
-                self._attr_preset_mode = PRESET_NONE
+    def _read_preset(self) -> None:
+        """The preset running : a switch, the programme over it, then frost."""
+        switched = {
+            preset: value
+            for key, preset in SWITCHED_PRESETS
+            if (value := self._read(key, int)) is not None
+        }
+        if switched:
+            on = [preset for preset, value in switched.items() if value == 1]
+            self._attr_preset_mode = on[-1] if on else PRESET_NONE
 
         if "progCapabilityId" in self._capability:
-            progModeValue = _read(self, "progCapabilityId", int)
-            if progModeValue is None:
+            programme = self._read("progCapabilityId", int)
+            if programme is None:
                 self._attr_preset_mode = None
-            elif progModeValue == 0:
-                if PRESET_NONE not in self._attr_preset_modes :
-                    self._attr_preset_mode = PRESET_BASIC
-            elif "progOverrideCapabilityId" in self._capability:
-                # In prog mode we can also be in override mode
-                progOverrideValue = _read(self, "progOverrideCapabilityId", int)
-                if progOverrideValue == 1:
-                    self._attr_preset_mode = PRESET_OVERRIDE
-                else:
-                    self._attr_preset_mode = PRESET_PROG
-            else:
-                self._attr_preset_mode = PRESET_PROG
+            elif programme:
+                overridden = self._read("progOverrideCapabilityId", int) == 1
+                self._attr_preset_mode = PRESET_OVERRIDE if overridden else PRESET_PROG
+            elif PRESET_NONE not in self._attr_preset_modes:
+                self._attr_preset_mode = PRESET_BASIC
 
         if "frostTemperatureCapabilityId" in self._capability:
             self._read_frost()
 
         if self._presets_at_home and self.coordinator.reports_absence():
-            if self.coordinator.absence_under_way():
-                self._attr_preset_modes = [*self._presets_at_home, PRESET_AWAY]
-                self._attr_preset_mode = PRESET_AWAY
-            else:
-                self._attr_preset_modes = list(self._presets_at_home)
-                if self._attr_preset_mode == PRESET_AWAY:
-                    self._attr_preset_mode = self._presets_at_home[0]
+            self._read_absence()
 
-        self.async_write_ha_state()
+    def _read_absence(self) -> None:
+        """Away while an absence is under way, and not in the list otherwise."""
+        away = self.coordinator.absence_under_way()
+        if away:
+            self._attr_preset_mode = PRESET_AWAY
+        elif self._attr_preset_mode == PRESET_AWAY:
+            self._attr_preset_mode = self._presets_at_home[0]
+        self._attr_preset_modes = [
+            *self._presets_at_home,
+            *([PRESET_AWAY] if away else []),
+        ]
 
-    async def _write_mode(self, mode, overrideKey, override, modeKey, tableKey):
-        await self.coordinator.write(
-            writes.mode(
-                self._capability,
-                getattr(self._modelInfos, tableKey, {}),
-                mode,
-                overrideKey,
-                override,
-                modeKey,
-            )
+    async def _write_mode(self, asked: str, table: str, ids: tuple[str, str, str]):
+        """Write a fan or swing mode, and turn off the switch beside it."""
+        names = self._modelInfos.get(table, {})
+        await self.coordinator.write(writes.mode(self._capability, names, asked, *ids))
+
+    async def async_set_temperature(self, **kwargs: Any) -> None:
+        """Write the setpoint of the mode running."""
+        temperature = kwargs.get(ATTR_TEMPERATURE)
+        if temperature is None:
+            return
+
+        # Under the programme this starts an override, and reads back
+        # once, after every write : see docs/decisions.md.
+        plan = writes.setpoint(
+            self._capability,
+            self._capability[self._setpoint_key()],
+            str(temperature),
+            self.coordinator.get_capability_value,
         )
-
-    def _air_circulation_active(self) -> bool:
-        """Tell whether air circulation is currently running."""
-        capabilityId = self._capability.get("airCirculationCapabilityId", None)
-        if not capabilityId:
-            return False
-
-        value = self.coordinator.get_capability_value(capabilityId)
-        return value is not None and int(value) == 1
-
-    async def async_set_temperature(self, **kwargs):
-        """Set new target temperature."""
-        temperature = kwargs.get("temperature")
-        if temperature is not None:
-            if (
-                self._attr_hvac_mode in (
-                    HVACMode.COOL,
-                    HVACMode.DRY )
-                and "targetCoolCapabilityId" in self._capability
-            ):
-                target = self._capability.targetCoolCapabilityId
-            else:
-                target = self._capability.targetCapabilityId
-
-            # Under the programme this starts an override, and reads back
-            # once, after every write : see docs/decisions.md.
-            plan = writes.setpoint(
-                self._capability,
-                target,
-                str(temperature),
-                self.coordinator.get_capability_value,
-            )
-            await self.coordinator.write(
-                plan.steps,
-                plan.rule,
-                landed=self._show_override if plan.overrides else None,
-            )
+        await self.coordinator.write(
+            plan.steps,
+            plan.rule,
+            landed=self._show_override if plan.overrides else None,
+        )
 
     @property
     def extra_restore_state_data(self) -> ExtraStoredData:
@@ -521,18 +424,16 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor, RestoreEntity):
             self._setpoint_before_frost = saved.get("setpoint_before_frost")
 
     def _frost_temperature(self) -> float | None:
-        if "frostTemperatureCapabilityId" not in self._capability:
-            return None
-        return _read(self, "frostTemperatureCapabilityId", float)
+        return self._read("frostTemperatureCapabilityId", float)
 
     def _read_frost(self) -> None:
         """Frost protection is a manual setpoint at the device's own value."""
         frost = self._frost_temperature()
-        if frost is None or self._native_value is None:
+        if frost is None or self._target is None:
             return
 
         manual = self._attr_preset_mode not in (PRESET_PROG, PRESET_OVERRIDE)
-        if manual and self._native_value == frost:
+        if manual and self._target == frost:
             self._attr_preset_mode = PRESET_FROST
             return
 
@@ -541,9 +442,9 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor, RestoreEntity):
         if (
             manual
             and not getattr(self, "_entering_frost", False)
-            and self._native_value > frost
+            and self._target > frost
         ):
-            self._setpoint_before_frost = self._native_value
+            self._setpoint_before_frost = self._target
         if self._attr_preset_mode == PRESET_FROST:
             self._attr_preset_mode = self._attr_preset_modes[0]
 
@@ -593,36 +494,21 @@ class CozytouchClimate(ClimateEntity, CozytouchSensor, RestoreEntity):
             await self.coordinator.write([(room, value)])
             return
 
-        HVACModes = self._modelInfos.HVACModes
-        for mode in HVACModes:
-            if HVACModes[mode] != hvac_mode:
-                continue
+        for value, mode in self._modelInfos.HVACModes.items():
+            if mode == hvac_mode:
+                await self.coordinator.write([(room, str(value))])
+                return
 
-            await self.coordinator.write([(room, str(mode))])
-            break
+    async def async_set_fan_mode(self, fan_mode: str) -> None:
+        """Write a speed, or the quiet mode."""
+        await self._write_mode(fan_mode, "fanModes", FAN)
 
-    async def async_set_fan_mode(self, fan_mode) -> None:
-        """Set new target fan mode."""
-        await self._write_mode(
-            fan_mode,
-            "quietModeCapabilityId",
-            FAN_QUIET,
-            "fanModeCapabilityId",
-            "fanModes",
-        )
+    async def async_set_swing_mode(self, swing_mode: str) -> None:
+        """Write a position of the vane, or its sweep."""
+        await self._write_mode(swing_mode, "swingModes", SWING)
 
-    async def async_set_swing_mode(self, swing_mode):
-        """Set new target swing operation."""
-        await self._write_mode(
-            swing_mode,
-            "swingOnCapabilityId",
-            SWING_ON,
-            "swingModeCapabilityId",
-            "swingModes",
-        )
-
-    async def async_set_preset_mode(self, preset_mode):
-        """Set new target preset mode."""
+    async def async_set_preset_mode(self, preset_mode: str) -> None:
+        """Write what the preset means to each switch the room has."""
         if preset_mode == PRESET_AWAY:
             return
 

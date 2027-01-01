@@ -21,7 +21,6 @@ from homeassistant.config_entries import (
     SubentryFlowResult,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 
 # Both come from account.py, which is where they are raised. Declaring them
@@ -48,8 +47,13 @@ PASSWORD = selector.TextSelector(
 )
 
 
+ACCOUNT_FORM = vol.Schema(
+    {vol.Required("username"): str, vol.Required("password"): PASSWORD}
+)
+
+
 async def validate_input(hass: HomeAssistant, data: dict) -> Client:
-    """Validate the user input allows us to connect.
+    """Log in with what was typed, and answer the account's devices.
 
     InvalidAuth for a refused password, CannotConnect for an account that could
     not be asked ; the caller says something different for each.
@@ -59,6 +63,32 @@ async def validate_input(hass: HomeAssistant, data: dict) -> Client:
         raise CannotConnect
 
     return client
+
+
+async def _log_in(
+    hass: HomeAssistant, data: dict[str, str]
+) -> tuple[Client | None, dict[str, str]]:
+    """The account's devices, or what the form says of why there are none."""
+    try:
+        return await validate_input(hass, data), {}
+    except InvalidAuth:
+        why = "invalid_auth"
+    except CannotConnect:
+        # Used to say invalid_auth too, so a timeout told people their
+        # password was wrong and sent them off to reset it.
+        why = "cannot_connect"
+    except Exception:
+        _LOGGER.exception("The login failed on something unforeseen")
+        why = "unknown"
+    return None, {"base": why}
+
+
+def _switches(**defaults: bool) -> dict:
+    """One box to tick per option, as a form's schema lists them."""
+    return {
+        vol.Required(option, default=ticked): bool
+        for option, ticked in defaults.items()
+    }
 
 
 def _device_options(
@@ -103,7 +133,7 @@ def _subentry_for(device: dict) -> dict[str, Any]:
 
 
 class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Atlantic Cozytouch."""
+    """Add an account, take one over, or ask for its password again."""
 
     # 2: one entry per account with a subentry per device. A version 1 entry
     # is one entry per device, whose data this no longer understands -- there
@@ -135,45 +165,31 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
         """Say that devices are added to an account, not alongside it."""
         return {SUBENTRY_TYPE: DeviceSubentryFlowHandler}
 
-    async def async_step_user(self, user_input=None):
-        """Handle the initial step: the account."""
-        if user_input is None and not self._alongside and legacy_account(self.hass):
-            return await self.async_step_choose()
-        errors = {}
-        if user_input is not None:
-            try:
-                client = await validate_input(self.hass, user_input)
-            except InvalidAuth:
-                errors["base"] = "invalid_auth"
-            except CannotConnect:
-                # Used to say invalid_auth too, so a timeout told people their
-                # password was wrong and sent them off to reset it.
-                errors["base"] = "cannot_connect"
-            except Exception:
-                _LOGGER.exception("Unexpected exception")
-                errors["base"] = "unknown"
-            else:
-                # One entry per account, so a second attempt at the same
-                # username stops here instead of doubling every poll.
-                await self.async_set_unique_id(
-                    account_unique_id(user_input["username"])
-                )
-                self._abort_if_unique_id_configured()
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the account, unless the old domain holds one to offer."""
+        if user_input is None:
+            if not self._alongside and legacy_account(self.hass):
+                return await self.async_step_choose()
+            return self._ask_account({})
 
-                self._credentials = {
-                    "username": user_input["username"],
-                    "password": user_input["password"],
-                }
-                self._devices = client.device_summaries()
+        client, errors = await _log_in(self.hass, user_input)
+        if client is None:
+            return self._ask_account(errors)
 
-                return await self.async_step_devices()
+        # One entry per account, so a second attempt at the same
+        # username stops here instead of doubling every poll.
+        await self.async_set_unique_id(account_unique_id(user_input["username"]))
+        self._abort_if_unique_id_configured()
 
+        self._credentials = {key: user_input[key] for key in ("username", "password")}
+        self._devices = client.device_summaries()
+        return await self.async_step_devices()
+
+    def _ask_account(self, errors: dict[str, str]) -> ConfigFlowResult:
         return self.async_show_form(
-            step_id="user",
-            data_schema=vol.Schema(
-                {vol.Required("username"): str, vol.Required("password"): PASSWORD}
-            ),
-            errors=errors,
+            step_id="user", data_schema=ACCOUNT_FORM, errors=errors
         )
 
     async def async_step_choose(self, user_input=None):
@@ -240,25 +256,17 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
         if not options:
             return await self.async_step_empty()
 
-        return self.async_show_form(
-            step_id="devices",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        "devices", default=[option["value"] for option in options]
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            mode=selector.SelectSelectorMode.LIST,
-                            multiple=True,
-                            options=options,
-                        )
-                    ),
-                    vol.Required("create_unknown", default=False): bool,
-                    vol.Required("dump_json", default=False): bool,
-                }
-            ),
+        picker = selector.SelectSelectorConfig(
+            mode=selector.SelectSelectorMode.LIST, multiple=True, options=options
         )
-
+        everything = [option["value"] for option in options]
+        schema = {
+            vol.Required("devices", default=everything): (
+                selector.SelectSelector(picker)
+            ),
+            **_switches(create_unknown=False, dump_json=False),
+        }
+        return self.async_show_form(step_id="devices", data_schema=vol.Schema(schema))
 
     async def async_step_empty(self, user_input=None):
         """Offer to add an account that lists no device, for its dump.
@@ -292,26 +300,13 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
         entry = self._get_reauth_entry()
         errors: dict[str, str] = {}
 
+        # The username is not asked for again. Changing it would point the
+        # entry at a different account, where the deviceId of every subentry
+        # means nothing or, worse, something else.
+        known = {"username": entry.data["username"]}
         if user_input is not None:
-            # The username is not asked for again. Changing it would point the
-            # entry at a different account, where the deviceId of every
-            # subentry means nothing or, worse, something else.
-            try:
-                await validate_input(
-                    self.hass,
-                    {
-                        "username": entry.data["username"],
-                        "password": user_input["password"],
-                    },
-                )
-            except InvalidAuth:
-                errors["base"] = "invalid_auth"
-            except CannotConnect:
-                errors["base"] = "cannot_connect"
-            except Exception:
-                _LOGGER.exception("Unexpected exception")
-                errors["base"] = "unknown"
-            else:
+            client, errors = await _log_in(self.hass, known | user_input)
+            if client is not None:
                 return self.async_update_reload_and_abort(
                     entry, data_updates={"password": user_input["password"]}
                 )
@@ -319,7 +314,7 @@ class ConfigFlow(BaseConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=vol.Schema({vol.Required("password"): PASSWORD}),
-            description_placeholders={"username": entry.data["username"]},
+            description_placeholders=known,
             errors=errors,
         )
 
@@ -352,31 +347,21 @@ class DeviceSubentryFlowHandler(ConfigSubentryFlow):
         if not options:
             return self.async_abort(reason="no_new_devices")
 
-        if user_input is not None:
-            deviceId = int(user_input["device"])
-            device = next(
-                device for device in self._devices
-                if device["deviceId"] == deviceId
+        if user_input is None:
+            picker = selector.SelectSelectorConfig(
+                mode=selector.SelectSelectorMode.LIST, options=options
             )
-            subentry = _subentry_for(device)
+            schema = {vol.Required("device"): selector.SelectSelector(picker)}
+            return self.async_show_form(step_id="user", data_schema=vol.Schema(schema))
 
-            return self.async_create_entry(
-                title=subentry["title"],
-                data=subentry["data"],
-                unique_id=subentry["unique_id"],
-            )
-
-        return self.async_show_form(
-            step_id="user",
-            data_schema=vol.Schema(
-                {
-                    vol.Required("device"): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            mode=selector.SelectSelectorMode.LIST, options=options
-                        )
-                    )
-                }
-            ),
+        picked = int(user_input["device"])
+        subentry = _subentry_for(
+            next(device for device in self._devices if device["deviceId"] == picked)
+        )
+        return self.async_create_entry(
+            title=subentry["title"],
+            data=subentry["data"],
+            unique_id=subentry["unique_id"],
         )
 
 
@@ -394,21 +379,12 @@ class OptionsFlowHandler(OptionsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
-        """Manage the options."""
-        if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+    ) -> ConfigFlowResult:
+        """Show the options as they stand, then keep what comes back."""
+        if user_input is None:
+            now = {key: self._current(key) for key in ("create_unknown", "dump_json")}
+            return self.async_show_form(
+                step_id="init", data_schema=vol.Schema(_switches(**now))
+            )
 
-        return self.async_show_form(
-            step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        "create_unknown", default=self._current("create_unknown")
-                    ): bool,
-                    vol.Required(
-                        "dump_json", default=self._current("dump_json")
-                    ): bool,
-                }
-            ),
-        )
+        return self.async_create_entry(title="", data=user_input)

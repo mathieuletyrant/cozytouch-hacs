@@ -9,8 +9,7 @@ it. See docs/decisions.md.
 from __future__ import annotations
 
 from homeassistant.components.fan import FanEntity, FanEntityFeature
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util.percentage import (
     ordered_list_item_to_percentage,
     percentage_to_ordered_list_item,
@@ -23,13 +22,11 @@ from .infos import CapabilityType
 from .writes import fan_duration, fan_speed
 
 
-# config flow setup
-async def async_setup_entry(
-    hass: HomeAssistant,
+def add_entities(
     config_entry: CozytouchConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up entry."""
+    """Add a fan per device that circulates air."""
     add_capability_entities(
         config_entry,
         async_add_entities,
@@ -40,25 +37,20 @@ async def async_setup_entry(
 class CozytouchFan(CozytouchDeviceEntity, FanEntity):
     """A capability that runs, at a speed the row beside it names."""
 
-    _attr_has_entity_name = True
-    _attr_should_poll = False
-
     def __init__(
         self,
         coordinator: Hub,
         capability,
-        config_title: str,
-        config_uniq_id: str,
+        subentry_id: str,
     ) -> None:
         """Initialize a fan entity."""
-        super().__init__(coordinator)
+        super().__init__(coordinator, subentry_id)
 
         capabilityId = capability.capabilityId
         self._capability = capability
-        self._device_uniq_id = config_uniq_id
         self._attr_translation_key = capability.name
         self._attr_unique_id = (
-            f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_fan_{capabilityId!s}"
+            f"{UNIQUE_ID_PREFIX}_{subentry_id}_fan_{capabilityId!s}"
         )
 
         # The speeds this model names, in the order they climb. A model that

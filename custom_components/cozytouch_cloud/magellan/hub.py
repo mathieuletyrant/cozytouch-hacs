@@ -1,4 +1,4 @@
-"""Atlantic Cozytouch Hub."""
+"""One device of an account : what it reports, and what is written to it."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
     DataUpdateCoordinator,
@@ -32,7 +33,7 @@ from . import faults
 from .capability import get_capability_infos
 from .capability_table import CAPABILITIES
 from .client import API_DECLARED_FIELDS, Client
-from .infos import CapabilityCategory, CapabilityInfos, CapabilityType
+from .infos import CapabilityCategory, CapabilityInfos, CapabilityType, ModelInfos
 from .model import get_device_model_infos, get_model_infos
 from .writes import Rule, Step
 
@@ -58,6 +59,12 @@ ROOM_ABSENCE_CAPABILITY_ID = 100261
 # The `modelFamily` the API declares for air conditioning.
 AIR_CONDITIONING_FAMILY = "Air_Conditioning"
 
+
+# The tag a master lists its sub-devices under.
+CHILD_TAG = "iothubChildrenIds"
+
+# An absence's start and end as unix times, None for one nobody picked.
+AwayWindow = tuple[int | None, int | None]
 
 # The firmware version, which the device registry wants as a string on the
 # device rather than as an entity somewhere in the list.
@@ -145,22 +152,24 @@ class Hub(DataUpdateCoordinator):
         deviceId: int | None = None,
         config_entry: ConfigEntry | None = None,
         subentry_id: str | None = None,
+        name_unknown: bool = False,
     ) -> None:
-        """Init hub."""
+        """Stand for one device of the client's, told by the account's poll."""
         super().__init__(
             hass,
             _LOGGER,
             config_entry=config_entry,
-            name="Cozytouch_" + str(deviceId),
+            name=f"Cozytouch_{deviceId}",
             update_interval=None,
         )
         self._client = client
         self._account = client.account
-        self._hass = hass
         self._entry = config_entry
         self._subentry_id = subentry_id
         self._deviceId = deviceId
-        self._create_unknown = False
+        # Whether a capability no row names is an entity all the same, which
+        # is an option of the account.
+        self._name_unknown = name_unknown
         # What the vendor's table says about the faults this device is
         # reporting now, per capability id. Empty on a healthy device, which
         # is what spends no request. See docs/decisions.md.
@@ -168,8 +177,7 @@ class Hub(DataUpdateCoordinator):
 
         # The window the pickers show, which is only sent while the absence
         # is on. See docs/decisions.md.
-        self._timestamp_away_mode_start = None
-        self._timestamp_away_mode_end = None
+        self.away_window: AwayWindow = (None, None)
 
     @property
     def account(self) -> CozytouchAccount:
@@ -185,10 +193,6 @@ class Hub(DataUpdateCoordinator):
     def online(self) -> bool:
         """Whether the account this device belongs to is connected."""
         return self._account.online
-
-    def set_create_entities_for_unknown_entities(self, create_unknown: bool) -> None:
-        """Set option from config flow to create entities for unknown capabilities."""
-        self._create_unknown = create_unknown
 
     async def async_account_updated(self) -> None:
         """The account has a fresh setup view; publish it as this device's data.
@@ -248,9 +252,7 @@ class Hub(DataUpdateCoordinator):
         Runs when `async_request_refresh()` asks, which is after a write. See
         docs/decisions.md.
         """
-        _LOGGER.debug("_async_update_data %d", self._deviceId)
-
-        # Proactively re-authenticate if the token is about to expire
+        # A token about to expire is dropped here, and the account logs in below.
         self._account.check_token()
 
         if not self._account.online:
@@ -291,29 +293,22 @@ class Hub(DataUpdateCoordinator):
         """Get zone infos."""
         return self._account.get_zone_name(zoneId)
 
-    def get_model_infos(self, deviceId: int | None = None) -> str:
-        """Get model infos."""
+    def _zone_of(self, dev: dict) -> int | None:
+        """The zone a device stands in, its master's for one a master tags."""
+        for master in self._client.devices:
+            for tag in master.get("tags", ()):
+                if (tag.get("label"), tag.get("value")) == (CHILD_TAG, dev["name"]):
+                    return master["zoneId"]
+        return dev["zoneId"]
+
+    def get_model_infos(self, deviceId: int | None = None) -> ModelInfos:
+        """What the model tables make of this device, or of another one."""
         dev = device_of(self, deviceId)
         if dev is None:
             return get_model_infos(-1)
 
-        zoneId = dev["zoneId"]
-
-        # Special case for sub-devices, use master zone Id
-        for masterDev in self._client.devices:
-            if "tags" in masterDev:
-                for tag in masterDev["tags"]:
-                    if (
-                        "label" in tag
-                        and tag["label"] == "iothubChildrenIds"
-                        and "value" in tag
-                        and tag["value"] == dev["name"]
-                    ):
-                        zoneId = masterDev["zoneId"]
-                        break
-
         return get_device_model_infos(
-            self._client.devices, dev, self.get_zone_name(zoneId)
+            self._client.devices, dev, self.get_zone_name(self._zone_of(dev))
         )
 
     def get_model_id(self, deviceId: int | None = None) -> int | None:
@@ -322,7 +317,7 @@ class Hub(DataUpdateCoordinator):
         return dev["modelId"] if dev else None
 
     def get_serial_number(self, deviceId: int | None = None) -> str:
-        """Get serial number."""
+        """The gateway's serial number, which is all the API gives a device."""
         dev = device_of(self, deviceId)
         return dev["gatewaySerialNumber"] if dev else "Unknown"
 
@@ -352,46 +347,38 @@ class Hub(DataUpdateCoordinator):
 
         return None
 
-    def get_capabilities_for_device(self, deviceId: int | None = None):
-        """Get capabilities for a device."""
+    def get_capabilities_for_device(
+        self, deviceId: int | None = None
+    ) -> list[CapabilityInfos]:
+        """Every capability of a device that is worth an entity, as mapped."""
         dev = device_of(self, deviceId)
         if dev is None:
             return []
 
         modelInfos = get_device_model_infos(self._client.devices, dev)
-        availableCapabilityIds = {cap["capabilityId"] for cap in dev["capabilities"]}
+        reported = {cap["capabilityId"]: cap["value"] for cap in dev["capabilities"]}
 
-        capabilities = []
-        for capability in dev["capabilities"]:
-            capability_infos = get_capability_infos(
-                modelInfos,
-                capability["capabilityId"],
-                capability["value"],
-                availableCapabilityIds,
+        found: dict[int, CapabilityInfos] = {}
+        for capabilityId, value in reported.items():
+            infos = get_capability_infos(
+                modelInfos, capabilityId, value, set(reported)
             )
-
-            if capability_infos is None and self._create_unknown:
-                capability_infos = CapabilityInfos(
-                    capabilityId=capability["capabilityId"],
-                    name="Capability_" + str(capability["capabilityId"]),
+            if infos is None and self._name_unknown:
+                infos = CapabilityInfos(
+                    capabilityId=capabilityId,
+                    name=f"Capability_{capabilityId}",
                     type=CapabilityType.STRING,
                     category=CapabilityCategory.DIAG,
                 )
-
-            if capability_infos is None or len(capability_infos) == 0:
+            # Nothing for an id no row names, empty for one dropped on purpose ;
+            # and two ids may say the same thing, of which the first is kept.
+            if not infos or infos.get("capabilityDuplicate") in found:
                 continue
 
-            capability_infos.deviceId = dev["deviceId"]
+            infos.deviceId = dev["deviceId"]
+            found[capabilityId] = infos
 
-            if "capabilityDuplicate" in capability_infos and any(
-                cap["capabilityId"] == capability_infos.capabilityDuplicate
-                for cap in capabilities
-            ):
-                continue
-
-            capabilities.append(capability_infos)
-
-        return without_one_way_duplicates(capabilities)
+        return without_one_way_duplicates(list(found.values()))
 
     def get_capability_names(
         self, deviceId: int | None = None
@@ -510,18 +497,21 @@ class Hub(DataUpdateCoordinator):
         }
 
     def get_capability_value(
-        self, capabilityId: int, defaultIfNotExist: str | None = "0"
-    ):
-        """Get value for a device capability."""
+        self, capabilityId: int, default: str | None = "0"
+    ) -> Any:
+        """The value the device reports, `default` for an id it does not."""
         dev = device_of(self)
         if dev is None:
             return None
 
-        for capability in dev["capabilities"]:
-            if capabilityId == capability["capabilityId"]:
-                return capability["value"]
-
-        return defaultIfNotExist
+        return next(
+            (
+                cap["value"]
+                for cap in dev["capabilities"]
+                if cap["capabilityId"] == capabilityId
+            ),
+            default,
+        )
 
     def get_capability_modification_date(self, capabilityId: int) -> int | None:
         """When the device last changed one capability, as the API says."""
@@ -607,47 +597,35 @@ class Hub(DataUpdateCoordinator):
         if refusals:
             raise refusals[0]
 
-    async def set_capability_value(self, capabilityId: int, value: str):
-        """Set value for a device capability, or say why it did not land.
+    async def set_capability_value(self, capabilityId: int, value: str) -> None:
+        """Write one capability of this device, or say why it did not land.
 
         See docs/decisions.md, *A write that does not land says so*.
         """
-        _LOGGER.debug(
-            "Set_capability_value for %d : %d = %s", self._deviceId, capabilityId, value
-        )
+        _LOGGER.debug("Device %s, writing %s = %s", self._deviceId, capabilityId, value)
         if not self.online:
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="cloud_unreachable"
             )
 
-        dev = device_of(self)
-        if dev is None:
+        reported = [
+            cap
+            for cap in (device_of(self) or {}).get("capabilities", ())
+            if cap["capabilityId"] == capabilityId
+        ]
+        if not reported:
             return
 
-        for capability in dev["capabilities"]:
-            if capabilityId != capability["capabilityId"]:
-                continue
-
-            # Only on a completed execution. See docs/decisions.md.
-            if not await self._client.write_capability(
-                self._deviceId, capabilityId, value
-            ):
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN,
-                    translation_key=(
-                        "device_offline"
-                        if self.get_is_available() is False
-                        else "write_not_completed"
-                    ),
-                )
-
-            capability["value"] = value
+        # Only on a completed execution. See docs/decisions.md.
+        if await self._client.write_capability(self._deviceId, capabilityId, value):
+            reported[0]["value"] = value
             return
 
-    def away_mode_init(self, timestampStart, timestampEnd):
-        """Init away mode timestamps."""
-        self._timestamp_away_mode_start = timestampStart
-        self._timestamp_away_mode_end = timestampEnd
+        offline = self.get_is_available() is False
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="device_offline" if offline else "write_not_completed",
+        )
 
     def away_mode_switches(self) -> dict[int, Mapping[str, object]]:
         """The away switches this device reports, with what each one writes."""
@@ -675,7 +653,7 @@ class Hub(DataUpdateCoordinator):
         Whoever set it -- the vendor app included. See docs/decisions.md.
         """
         if self.is_away() and (window := self.reported_away_window()):
-            self.away_mode_init(*window)
+            self.away_window = window
 
     def reports_absence(self) -> bool:
         """Whether this device says if the absence is on, one way or another."""
@@ -731,22 +709,17 @@ class Hub(DataUpdateCoordinator):
         Kept on the hub while the absence is off, for the switch to send when
         it is turned on ; sent at once while it is on. See docs/decisions.md.
         """
+        start, end = self.away_window
         if index == 0:
-            self._timestamp_away_mode_start = timestamp
+            start = timestamp
+        elif index == 1:
+            end = timestamp
         else:
-            self._timestamp_away_mode_end = timestamp
+            return
+        self.away_window = (start, end)
 
-        start, end = self._timestamp_away_mode_start, self._timestamp_away_mode_end
         if self.is_away() and away_window_is_valid(start, end):
             await self.set_away_mode(start, end)
-
-    def get_away_mode_start(self):
-        """Get away mode start timestamp."""
-        return self._timestamp_away_mode_start
-
-    def get_away_mode_end(self):
-        """Get away mode end timestamp."""
-        return self._timestamp_away_mode_end
 
     def _account_hubs(self) -> list[Hub]:
         """Every hub of the account this one belongs to, itself included."""
@@ -777,7 +750,7 @@ class Hub(DataUpdateCoordinator):
         # See docs/decisions.md.
         state = "value_off"
         if away:
-            now = datetime.now(tz=dt_util.DEFAULT_TIME_ZONE).timestamp()
+            now = dt_util.utcnow().timestamp()
             state = "value_pending" if timestampStart > now else "value_on"
 
         # The setup took the window, so a device refusing to mirror it is
@@ -788,7 +761,7 @@ class Hub(DataUpdateCoordinator):
                 continue
 
             # Cleared, the pickers go back to what the switch would send.
-            hub.away_mode_init(timestampStart, timestampEnd)
+            hub.away_window = (timestampStart, timestampEnd)
 
             try:
                 for capabilityId, settings in switches.items():
@@ -801,10 +774,7 @@ class Hub(DataUpdateCoordinator):
 
             await hub.async_request_refresh()
 
-        if away:
-            _LOGGER.info("Away mode enabled %d -> %d", timestampStart, timestampEnd)
-        else:
-            _LOGGER.info("Away mode disabled")
+        _LOGGER.info("The absence is now %s", pair if away else "cleared")
 
         return True
 
@@ -814,7 +784,7 @@ def away_window_is_valid(
 ) -> bool:
     """Whether a window is one worth sending : both ends, in order, not over."""
     if now is None:
-        now = datetime.now(tz=dt_util.DEFAULT_TIME_ZONE).timestamp()
+        now = dt_util.utcnow().timestamp()
 
     return (
         bool(timestampStart)
@@ -859,41 +829,39 @@ def device_info_for(coordinator: Hub, device_uniq_id: str) -> DeviceInfo:
 class CozytouchDeviceEntity(CoordinatorEntity):
     """A coordinator entity that belongs to one subentry's device."""
 
-    _device_uniq_id: str
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+
+    def __init__(self, coordinator: Hub, subentry_id: str) -> None:
+        """Follow the device's updates, and keep what identifies it."""
+        super().__init__(coordinator)
+        self._subentry_id = subentry_id
 
     @property
     def device_info(self) -> DeviceInfo:
-        """Return the device info."""
-        return device_info_for(self.coordinator, self._device_uniq_id)
+        """The device as every entity of it declares it."""
+        return device_info_for(self.coordinator, self._subentry_id)
 
 
 def add_capability_entities(
     config_entry: CozytouchConfigEntry,
-    async_add_entities,
-    builders: dict[CapabilityType, Callable],
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    builders: Mapping[CapabilityType, Callable],
 ) -> None:
     """Build one platform's entities from the capabilities each device reports.
 
-    `builders` maps a capability type to what to make of it, called with the
-    four arguments every entity here takes and returning one entity or several.
-    A type absent from the map belongs to another platform.
+    `builders` maps a capability type to what to make of it : called with the
+    device, the capability and the subentry's id, for one entity or a list. A
+    type absent from the map belongs to another platform.
     """
-    for subentry_id, subentry in config_entry.subentries.items():
+    for subentry_id in config_entry.subentries:
         hub = config_entry.runtime_data.hubs[subentry_id]
 
-        entities = []
+        entities: list[CozytouchDeviceEntity] = []
         for capability in hub.get_capabilities_for_device():
-            builder = builders.get(capability.type)
-            if builder is None:
-                continue
-
-            built = builder(
-                coordinator=hub,
-                capability=capability,
-                config_title=subentry.title,
-                config_uniq_id=subentry_id,
-            )
-            entities.extend(built if isinstance(built, list) else [built])
+            if build := builders.get(capability.type):
+                built = build(hub, capability, subentry_id)
+                entities += built if isinstance(built, list) else [built]
 
         if entities:
             async_add_entities(entities, True, config_subentry_id=subentry_id)

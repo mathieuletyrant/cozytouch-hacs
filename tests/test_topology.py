@@ -331,7 +331,7 @@ def test_the_cloud_sensor_describes_the_same_device_as_everything_else():
     sensor = object.__new__(CloudConnectivity)
     sensor.coordinator = hub
     sensor._title = "Cozytouch"
-    sensor._device_uniq_id = "def456"
+    sensor._subentry_id = "def456"
 
     expected = declared(device_info_for(hub, "def456")) | {"name": "Cozytouch"}
 

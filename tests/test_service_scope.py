@@ -91,8 +91,7 @@ def build_select(reported):
     select = CozytouchSystemServiceSelect(
         coordinator=coordinator,
         capability=CapabilityInfos(capabilityId=SYSTEM_SERVICE, name="system_service"),
-        config_title="Room",
-        config_uniq_id="room",
+        subentry_id="room",
     )
     return select, written
 

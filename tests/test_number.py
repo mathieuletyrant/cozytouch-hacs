@@ -56,8 +56,7 @@ def build(cls, hub, **capability_fields):
         capability=CapabilityInfos(
             capabilityId=CAPABILITY_ID, name="x", **capability_fields
         ),
-        config_title="Title",
-        config_uniq_id="subentry",
+        subentry_id="subentry",
     )
     entity.async_write_ha_state = lambda: None
 
@@ -256,8 +255,7 @@ def set_room_setpoint(values, **capability_fields):
     entity = TemperatureAdjustmentNumber(
         coordinator=hub,
         capability=CapabilityInfos(capabilityId=40, name="x", **capability_fields),
-        config_title="Title",
-        config_uniq_id="subentry",
+        subentry_id="subentry",
     )
     entity.async_write_ha_state = lambda: None
     asyncio.run(entity.async_set_native_value(18.5))

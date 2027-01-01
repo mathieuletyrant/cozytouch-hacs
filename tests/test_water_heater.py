@@ -74,8 +74,7 @@ def build(hub, capabilityId=87):
     return water_heater_for(
         coordinator=hub,
         capability=capability,
-        config_title="Ballon",
-        config_uniq_id="sub-1",
+        subentry_id="sub-1",
     )
 
 

@@ -16,6 +16,8 @@ nothing of Home Assistant beyond async_write_ha_state.
 import asyncio
 from types import SimpleNamespace
 
+from _harness import unbuilt
+
 from custom_components.cozytouch_cloud.magellan.climate import CozytouchClimate
 from custom_components.cozytouch_cloud.magellan.infos import CapabilityInfos, ModelInfos
 from homeassistant.components.climate import HVACAction, HVACMode
@@ -39,7 +41,8 @@ def entity(
     modelInfos = ModelInfos()
     modelInfos.HVACModes = {0: HVACMode.OFF, 3: HVACMode.COOL, 4: HVACMode.HEAT}
 
-    fake = SimpleNamespace(
+    return unbuilt(
+        CozytouchClimate,
         _capability=capability,
         _modelInfos=modelInfos,
         coordinator=SimpleNamespace(
@@ -55,10 +58,6 @@ def entity(
         _attr_preset_mode=presets[0] if presets else None,
         async_write_ha_state=lambda: None,
     )
-    fake._air_circulation_active = lambda: CozytouchClimate._air_circulation_active(
-        fake
-    )
-    return fake
 
 
 def test_a_radiator_at_its_setpoint_is_idle_not_heating():

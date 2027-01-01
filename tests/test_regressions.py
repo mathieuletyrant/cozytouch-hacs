@@ -64,10 +64,7 @@ def test_the_account_state_is_not_shared_by_every_account(attribute):
 
 @pytest.mark.parametrize(
     "attribute",
-    [
-        "_timestamp_away_mode_start",
-        "_timestamp_away_mode_end",
-    ],
+    ["away_window"],
 )
 def test_the_away_mode_staging_is_not_shared_by_every_hub(attribute):
     """Staged per device, and it used to sit on the class as well.

@@ -22,7 +22,7 @@ from .const import PROGRAM_DAYS, period_programs, program_block, stored_in
 
 # The device always stores ten slots, unused ones being [0,0].
 MAX_SLOTS = 10
-EXTENDED_PROGRAM_FIRSTS = (100320, 100327)
+SLOT_WIDTHS = {100320: 3, 100327: 3}
 
 # The device advertises how many slots a day may hold. Its encoding has never
 # been confirmed against a capture, so it is only ever allowed to tighten the
@@ -39,46 +39,27 @@ def _as_time(value: time | str) -> time:
     return value if isinstance(value, time) else time.fromisoformat(value)
 
 
-def stores_extended(first: int) -> bool:
-    """Whether a program run stores [minute, setpoint, state] triplets.
-
-    The 100320 and 100327 runs hold the extended state of each transition ; the
-    app writes a triplet there and the device refuses a pair (state 4).
-    """
-    return first in EXTENDED_PROGRAM_FIRSTS
-
-
-def build_matrix(slots: list[dict], extended: bool = False) -> str:
-    """Turn slots into the [[minutes,temperature],...] string the device stores.
+def build_matrix(slots: list[dict], first: int | None = None) -> str:
+    """Turn slots into the day's string, [minutes, temperature] a slot.
 
     Public because calendar.py writes programs through it too, so the two
-    cannot disagree about what a day may hold. `extended` adds the third,
-    zero element the 100320 runs store per slot.
+    cannot disagree about what a day may hold. `first` is the run the day goes
+    to, which settles how wide its slots are ; zeroes fill what they leave.
     """
-    entries = sorted(
-        (
-            (slot["time"].hour * 60 + slot["time"].minute, slot["temperature"])
-            for slot in slots
-        ),
-        key=lambda entry: entry[0],
-    )
+    setpoints: dict[int, float] = {}
+    for slot in slots:
+        minute = slot["time"].hour * 60 + slot["time"].minute
+        if minute in setpoints:
+            raise ServiceValidationError("Two slots share the same time")
+        degrees = slot["temperature"]
+        setpoints[minute] = int(degrees) if degrees == int(degrees) else degrees
 
-    minutes = [entry[0] for entry in entries]
-    # Unreachable through the service, which requires one slot, but reachable
-    # from anything else that calls this: minutes[0] below is indexed blind.
-    if not minutes:
+    if not setpoints:
         raise ServiceValidationError("A day program needs at least one slot")
 
-    if len(set(minutes)) != len(minutes):
-        raise ServiceValidationError("Two slots share the same time")
-
-    matrix = [
-        [minute, int(temperature) if temperature == int(temperature) else temperature]
-        for minute, temperature in entries
-    ]
-    if extended:
-        matrix = [[*entry, 0] for entry in matrix]
-    matrix += [[0, 0, 0] if extended else [0, 0]] * (MAX_SLOTS - len(matrix))
+    filler = [0] * (SLOT_WIDTHS.get(first, 2) - 2)
+    matrix = [[minute, setpoints[minute], *filler] for minute in sorted(setpoints)]
+    matrix += [[0, 0, *filler]] * (MAX_SLOTS - len(matrix))
 
     return json.dumps(matrix, separators=(",", ":"))
 
@@ -448,7 +429,7 @@ class SetpointWeek:
                 "This program holds setpoints : give each slot a `temperature`"
             )
 
-        return build_matrix(slots, stores_extended(self.first))
+        return build_matrix(slots, self.first)
 
 
 @dataclass(frozen=True)

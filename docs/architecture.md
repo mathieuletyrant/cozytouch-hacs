@@ -97,7 +97,7 @@ config entry (the account) ──> CozytouchAccount
  climate  sensor   switch  number   select  datetime   binary_sensor
 ```
 
-Each platform's `async_setup_entry` loops over `entry.subentries` and adds its
+Each platform's `add_entities` loops over `entry.subentries` and adds its
 entities with `config_subentry_id=`, which is what puts them under the right
 device.
 
@@ -432,7 +432,7 @@ is inherited behaviour, not an accident to clean up casually — the entity ids
 are in people's dashboards.
 
 Which type reaches which platform is only visible by reading the seven
-`async_setup_entry` functions, so here it is once:
+`add_entities` functions, so here it is once:
 
 | type | platform |
 | --- | --- |
@@ -504,7 +504,7 @@ Unique ids key on the capability id, never on the name:
     climate   cozytouch_{subentry_id}_climate_{capabilityId}
     datetime  {subentry_id}_0 / _1        (away mode, not domain-prefixed)
 
-Every platform funnels that id through one parameter, `config_uniq_id`, which
+Every platform funnels that id through one parameter, `subentry_id`, which
 is also what the device is registered under — `identifiers={(DOMAIN, it)}`. It
 was the config entry id when an entry meant a device. Nothing else in the
 integration builds an identity, which is why moving to subentries touched one
@@ -662,7 +662,7 @@ temperature, a float setpoint still reading as a whole number. That file
 renders the strings people actually look at and had no tests at all, which is
 how a formatting change can be both invisible in review and visible on every
 dashboard. `tests/test_sensor_metadata.py` covers what the platform says about
-a value rather than the value: it drives `async_setup_entry` with a hub
+a value rather than the value: it drives `add_entities` with a hub
 stand-in and asserts the state class and device class each capability type
 comes out with, including that the pair is one Home Assistant accepts.
 

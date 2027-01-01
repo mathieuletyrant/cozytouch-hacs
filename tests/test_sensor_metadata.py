@@ -23,7 +23,7 @@ properties are called unbound, the way `tests/test_topology.py` does.
 
 from types import SimpleNamespace
 
-from _harness import declared, entry_over, set_up
+from _harness import declared, entry_over, set_up, unbuilt
 import pytest
 
 from custom_components.cozytouch_cloud.account.const import DOMAIN
@@ -152,12 +152,12 @@ def test_a_duration_is_reported_in_minutes():
     assert entity.native_unit_of_measurement == UnitOfTime.MINUTES
 
     # Through the entity the platform actually built, since the formatting
-    # lived in get_value: 480 has to come back as the number 480, not as the
+    # lived in the sensor: 480 has to come back as the number 480, not as the
     # string "08:00" the old class returned for it.
     entity.coordinator = SimpleNamespace(
-        get_capability_value=lambda capabilityId, defaultIfNotExist="0": "480"
+        get_capability_value=lambda capabilityId, default="0": "480"
     )
-    assert entity.get_value() == 480.0
+    assert entity.native_value == 480.0
 
 
 # --------------------------------------------------------- firmware version
@@ -177,8 +177,8 @@ def hub_reporting(capabilities):
             devices=[{"deviceId": DEVICE_ID, "capabilities": capabilities}]
         ),
     )
-    hub.get_capability_value = lambda capabilityId, defaultIfNotExist="0": (
-        Hub.get_capability_value(hub, capabilityId, defaultIfNotExist)
+    hub.get_capability_value = lambda capabilityId, default="0": (
+        Hub.get_capability_value(hub, capabilityId, default)
     )
     return hub
 
@@ -213,8 +213,8 @@ def coordinator(version):
 
 
 def test_the_version_reaches_the_device_registry():
-    entity = SimpleNamespace(
-        coordinator=coordinator("2.14.0"), _device_uniq_id="entry123"
+    entity = unbuilt(
+        CozytouchSensor, coordinator=coordinator("2.14.0"), _subentry_id="entry123"
     )
 
     info = declared(CozytouchSensor.device_info.fget(entity))
@@ -231,7 +231,7 @@ def test_the_connectivity_sensor_reports_the_same_version():
     """
     entity = SimpleNamespace(
         coordinator=coordinator("2.14.0"),
-        _device_uniq_id="entry123",
+        _subentry_id="entry123",
         _title="Salon",
     )
 
@@ -240,6 +240,7 @@ def test_the_connectivity_sensor_reports_the_same_version():
 
 
 def test_no_version_leaves_the_registry_field_empty():
-    entity = SimpleNamespace(coordinator=coordinator(None), _device_uniq_id="entry123")
+    entity = unbuilt(
+        CozytouchSensor, coordinator=coordinator(None), _subentry_id="entry123")
 
     assert declared(CozytouchSensor.device_info.fget(entity))["sw_version"] is None

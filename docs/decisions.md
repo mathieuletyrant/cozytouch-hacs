@@ -4942,35 +4942,19 @@ The fake cloud under `scripts/test_ha/` plays the stop the way the dump reads,
 rooms included, and a new service reaching the rooms that run ; it plays
 nothing else on the way back.
 
-### Capability 91 is which circuit is active, named for that rather than the valve
+### Capability 91 says where the heat pump sends its water
 
-Reported against an Alfea Extensa Duo S (September 2026): capability 91 is an
-int, and the app shows 1 while the unit is heating the underfloor circuits and
-3 while it is heating up the domestic hot water tank instead. It is a system
-mode, not a reading of the DHW loop's own state the way capability 230
-(`dhw_operating_mode`) is -- physically it tracks the 3-way valve that sends
-the heat pump's output to one loop or the other, but the row is named
-`active_circuit` for what the value means rather than for the part that
-produces it, so it keeps reading straight whichever of the open guesses below
-turns out right. The valve stays in the comment on the row, since it is
-Atlantic's own word for the mechanism and the one a future search is likely
-to look for. Both readings are confirmed against the app on that one report ;
-0, 2 and anything above 3 are not, since nobody has caught the valve there
-yet.
+One report, an Alfea Extensa Duo S, September 2026 : 91 read 1 with the app
+showing the floor being heated, and 3 with the app showing the hot water tank
+being heated. A 3-way valve does the switching, and that is Atlantic's word
+for the id. The row is called `active_circuit`, after what the reading tells
+its owner ; the valve is named beside the row for whoever searches for it.
 
-2 is left out on purpose rather than guessed. Two candidates were raised and
-neither is confirmed : a cooling circuit, or -- since this is the Duo, sold
-with two underfloor heating circuits -- the second of those rather than the
-first. Nothing here picks between them ; whichever a report confirms first is
-what `reads_as` gets.
-
-Mapped as `reads_as={"1": "heating", "3": "domestic_hot_water"}` rather than
-the placeholder shape (`STRING`, `DIAG`, no `reads_as`) CLAUDE.md asks for
-when nothing is known, because here two members are : an unconfirmed 0 or 2
-just falls through `describe_capability_value` to `None` and the entity reads
-as the raw number, same as a value a `bits` row does not name. `category=DIAG`
-and `enabled_by_default=False` stay the defaults for a partly-verified row,
-the same shape 230 uses for the same reason.
+Those two values are all that was seen. A 2 could be cooling, or this model's
+second floor circuit ; 0 and 4 and up, anything. None is given a word : a
+value `reads_as` does not list shows as its number, which is what the next
+report needs to settle it. The row is a diagnostic and starts disabled, as
+230 (`dhw_operating_mode`) does, for the same half knowledge.
 
 ### The override duration is a list of hours, not a slider
 
@@ -6610,16 +6594,15 @@ off. A V40 control on an app screen would make one of them a setting again.
 
 ### The extended program runs use triplets
 
-On two Wi-Fi Thermor Riva 5 towel rails (model 1560, product 53), writing pairs
-to capability 100320 failed with "execution ended in state 4", even without a
-midnight slot. The Cozytouch app stores `[minute, setpoint, 0]` entries there
-and pads unused slots with `[0, 0, 0]`. With that format, both devices accepted
-the write and `get_schedule` returned the same schedule for all seven days.
+A program day is ten slots, and how wide a slot is depends on the run. Two
+Thermor Riva 5 on Wi-Fi (model 1560, product 53) refused every pair sent to
+100320, state 4 ; the app puts a third number, zero, in each slot of that
+run, the empty ones included. Sent that way, both radiators took the seven
+days and read them back unchanged.
 
-`set_schedule` and calendar edits choose the format from the first capability
-of the selected run. The extended heating run (100320) and its cooling
-counterpart (100327) use triplets. The legacy runs (196 and 203) still use
-pairs. The hardware check covered the heating run, not the cooling run.
+`SLOT_WIDTHS`, in `program.py`, holds the runs that are three wide, by their
+first id : 100320, and 100327, its cooling twin, which no hardware has been
+written to. Any other run, 196 and 203 among them, is two wide.
 
 ## A domain of its own : the move to cozytouch_cloud
 
@@ -7050,6 +7033,48 @@ MIT rather than Apache-2.0 (Home Assistant's own, with a patent clause
 nothing here needs) or GPL-3.0 (copyleft over lines whose author was not
 asked) : it is what most of the catalogue uses and asks nothing of a
 contributor.
+
+The review of hacs/default#17833 (2027-01-01) did not take that as enough :
+code from a repository with no licence needs its author's permission, or a
+rewrite. The maintainer chose the rewrite ; the next entry is what it covered.
+
+### The inherited lines were rewritten
+
+2027-01-01. `git blame -w -M -C` over `custom_components/`, blank lines left
+out, counting who came before the MIT notice (gduteil, and the contributors
+whose lines arrived with the fork or before the notice) :
+
+| | before | after |
+| --- | --- | --- |
+| Python | 1 333 of 18 989 | 357 of 18 301 |
+| JSON | 880 of 6 967 | 871 of 6 967 |
+
+What was written again is every function, class and comment that decided
+something : the platforms of `magellan/`, `hub.py`, the setup view's reading
+in `client.py`, the login and the absence in `account.py`, the forms, the
+width of a program slot, and the passages of this file that came from
+elsewhere. Lines of contributors who came after the notice are under it
+already, and were left.
+
+What was left, on purpose, because there is no other way to write it or
+because it is not ours to choose : imports, signatures Home Assistant
+dictates, Atlantic's own field names, routes and mode numbers, the list of
+platforms, enum members, and the one to four word labels of `strings.json`
+and its translations (the keys are entity ids' and the labels are on people's
+dashboards). Nothing was reordered or renamed to change an author's name on a
+line ; the count is a measure, not the aim.
+
+A rewrite by somebody who has read the original is not the same thing as a
+permission from its author, and this entry does not claim it is.
+
+It is also a tidier shape. `CapabilityEntity` (`magellan/entity.py`) gives
+each platform its identity, name, category and icon, where each used to
+repeat it ; `magellan/readings.py` holds the encodings as functions of the
+string ; an entity reads the device when asked, where each kept a copy of its
+last value. That last one shows : before the first update an entity used to
+say 0, off or its first option, and now says what the device reports. Unique
+ids, names, strings and defaults did not move : the snapshots are unchanged
+and the families compare the same.
 
 `brands` is no longer ignored either : the check accepts the integration's
 own `brand/icon.png`.

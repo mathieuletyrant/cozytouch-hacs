@@ -14,6 +14,8 @@ as test_hvac_action.py drives it.
 
 from types import SimpleNamespace
 
+from _harness import unbuilt
+
 from custom_components.cozytouch_cloud.magellan.capability import get_capability_infos
 from custom_components.cozytouch_cloud.magellan.climate import CozytouchClimate
 from custom_components.cozytouch_cloud.magellan.model import get_model_infos
@@ -37,7 +39,8 @@ def climate(values):
     """The boiler's climate over `values`, carrying only what an update reads."""
     modelInfos = get_model_infos(64)
     capability = get_capability_infos(modelInfos, 7, values[7], set(values))
-    fake = SimpleNamespace(
+    return unbuilt(
+        CozytouchClimate,
         _capability=capability,
         _modelInfos=modelInfos,
         _attr_hvac_mode=None,
@@ -55,10 +58,6 @@ def climate(values):
         _attr_preset_mode="basic",
         async_write_ha_state=lambda: None,
     )
-    fake._air_circulation_active = lambda: CozytouchClimate._air_circulation_active(
-        fake
-    )
-    return fake
 
 
 def test_a_boiler_with_no_mode_value_updates_instead_of_raising():
@@ -68,7 +67,7 @@ def test_a_boiler_with_no_mode_value_updates_instead_of_raising():
 
     assert fake._attr_hvac_mode is None
     assert fake._attr_preset_mode is None
-    assert fake._current_value == 21.2
+    assert fake._current == 21.2
 
 
 def test_a_value_coming_back_is_read_again():
@@ -86,7 +85,7 @@ def test_a_setpoint_with_no_value_is_unknown():
 
     CozytouchClimate._handle_coordinator_update(fake)
 
-    assert fake._native_value is None
+    assert fake._target is None
 
 
 def test_a_setpoint_coming_back_is_read_again():
@@ -94,13 +93,14 @@ def test_a_setpoint_coming_back_is_read_again():
 
     CozytouchClimate._handle_coordinator_update(fake)
 
-    assert fake._native_value == 20.5
+    assert fake._target == 20.5
 
 
 def switch(capabilityId, value):
-    return SimpleNamespace(
+    return unbuilt(
+        CozytouchSwitch,
         _capability=SimpleNamespace(capabilityId=capabilityId),
-        _value_on="1",
+        _on="1",
         coordinator=SimpleNamespace(
             get_capability_value=lambda _capabilityId, default="0": value
         ),

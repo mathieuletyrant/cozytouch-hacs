@@ -76,6 +76,17 @@ CONSUMPTION_BITS = sum(
 )
 
 
+# What the setup view always says of a device, and that never moves.
+IDENTITY_FIELDS = (
+    "deviceId",
+    "name",
+    "gatewaySerialNumber",
+    "modelId",
+    "productId",
+    "zoneId",
+)
+
+
 async def _answer_text(response) -> str | None:
     """An answer's body as text, cut short, or None when it cannot be read."""
     try:
@@ -116,54 +127,32 @@ class Client:
         account.consumption_declared = self.consumption_declared
 
     def read_setup_view(self, json_data) -> None:
-        """Update the devices list."""
-        # Start by removing old devices
-        for local_device in self.devices[:]:
-            bStillExists = False
-            for remote_device in json_data[0]["devices"]:
-                if remote_device["deviceId"] == local_device["deviceId"]:
-                    bStillExists = True
-                    break
+        """Follow the account's devices : those gone, those new, what each says.
 
-            if bStillExists is False:
-                self.devices.remove(local_device)
+        A device already known keeps its dict, which the hubs read.
+        """
+        listed = json_data[0]["devices"]
+        ids = {remote["deviceId"] for remote in listed}
+        self.devices[:] = [dev for dev in self.devices if dev["deviceId"] in ids]
 
-        # Create new devices
-        deviceIndex = -1
-        for remote_device in json_data[0]["devices"]:
-            deviceIndex = -1
-            for i, local_device in enumerate(self.devices):
-                if remote_device["deviceId"] == local_device["deviceId"]:
-                    deviceIndex = i
-                    break
-
-            if deviceIndex == -1:
-                device = {
-                    "deviceId": remote_device["deviceId"],
-                    "name": remote_device["name"],
-                    "gatewaySerialNumber": remote_device["gatewaySerialNumber"],
-                    "modelId": remote_device["modelId"],
-                    "productId": remote_device["productId"],
-                    "zoneId": remote_device["zoneId"],
-                    "capabilities": [],
-                    "tags": [],
-                }
-                if "tags" in remote_device:
-                    device["tags"] = copy.deepcopy(remote_device["tags"])
-
+        known = {dev["deviceId"]: dev for dev in self.devices}
+        for remote in listed:
+            device = known.get(remote["deviceId"])
+            if device is None:
+                device = {field: remote[field] for field in IDENTITY_FIELDS}
+                device["capabilities"] = []
+                device["tags"] = copy.deepcopy(remote.get("tags", []))
+                known[remote["deviceId"]] = device
                 self.devices.append(device)
-                deviceIndex = len(self.devices) - 1
 
             # Refreshed rather than set once at creation : isAvailable moves.
             for field in API_DECLARED_FIELDS:
-                self.devices[deviceIndex][field] = remote_device.get(field)
+                device[field] = remote.get(field)
 
             # Every device, not just the one that asked. See
             # docs/decisions.md.
-            if "capabilities" in remote_device:
-                self.devices[deviceIndex]["capabilities"] = copy.deepcopy(
-                    remote_device["capabilities"]
-                )
+            if "capabilities" in remote:
+                device["capabilities"] = copy.deepcopy(remote["capabilities"])
 
         self._apply_pending_writes()
 
@@ -293,20 +282,18 @@ class Client:
                 "Still backing off from a 429", self.account.backoff_remaining
             )
 
+        def unusable(why_not: str) -> CozytouchApiError:
+            """Log in again at the next poll, which a spent token needs."""
+            self.account.online = False
+            return CozytouchApiError(f"{why_not}, logging in again at the next poll")
+
+        url = f"{COZYTOUCH_ATLANTIC_API}/magellan/capabilities/?deviceId={deviceId}"
         try:
             async with self.account.session.get(
-                COZYTOUCH_ATLANTIC_API
-                + "/magellan/capabilities/?deviceId="
-                + str(deviceId),
-                headers=self.account.headers(),
-                timeout=REQUEST_TIMEOUT,
+                url, headers=self.account.headers(), timeout=REQUEST_TIMEOUT
             ) as response:
-                # 401 means the token was rejected; force re-auth next poll
                 if response.status == 401:
-                    self.account.online = False
-                    raise CozytouchApiError(
-                        "Token rejected (401), forcing re-authentication next poll"
-                    )
+                    raise unusable("The token was refused (401)")
 
                 # Before the generic branch below, and without dropping the
                 # session. See docs/decisions.md.
@@ -327,28 +314,18 @@ class Client:
                     )
 
                 if response.status != 200:
-                    self.account.online = False
-                    raise CozytouchApiError(
-                        f"Unexpected status {response.status} from"
-                        " capabilities endpoint"
-                    )
+                    raise unusable(f"The capabilities answered {response.status}")
 
                 try:
-                    json_data = await response.json()
+                    capabilities = await response.json()
                 except ContentTypeError as err:
-                    self.account.online = False
-                    raise CozytouchApiError(
-                        "Non-JSON response from capabilities endpoint"
-                    ) from err
+                    raise unusable("The capabilities are not JSON") from err
 
-                if not isinstance(json_data, list):
-                    self.account.online = False
-                    raise CozytouchApiError(
-                        "Capabilities response is not a list (got"
-                        f" {type(json_data).__name__}), forcing reconnect"
-                    )
+                if not isinstance(capabilities, list):
+                    kind = type(capabilities).__name__
+                    raise unusable(f"The capabilities are a {kind}, not a list")
 
-                return json_data
+                return capabilities
 
         except (TimeoutError, ClientError) as err:
             self.account.note_outage("the capabilities", why(err))
@@ -518,20 +495,10 @@ class Client:
         Zones are left out, and so is a device the app drives over Overkiz :
         that side shows it. See docs/decisions.md.
         """
-        summaries = []
-        for dev in self.devices:
-            modelInfos = get_device_model_infos(self.devices, dev)
-            if modelInfos.type is CozytouchDeviceType.ZONE:
-                continue
-            if driven_over_overkiz(dev.get("productId")):
-                continue
-
-            summaries.append(
-                {
-                    "deviceId": dev["deviceId"],
-                    "name": dev["name"],
-                    "model": modelInfos.name,
-                }
-            )
-
-        return summaries
+        return [
+            {"deviceId": dev["deviceId"], "name": dev["name"], "model": infos.name}
+            for dev in self.devices
+            if not driven_over_overkiz(dev.get("productId"))
+            and (infos := get_device_model_infos(self.devices, dev)).type
+            is not CozytouchDeviceType.ZONE
+        ]

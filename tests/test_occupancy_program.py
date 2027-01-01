@@ -244,7 +244,7 @@ def test_a_setpoint_run_keeps_its_own_calendar():
 
 def test_an_event_names_the_state_and_what_it_asks_for():
     calendar = CozytouchOccupancyCalendar(
-        coordinator=make_hub(thermostat()), config_uniq_id=SUBENTRY_ID
+        coordinator=make_hub(thermostat()), subentry_id=SUBENTRY_ID
     )
     monday = datetime.date(2026, 12, 7)
 

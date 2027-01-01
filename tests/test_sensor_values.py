@@ -9,68 +9,39 @@ into f-strings. That is exactly the kind of edit that looks free and silently
 turns 21 into 21.0 on somebody's dashboard, and nothing here would have caught
 it.
 
-Each `get_value` is called unbound against a stand-in exposing only the
-attributes it reads, because building a real entity needs a `hass`. That is the
-same trick `tests/test_diagnostics.py` uses on the `Hub`.
+Most are plain functions of the string, in `readings.py` ; the sensors built
+over them are checked through a hub stand-in that answers one id.
 """
 
 import datetime
 import json
+from types import SimpleNamespace
 import zoneinfo
 
 from _harness import TRANSLATIONS
 import pytest
 
+from custom_components.cozytouch_cloud.magellan import readings
 from custom_components.cozytouch_cloud.magellan.capability_table import CAPABILITIES
-from custom_components.cozytouch_cloud.magellan.const import (
-    CozytouchCapabilityVariableType,
+from custom_components.cozytouch_cloud.magellan.infos import (
+    CapabilityInfos,
+    CapabilityType,
+    TimestampInfos,
 )
-from custom_components.cozytouch_cloud.magellan.infos import CapabilityInfos
-from custom_components.cozytouch_cloud.magellan.sensor import (
-    CozytouchAwayModeSensor,
-    CozytouchAwayModeTimestampSensor,
-    CozytouchErrorCodeSensor,
-    CozytouchProgSensor,
-    CozytouchProgTimeSensor,
-    CozytouchTimezoneSensor,
-    CozytouchUnitSensor,
-    decode_error_code,
-)
+from custom_components.cozytouch_cloud.magellan.sensor import SENSOR_BUILDERS
 from homeassistant.util import dt as dt_util
 
 CAPABILITY_ID = 42
 
 
-class FakeCoordinator:
-    """A hub stand-in that answers one capability id, and records the rest."""
-
-    def __init__(self, values, away_start=0, away_end=0):
-        self._values = values
-        self.away_start = away_start
-        self.away_end = away_end
-        self.initialised_with = None
-
-    def get_capability_value(self, capabilityId, defaultIfNotExist="0"):
-        return self._values.get(capabilityId)
-
-    def get_away_mode_start(self):
-        return self.away_start
-
-    def get_away_mode_end(self):
-        return self.away_end
-
-    def away_mode_init(self, start, end):
-        self.initialised_with = (start, end)
-
-
-def sensor(cls, value, capability=None, **attrs):
-    """A stand-in for an entity of cls, holding only what get_value reads."""
-    stub = object.__new__(cls)
-    stub._capability = CapabilityInfos(capabilityId=CAPABILITY_ID, **(capability or {}))
-    stub.coordinator = FakeCoordinator({CAPABILITY_ID: value})
-    for name, attr in attrs.items():
-        setattr(stub, name, attr)
-    return stub
+def sensor(kind, value, **capability):
+    """The sensor the platform builds for a capability reading `value`."""
+    hub = SimpleNamespace(
+        get_capability_value=lambda capabilityId, default="0": value,
+        get_faults=dict,
+    )
+    infos = CapabilityInfos(capabilityId=CAPABILITY_ID, name="x", **capability)
+    return SENSOR_BUILDERS[kind](hub, infos, "sub-1")
 
 
 # ----------------------------------------------------------------- timezone
@@ -98,7 +69,7 @@ def test_an_offset_reads_as_whole_hours_truncated(seconds, expected):
     which is the same thing only because both branches are positive. These pin
     that it stayed the same thing.
     """
-    got = CozytouchTimezoneSensor.get_value(sensor(CozytouchTimezoneSensor, seconds))
+    got = readings.utc_offset(seconds)
     assert got == expected
 
 
@@ -121,7 +92,7 @@ def test_a_programme_reads_as_slots_joined_by_a_slash(program, expected):
     """The double space before the temperature is not a typo, it is what the
     two concatenations have always produced. Somebody's dashboard has it.
     """
-    got = CozytouchProgSensor.get_value(sensor(CozytouchProgSensor, program))
+    got = readings.setpoint_slots(CAPABILITY_ID, program)
     assert got == expected
 
 
@@ -139,7 +110,7 @@ def test_a_setpoint_that_arrives_as_a_float_is_still_shown_whole(program, expect
     would have noticed: the value comes out of json.loads, so it can be a
     float, and `%d` truncated it. 21.5 has to keep reading as 21°C, not 21.5.
     """
-    got = CozytouchProgSensor.get_value(sensor(CozytouchProgSensor, program))
+    got = readings.setpoint_slots(CAPABILITY_ID, program)
     assert got == expected
 
 
@@ -152,7 +123,7 @@ def test_a_setpoint_that_arrives_as_a_float_is_still_shown_whole(program, expect
     ],
 )
 def test_a_time_programme_reads_as_from_dash_to(program, expected):
-    got = CozytouchProgTimeSensor.get_value(sensor(CozytouchProgTimeSensor, program))
+    got = readings.time_ranges(program)
     assert got == expected
 
 
@@ -176,8 +147,8 @@ AWAY_VALUES = {"value_off": "0", "value_on": "1", "value_pending": "2"}
 )
 def test_away_mode_reads_as_a_translatable_state(value, expected):
     """Keys, not words : the translations name them, "pending" as scheduled."""
-    stub = sensor(CozytouchAwayModeSensor, value, capability=AWAY_VALUES)
-    assert CozytouchAwayModeSensor.get_value(stub) == expected
+    stub = sensor(CapabilityType.AWAY_MODE_SWITCH, value, **AWAY_VALUES)
+    assert stub.native_value == expected
 
 
 def test_every_away_state_is_translated():
@@ -194,89 +165,78 @@ def test_away_mode_not_reported_is_none_rather_than_unknown():
     """The `return None` this now says out loud used to be an implicit fall off
     the end of the function. Same value, and now it is on purpose.
     """
-    stub = sensor(CozytouchAwayModeSensor, None, capability=AWAY_VALUES)
-    assert CozytouchAwayModeSensor.get_value(stub) is None
+    stub = sensor(CapabilityType.AWAY_MODE_SWITCH, None, **AWAY_VALUES)
+    assert stub.native_value is None
 
 
 # ------------------------------------------------------------- unit scaling
 
 
-def test_a_display_factor_scales_the_reported_value():
+def test_an_energy_shown_in_kwh_is_scaled_from_wh():
     stub = sensor(
-        CozytouchUnitSensor,
-        "1500",
-        _value_type=CozytouchCapabilityVariableType.FLOAT,
-        _display_factor=0.001,
+        CapabilityType.ENERGY, "1500", displayed_unit_of_measurement="kWh"
     )
-    assert CozytouchUnitSensor.get_value(stub) == 1.5
+    assert stub.native_value == 1.5
+    assert stub.native_unit_of_measurement == "kWh"
 
 
-def test_a_display_factor_of_one_hands_the_value_back_untouched():
-    stub = sensor(
-        CozytouchUnitSensor,
-        "1500",
-        _value_type=CozytouchCapabilityVariableType.FLOAT,
-        _display_factor=1.0,
-    )
-    assert CozytouchUnitSensor.get_value(stub) == 1500.0
+def test_an_energy_in_its_usual_unit_is_handed_back_untouched():
+    stub = sensor(CapabilityType.ENERGY, "1500")
+    assert stub.native_value == 1500.0
+    assert stub.native_unit_of_measurement == "Wh"
 
 
-@pytest.mark.parametrize(("last", "expected"), [(None, None), ("", None)])
-def test_a_unit_sensor_with_nothing_behind_it_has_no_native_value(last, expected):
-    """The other implicit return that is now explicit."""
-    stub = object.__new__(CozytouchUnitSensor)
-    stub._last_value = last
-    assert CozytouchUnitSensor.native_value.fget(stub) is expected
+@pytest.mark.parametrize("raw", [None, ""])
+def test_a_unit_sensor_with_nothing_behind_it_has_no_native_value(raw):
+    assert sensor(CapabilityType.TEMPERATURE, raw).native_value is None
 
 
-@pytest.mark.parametrize("last", [0, 0.0, "0", "0.00000000000000000000"])
-def test_a_reading_of_zero_is_a_reading(last):
-    """It used to read as unknown: the test was `if self._last_value`, and
-    every way a device says zero is falsy. An outside temperature at 0 C, an
-    idle power at 0 W and a thermostat with no probe all came out the same.
+@pytest.mark.parametrize("raw", [0, 0.0, "0", "0.00000000000000000000"])
+def test_a_reading_of_zero_is_a_reading(raw):
+    """It used to read as unknown: the test was on falsiness, and every way a
+    device says zero is falsy. An outside temperature at 0 C, an idle power
+    at 0 W and a thermostat with no probe all came out the same.
     """
-    stub = object.__new__(CozytouchUnitSensor)
-    stub._last_value = last
-    assert CozytouchUnitSensor.native_value.fget(stub) == 0.0
+    assert sensor(CapabilityType.TEMPERATURE, raw).native_value == 0.0
 
 
 def test_a_scaled_sensor_that_reports_nothing_does_not_raise():
     """float(None) is a TypeError, and the scaling ran before anything looked
     at whether there was a value to scale.
     """
-    stub = sensor(
-        CozytouchUnitSensor,
-        None,
-        _value_type=CozytouchCapabilityVariableType.FLOAT,
-        _display_factor=0.001,
-    )
-    assert CozytouchUnitSensor.get_value(stub) is None
+    assert readings.quantity(None, 0.001) is None
 
 
 def test_a_unit_sensor_that_cannot_parse_its_value_reads_as_zero():
     """Not None: an unparseable value is reported as 0.0, which is inherited
     behaviour and load-bearing for the statistics HA derives from it.
     """
-    stub = object.__new__(CozytouchUnitSensor)
-    stub._last_value = "not a number"
-    assert CozytouchUnitSensor.native_value.fget(stub) == 0.0
+    assert sensor(CapabilityType.TEMPERATURE, "not a number").native_value == 0.0
+
+
+@pytest.mark.parametrize("raw", ["", "no", None, "{"])
+def test_an_encoding_that_does_not_read_is_unknown_rather_than_an_error(raw):
+    """A reading is taken at every state Home Assistant writes, so one that
+    raised would take the entity's other updates with it.
+    """
+    assert readings.utc_offset(raw) is None
+    assert readings.setpoint_slots(CAPABILITY_ID, raw) is None
+    assert readings.time_ranges(raw) is None
+    assert readings.absence_bound(raw, 0) is None
+
+
+def test_a_week_of_periods_is_not_a_state():
+    """JSON longer than a state may be : the sensor says what it is."""
+    assert sensor(CapabilityType.STRING, "[[1]]", value_type=4).native_value == "array"
+
+
+def test_a_switch_is_shown_as_on_or_off():
+    assert sensor(CapabilityType.SWITCH, "1").native_value == "on"
+    assert sensor(CapabilityType.BINARY, "true", value_on="true").native_value == "on"
+    assert sensor(CapabilityType.BINARY, None).native_value == "off"
 
 
 # --------------------------------------------------- away mode timestamps
-
-
-def timestamp_sensor(value, index=0, offset="7200", away=(0, 0)):
-    """A timestamp sensor reading `value`, with the device reporting `offset`."""
-    stub = object.__new__(CozytouchAwayModeTimestampSensor)
-    stub._capability = CapabilityInfos(
-        capabilityId=CAPABILITY_ID, timezoneCapabilityId=99
-    )
-    stub.coordinator = FakeCoordinator(
-        {CAPABILITY_ID: value, 99: offset}, away_start=away[0], away_end=away[1]
-    )
-    stub._separator = ","
-    stub._timestamp_index = index
-    return stub
 
 
 @pytest.fixture
@@ -297,12 +257,12 @@ def in_timezone():
 def test_an_unset_window_reads_as_unknown(in_timezone):
     """None, so Home Assistant says it in the reader's language."""
     in_timezone("UTC")
-    assert CozytouchAwayModeTimestampSensor.get_value(timestamp_sensor("[0,0]")) is None
+    assert readings.absence_bound("[0,0]", 0) is None
 
 
 def test_a_window_that_is_not_reported_is_none(in_timezone):
     in_timezone("UTC")
-    assert CozytouchAwayModeTimestampSensor.get_value(timestamp_sensor(None)) is None
+    assert readings.absence_bound(None, 0) is None
 
 
 @pytest.mark.parametrize(
@@ -310,8 +270,7 @@ def test_a_window_that_is_not_reported_is_none(in_timezone):
 )
 def test_each_end_of_the_window_reads_from_its_own_index(in_timezone, index, expected):
     in_timezone("UTC")
-    stub = timestamp_sensor("[1700000000,1700003600]", index=index)
-    assert CozytouchAwayModeTimestampSensor.get_value(stub) == expected
+    assert readings.absence_bound("[1700000000,1700003600]", index) == expected
 
 
 def test_the_window_reads_as_the_vendor_app_set_it(in_timezone):
@@ -325,22 +284,31 @@ def test_the_window_reads_as_the_vendor_app_set_it(in_timezone):
     no 315, showed 10:28.
     """
     in_timezone("Europe/Paris")
-    stub = timestamp_sensor("[1790238529,1790584129]", offset="7200")
-
-    assert CozytouchAwayModeTimestampSensor.get_value(stub) == "10:28 24/09/2026"
+    assert readings.absence_bound("[1790238529,1790584129]", 0) == "10:28 24/09/2026"
 
 
 def test_the_offset_the_device_reports_moves_nothing(in_timezone):
     """The timestamp is an instant already ; the offset is not added to it."""
     in_timezone("Europe/Paris")
-    readings = {
-        CozytouchAwayModeTimestampSensor.get_value(
-            timestamp_sensor("[1790238529,1790584129]", offset=offset)
-        )
+    shown = {
+        SENSOR_BUILDERS[CapabilityType.AWAY_MODE_TIMESTAMPS](
+            SimpleNamespace(
+                get_capability_value=lambda capabilityId, default="0", offset=offset: (
+                    "[1790238529,1790584129]" if capabilityId == 222 else offset
+                )
+            ),
+            CapabilityInfos(
+                capabilityId=222,
+                name="away_mode",
+                timezoneCapabilityId=315,
+                timestamps=(TimestampInfos("start", "a"), TimestampInfos("end", "b")),
+            ),
+            "sub-1",
+        )[0].native_value
         for offset in ("0", "3600", "7200", "-18000")
     }
 
-    assert readings == {"10:28 24/09/2026"}
+    assert shown == {"10:28 24/09/2026"}
 
 
 # ---------------------------------------------------------------- error codes
@@ -372,23 +340,23 @@ def test_the_offset_the_device_reports_moves_nothing(in_timezone):
     ],
 )
 def test_the_fault_matrix_decodes_to_the_codes_that_are_active(raw, expected):
-    assert decode_error_code(raw) == expected
+    assert readings.decode_error_code(raw) == expected
 
 
 def test_an_unparseable_value_is_surfaced_rather_than_swallowed():
     """An encoding this does not expect is worth seeing raw, not hiding as
     "OK": the point of the sensor is to show a fault, never to mask one.
     """
-    assert decode_error_code("not json") == "not json"
+    assert readings.decode_error_code("not json") == "not json"
 
 
 def test_a_missing_value_stays_missing():
-    assert decode_error_code(None) is None
+    assert readings.decode_error_code(None) is None
 
 
 def test_the_sensor_reads_the_capability_through_the_decoder():
     """The class is a thin wrapper: it fetches the id and decodes it, so one
     case end to end guards the wiring the parametrized tests do not touch.
     """
-    stub = sensor(CozytouchErrorCodeSensor, "[[0,0,0,0],[0,0,0,0]]")
-    assert CozytouchErrorCodeSensor.get_value(stub) == "OK"
+    stub = sensor(CapabilityType.ERROR_CODE, "[[0,0,0,0],[0,0,0,0]]")
+    assert stub.native_value == "OK"

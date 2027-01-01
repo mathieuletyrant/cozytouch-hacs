@@ -1,29 +1,20 @@
-"""Switches for Atlantic Cozytouch integration."""
+"""The selects of the Magellan devices : modes, durations, the system's service."""
 
 from __future__ import annotations
 
-import logging
-
 from homeassistant.components.select import SelectEntity
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from ..account.const import UNIQUE_ID_PREFIX
 from ..account.entry import CozytouchConfigEntry
 from .air import narrowed_modes
 from .capability import describe_capability_value
 from .const import SERVICE_VALUES
+from .entity import CapabilityEntity
 from .hub import CozytouchDeviceEntity, Hub, add_capability_entities
-from .infos import CapabilityType
-from .sensor import CozytouchSensor
+from .infos import CapabilityInfos, CapabilityType
+from .readings import clock
 from .tank import declared_dhw_modes
-
-_LOGGER = logging.getLogger(__name__)
-
-
-def format_duration(minutes: int) -> str:
-    """One option label, the way the app's picker shows it (00:15 … 05:00)."""
-    return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
 
 def parse_duration(option: str) -> int:
@@ -42,16 +33,14 @@ def duration_options(lowest: int, highest: int, step: int) -> list[str]:
     """Every whole step between the bounds, as option labels."""
     if step <= 0:
         return []
-    return [format_duration(minutes) for minutes in range(lowest, highest + 1, step)]
+    return [clock(minutes) for minutes in range(lowest, highest + 1, step)]
 
 
-# config flow setup
-async def async_setup_entry(
-    hass: HomeAssistant,
+def add_entities(
     config_entry: CozytouchConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up entry."""
+    """Add a select per capability that is one of a list."""
     add_capability_entities(
         config_entry,
         async_add_entities,
@@ -63,146 +52,101 @@ async def async_setup_entry(
     )
 
 
-class CozytouchSelect(SelectEntity, CozytouchSensor):
-    """Class for select entity."""
+class CozytouchSelect(CapabilityEntity, SelectEntity):
+    """A capability whose values the model names."""
 
     def __init__(
-        self,
-        coordinator: Hub,
-        capability,
-        config_title: str,
-        config_uniq_id: str,
-        name: str | None = None,
-        icon: str | None = None,
+        self, coordinator: Hub, capability: CapabilityInfos, subentry_id: str
     ) -> None:
-        """Initialize a Select entity."""
-        super().__init__(
-            coordinator=coordinator,
-            capability=capability,
-            config_title=config_title,
-            config_uniq_id=config_uniq_id,
-            name=name,
-            icon=icon,
+        """Take the values from the model, and from the tank what it declares."""
+        super().__init__(coordinator, capability, subentry_id)
+        names = coordinator.get_model_infos().get(
+            capability.get("modelList"), {-1: "Undefined"}
         )
-        modelInfos = self.coordinator.get_model_infos()
-        if "modelList" in capability and capability.modelList in modelInfos:
-            self._list = modelInfos.get(capability.modelList, None)
-        else:
-            self._list = {-1: "Undefined"}
-
-        if "dhwModesCapabilityId" in capability:
-            self._list = declared_dhw_modes(
-                self._list,
-                self.coordinator.get_capability_value(
-                    capability.dhwModesCapabilityId, None
-                ),
-                self.coordinator.get_capability_value(capability.capabilityId, None),
+        if declaring := capability.get("dhwModesCapabilityId"):
+            names = declared_dhw_modes(
+                names,
+                coordinator.get_capability_value(declaring, None),
+                coordinator.get_capability_value(capability.capabilityId, None),
             )
+        self._names: dict[int, str] = names
+        self._choices = list(names.values())
 
-        self._choices = list(self._list.values())
-        self.options = self._choices
-        self.current_option = self.options[0]
+    @property
+    def current_option(self) -> str | None:
+        """The value's name, unknown for one the device sends empty.
+
+        See docs/decisions.md.
+        """
+        try:
+            value = int(self._reported())
+        except (TypeError, ValueError):
+            return None
+        return self._names.get(value) or describe_capability_value(
+            self._capability.capabilityId, value
+        )
+
+    @property
+    def options(self) -> list[str]:
+        """The choices, and the option running where it is none of them.
+
+        Home Assistant shows no option it does not list, so a speed the
+        device runs but does not offer joins the list while it runs. See
+        docs/decisions.md.
+        """
+        current = self.current_option
+        if current is None or current in self._choices:
+            return self._choices
+        return [*self._choices, current]
 
     async def async_select_option(self, option: str) -> None:
-        """Change the selected option."""
-        for value in self._list:
-            if self._list[value] == option:
+        """Write the value the option names."""
+        for value, name in self._names.items():
+            if name == option:
                 await self.coordinator.write(
                     [(self._capability.capabilityId, str(value))]
                 )
-                break
-
-    def get_value(self) -> str:
-        """Retrieve value from hub."""
-        try:
-            value = int(
-                self.coordinator.get_capability_value(self._capability.capabilityId)
-            )
-        except TypeError:
-            # The device lists the capability with no value. See
-            # docs/decisions.md.
-            self.current_option = None
-            return None
-        except ValueError:
-            return None
-
-        option = self._list.get(value)
-        if option is None:
-            option = describe_capability_value(self._capability.capabilityId, value)
-        self.current_option = option
-
-        # Home Assistant shows no option it does not list, so a speed the
-        # device runs but does not offer joins the list while it runs. See
-        # docs/decisions.md.
-        if option is None or option in self._choices:
-            self.options = self._choices
-        else:
-            self.options = [*self._choices, option]
+                return
 
 
-class CozytouchDurationSelect(SelectEntity, CozytouchSensor):
+class CozytouchDurationSelect(CapabilityEntity, SelectEntity):
     """A duration in minutes, offered on the grid the device declares.
 
     A number entity cannot promise a step, which is why this is a select. See
     docs/decisions.md.
     """
 
-    def __init__(
-        self,
-        coordinator: Hub,
-        capability,
-        config_title: str,
-        config_uniq_id: str,
-        name: str | None = None,
-        icon: str | None = None,
-    ) -> None:
-        """Initialize a Select entity."""
-        capabilityId = capability.capabilityId
-        super().__init__(
-            coordinator=coordinator,
-            capability=capability,
-            config_title=config_title,
-            config_uniq_id=config_uniq_id,
-            attr_uniq_id=f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_select_{capabilityId!s}",
-            name=name,
-            icon=icon,
-        )
-        self._attr_options = []
-        self._attr_current_option = None
+    _id_kind = "select_"
 
-    def _grid_value(self, idField: str, fallbackField: str) -> int:
-        """One grid bound, from its sibling capability when the device has it."""
-        if idField in self._capability:
+    def _grid(self, stated: str, usual: str) -> int:
+        """One of the grid's numbers : the device's, or the row's without it."""
+        value = None
+        if stated in self._capability:
             value = self.coordinator.get_capability_value(
-                self._capability.get(idField), None
+                self._capability[stated], None
             )
-            if value is not None:
-                try:
-                    return int(value)
-                except ValueError:
-                    pass
-        return int(self._capability.get(fallbackField, 0))
-
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """Rebuild the grid and place the current value on it."""
-        self._attr_options = duration_options(
-            self._grid_value("lowestValueCapabilityId", "lowest_value"),
-            self._grid_value("highestValueCapabilityId", "highest_value"),
-            self._grid_value("stepCapabilityId", "step"),
-        )
-
-        value = self.coordinator.get_capability_value(self._capability.capabilityId)
         try:
-            current = format_duration(int(value))
+            return int(value)
         except (TypeError, ValueError):
-            current = None
+            return int(self._capability.get(usual, 0))
 
-        # A value off the grid reads as unknown rather than as a guessed option.
-        self._attr_current_option = (
-            current if current in self._attr_options else None
+    @property
+    def options(self) -> list[str]:
+        """The grid the device declares now."""
+        return duration_options(
+            self._grid("lowestValueCapabilityId", "lowest_value"),
+            self._grid("highestValueCapabilityId", "highest_value"),
+            self._grid("stepCapabilityId", "step"),
         )
-        self.async_write_ha_state()
+
+    @property
+    def current_option(self) -> str | None:
+        """The duration set, unknown off the grid rather than a neighbour."""
+        try:
+            current = clock(int(self._reported()))
+        except (TypeError, ValueError):
+            return None
+        return current if current in self.options else None
 
     async def async_select_option(self, option: str) -> None:
         """Write the minutes the option stands for."""
@@ -219,27 +163,21 @@ class CozytouchSystemServiceSelect(CozytouchDeviceEntity, SelectEntity):
     docs/decisions.md.
     """
 
-    _attr_has_entity_name = True
-    _attr_should_poll = False
     _attr_icon = "mdi:home-thermometer"
 
     def __init__(
         self,
         coordinator: Hub,
-        capability,
-        config_title: str,
-        config_uniq_id: str,
+        capability: CapabilityInfos,
+        subentry_id: str,
     ) -> None:
         """Initialize a Select entity."""
-        super().__init__(coordinator)
+        super().__init__(coordinator, subentry_id)
 
         capabilityId = capability.capabilityId
         self._capability = capability
-        self._device_uniq_id = config_uniq_id
         self._attr_translation_key = capability.name
-        self._attr_unique_id = (
-            f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_select_{capabilityId!s}"
-        )
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{subentry_id}_select_{capabilityId}"
 
         modes = narrowed_modes(
             coordinator.get_model_infos().get("HVACModes", {}),

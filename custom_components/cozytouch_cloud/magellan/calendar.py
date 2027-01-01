@@ -12,9 +12,9 @@ from homeassistant.components.calendar import (
     CalendarEntityFeature,
     CalendarEvent,
 )
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from ..account.const import UNIQUE_ID_PREFIX
@@ -37,7 +37,6 @@ from .program import (
     parse_periods,
     parse_slots,
     slot_limit,
-    stores_extended,
     where_stored,
 )
 
@@ -48,20 +47,18 @@ _LOGGER = logging.getLogger(__name__)
 CURRENT_EVENT_WINDOW = timedelta(days=1)
 
 
-# config flow setup
-async def async_setup_entry(
-    hass: HomeAssistant,
+def add_entities(
     config_entry: CozytouchConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up entry."""
+    """Add a calendar per weekly program a device holds."""
     for subentry_id in config_entry.subentries:
         hub = config_entry.runtime_data.hubs[subentry_id]
 
         calendars = [
             CozytouchProgramCalendar(
                 coordinator=hub,
-                config_uniq_id=subentry_id,
+                subentry_id=subentry_id,
                 program=program,
                 first=first,
             )
@@ -78,7 +75,7 @@ async def async_setup_entry(
         calendars += [
             CozytouchPeriodCalendar(
                 coordinator=hub,
-                config_uniq_id=subentry_id,
+                subentry_id=subentry_id,
                 program=program,
                 zone=zone,
                 week=week,
@@ -93,7 +90,7 @@ async def async_setup_entry(
 
         if isinstance(held_program(hub, "heating"), OccupancyWeek):
             calendars.append(
-                CozytouchOccupancyCalendar(coordinator=hub, config_uniq_id=subentry_id)
+                CozytouchOccupancyCalendar(coordinator=hub, subentry_id=subentry_id)
             )
 
         if calendars:
@@ -119,26 +116,22 @@ class CozytouchProgramCalendar(CozytouchDeviceEntity, CalendarEntity):
     docs/decisions.md.
     """
 
-    _attr_has_entity_name = True
-    _attr_should_poll = False
-
     def __init__(
         self,
         coordinator: Hub,
-        config_uniq_id: str,
+        subentry_id: str,
         program: str,
         first: int,
     ) -> None:
         """Initialize a program calendar."""
-        super().__init__(coordinator)
+        super().__init__(coordinator, subentry_id)
 
         self._program = program
         self._first_capability = first
-        self._device_uniq_id = config_uniq_id
         # The service's words for these blocks, so one vocabulary covers all
         # three. See docs/decisions.md.
         self._attr_translation_key = f"{program}_program"
-        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_{program}_program"
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{subentry_id}_{program}_program"
 
         if program in WRITABLE_PROGRAM_BLOCKS:
             self._attr_supported_features = (
@@ -348,13 +341,8 @@ class CozytouchProgramCalendar(CozytouchDeviceEntity, CalendarEntity):
         capabilityId = self._first_capability + weekday
         # build_matrix is set_schedule's, checks included : at least one
         # slot, no two at the same time.
-        matrix = build_matrix(slots, stores_extended(self._first_capability))
+        matrix = build_matrix(slots, self._first_capability)
         await self.coordinator.write([(capabilityId, matrix)])
-
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """Publish the program the poll just brought back."""
-        self.async_write_ha_state()
 
 
 class CozytouchOccupancyCalendar(CozytouchProgramCalendar):
@@ -365,9 +353,9 @@ class CozytouchOccupancyCalendar(CozytouchProgramCalendar):
     docs/decisions.md, *issue #278*.
     """
 
-    def __init__(self, coordinator: Hub, config_uniq_id: str) -> None:
+    def __init__(self, coordinator: Hub, subentry_id: str) -> None:
         """Initialize an occupancy calendar."""
-        super().__init__(coordinator, config_uniq_id, "heating", OCCUPANCY_DAYS[0])
+        super().__init__(coordinator, subentry_id, "heating", OCCUPANCY_DAYS[0])
         self._attr_supported_features = CalendarEntityFeature(0)
 
     def _summary(self, slot: dict) -> str:
@@ -394,29 +382,25 @@ class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):
     to it. See docs/decisions.md, *issue #229* and *issue #236*.
     """
 
-    _attr_has_entity_name = True
-    _attr_should_poll = False
-
     def __init__(
         self,
         coordinator: Hub,
-        config_uniq_id: str,
+        subentry_id: str,
         program: str,
         zone: int,
         week: int,
     ) -> None:
         """Initialize a period calendar."""
-        super().__init__(coordinator)
+        super().__init__(coordinator, subentry_id)
 
         self._program = program
         self._week = week
-        self._device_uniq_id = config_uniq_id
         # Zone 1 shares the setpoint calendars' key, so a heat pump's
         # heating program reads the same as anybody else's.
         key = f"{program}_program" if zone == 1 else f"{program}_program_z{zone}"
         self._key = key
         self._attr_translation_key = key
-        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{config_uniq_id}_{key}"
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{subentry_id}_{key}"
 
     @property
     def event(self) -> CalendarEvent | None:
@@ -480,8 +464,3 @@ class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):
 
     def _uid(self, weekday: int, start: time) -> str:
         return f"{self._key}-{weekday}-{start.hour * 60 + start.minute}"
-
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """Publish the program the poll just brought back."""
-        self.async_write_ha_state()

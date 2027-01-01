@@ -13,6 +13,8 @@ from datetime import UTC, datetime
 from functools import partial
 from types import SimpleNamespace
 
+from _harness import unbuilt
+
 from custom_components.cozytouch_cloud.magellan.climate import (
     FAN_QUIET,
     CozytouchClimate,
@@ -46,7 +48,8 @@ def climate(**capabilityIds):
     async def async_request_refresh():
         writes.append("refresh")
 
-    fake = SimpleNamespace(
+    fake = unbuilt(
+        CozytouchClimate,
         _capability=capability,
         _modelInfos=modelInfos,
         coordinator=SimpleNamespace(
@@ -54,7 +57,6 @@ def climate(**capabilityIds):
             async_request_refresh=async_request_refresh,
         ),
     )
-    fake._write_mode = partial(CozytouchClimate._write_mode, fake)
     fake.coordinator.write = partial(Hub.write, fake.coordinator)
     return fake, writes
 
@@ -91,8 +93,7 @@ def test_fan_and_swing_do_not_write_into_each_other():
 def away_hub(reported=None):
     """A hub over real away-mode methods, recording what it sends."""
     hub = SimpleNamespace(
-        _timestamp_away_mode_start=None,
-        _timestamp_away_mode_end=None,
+        away_window=(None, None),
         reported={152: "0", 222: "[0,0]"} if reported is None else reported,
         sent=[],
     )
@@ -107,9 +108,6 @@ def away_hub(reported=None):
         "away_mode_switches",
         "is_away",
         "set_away_mode_bound",
-        "get_away_mode_start",
-        "get_away_mode_end",
-        "away_mode_init",
     ):
         setattr(hub, name, partial(getattr(Hub, name), hub))
     return hub
@@ -118,9 +116,10 @@ def away_hub(reported=None):
 def away_date(hub, index):
     capability = CapabilityInfos()
     capability.capabilityId = 222
-    return SimpleNamespace(
+    return unbuilt(
+        CozytouchAwayModeDateTime,
         _capability=capability,
-        _timestamp_index=index,
+        _bound=index,
         coordinator=hub,
         async_write_ha_state=lambda: None,
     )
@@ -140,8 +139,8 @@ def test_the_start_date_lands_on_the_start_and_the_end_on_the_end():
 
     set_both(hub)
 
-    assert hub._timestamp_away_mode_start == int(START.timestamp())
-    assert hub._timestamp_away_mode_end == int(END.timestamp())
+    assert hub.away_window[0] == int(START.timestamp())
+    assert hub.away_window[1] == int(END.timestamp())
 
 
 def test_each_date_reads_back_what_was_set():
@@ -169,7 +168,7 @@ def test_with_no_window_both_ends_read_as_unknown():
 
 def test_a_window_already_over_reads_as_unknown_while_off():
     hub = away_hub()
-    hub.away_mode_init(1000, 2000)
+    hub.away_window = (1000, 2000)
 
     assert read(hub, 0) is None
     assert read(hub, 1) is None
@@ -178,7 +177,7 @@ def test_a_window_already_over_reads_as_unknown_while_off():
 def test_an_absence_under_way_reads_as_it_is():
     """On, the start is the day it began, however long ago."""
     hub = away_hub({152: "1", 222: "[1000,2000]"})
-    hub.away_mode_init(1000, int(END.timestamp()))
+    hub.away_window = (1000, int(END.timestamp()))
 
     assert read(hub, 0) == datetime.fromtimestamp(1000, tz=dt_util.DEFAULT_TIME_ZONE)
     assert read(hub, 1) == END
@@ -219,6 +218,6 @@ def test_an_index_past_the_two_dates_writes_nothing():
 
     run(CozytouchAwayModeDateTime.async_set_value(away_date(hub, 2), START))
 
-    assert hub._timestamp_away_mode_start is None
-    assert hub._timestamp_away_mode_end is None
+    assert hub.away_window[0] is None
+    assert hub.away_window[1] is None
     assert hub.sent == []

@@ -107,8 +107,8 @@ class Coordinator:
         self.values = dict(values)
         self.writes = []
 
-    def get_capability_value(self, capabilityId, defaultIfNotExist="0"):
-        return self.values.get(capabilityId, defaultIfNotExist)
+    def get_capability_value(self, capabilityId, default="0"):
+        return self.values.get(capabilityId, default)
 
     async def set_capability_value(self, capabilityId, value):
         self.writes.append((capabilityId, value))

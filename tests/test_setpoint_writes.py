@@ -19,6 +19,7 @@ import asyncio
 from functools import partial
 from types import SimpleNamespace
 
+from _harness import unbuilt
 import pytest
 
 from custom_components.cozytouch_cloud.magellan.climate import (
@@ -72,15 +73,12 @@ def climate(preset, hvac_mode=HVACMode.COOL):
     )
     coordinator.write = partial(Hub.write, coordinator)
 
-    fake = SimpleNamespace(
+    fake = unbuilt(
+        CozytouchClimate,
         _capability=capability,
         _attr_preset_mode=preset,
         _attr_hvac_mode=hvac_mode,
         coordinator=coordinator,
-    )
-    fake._show_override = partial(CozytouchClimate._show_override, fake)
-    fake.async_set_preset_mode = partial(
-        CozytouchClimate.async_set_preset_mode, fake
     )
     return fake, writes
 
@@ -129,7 +127,8 @@ def configured(capabilities):
     capability = CapabilityInfos()
     for key, value in capabilities.items():
         capability[key] = value
-    fake = SimpleNamespace(
+    fake = unbuilt(
+        CozytouchClimate,
         _capability=capability,
         _attr_supported_features=ClimateEntityFeature(0),
         coordinator=SimpleNamespace(reports_absence=lambda: False),
