@@ -13,7 +13,7 @@ from homeassistant.helpers import issue_registry as ir
 from ..account.account import device_urls
 from ..account.const import DOMAIN
 
-ISSUE_TRACKER = "https://github.com/mathieuletyrant/cozytouch-hacs/issues"
+ISSUE_TRACKER = "https://github.com/mathieuletyrant/cozytouch-cloud/issues"
 
 # The device report form, opened rather than the bare issue list. Somebody
 # arriving from a notice has not decided to write a report yet -- they were

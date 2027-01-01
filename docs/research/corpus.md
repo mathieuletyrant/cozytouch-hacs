@@ -6,7 +6,7 @@ many devices put in it. The corpus is that: every capture reporters have
 posted on the two trackers, reduced to `(modelId, capabilityId, value)`.
 
 Built in October 2026 it held 8220 readings over 53 model ids and 381
-capability ids, from `mathieuletyrant/cozytouch-hacs` and
+capability ids, from `mathieuletyrant/cozytouch-cloud` and
 `gduteil/cozytouch` (the project this one forked, which holds the first 29
 captures and nowhere else), plus the Navizone fixture.
 

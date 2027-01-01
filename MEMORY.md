@@ -260,6 +260,12 @@ overturn one, edit the line here in the same pull request.
   (`migration.py`) and keeps the `cozytouch_` unique-id prefix and the old
   service names. `docs/decisions.md`, *A domain of its own*.
 
+- **The repository is `cozytouch-cloud`** since 2027-01-01, `cozytouch-hacs`
+  before : HACS refuses its own name in a default repository's
+  (hacs/default#17831). Never create a `cozytouch-hacs` again, GitHub's
+  redirect would go, and 2026.12's links with it. `docs/decisions.md`, *The
+  repository is called cozytouch-cloud*.
+
 - **gduteil/cozytouch's entries have this one's shape** (2026.10.0, version
   2.5, subentries), so the 2027 take-over carries them ; run alongside, it
   owns `cozytouch.*` and `/cozytouch/` card URL, which Cozytouch Cloud
@@ -331,7 +337,7 @@ overturn one, edit the line here in the same pull request.
 
 ## Working here
 
-- Pull requests go to `mathieuletyrant/cozytouch-hacs`, base `main` ; the
+- Pull requests go to `mathieuletyrant/cozytouch-cloud`, base `main` ; the
   repository is no longer tied to `gduteil/cozytouch` or
   `mathieuletyrant/cozytouch`. A Claude Code on the web session opens them
   through the GitHub MCP tools, scoped to this repository. Its proxy

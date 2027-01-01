@@ -24,7 +24,7 @@ and are worth reading before a change rather than after :
 
 This repo started as a fork of `gduteil/cozytouch` and now stands on its own :
 it is no longer tied to that project or to `mathieuletyrant/cozytouch`, and
-nothing here pushes to either. `origin` is `mathieuletyrant/cozytouch-hacs`,
+nothing here pushes to either. `origin` is `mathieuletyrant/cozytouch-cloud`,
 the only remote ; its `main` is what HACS installs, and every pull request
 targets it.
 
