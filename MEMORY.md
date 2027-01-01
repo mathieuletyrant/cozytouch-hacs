@@ -22,6 +22,11 @@ overturn one, edit the line here in the same pull request.
   1040. Behind a hub a series is a room's, named by `zoneId` (#291, two
   rooms ; #237, eight ; #190, one) : the room's device gets its own energy
   and cost, the setup's stay their sum. `docs/decisions.md`, *Consumption*.
+- **Each finished day goes to the statistics on its own date** (#345) :
+  `account/history.py`, per use (`category` 1 heating, 2 hot water) and per
+  room, ids on the setup's id, filed at local noon. The statistics are the
+  only copy of the days. Seen on the test HA, on no real account yet.
+  `docs/decisions.md`, *The past days go to the statistics*.
 - **The Overkiz plane is empty for the Navizone account.** The token mints
   an Overkiz JWT, but `enduserAPI/login` answers 401 there ; it answers 200
   where a device is on Overkiz (below). `docs/api-surface.md`.

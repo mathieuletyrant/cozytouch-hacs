@@ -6308,6 +6308,55 @@ cloud in
 is today ; `scripts/test_ha/water_heater.json` is a synthetic dump built from
 the fork's documented capability values and its fixture, and says so.
 
+### The past days go to the statistics (issue #345)
+
+The sensors record the latest day when the cloud publishes it, often a day
+late, so the Energy dashboard showed Monday's consumption on Tuesday. The
+answer also carries the month before, unused until then. `account/history.py`
+writes every finished day into Home Assistant's long-term statistics, on its
+own date, after the poll that brought it. The sensors are unchanged.
+
+What goes where :
+
+- One history per use and per room : `category` 1 is heating and 2 hot
+  water, as the accounts read so far use them, `zoneId` the room. Another
+  category keeps its number in the id and a neutral name ; 3 is seen on two
+  Overkiz accounts and not identified.
+- Series alike in type, category and zone are added up. The
+  `extensa_s_duo` account has two heating circuits that differ by their
+  values alone, `zoneId` null on both. `serialNumber` may tell them apart,
+  but every dump masks it.
+- The cost has its own history, in the series' currency, which is how the
+  dashboard takes one. Water has none : every cost seen for it is 0.
+- A day is filed at local noon. The endpoint has no hourly detail, and noon
+  exists once on every day, the 23 and 25 hour ones included. `date` is
+  midnight UTC and names a calendar day, so it is read as a date and never
+  converted.
+- The current day waits until it is over at home. A period without a
+  quantity is a missing day, a quantity of 0 is a day at zero.
+
+The statistic id is built from the setup's id, not the config entry's :
+`cozytouch_cloud:<setup>_<home|zone_N>_<use>`. An account removed and added
+again, or carried over from the old domain, gets a new entry and keeps its
+history.
+
+There is no copy of the days beside the statistics, because they are that
+copy : each row holds its day (`state`) and the total so far (`sum`). An
+import compares the answer with the rows held, and rewrites from the first
+new or corrected day on. A day the cloud no longer returns keeps its row and
+its place in the total. So a restart writes nothing, and nothing has to be
+cleaned up with the account : the history stays, as Home Assistant keeps the
+statistics of a removed sensor, and is deleted from Developer tools.
+
+An import that fails is not retried on the next poll ; the next answer that
+differs, or a restart, makes up for it, since each carries the month.
+
+Checked on a test Home Assistant (2026.11) with `extensa_s_duo`, its days
+moved to today : 30 days on their own dates, nothing written by a restart,
+then one day corrected, one added late and the oldest gone from the answer,
+with the totals right after each. On no real account yet : the Navizone
+reports no consumption.
+
 ### The setup's tariffs are read and written (issue #262)
 
 The Cozytouch app holds an energy price per setup, which is what turns a

@@ -1137,5 +1137,14 @@
                 "periods":  { "name": "Periodos", "description": "Periodos de confort para una zona que guarda así su programa, con un inicio y un fin cada uno. Tres al día como máximo ; una lista vacía es un día sin ninguno." }
             }
         }
+    },
+    "common": {
+        "history_heating": "{place} calefacción",
+        "history_heating_cost": "{place} coste calefacción",
+        "history_hot_water": "{place} agua caliente",
+        "history_hot_water_cost": "{place} coste agua caliente",
+        "history_energy": "{place} energía",
+        "history_energy_cost": "{place} coste energía",
+        "history_water": "{place} agua"
     }
 }

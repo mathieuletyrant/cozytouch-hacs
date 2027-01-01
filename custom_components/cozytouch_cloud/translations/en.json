@@ -1126,5 +1126,14 @@
                 "periods":  { "name": "Periods", "description": "Comfort periods for a zone that holds its program that way, a start and an end each. Three a day at most ; an empty list is a day with none." }
             }
         }
+    },
+    "common": {
+        "history_heating": "{place} heating",
+        "history_heating_cost": "{place} heating cost",
+        "history_hot_water": "{place} hot water",
+        "history_hot_water_cost": "{place} hot water cost",
+        "history_energy": "{place} energy",
+        "history_energy_cost": "{place} energy cost",
+        "history_water": "{place} water"
     }
 }

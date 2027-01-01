@@ -1137,5 +1137,14 @@
                 "periods":  { "name": "Périodes", "description": "Périodes de confort pour une zone qui tient son programme ainsi, un début et une fin chacune. Trois par jour au maximum ; une liste vide est un jour sans période." }
             }
         }
+    },
+    "common": {
+        "history_heating": "{place} chauffage",
+        "history_heating_cost": "{place} coût chauffage",
+        "history_hot_water": "{place} eau chaude",
+        "history_hot_water_cost": "{place} coût eau chaude",
+        "history_energy": "{place} énergie",
+        "history_energy_cost": "{place} coût énergie",
+        "history_water": "{place} eau"
     }
 }

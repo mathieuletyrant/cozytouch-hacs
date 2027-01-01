@@ -109,7 +109,8 @@ sit on a device of their own named after the setup -- asked for only when
 no device declares an empty 164, and built only when the first answer
 carries a series (`docs/decisions.md`, *Consumption*). A series that names
 a room's zone is also read on its own, as the same sensors on that room's
-device, under its subentry.
+device, under its subentry. The finished days of the same answer go to the
+long-term statistics, each on its own date (`account/history.py`).
 The other three are per device.
 
 `binary_sensor` builds exactly one per subentry, a connectivity sensor

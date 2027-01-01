@@ -18,6 +18,7 @@ from .account.account import CozytouchAccount
 from .account.const import DOMAIN, LEGACY_DOMAIN, UNIQUE_ID_PREFIX
 from .account.coordinator import AccountCoordinator
 from .account.entry import CozytouchConfigEntry, CozytouchRuntimeData
+from .account.history import ConsumptionHistory
 from .magellan.client import Client
 from .magellan.const import PROGRAM_BLOCKS, program_block
 from .magellan.hub import Hub, device_fields
@@ -292,7 +293,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
     account.set_dump_json(_setting(entry, "dump_json"))
     client = Client(account)
 
-    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
     legacy_runs = await async_legacy_runs(hass)
     async_register_services(hass, old_names=not legacy_runs)
     await _async_serve_card(hass, old_url=not legacy_runs)
@@ -323,13 +323,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozytouchConfigEntry) ->
         hub.set_create_entities_for_unknown_entities(create_unknown)
         hubs[subentry_id] = hub
 
-    coordinator = AccountCoordinator(
-        hass,
-        account,
-        entry,
-        hubs,
-        published=lambda: async_check_faults(hass, entry),
-    )
+    history = ConsumptionHistory(hass, entry)
+
+    def published() -> None:
+        async_check_faults(hass, entry)
+        history.async_account_read()
+
+    coordinator = AccountCoordinator(hass, account, entry, hubs, published=published)
     entry.runtime_data = CozytouchRuntimeData(
         account, hubs, coordinator, overkiz, client
     )

@@ -11,6 +11,7 @@ Plain Python with no Home Assistant import, so a test can read it alone.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import datetime
 
 ELECTRICITY = 1
 WATER = 4
@@ -24,6 +25,11 @@ UNIT_OF = {ELECTRICITY: KWH, WATER: LITRES}
 # The tariff period of an electricity day, settled by price. Water reads 0.
 PEAK = 1
 OFFPEAK = 2
+
+# What a series is for, as the accounts read so far use it. See
+# docs/decisions.md.
+HEATING = 1
+HOT_WATER = 2
 
 # Only 101 has been seen, on an account billed in euros.
 CURRENCIES = {101: "EUR"}
@@ -118,3 +124,73 @@ def latest_days(payload, zoneId: int | None = None) -> dict[int, Day]:
         days[kind] = day
 
     return days
+
+
+@dataclass
+class Past:
+    """The finished days of one thing measured, each under its own date."""
+
+    label: str | None = None
+    currency: str | None = None
+    quantity: dict[datetime.date, float] = field(default_factory=dict)
+    cost: dict[datetime.date, float] = field(default_factory=dict)
+
+
+def _day_of(period) -> datetime.date | None:
+    """The calendar day a period names, None where its date is not one."""
+    stamp = period.get("date") if isinstance(period, dict) else None
+    if not isinstance(stamp, int):
+        return None
+    try:
+        # see docs/decisions.md
+        return datetime.datetime.fromtimestamp(stamp, datetime.UTC).date()
+    except (OverflowError, OSError, ValueError):
+        return None
+
+
+def finished_days(
+    payload, today: datetime.date
+) -> dict[tuple[int, int | None, int | None], Past]:
+    """Every day before `today`, by series type, category and zone.
+
+    Series that share all three are added up, as `latest_days` does : two
+    heating circuits can read alike but for their values. A day without a
+    value is left out rather than read as zero. See docs/decisions.md.
+    """
+    if not isinstance(payload, list):
+        return {}
+
+    found: dict[tuple[int, int | None, int | None], Past] = {}
+    for series in payload:
+        if not isinstance(series, dict):
+            continue
+
+        kind = series.get("type")
+        if UNIT_OF.get(kind) is None or series.get("unit") != UNIT_OF[kind]:
+            continue
+
+        periods = series.get("consumptionPeriods")
+        if not isinstance(periods, list):
+            continue
+
+        zoneId, category = (
+            value if isinstance(value, int) else None
+            for value in (series.get("zoneId"), series.get("category"))
+        )
+        past = found.setdefault((kind, category, zoneId), Past())
+        if zoneId is not None:
+            past.label = past.label or series.get("zoneLabel")
+        past.currency = past.currency or CURRENCIES.get(series.get("currency"))
+
+        for period in periods:
+            date = _day_of(period)
+            if date is None or date >= today:
+                continue
+
+            for what, key in (("quantity", "consumedQuantity"), ("cost", "cost")):
+                value = period.get(key)
+                if isinstance(value, int | float):
+                    bucket = getattr(past, what)
+                    bucket[date] = round(bucket.get(date, 0) + value, 6)
+
+    return {key: past for key, past in found.items() if past.quantity}

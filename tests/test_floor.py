@@ -27,6 +27,7 @@ MODULES = (
     "diagnostics",
     "account.account",
     "account.coordinator",
+    "account.history",
     "magellan.client",
     "magellan.binary_sensor",
     "magellan.capability",
