@@ -5780,9 +5780,9 @@ burner's flame current. None of them is worth it, so 47 is a plain reading and
 carries a pointer saying why. It becomes a current the day the floor moves for
 a reason of its own.
 
-`_unit()` in `sensor.py` now reads `displayed_unit_of_measurement` off the row
-rather than fixing the unit per type, the way `_energy` already did for Wh
-against kWh. One device class covers several units and the vendor picks per
+`CozytouchMeasureSensor` in `sensor.py` reads `displayed_unit_of_measurement`
+off the row rather than fixing the unit per type ; an energy counter arrives
+in Wh whatever its row shows, and is scaled for kWh. One device class covers several units and the vendor picks per
 capability -- kW on one power reading and W on the next -- so the unit belongs
 on the row. Home Assistant rejects a unit its device class does not cover,
 which is what keeps the override honest.

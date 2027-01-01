@@ -269,8 +269,8 @@ reports one (`Hub.set_away_mode`). A window never goes out without the switch :
 a date edited while the absence is off stays on the hub until the switch is
 turned on, and one edited while it is on is sent at once. The
 `set_away_mode` and `clear_away_mode` services are the same call in one
-action. The switch entity compensates for the API lagging behind by ignoring
-the reported value for a few reads (`_nb_ignore`).
+action. The switch entity compensates for the API lagging behind by showing
+what was asked until the update after the write (`_asked`).
 
 ## What a device is
 

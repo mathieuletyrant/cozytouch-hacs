@@ -246,6 +246,30 @@ def test_a_refused_switch_reads_the_device_again_at_once(turn, reported):
     assert CozytouchAwayModeSwitch.is_on.fget(switch) is (reported != "0")
 
 
+def test_the_switch_holds_the_request_for_one_update_past_the_write(monkeypatch):
+    """The cloud lags : the refresh inside the write, and the update after it,
+    still show what was asked. The one after that shows the device.
+    """
+    hub = hub_over(FakeAccount(), {152: "0", 222: "[0,0]"})
+    switch = switch_over(hub)
+    shown = []
+    monkeypatch.setattr(
+        CozytouchAwayModeSwitch,
+        "async_write_ha_state",
+        lambda self: shown.append(self.is_on),
+    )
+
+    async def taken_but_not_mirrored(start, end):
+        switch._handle_coordinator_update()
+
+    hub.set_away_mode = taken_but_not_mirrored
+    asyncio.run(switch.async_turn_on())
+    switch._handle_coordinator_update()
+    switch._handle_coordinator_update()
+
+    assert shown == [True, True, False]
+
+
 def test_the_switch_replaces_a_window_already_over():
     """It used to send a past window as it was."""
     hub = hub_over(FakeAccount(), {152: "0", 222: "[0,0]"})

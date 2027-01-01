@@ -179,7 +179,7 @@ class CozytouchMeasureSensor(CozytouchDecodedSensor):
     ) -> None:
         """Initialize the sensor as a quantity of this kind."""
         unit = capability.get("displayed_unit_of_measurement", measure.unit)
-        # Every counter arrives in Wh, whatever unit its row shows it in.
+        # see docs/decisions.md
         factor = 0.001 if unit == UnitOfEnergy.KILO_WATT_HOUR else 1.0
         super().__init__(
             coordinator,

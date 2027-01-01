@@ -461,8 +461,6 @@ class CozytouchAccount:
             if response.status >= 500:
                 raise CozytouchUnavailable(f"HTTP {response.status}")
 
-            # An error's dict, or a list of no setup, is a connection to try
-            # again rather than a setup.
             json_data = await response.json()
             if not isinstance(json_data, list) or not json_data:
                 _LOGGER.warning(

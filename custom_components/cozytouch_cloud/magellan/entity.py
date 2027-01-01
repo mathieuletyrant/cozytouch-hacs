@@ -40,8 +40,6 @@ class CapabilityEntity(CozytouchDeviceEntity):
         )
         self._attr_translation_key = capability.name
         self._attr_entity_category = ENTITY_CATEGORIES.get(capability.get("category"))
-        # Off for what a device says about itself : named and searchable, but
-        # holding no state until somebody wants it.
         self._attr_entity_registry_enabled_default = capability.get(
             "enabled_by_default", True
         )
