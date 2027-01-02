@@ -98,7 +98,8 @@
             "heating_program_z2":      { "name": "Programma di riscaldamento Z2" },
             "cooling_program":         { "name": "Programma di raffrescamento" },
             "cooling_program_z2":      { "name": "Programma di raffrescamento Z2" },
-            "hot_water_program":       { "name": "Programma acqua calda" }
+            "hot_water_program":       { "name": "Programma acqua calda" },
+            "hot_water_ranges":        { "name": "Fasce orarie acqua calda" }
         },
         "climate": {
             "room":
@@ -1085,7 +1086,8 @@
         "program": {
             "options": {
                 "heating":   "Heating",
-                "cooling":   "Cooling"
+                "cooling":   "Cooling",
+                "hot_water_ranges": "Fasce orarie acqua calda"
             }
         },
         "schedule_slot": {
@@ -1113,7 +1115,7 @@
             "name": "Leggere il programma di una settimana",
             "description": "Restituisce i sette programmi giornalieri di un dispositivo, nella forma accettata da \"Impostare un programma giornaliero\".",
             "fields": {
-                "program":  { "name": "Programma", "description": "Riscaldamento o raffrescamento." }
+                "program":  { "name": "Programma", "description": "Riscaldamento, raffrescamento o le fasce orarie di uno scaldacqua." }
             }
         },
         "set_away_mode": {
@@ -1127,12 +1129,12 @@
         },
         "set_schedule": {
             "name": "Impostare un programma giornaliero",
-            "description": "Scrive lo stesso programma orario su uno o più giorni, per riscaldamento o raffrescamento.",
+            "description": "Scrive lo stesso programma orario su uno o più giorni, per riscaldamento, raffrescamento o uno scaldacqua.",
             "fields": {
-                "program":  { "name": "Programma", "description": "Riscaldamento o raffrescamento." },
+                "program":  { "name": "Programma", "description": "Riscaldamento, raffrescamento o le fasce orarie di uno scaldacqua." },
                 "days":     { "name": "Giorni", "description": "I giorni che riceveranno questo programma. Tutti i giorni, Giorni feriali e Fine settimana valgono per i giorni che nominano." },
                 "slots":    { "name": "Fasce", "description": "Elenco di coppie ora/temperatura. Fino alla prima fascia vale l'ultima del giorno prima. Dieci al massimo. Un termostato che tiene stati di occupazione prende uno stato al posto della temperatura, otto al giorno." },
-                "periods":  { "name": "Periodi", "description": "Periodi di comfort per una zona che tiene così il programma, ciascuno con inizio e fine. Tre al giorno al massimo ; un elenco vuoto è un giorno senza periodi." }
+                "periods":  { "name": "Periodi", "description": "Periodi di comfort per una zona che tiene così il programma, ciascuno con inizio e fine. Tre al giorno al massimo ; un elenco vuoto è un giorno senza periodi. Per uno scaldacqua, le fasce in cui può riscaldare, che devono sommare il minimo richiesto, spesso otto ore." }
             }
         }
     },

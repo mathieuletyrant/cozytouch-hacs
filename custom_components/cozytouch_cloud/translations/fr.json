@@ -98,7 +98,8 @@
             "heating_program_z2":      { "name": "Programme Chauffage Z2" },
             "cooling_program":         { "name": "Programme Refroidissement" },
             "cooling_program_z2":      { "name": "Programme Refroidissement Z2" },
-            "hot_water_program":       { "name": "Programme Eau Chaude" }
+            "hot_water_program":       { "name": "Programme Eau Chaude" },
+            "hot_water_ranges":        { "name": "Plages de chauffe eau chaude" }
         },
         "climate": {
             "room":
@@ -1085,7 +1086,8 @@
         "program": {
             "options": {
                 "heating":   "Chauffage",
-                "cooling":   "Refroidissement"
+                "cooling":   "Refroidissement",
+                "hot_water_ranges": "Plages de chauffe eau chaude"
             }
         },
         "schedule_slot": {
@@ -1113,7 +1115,7 @@
             "name": "Lire la programmation d'une semaine",
             "description": "Renvoie les sept programmes journaliers d'un appareil, dans la forme qu'attend « Programmer une journée ».",
             "fields": {
-                "program":  { "name": "Programme", "description": "Chauffage ou refroidissement." }
+                "program":  { "name": "Programme", "description": "Chauffage, refroidissement, ou les plages de chauffe d'un chauffe-eau." }
             }
         },
         "set_away_mode": {
@@ -1127,12 +1129,12 @@
         },
         "set_schedule": {
             "name": "Programmer une journée",
-            "description": "Écrit le même programme horaire sur un ou plusieurs jours, pour le chauffage ou le refroidissement.",
+            "description": "Écrit le même programme horaire sur un ou plusieurs jours, pour le chauffage, le refroidissement ou un chauffe-eau.",
             "fields": {
-                "program":  { "name": "Programme", "description": "Chauffage ou refroidissement." },
+                "program":  { "name": "Programme", "description": "Chauffage, refroidissement, ou les plages de chauffe d'un chauffe-eau." },
                 "days":     { "name": "Jours", "description": "Les jours qui recevront ce programme. Tous les jours, Jours de semaine et Week-end désignent les jours qu'ils nomment." },
                 "slots":    { "name": "Créneaux", "description": "Liste de paires heure/température. Jusqu'au premier créneau, le dernier de la veille s'applique. Dix au maximum. Un thermostat qui tient des états d'occupation prend un état à la place de la température, huit par jour." },
-                "periods":  { "name": "Périodes", "description": "Périodes de confort pour une zone qui tient son programme ainsi, un début et une fin chacune. Trois par jour au maximum ; une liste vide est un jour sans période." }
+                "periods":  { "name": "Périodes", "description": "Périodes de confort pour une zone qui tient son programme ainsi, un début et une fin chacune. Trois par jour au maximum ; une liste vide est un jour sans période. Pour un chauffe-eau, les plages où la chauffe est autorisée, dont le total doit atteindre le minimum qu'il demande, souvent huit heures." }
             }
         }
     },

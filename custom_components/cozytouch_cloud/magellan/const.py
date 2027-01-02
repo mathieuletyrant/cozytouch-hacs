@@ -49,6 +49,16 @@ WRITABLE_PROGRAM_BLOCKS = {
 }
 
 
+# When a tank may heat, three [start,end] ranges a day, 245 to 251. Apart from
+# the blocks above : no setpoints, and a tank can report both. See
+# docs/decisions.md, *A tank's time ranges are written*.
+HOT_WATER_RANGES = "hot_water_ranges"
+HOT_WATER_RANGES_FIRST = 245
+
+# What the two schedule services take.
+SERVICE_PROGRAMS = (*WRITABLE_PROGRAM_BLOCKS, HOT_WATER_RANGES)
+
+
 def program_block(first: int) -> range:
     """The seven consecutive capability ids one weekly program is stored in."""
     return range(first, first + len(PROGRAM_DAYS))

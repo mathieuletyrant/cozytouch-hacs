@@ -2,7 +2,8 @@
 
 Slots are the ten `[minutes, temperature]` pairs or triplets a day stores ;
 periods are the comfort periods of the devices that keep those instead ; an
-occupancy week stores `[minutes, state]` and three setpoints beside it. Each
+occupancy week stores `[minutes, state]` and three setpoints beside it ; a
+tank's time ranges are `[start, end]`, when it may heat. Each
 shape is a class at the end of this file, and `held_program` says which one a
 device keeps. See docs/decisions.md.
 """
@@ -18,7 +19,15 @@ from typing import Any
 from homeassistant.exceptions import ServiceValidationError
 
 from .capability import read_setpoint
-from .const import PROGRAM_DAYS, period_programs, program_block, stored_in
+from .const import (
+    HOT_WATER_RANGES,
+    HOT_WATER_RANGES_FIRST,
+    PROGRAM_DAYS,
+    period_programs,
+    program_block,
+    stored_in,
+)
+from .tank import HEATING_RANGE
 
 # The device always stores ten slots, unused ones being [0,0].
 MAX_SLOTS = 10
@@ -392,12 +401,127 @@ def build_occupancy(slots: list[dict], hub) -> str:
     return json.dumps(matrix, separators=(",", ":"))
 
 
+# The [start,end] ranges a tank may heat in, and its limits : the capability,
+# and what stands where the device declares none. See docs/decisions.md, *A
+# tank's time ranges are written*.
+RANGES_A_DAY = 3
+END_OF_DAY = 24 * 60
+RANGE_LIMITS = {
+    "most": (244, RANGES_A_DAY),
+    "fewest": (329, 1),
+    "step": (330, 15),
+    "longest": (331, END_OF_DAY),
+    "shortest": (332, 15),
+    "day_minimum": (307, 0),
+}
+
+
+def range_limit(hub, name: str) -> int:
+    """One limit of a day of ranges, the device's own where it declares one."""
+    capabilityId, assumed = RANGE_LIMITS[name]
+    try:
+        declared = int(float(hub.get_capability_value(capabilityId, None)))
+    except (TypeError, ValueError, OverflowError):
+        return assumed
+
+    if declared < 1:
+        return assumed
+
+    return min(declared, RANGES_A_DAY) if name == "most" else declared
+
+
+def parse_ranges(value: str | None) -> list[dict]:
+    """Read a day of ranges back, the unused ones left out.
+
+    An end of 1440 reads 00:00, midnight at the end of the day, as a comfort
+    period's does.
+    """
+    try:
+        entries = json.loads(value)
+    except (TypeError, ValueError):
+        return []
+
+    if not isinstance(entries, list):
+        return []
+
+    kept = []
+    for entry in entries:
+        try:
+            start, end = (int(minute) for minute in entry)
+        except (TypeError, ValueError, OverflowError):
+            continue
+
+        if 0 <= start < end <= END_OF_DAY:
+            kept.append((start, end))
+
+    return [
+        {
+            bound: f"{minute // 60 % 24:02d}:{minute % 60:02d}"
+            for bound, minute in (("start", start), ("end", end))
+        }
+        for start, end in sorted(kept)
+    ]
+
+
+def build_ranges(periods: list[dict], hub) -> str:
+    """Turn ranges into the [[start,end],...] string a tank stores."""
+    limits = {name: range_limit(hub, name) for name in RANGE_LIMITS}
+
+    if not limits["fewest"] <= len(periods) <= limits["most"]:
+        raise ServiceValidationError(
+            f"This tank holds {limits['fewest']} to {limits['most']} time "
+            f"ranges a day, {len(periods)} were given"
+        )
+
+    ranges = []
+    for period in periods:
+        start, end = _as_time(period["start"]), _as_time(period["end"])
+        ranges.append(
+            (
+                start.hour * 60 + start.minute,
+                end.hour * 60 + end.minute or END_OF_DAY,
+            )
+        )
+    ranges.sort()
+
+    for start, end in ranges:
+        if end <= start:
+            raise ServiceValidationError("A time range has to end after it starts")
+
+        if start % limits["step"] or end % limits["step"]:
+            raise ServiceValidationError(
+                f"A time range starts and ends on a {limits['step']} minute step"
+            )
+
+        if not limits["shortest"] <= end - start <= limits["longest"]:
+            raise ServiceValidationError(
+                f"A time range lasts {limits['shortest']} to "
+                f"{limits['longest']} minutes on this tank"
+            )
+
+    if any(later[0] < earlier[1] for earlier, later in pairwise(ranges)):
+        raise ServiceValidationError("Two time ranges cannot overlap")
+
+    allowed = sum(end - start for start, end in ranges)
+    if allowed < limits["day_minimum"]:
+        raise ServiceValidationError(
+            f"This tank asks for {limits['day_minimum']} minutes of heating "
+            f"allowed a day at least, these ranges make {allowed}"
+        )
+
+    matrix = [list(entry) for entry in ranges]
+    matrix += [[0, 0]] * (RANGES_A_DAY - len(matrix))
+
+    return json.dumps(matrix, separators=(",", ":"))
+
+
 @dataclass(frozen=True)
 class SetpointWeek:
     """Seven days of `[minutes, temperature]`, one capability a day."""
 
     first: int
     kind = "setpoints"
+    takes = "slots"
     writable = True
 
     def capability(self, day: str) -> int:
@@ -437,6 +561,7 @@ class OccupancyWeek:
     """Seven days of `[minutes, state]`, and a setpoint for each state."""
 
     kind = "occupancy"
+    takes = "slots"
     writable = True
 
     def capability(self, day: str) -> int:
@@ -479,12 +604,64 @@ class PeriodWeek:
         return {"periods": parse_periods(hub.get_capability_value(self.week, None))}
 
 
-def held_program(hub, program: str) -> SetpointWeek | PeriodWeek | OccupancyWeek | None:
+@dataclass(frozen=True)
+class RangeWeek:
+    """Seven days of `[start, end]`, when a tank is allowed to heat.
+
+    The same `kind` as comfort periods : both are a start and an end, and the
+    card edits them alike.
+    """
+
+    kind = "periods"
+    takes = "periods"
+    writable = True
+
+    def capability(self, day: str) -> int:
+        """The capability one day is stored in."""
+        return HOT_WATER_RANGES_FIRST + PROGRAM_DAYS.index(day)
+
+    def limit(self, hub) -> int:
+        """How many ranges a day may hold."""
+        return range_limit(hub, "most")
+
+    def read(self, hub) -> dict[str, Any]:
+        """What get_schedule answers for this program, its kind aside."""
+        return {
+            "limit": self.limit(hub),
+            "step": range_limit(hub, "step"),
+            "day_minimum": range_limit(hub, "day_minimum"),
+            # Off where the tank may heat around the clock : the ranges are
+            # kept, and wait.
+            "followed": str(hub.get_capability_value(HEATING_RANGE, None)) == "1",
+            "periods": {
+                day: parse_ranges(
+                    hub.get_capability_value(self.capability(day), None)
+                )
+                for day in PROGRAM_DAYS
+            },
+        }
+
+    def encode(self, hub, periods: list[dict]) -> str:
+        """The value one day is written as, refusing what it cannot hold."""
+        return build_ranges(periods, hub)
+
+
+type HeldProgram = SetpointWeek | PeriodWeek | OccupancyWeek | RangeWeek
+
+
+def held_program(hub, program: str) -> HeldProgram | None:
     """The shape a device keeps a program in, None when it keeps none.
 
     Setpoints first, as every reader assumed before the other two existed ;
     no device has been seen holding two shapes of one program.
     """
+    if program == HOT_WATER_RANGES:
+        held = all(
+            hub.get_capability_value(capabilityId, None) is not None
+            for capabilityId in program_block(HOT_WATER_RANGES_FIRST)
+        )
+        return RangeWeek() if held else None
+
     first = where_stored(hub, program)
     if first is not None:
         return SetpointWeek(first)

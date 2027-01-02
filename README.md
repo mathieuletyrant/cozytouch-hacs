@@ -100,6 +100,9 @@ A thermostat that keeps occupancy states (presence, absence, night) in
 place of temperatures takes a `state` per slot, and the card offers the
 three as a choice.
 
+A water heater's time ranges, when it is allowed to heat, are edited the
+same way with the program `hot_water_ranges`.
+
 ![The schedule card, one program open and one closed.](docs/images/schedule-card.png)
 
 📖 Everything in [docs/scheduling.md](docs/scheduling.md).

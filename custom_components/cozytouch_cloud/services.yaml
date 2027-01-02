@@ -1,8 +1,10 @@
 set_schedule:
   target:
     entity:
-      integration: cozytouch_cloud
-      domain: climate
+      - integration: cozytouch_cloud
+        domain: climate
+      - integration: cozytouch_cloud
+        domain: water_heater
   fields:
     program:
       required: true
@@ -13,6 +15,7 @@ set_schedule:
           options:
             - heating
             - cooling
+            - hot_water_ranges
     days:
       required: true
       example: '["weekdays"]'
@@ -108,8 +111,10 @@ set_schedule:
 get_schedule:
   target:
     entity:
-      integration: cozytouch_cloud
-      domain: climate
+      - integration: cozytouch_cloud
+        domain: climate
+      - integration: cozytouch_cloud
+        domain: water_heater
   fields:
     program:
       required: true
@@ -120,6 +125,7 @@ get_schedule:
           options:
             - heating
             - cooling
+            - hot_water_ranges
 
 set_away_mode:
   target:

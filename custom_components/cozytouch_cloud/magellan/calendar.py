@@ -20,6 +20,7 @@ from homeassistant.util import dt as dt_util
 from ..account.const import UNIQUE_ID_PREFIX
 from ..account.entry import CozytouchConfigEntry
 from .const import (
+    HOT_WATER_RANGES,
     PROGRAM_BLOCKS,
     PROGRAM_DAYS,
     WRITABLE_PROGRAM_BLOCKS,
@@ -29,6 +30,7 @@ from .hub import CozytouchDeviceEntity, Hub
 from .program import (
     OCCUPANCY_DAYS,
     OccupancyWeek,
+    RangeWeek,
     build_matrix,
     held_program,
     in_charge_at,
@@ -91,6 +93,11 @@ def add_entities(
         if isinstance(held_program(hub, "heating"), OccupancyWeek):
             calendars.append(
                 CozytouchOccupancyCalendar(coordinator=hub, subentry_id=subentry_id)
+            )
+
+        if held_program(hub, HOT_WATER_RANGES):
+            calendars.append(
+                CozytouchRangeCalendar(coordinator=hub, subentry_id=subentry_id)
             )
 
         if calendars:
@@ -382,6 +389,8 @@ class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):
     to it. See docs/decisions.md, *issue #229* and *issue #236*.
     """
 
+    _summary = "Comfort"
+
     def __init__(
         self,
         coordinator: Hub,
@@ -453,7 +462,7 @@ class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):
                         CalendarEvent(
                             start=start,
                             end=end,
-                            summary="Comfort",
+                            summary=self._summary,
                             uid=self._uid(day.weekday(), start_time),
                         )
                     )
@@ -464,3 +473,24 @@ class CozytouchPeriodCalendar(CozytouchDeviceEntity, CalendarEntity):
 
     def _uid(self, weekday: int, start: time) -> str:
         return f"{self._key}-{weekday}-{start.hour * 60 + start.minute}"
+
+
+class CozytouchRangeCalendar(CozytouchPeriodCalendar):
+    """The time ranges a tank may heat in, an event each, read-only.
+
+    set_schedule and the card write them : a day has a minimum to keep, which
+    an event edited alone breaks. See docs/decisions.md, *A tank's time
+    ranges are written*.
+    """
+
+    _summary = "Heating allowed"
+
+    def __init__(self, coordinator: Hub, subentry_id: str) -> None:
+        """Initialize a tank's calendar."""
+        super().__init__(coordinator, subentry_id, HOT_WATER_RANGES, 1, 0)
+        self._key = HOT_WATER_RANGES
+        self._attr_translation_key = HOT_WATER_RANGES
+        self._attr_unique_id = f"{UNIQUE_ID_PREFIX}_{subentry_id}_{HOT_WATER_RANGES}"
+
+    def _stored(self) -> dict[str, list[dict]]:
+        return RangeWeek().read(self.coordinator)["periods"]

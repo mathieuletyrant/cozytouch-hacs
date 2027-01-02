@@ -21,6 +21,9 @@ const DAYS = [
 // every program made of slots, and the service refuses anything longer.
 const MAX_SLOTS = 10;
 
+// The program of a tank that stores when it may heat, and nothing else.
+const RANGES = "hot_water_ranges";
+
 /* The day names are the browser's, in Home Assistant's language :
  * `hass.language` is what the user picked in their profile, and Intl already
  * knows how every locale abbreviates a weekday. The times need no help at
@@ -60,6 +63,15 @@ const STRINGS = {
         noRoom: "The day is in comfort from end to end already",
         heating: "Heating program", cooling: "Cooling program",
         hot_water: "Hot water program",
+        hot_water_ranges: "Hot water time ranges",
+        ranges: { comfort: "Allowed", eco: "Not allowed",
+          noComfort: "Heating not allowed all day",
+          addPeriod: "Add a time range",
+          removePeriod: "Remove this time range",
+          noRoom: "Heating is allowed all day already" },
+        dayMinimum: "A day needs %s h of heating allowed at least",
+        step: "Times go by steps of %s minutes",
+        notFollowed: "Heating is allowed at all times for now: these ranges apply once it is set to custom time slots",
         presence: "Presence", absence: "Absence", night: "Night",
         forced_absence: "Forced absence" },
   fr: { save: "Enregistrer", reload: "Recharger", loading: "Chargement…",
@@ -78,6 +90,15 @@ const STRINGS = {
         noRoom: "La journée est déjà en confort d'un bout à l'autre",
         heating: "Programme chauffage", cooling: "Programme refroidissement",
         hot_water: "Programme eau chaude",
+        hot_water_ranges: "Plages de chauffe eau chaude",
+        ranges: { comfort: "Autorisée", eco: "Non autorisée",
+          noComfort: "Chauffe non autorisée de la journée",
+          addPeriod: "Ajouter une plage",
+          removePeriod: "Supprimer cette plage",
+          noRoom: "La chauffe est déjà autorisée toute la journée" },
+        dayMinimum: "Il faut au moins %s h de chauffe autorisée par jour",
+        step: "Les heures vont par pas de %s minutes",
+        notFollowed: "La chauffe est autorisée en permanence : ces plages s'appliqueront une fois les plages personnalisées choisies",
         presence: "Présence", absence: "Absence", night: "Nuit",
         forced_absence: "Absence forcée" },
   es: { save: "Guardar", reload: "Recargar", loading: "Cargando…",
@@ -96,6 +117,15 @@ const STRINGS = {
         noRoom: "El día ya está en confort de principio a fin",
         heating: "Programa de calefacción", cooling: "Programa de refrigeración",
         hot_water: "Programa de agua caliente",
+        hot_water_ranges: "Franjas de agua caliente",
+        ranges: { comfort: "Permitido", eco: "No permitido",
+          noComfort: "Calentamiento no permitido en todo el día",
+          addPeriod: "Añadir una franja",
+          removePeriod: "Eliminar esta franja",
+          noRoom: "El calentamiento ya está permitido todo el día" },
+        dayMinimum: "Un día necesita al menos %s h de calentamiento permitido",
+        step: "Las horas van en pasos de %s minutos",
+        notFollowed: "El calentamiento está siempre permitido: estas franjas se aplicarán al elegir las franjas personalizadas",
         presence: "Presencia", absence: "Ausencia", night: "Noche",
         forced_absence: "Ausencia forzada" },
   de: { save: "Speichern", reload: "Neu laden", loading: "Wird geladen…",
@@ -114,6 +144,15 @@ const STRINGS = {
         noRoom: "Der Tag ist bereits durchgehend im Komfort",
         heating: "Heizprogramm", cooling: "Kühlprogramm",
         hot_water: "Warmwasserprogramm",
+        hot_water_ranges: "Warmwasser-Zeitfenster",
+        ranges: { comfort: "Erlaubt", eco: "Nicht erlaubt",
+          noComfort: "Heizen den ganzen Tag nicht erlaubt",
+          addPeriod: "Zeitfenster hinzufügen",
+          removePeriod: "Dieses Zeitfenster entfernen",
+          noRoom: "Heizen ist bereits den ganzen Tag erlaubt" },
+        dayMinimum: "Ein Tag braucht mindestens %s Std. erlaubtes Heizen",
+        step: "Uhrzeiten gehen in Schritten von %s Minuten",
+        notFollowed: "Heizen ist derzeit immer erlaubt: diese Zeitfenster gelten, sobald eigene Zeitfenster gewählt sind",
         presence: "Anwesend", absence: "Abwesend", night: "Nacht",
         forced_absence: "Erzwungene Abwesenheit" },
   it: { save: "Salva", reload: "Ricarica", loading: "Caricamento…",
@@ -132,6 +171,15 @@ const STRINGS = {
         noRoom: "La giornata è già in comfort dall'inizio alla fine",
         heating: "Programma di riscaldamento", cooling: "Programma di raffrescamento",
         hot_water: "Programma acqua calda",
+        hot_water_ranges: "Fasce orarie acqua calda",
+        ranges: { comfort: "Consentito", eco: "Non consentito",
+          noComfort: "Riscaldamento non consentito tutto il giorno",
+          addPeriod: "Aggiungi una fascia",
+          removePeriod: "Rimuovi questa fascia",
+          noRoom: "Il riscaldamento è già consentito tutto il giorno" },
+        dayMinimum: "Un giorno richiede almeno %s h di riscaldamento consentito",
+        step: "Gli orari vanno a passi di %s minuti",
+        notFollowed: "Il riscaldamento è sempre consentito: queste fasce valgono una volta scelte le fasce personalizzate",
         presence: "Presenza", absence: "Assenza", night: "Notte",
         forced_absence: "Assenza forzata" },
 };
@@ -365,6 +413,30 @@ const checkedPeriods = (periods) => {
   return sorted;
 };
 
+/* What a tank asks of a day of time ranges, as `build_ranges` refuses it.
+ * Checked when saving and not at each edit : a day at the minimum already
+ * goes under it while a range is being moved. See docs/decisions.md. */
+export const checkRanges = (periods, { step = 1, minimum = 0 } = {}) => {
+  let allowed = 0;
+  for (const period of checkedPeriods(periods)) {
+    const start = toMinutes(period.start);
+    const end = endMinutes(period.end);
+    if (start % step || end % step) {
+      throw Object.assign(refuse("step", `Times go by steps of ${step} minutes`), {
+        value: step,
+      });
+    }
+    allowed += end - start;
+  }
+  if (!periods.length || allowed < minimum) {
+    const hours = Math.max(minimum, step) / 60;
+    throw Object.assign(
+      refuse("dayMinimum", `A day needs ${hours} h of heating allowed at least`),
+      { value: hours }
+    );
+  }
+};
+
 /* Change one period, or drop it when `change` is null ; a day may be left
  * with none, which is eco all day. */
 export const writePeriod = (periods, index, change) => {
@@ -444,6 +516,10 @@ class CozytouchScheduleCard extends CardBase {
       this._t = STRINGS[language] || STRINGS[language.split("-")[0]] || STRINGS.en;
     }
 
+    // The ranges a tank may heat in are edited as comfort periods are, in
+    // words of their own.
+    if (this._config.program === RANGES) this._t = { ...this._t, ...this._t.ranges };
+
     this._hass = hass;
     // Closed, the head is a clock : nothing is focused, so redrawing it on a
     // state update is what keeps it from going stale without a timer.
@@ -471,6 +547,8 @@ class CozytouchScheduleCard extends CardBase {
       this._readOnly = answer.writable !== true;
       this._limit = answer.limit || MAX_SLOTS;
       this._levels = answer.levels || [];
+      this._rules = { step: answer.step, minimum: answer.day_minimum };
+      this._followed = answer.followed !== false;
       this._days = (this._periods ? answer.periods : answer.days) || {};
     } catch (err) {
       this._status = `error|${this._say(err)}`;
@@ -484,7 +562,7 @@ class CozytouchScheduleCard extends CardBase {
   _say(err) {
     const template = err.code && this._t[err.code];
     return template
-      ? template.replace("%s", this._limit)
+      ? template.replace("%s", (err.value ?? this._limit).toLocaleString(this._language))
       : err.message || String(err);
   }
 
@@ -536,7 +614,25 @@ class CozytouchScheduleCard extends CardBase {
     this._render();
   }
 
+  _checkDay(day) {
+    try {
+      checkRanges(this._days[day], this._rules);
+    } catch (err) {
+      throw new Error(`${this._labels[day]} : ${this._say(err)}`);
+    }
+  }
+
   async _save() {
+    try {
+      // Every day before the first write, so a refusal leaves none written.
+      if (this._config.program === RANGES) {
+        for (const day of this._dirty) this._checkDay(day);
+      }
+    } catch (err) {
+      this._status = `warn|${this._say(err)}`;
+      return this._render();
+    }
+
     this._status = `busy|${this._t.writing}`;
     this._render();
     try {
@@ -589,7 +685,7 @@ class CozytouchScheduleCard extends CardBase {
     const slots = this._days?.[day];
     if (!slots) return "";
     if (this._periods) {
-      const comfort = inPeriod(slots, minute);
+      const comfort = !this._followed || inPeriod(slots, minute);
       return `<div class="now" style="background:${
         comfort ? "rgb(214,106,84)" : "rgb(124,165,214)"
       }">
@@ -660,7 +756,11 @@ class CozytouchScheduleCard extends CardBase {
           <div class="msg">${this._t.readOnly}</div>
         </div>`;
     }
+    const waiting = this._followed
+      ? ""
+      : `<div class="msg">${escapeHtml(this._t.notFollowed)}</div>`;
     return `
+      ${waiting}
       ${days.map((day) => this._row(day)).join("")}
       <div class="foot">
         <button class="action" id="save" ${pending ? "" : "disabled"}>${
@@ -811,6 +911,6 @@ if (typeof customElements !== "undefined") {
   window.customCards.push({
     type: "cozytouch-schedule-card",
     name: "Cozytouch Schedule",
-    description: "Edit a device's own weekly heating or cooling program",
+    description: "Edit a device's own weekly heating, cooling or hot water program",
   });
 }

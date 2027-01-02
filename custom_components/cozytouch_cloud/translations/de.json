@@ -98,7 +98,8 @@
             "heating_program_z2":      { "name": "Heizprogramm Z2" },
             "cooling_program":         { "name": "Kühlprogramm" },
             "cooling_program_z2":      { "name": "Kühlprogramm Z2" },
-            "hot_water_program":       { "name": "Warmwasserprogramm" }
+            "hot_water_program":       { "name": "Warmwasserprogramm" },
+            "hot_water_ranges":        { "name": "Warmwasser-Zeitfenster" }
         },
         "climate": {
             "room":
@@ -1085,7 +1086,8 @@
         "program": {
             "options": {
                 "heating":   "Heating",
-                "cooling":   "Cooling"
+                "cooling":   "Cooling",
+                "hot_water_ranges": "Warmwasser-Zeitfenster"
             }
         },
         "schedule_slot": {
@@ -1113,7 +1115,7 @@
             "name": "Wochenprogramm auslesen",
             "description": "Gibt die sieben Tagesprogramme eines Geräts zurück, in der Form, die \"Ein Tagesprogramm festlegen\" annimmt.",
             "fields": {
-                "program":  { "name": "Programm", "description": "Heizen oder Kühlen." }
+                "program":  { "name": "Programm", "description": "Heizen, Kühlen oder die Zeitfenster eines Warmwasserbereiters." }
             }
         },
         "set_away_mode": {
@@ -1127,12 +1129,12 @@
         },
         "set_schedule": {
             "name": "Ein Tagesprogramm festlegen",
-            "description": "Schreibt dasselbe Zeitprogramm auf einen oder mehrere Tage, für Heizen oder Kühlen.",
+            "description": "Schreibt dasselbe Zeitprogramm auf einen oder mehrere Tage, für Heizen, Kühlen oder einen Warmwasserbereiter.",
             "fields": {
-                "program":  { "name": "Programm", "description": "Heizen oder Kühlen." },
+                "program":  { "name": "Programm", "description": "Heizen, Kühlen oder die Zeitfenster eines Warmwasserbereiters." },
                 "days":     { "name": "Tage", "description": "Die Tage, die dieses Programm erhalten. Jeden Tag, Wochentage und Wochenende stehen für die Tage, die sie benennen." },
                 "slots":    { "name": "Abschnitte", "description": "Liste von Uhrzeit/Temperatur-Paaren. Bis zum ersten Abschnitt gilt der letzte des Vortags. Höchstens zehn. Ein Thermostat, das Belegungszustände speichert, nimmt statt der Temperatur einen Zustand, acht pro Tag." },
-                "periods":  { "name": "Zeiträume", "description": "Komfortzeiträume für eine Zone, die ihr Programm so hält, jeweils mit Beginn und Ende. Höchstens drei pro Tag ; eine leere Liste ist ein Tag ohne Zeitraum." }
+                "periods":  { "name": "Zeiträume", "description": "Komfortzeiträume für eine Zone, die ihr Programm so hält, jeweils mit Beginn und Ende. Höchstens drei pro Tag ; eine leere Liste ist ein Tag ohne Zeitraum. Bei einem Warmwasserbereiter die Zeitfenster, in denen er heizen darf ; zusammen müssen sie das verlangte Minimum erreichen, oft acht Stunden." }
             }
         }
     },

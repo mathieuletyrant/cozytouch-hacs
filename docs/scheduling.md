@@ -106,6 +106,35 @@ card shows a choice of state on each slot ; the calendar is read-only. This
 was built from the Cozytouch app, and one tester's thermostat took two days
 written from the card.
 
+## A water heater's time ranges
+
+A tank that lets you choose *when heating is allowed* in the Cozytouch app
+keeps up to three time ranges a day. The program is called
+`hot_water_ranges`, and it takes `periods` :
+
+```yaml
+- action: cozytouch_cloud.set_schedule
+  target:
+    entity_id: water_heater.chauffe_eau
+  data:
+    program: hot_water_ranges
+    days: [weekend]
+    periods:
+      - start: "00:00"
+        end: "06:30"
+      - start: "14:00"
+        end: "16:30"
+```
+
+The card edits them as well, with `program: hot_water_ranges`, and a
+read-only calendar shows them. The tank sets its own rules : times on the
+quarter hour, at least one range, and a minimum total per day, eight hours on
+every tank seen so far. They apply while *Heating Allowed* is on *During
+custom time slots* ; otherwise they are kept and wait.
+
+The ranges are written the way the Cozytouch app writes them, and the owner of
+a Calypso Split has confirmed that it works.
+
 ## Triggering on the program
 
 Five device triggers, offered per device and only when the device reports what
@@ -199,7 +228,7 @@ now; click the header to edit the week :
 ```yaml
 type: custom:cozytouch-schedule-card
 entity: climate.salon
-program: cooling     # or heating ; heating is the default
+program: cooling     # or heating, the default, or hot_water_ranges
 title: Salon cooling # optional
 ```
 
@@ -226,8 +255,8 @@ writes only the days that changed.
 
 The same rules the service has apply : a day holds ten slots at most, no two
 start at the same time, and a day keeps at least one slot -- the last one can
-only be given another setpoint. Heating and cooling only, for the same reason `set_schedule`
-covers those two.
+only be given another setpoint. It covers the programs `set_schedule` does :
+heating, cooling, and a water heater's time ranges.
 
 ## Changing the program by voice
 
