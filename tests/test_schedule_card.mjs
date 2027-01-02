@@ -12,6 +12,7 @@ import {
   nowInWeek,
   addPeriod,
   addSlot,
+  checkRanges,
   escapeHtml,
   inChargeAt,
   inPeriod,
@@ -282,4 +283,28 @@ test("text from outside the card cannot become markup", () => {
     "&lt;img src=x onerror=&quot;a(&#39;b&#39;)&quot;&gt;&amp;"
   );
   assert.equal(escapeHtml(19.5), "19.5");
+});
+
+// --- a tank's time ranges (245-251) ---------------------------------------
+
+const TANK = { step: 15, minimum: 480 };
+
+test("a tank's day adds up to the minimum it declares", () => {
+  const day = [
+    { start: "00:00", end: "06:00" },
+    { start: "22:00", end: "00:00" },
+  ];
+  checkRanges(day, TANK);
+  assert.throws(() => checkRanges([day[0]], TANK), { code: "dayMinimum", value: 8 });
+});
+
+test("a tank's day is never left without a range", () => {
+  assert.throws(() => checkRanges([], { step: 15 }), { code: "dayMinimum" });
+});
+
+test("a tank's ranges fall on its step", () => {
+  assert.throws(() => checkRanges([{ start: "00:10", end: "12:00" }], TANK), {
+    code: "step",
+    value: 15,
+  });
 });

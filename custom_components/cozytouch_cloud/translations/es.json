@@ -98,7 +98,8 @@
             "heating_program_z2":      { "name": "Programa de calefacción Z2" },
             "cooling_program":         { "name": "Programa de refrigeración" },
             "cooling_program_z2":      { "name": "Programa de refrigeración Z2" },
-            "hot_water_program":       { "name": "Programa de agua caliente" }
+            "hot_water_program":       { "name": "Programa de agua caliente" },
+            "hot_water_ranges":        { "name": "Franjas de agua caliente" }
         },
         "climate": {
             "room":
@@ -1085,7 +1086,8 @@
         "program": {
             "options": {
                 "heating":   "Heating",
-                "cooling":   "Cooling"
+                "cooling":   "Cooling",
+                "hot_water_ranges": "Franjas de agua caliente"
             }
         },
         "schedule_slot": {
@@ -1113,7 +1115,7 @@
             "name": "Leer el programa de una semana",
             "description": "Devuelve los siete programas diarios de un dispositivo, con la forma que acepta \"Definir un programa diario\".",
             "fields": {
-                "program":  { "name": "Programa", "description": "Calefacción o refrigeración." }
+                "program":  { "name": "Programa", "description": "Calefacción, refrigeración o las franjas horarias de un calentador de agua." }
             }
         },
         "set_away_mode": {
@@ -1127,12 +1129,12 @@
         },
         "set_schedule": {
             "name": "Definir un programa diario",
-            "description": "Escribe el mismo programa horario en uno o varios días, para calefacción o refrigeración.",
+            "description": "Escribe el mismo programa horario en uno o varios días, para calefacción, refrigeración o un calentador de agua.",
             "fields": {
-                "program":  { "name": "Programa", "description": "Calefacción o refrigeración." },
+                "program":  { "name": "Programa", "description": "Calefacción, refrigeración o las franjas horarias de un calentador de agua." },
                 "days":     { "name": "Días", "description": "Los días que recibirán este programa. Todos los días, Días laborables y Fin de semana valen por los días que nombran." },
                 "slots":    { "name": "Franjas", "description": "Lista de pares hora/temperatura. Hasta la primera franja se mantiene la última del día anterior. Diez como máximo. Un termostato que guarda estados de ocupación recibe un estado en lugar de la temperatura, ocho al día." },
-                "periods":  { "name": "Periodos", "description": "Periodos de confort para una zona que guarda así su programa, con un inicio y un fin cada uno. Tres al día como máximo ; una lista vacía es un día sin ninguno." }
+                "periods":  { "name": "Periodos", "description": "Periodos de confort para una zona que guarda así su programa, con un inicio y un fin cada uno. Tres al día como máximo ; una lista vacía es un día sin ninguno. Para un calentador de agua, las franjas en las que puede calentar, que deben sumar el mínimo que pide, a menudo ocho horas." }
             }
         }
     },

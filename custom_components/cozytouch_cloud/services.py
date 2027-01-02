@@ -26,12 +26,13 @@ from homeassistant.helpers.service import async_set_service_schema
 from homeassistant.util import dt as dt_util
 
 from .account.const import DOMAIN, LEGACY_DOMAIN
-from .magellan.const import PROGRAM_BLOCKS, PROGRAM_DAYS, WRITABLE_PROGRAM_BLOCKS
+from .magellan.const import PROGRAM_BLOCKS, PROGRAM_DAYS, SERVICE_PROGRAMS
 from .magellan.program import (
     MAX_SLOTS,
     OCCUPANCY_STATES,
     OccupancyWeek,
     PeriodWeek,
+    RangeWeek,
     SetpointWeek,
     held_program,
 )
@@ -71,7 +72,7 @@ def expand_days(days: list[str]) -> list[str]:
 SET_SCHEDULE_SCHEMA = vol.Schema(
     {
         vol.Required("entity_id"): cv.entity_ids,
-        vol.Required("program"): vol.In(WRITABLE_PROGRAM_BLOCKS),
+        vol.Required("program"): vol.In(SERVICE_PROGRAMS),
         # vol.All is a pipeline, so the length check has to run before the
         # expansion -- afterwards a group has already become several days,
         # and an empty list is the only thing left that it could catch.
@@ -117,7 +118,7 @@ SET_SCHEDULE_SCHEMA = vol.Schema(
 GET_SCHEDULE_SCHEMA = vol.Schema(
     {
         vol.Required("entity_id"): cv.entity_ids,
-        vol.Required("program"): vol.In(WRITABLE_PROGRAM_BLOCKS),
+        vol.Required("program"): vol.In(SERVICE_PROGRAMS),
     }
 )
 
@@ -272,7 +273,9 @@ def _resolve_hub(hass: HomeAssistant, entity_id: str):
 
 
 
-def _held(hub, entity_id: str, program: str) -> SetpointWeek | OccupancyWeek:
+def _held(
+    hub, entity_id: str, program: str
+) -> SetpointWeek | OccupancyWeek | RangeWeek:
     """The program this device keeps, refusing one nobody here can write."""
     held = held_program(hub, program)
     if isinstance(held, PeriodWeek):
@@ -280,6 +283,12 @@ def _held(hub, entity_id: str, program: str) -> SetpointWeek | OccupancyWeek:
             f"{entity_id} holds its {program} program as comfort periods, "
             "which the Cozytouch cloud lets nobody but the app write: read it "
             "with get_schedule, change it from the app"
+        )
+
+    if held is None and program not in PROGRAM_BLOCKS:
+        raise ServiceValidationError(
+            f"{entity_id} reports no time ranges: name an entity of a water "
+            "heater that has them"
         )
 
     if held is None:
@@ -350,7 +359,7 @@ def async_register_services(hass: HomeAssistant, *, old_names: bool = True) -> N
                 )
                 continue
 
-            if slots is None:
+            if slots is None and program in PROGRAM_BLOCKS:
                 raise ServiceValidationError(
                     f"{entity_id} holds setpoints : give `slots`, a time and "
                     "a temperature each"
@@ -359,14 +368,21 @@ def async_register_services(hass: HomeAssistant, *, old_names: bool = True) -> N
             hub = _resolve_hub(hass, entity_id)
             held = _held(hub, entity_id, program)
 
-            limit = held.limit(hub)
-            if len(slots) > limit:
+            day = call.data.get(held.takes)
+            if day is None:
                 raise ServiceValidationError(
-                    f"{entity_id} holds {limit} slots a day at most, "
-                    f"{len(slots)} were given"
+                    f"{entity_id} holds time ranges : give `periods`, a start "
+                    "and an end each"
                 )
 
-            value = held.encode(hub, slots)
+            limit = held.limit(hub)
+            if len(day) > limit:
+                raise ServiceValidationError(
+                    f"{entity_id} holds {limit} {held.takes} a day at most, "
+                    f"{len(day)} were given"
+                )
+
+            value = held.encode(hub, day)
             steps = [(held.capability(day), value) for day in call.data["days"]]
             _LOGGER.debug("set_schedule %s %s -> %s", entity_id, program, steps)
             await hub.write(steps)

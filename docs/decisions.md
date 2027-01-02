@@ -2039,8 +2039,10 @@ known: the mapping checks the ids the device *reports*
 fully reported with a null day would be disabled here and get no calendar --
 no capture has ever shown one, and a wall of unknown-valued sensors is not a
 view worth keeping enabled for that case. The milestone blocks
-(100320-100333) and the time ranges (245-251) have no calendar and stay
-enabled; `tests/test_prog_visibility.py` pins all of it.
+(100320-100333) have no calendar and stay enabled. The time ranges (245-251)
+have had one since *A tank's time ranges are written*, and stay enabled too :
+they are on dashboards already, one row per day and nothing beside them.
+`tests/test_prog_visibility.py` pins all of it.
 
 ## `capability.py` : reading the descriptor capabilities
 
@@ -7645,6 +7647,54 @@ time.
 
 Limits. One tank, its owner's account of it, no dump seen here ; written
 from the other integration's select, not this one.
+
+## A tank's time ranges are written
+
+`prog_01` to `prog_07` (245-251, `DHW_TimeSlotSchedule<Day>`) say when a
+tank may heat while `dhw_operating_mode` (230) reads 1. They were seven
+sensors and nothing wrote them.
+
+The evidence is two dumps of a Calypso Split 270 L (1369), 2027-01-02, around one edit in the Cozytouch app, with its
+screens beside them. Saturday's second range went from 14:00-16:00 to
+14:00-16:30 :
+
+| id | before | after |
+| -- | ------ | ----- |
+| 250 | `[[0,390],[840,960],[0,0]]` | `[[0,390],[840,990],[0,0]]` |
+| 230 | 0 | 1 |
+
+No other day moved : the app writes the day that changed, alone. A range is
+`[start, end]` in minutes past midnight, three a day, `[0,0]` for one not
+used. An end at midnight is 1440, which a Duralis (1365) reports.
+
+**What the tank declares is what is refused** : `max_schedule_ranges_per_day`
+(244, 3), `min_schedule_ranges_per_day` (329, 1), `schedule_range_step` (330,
+15 min), `schedule_range_max_duration` (331, 1440) and
+`schedule_range_min_duration` (332, 15), and `heating_period_min_duration`
+(307), the minutes a day has to add up to. 307 reads 480 on the three models
+seen (390, 1365, 1369), and every day of every one of their dumps makes 480
+or more, most of them exactly : 06:00 and 02:00, 10:00-18:00, 00:00-08:00.
+What the app or the tank does with less was not seen. A tank that declares
+no minimum is held to none.
+
+**A program of its own, `hot_water_ranges`**, and not `hot_water` : that one
+is the setpoint week at 237-243, which the Aqueo and the Duralis report
+beside this one. It answers as `kind: periods`, so the card edits it as it
+does a zone's comfort periods, in words of its own, and `set_schedule` takes
+`periods`. The card checks the day's minimum when saving and not at each
+edit : a day at the minimum goes under it while a range is being moved. It
+checks every changed day before writing the first.
+
+`followed` in `get_schedule` is 230 = 1. The app greys the ranges out while
+heating is permanent ; here they stay editable and the card says they wait.
+
+The calendar is read-only for the same minimum : an event deleted or
+shortened alone would be refused most of the time. No Assist tool and no
+device trigger cover these ranges.
+
+Limits. No write of ours has reached a real tank : the string is the app's,
+checked on the test HA against its fake cloud. Nor was a write while 230 is
+0 ever seen, from the app either.
 
 ## A heater chooses its boost where it declares both (issue #319)
 

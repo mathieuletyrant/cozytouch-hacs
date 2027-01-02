@@ -98,7 +98,8 @@
             "heating_program_z2":      { "name": "Heating Program Z2" },
             "cooling_program":         { "name": "Cooling Program" },
             "cooling_program_z2":      { "name": "Cooling Program Z2" },
-            "hot_water_program":       { "name": "Hot Water Program" }
+            "hot_water_program":       { "name": "Hot Water Program" },
+            "hot_water_ranges":        { "name": "Hot Water Time Ranges" }
         },
         "climate": {
             "room":
@@ -1074,7 +1075,8 @@
         "program": {
             "options": {
                 "heating":   "Heating",
-                "cooling":   "Cooling"
+                "cooling":   "Cooling",
+                "hot_water_ranges": "Hot water time ranges"
             }
         },
         "schedule_slot": {
@@ -1102,7 +1104,7 @@
             "name": "Read a week's program",
             "description": "Returns the seven day programs of a device, in the shape \"Set a day program\" takes.",
             "fields": {
-                "program":  { "name": "Program", "description": "Heating or cooling." }
+                "program":  { "name": "Program", "description": "Heating, cooling, or a water heater's time ranges." }
             }
         },
         "set_away_mode": {
@@ -1116,12 +1118,12 @@
         },
         "set_schedule": {
             "name": "Set a day program",
-            "description": "Writes the same time program to one or more days, for heating or cooling.",
+            "description": "Writes the same time program to one or more days, for heating, cooling or a water heater.",
             "fields": {
-                "program":  { "name": "Program", "description": "Heating or cooling." },
+                "program":  { "name": "Program", "description": "Heating, cooling, or a water heater's time ranges." },
                 "days":     { "name": "Days", "description": "The days that will receive this program. Every day, Weekdays and Weekend stand for the days they name." },
                 "slots":    { "name": "Slots", "description": "List of time/temperature pairs. Until the first slot, the previous day's last one holds. Ten at most. A thermostat that holds occupancy states takes a state in place of the temperature, eight a day." },
-                "periods":  { "name": "Periods", "description": "Comfort periods for a zone that holds its program that way, a start and an end each. Three a day at most ; an empty list is a day with none." }
+                "periods":  { "name": "Periods", "description": "Comfort periods for a zone that holds its program that way, a start and an end each. Three a day at most ; an empty list is a day with none. For a water heater, the ranges it may heat in, which have to add up to the minimum it asks for, often eight hours." }
             }
         }
     },

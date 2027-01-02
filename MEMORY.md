@@ -97,6 +97,13 @@ overturn one, edit the line here in the same pull request.
   both too (2026-12-16) : permanent allows heating, never forces it, and
   3 is self-consumption, read, never offered. `docs/decisions.md`, *A
   tank's heating range is a choice*.
+- **245-251 are `[start, end]` in minutes, three a day**, `[0,0]` unused,
+  midnight as an end 1440 : a Calypso's (1369) dumps around one edit in the
+  app, which writes the changed day alone (2027-01-02). 307 is the day's
+  minimum total, 480 on the three models seen. Written as the program
+  `hot_water_ranges`, apart from 237-243's `hot_water` ; no write of ours
+  seen on a real tank. `docs/decisions.md`, *A tank's time ranges are
+  written*.
 - **A tank can hold a mode 105011 does not declare** : #298's 1376 behind
   an Alfea Extensa S Duo (2303, Magellan) reads 87 = 2 with 105011 = 32001,
   manual alone. The mode held at start is offered ; its current temperature
