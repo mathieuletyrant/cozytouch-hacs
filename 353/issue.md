@@ -51,3 +51,12 @@ Diagnostique Cozytouch_cloud: [config_entry-cozytouch_cloud-01MBB1GJ537RNQCKGSMC
 ### Versions
 
 HA 2026.12.4, Cozytouch 2027.1.8
+
+---
+
+mathieuletyrant :
+
+Salut @astrmn 
+Le protocole Overkiz est assez nouveau sur l'intégration, donc désolé du problème :) 
+Je t'ai préparé une version beta `2000.1.1b353`, tu peux l'essayer ? 
+
