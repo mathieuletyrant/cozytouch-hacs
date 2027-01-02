@@ -4078,6 +4078,47 @@ session and daily here, and a 429 is still not told apart from any other
 refusal. Sent to the fake cloud only (2026-12-14) : nothing here has
 reached a heater.
 
+### A towel dryer on central heating
+
+A Thermor Riviera 2 "mixte" (#353, 2027-01-02 ; `RIVIERA 2 M`, the
+`AtlanticElectricalTowelDryer_IC3` component, beside #252's Naema on the same
+account) is heated by the boiler's water or by its own electric element.
+It had sensors and no climate entity. It is told by the command only a
+towel dryer takes, `setTowelDryerOperatingMode`.
+
+**`core:WinterModeState` on is read as "the boiler heats it".** Its manual
+says the control box then regulates nothing and only the boost key works ;
+the app shows no setpoint, no temperature, and the boost switch ; the dump
+taken beside that screen reads winter mode `on`, `io:WinterModeSupportedState`
+true. `core:OperatingModeState` does not say it : it reads `external`,
+manual, as on two Sauter Asama with no water circuit in the public fixtures
+of Home Assistant and `pyoverkiz`, and those report no winter mode at all.
+One dryer in one of its two positions, so this is a reading and not a
+proof : a dump with it back on its element should read `off`. Atlantic's
+app was not read for it, its download being refused to this session.
+
+So in winter mode the climate entity shows neither temperature and offers
+the boost alone. Its mode is its own element's : heat while boosted, off
+otherwise, the element being unpowered. The room sensor stays, 20.25 there.
+
+On its own element it takes the official integration's commands :
+`external` is heat, `internal` (its program) is auto, `standby` is off ;
+the setpoint is `setTargetTemperature` in manual and an override on the
+program ; boost and drying are `setTowelDryerTemporaryState`, ended by
+`permanentHeating`. `auto`, which the official integration also writes, is
+read as auto and never sent. No duration is sent : the dryer holds its own
+(60 and 120 minutes there). The 7 to 28 degrees are homebridge-tahoma's.
+
+`core:BoostModeDurationState` is the minutes left : 38, then 36 in a later
+dump, with the app at 43 a few minutes before. On a water heater the same
+state is days.
+
+Part 7 is the room, the official integration's index. Part 5 reads 0 here
+and on an Asama Connect, and both were called "outside" : part 7 is named
+after the room and part 5 makes no sensor any more.
+
+Sent to the fake cloud only : nothing here has reached a towel dryer.
+
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
 main component's controllable name or widget, the app's own test. Read in

@@ -229,6 +229,8 @@ OVERKIZ_WRITES = {
     "setDHWMode": "io:DHWModeState",
     "setBoostModeDuration": "core:BoostModeDurationState",
     "setCurrentOperatingMode": "core:OperatingModeState",
+    "setTowelDryerOperatingMode": "core:OperatingModeState",
+    "setTowelDryerTemporaryState": "io:TowelDryerTemporaryStateState",
 }
 
 

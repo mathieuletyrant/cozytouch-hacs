@@ -6,8 +6,10 @@ from collections.abc import Callable
 from typing import Any
 
 from homeassistant.components.climate import (
+    PRESET_BOOST,
     PRESET_COMFORT,
     PRESET_ECO,
+    PRESET_NONE,
     ClimateEntity,
     ClimateEntityFeature,
     HVACMode,
@@ -18,12 +20,13 @@ from homeassistant.exceptions import HomeAssistantError
 from . import writes
 from .commands import Command
 from .coordinator import OverkizCoordinator
-from .devices import commands, is_zone, main_of, state, zone_sensor
+from .devices import commands, dryer_sensor, is_zone, main_of, state, zone_sensor
 from .entity import OverkizEntity
 
 PRESET_PROG = "prog"
 PRESET_OVERRIDE = "override"
 PRESET_MANUAL = "manual"
+PRESET_DRYING = "drying"
 
 PRESET_OF_MODE = {
     writes.PROG: PRESET_PROG,
@@ -46,11 +49,10 @@ WRITES = {Command.SET_HEATING_ON_OFF_STATE, Command.SET_PASS_APC_HEATING_MODE}
 NATIVE_TEMPERATURES = hasattr(ClimateEntity, "native_current_temperature")
 
 
-class OverkizZoneClimate(OverkizEntity, ClimateEntity):
-    """A zone : its mode, its setpoint, its temperature."""
+class OverkizClimate(OverkizEntity, ClimateEntity):
+    """What a climate entity of this half shows, whichever Home Assistant runs."""
 
     _attr_name = None
-    _attr_translation_key = "overkiz_zone"
     _attr_target_temperature_step = 0.5
 
     if NATIVE_TEMPERATURES:
@@ -58,12 +60,12 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
 
         @property
         def native_target_temperature(self) -> float | None:
-            """The setpoint the zone is holding."""
+            """The setpoint the device is holding."""
             return self._target
 
         @property
         def native_current_temperature(self) -> float | None:
-            """The zone's own sensor, the part after it."""
+            """The temperature of its own sensor."""
             return self._measured
 
     else:
@@ -71,17 +73,31 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
 
         @property
         def target_temperature(self) -> float | None:
-            """The setpoint the zone is holding."""
+            """The setpoint the device is holding."""
             return self._target
 
         @property
         def current_temperature(self) -> float | None:
-            """The zone's own sensor, the part after it."""
+            """The temperature of its own sensor."""
             return self._measured
 
     def __init__(self, coordinator: OverkizCoordinator, url: str) -> None:
-        """A zone is its own tile."""
+        """A zone or a towel dryer is its own tile."""
         super().__init__(coordinator, url, url, "climate")
+
+    @property
+    def _target(self) -> float | None:
+        raise NotImplementedError
+
+    @property
+    def _measured(self) -> float | None:
+        raise NotImplementedError
+
+
+class OverkizZoneClimate(OverkizClimate):
+    """A zone : its mode, its setpoint, its temperature."""
+
+    _attr_translation_key = "overkiz_zone"
 
     @property
     def _main(self) -> dict | None:
@@ -238,10 +254,144 @@ class OverkizZoneClimate(OverkizEntity, ClimateEntity):
         )
 
 
-def build_climates(coordinator: OverkizCoordinator) -> list[OverkizZoneClimate]:
-    """One climate entity per zone."""
+HVAC_OF_DRYER = {
+    writes.DRYER_MANUAL: HVACMode.HEAT,
+    writes.DRYER_PROG: HVACMode.AUTO,
+    "auto": HVACMode.AUTO,
+    writes.DRYER_OFF: HVACMode.OFF,
+}
+DRYER_OF_HVAC = {
+    HVACMode.OFF: writes.DRYER_OFF,
+    HVACMode.HEAT: writes.DRYER_MANUAL,
+    HVACMode.AUTO: writes.DRYER_PROG,
+}
+DRYER_OF_PRESET = {
+    PRESET_NONE: writes.DRYER_NORMAL,
+    PRESET_BOOST: writes.DRYER_BOOST,
+    PRESET_DRYING: writes.DRYER_DRYING,
+}
+PRESET_OF_DRYER = {value: preset for preset, value in DRYER_OF_PRESET.items()}
+
+
+class OverkizTowelDryerClimate(OverkizClimate):
+    """A towel dryer, cut down to its boost while the boiler heats it.
+
+    See docs/decisions.md, *A towel dryer on central heating*.
+    """
+
+    _attr_translation_key = "overkiz_towel_dryer"
+    _attr_min_temp = 7
+    _attr_max_temp = 28
+
+    @property
+    def _on_central_heating(self) -> bool:
+        return writes.dryer_on_central_heating(self.device or {})
+
+    @property
+    def _takes_temporary(self) -> bool:
+        return Command.SET_TOWEL_DRYER_TEMPORARY_STATE in commands(self.device or {})
+
+    @property
+    def supported_features(self) -> ClimateEntityFeature:
+        """The boost alone on central heating, everything otherwise."""
+        features = ClimateEntityFeature(0)
+        if self._takes_temporary:
+            features |= ClimateEntityFeature.PRESET_MODE
+        if not self._on_central_heating:
+            features |= (
+                ClimateEntityFeature.TARGET_TEMPERATURE
+                | ClimateEntityFeature.TURN_ON
+                | ClimateEntityFeature.TURN_OFF
+            )
+        return features
+
+    @property
+    def hvac_mode(self) -> HVACMode | None:
+        """Its mode ; on central heating, whether its own element is boosted."""
+        if self._on_central_heating:
+            boosted = self.preset_mode == PRESET_BOOST
+            return HVACMode.HEAT if boosted else HVACMode.OFF
+        return HVAC_OF_DRYER.get(state(self.device or {}, writes.DRYER_MODE))
+
+    @property
+    def hvac_modes(self) -> list[HVACMode]:
+        """Off, manual and its program ; no choice on central heating."""
+        if self._on_central_heating:
+            return [self.hvac_mode]
+        return list(DRYER_OF_HVAC)
+
+    @property
+    def preset_mode(self) -> str | None:
+        """The boost or the drying while one runs."""
+        return PRESET_OF_DRYER.get(state(self.device or {}, writes.DRYER_TEMPORARY))
+
+    @property
+    def preset_modes(self) -> list[str]:
+        """None, boost, and drying where its own element heats."""
+        if self._on_central_heating:
+            return [PRESET_NONE, PRESET_BOOST]
+        return list(DRYER_OF_PRESET)
+
+    @property
+    def _target(self) -> float | None:
+        if self._on_central_heating:
+            return None
+        on_program = self.hvac_mode == HVACMode.AUTO
+        return state(
+            self.device or {},
+            "io:EffectiveTemperatureSetpointState"
+            if on_program
+            else "core:TargetTemperatureState",
+        )
+
+    @property
+    def _measured(self) -> float | None:
+        if self._on_central_heating:
+            return None
+        sensor = dryer_sensor(self._url, self.coordinator.data)
+        return state(sensor, "core:TemperatureState") if sensor else None
+
+    async def _change(self, build: Callable[..., list[writes.Step]], value) -> None:
+        """Send what a change comes to, or say why it cannot."""
+        try:
+            sequence = build(self.device or {}, value)
+        except writes.NotPossible as err:
+            raise HomeAssistantError(f"Not possible: {err}") from err
+        await self.coordinator.async_execute(
+            {self._url: sequence}, {self._url: self._refreshes()}
+        )
+
+    async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
+        """Turn it off, or on in manual or on its program."""
+        await self._change(writes.dryer_set_mode, DRYER_OF_HVAC[hvac_mode])
+
+    async def async_turn_on(self) -> None:
+        """Turn it on in manual."""
+        await self.async_set_hvac_mode(HVACMode.HEAT)
+
+    async def async_turn_off(self) -> None:
+        """Turn it off."""
+        await self.async_set_hvac_mode(HVACMode.OFF)
+
+    async def async_set_preset_mode(self, preset_mode: str) -> None:
+        """Start the boost or the drying, or end the one running."""
+        await self._change(writes.dryer_set_temporary, DRYER_OF_PRESET[preset_mode])
+
+    async def async_set_temperature(self, **kwargs: Any) -> None:
+        """Write the setpoint its mode reads."""
+        temperature = kwargs.get(ATTR_TEMPERATURE)
+        if temperature is not None:
+            await self._change(writes.dryer_set_temperature, float(temperature))
+
+
+def build_climates(coordinator: OverkizCoordinator) -> list[OverkizClimate]:
+    """One climate entity per zone and per towel dryer."""
     return [
         OverkizZoneClimate(coordinator, url)
         for url, device in coordinator.data.items()
         if is_zone(device)
+    ] + [
+        OverkizTowelDryerClimate(coordinator, url)
+        for url, device in coordinator.data.items()
+        if writes.is_towel_dryer(device)
     ]

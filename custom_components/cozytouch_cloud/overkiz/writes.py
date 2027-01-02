@@ -292,8 +292,64 @@ def heater_refreshes(heater: dict) -> list[Step]:
     )
 
 
+# A towel dryer : see docs/decisions.md, *A towel dryer on central heating*.
+DRYER_MODE = "core:OperatingModeState"
+DRYER_TEMPORARY = "io:TowelDryerTemporaryStateState"
+DRYER_MANUAL, DRYER_PROG, DRYER_OFF = "external", "internal", "standby"
+DRYER_NORMAL, DRYER_BOOST, DRYER_DRYING = "permanentHeating", "boost", "drying"
+
+
+def is_towel_dryer(device: dict) -> bool:
+    """Whether a device is a towel dryer, by the command only one takes."""
+    return Command.SET_TOWEL_DRYER_OPERATING_MODE in commands(device)
+
+
+def dryer_on_central_heating(dryer: dict) -> bool:
+    """Whether the boiler heats it, which leaves its own box the boost alone."""
+    return state(dryer, "core:WinterModeState") == "on"
+
+
+def dryer_set_mode(dryer: dict, mode: str) -> list[Step]:
+    """Manual, its program or off."""
+    if dryer_on_central_heating(dryer):
+        raise NotPossible("the central heating is driving it")
+    return [(Command.SET_TOWEL_DRYER_OPERATING_MODE, [mode])]
+
+
+def dryer_set_temporary(dryer: dict, temporary: str) -> list[Step]:
+    """Start a boost or a drying, for the time the dryer holds, or end it."""
+    if temporary == DRYER_DRYING and dryer_on_central_heating(dryer):
+        raise NotPossible("the central heating is driving it")
+    return [(Command.SET_TOWEL_DRYER_TEMPORARY_STATE, [temporary])]
+
+
+def dryer_set_temperature(dryer: dict, temperature: float) -> list[Step]:
+    """The setpoint, or an override of it outside the manual mode."""
+    if dryer_on_central_heating(dryer):
+        raise NotPossible("the central heating is driving it")
+    if state(dryer, DRYER_MODE) in (DRYER_MANUAL, DRYER_OFF):
+        return [(Command.SET_TARGET_TEMPERATURE, [temperature])]
+    return [(Command.SET_DEROGATED_TARGET_TEMPERATURE, [temperature])]
+
+
+def dryer_refreshes(dryer: dict) -> list[Step]:
+    """What a towel dryer is asked to read again after a change."""
+    return _declared(
+        dryer,
+        [
+            Command.REFRESH_OPERATING_MODE,
+            Command.REFRESH_TARGET_TEMPERATURE,
+            Command.REFRESH_EFFECTIVE_TEMPERATURE_SETPOINT,
+            Command.REFRESH_TOWEL_DRYER_TEMPORARY_STATE,
+            Command.REFRESH_BOOST_MODE_DURATION,
+        ],
+    )
+
+
 def refreshes(device: dict, main: dict | None) -> list[Step]:
     """The refreshes that follow a change to a device, by what it is."""
+    if is_towel_dryer(device):
+        return dryer_refreshes(device)
     if is_heater(device):
         return heater_refreshes(device)
     if is_hot_water(device):
