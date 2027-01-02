@@ -1,0 +1,54 @@
+--- before
++++ after
+@@ -1,4 +1,22 @@
+ {
+  "atlanticelectricaltoweldryer (None)": {
++  "climate.atlanticelectricaltoweldryer": {
++   "@current_temperature": null,
++   "@friendly_name": "AtlanticElectricalTowelDryer",
++   "@hvac_modes": [
++    "off"
++   ],
++   "@max_temp": 28,
++   "@min_temp": 7,
++   "@preset_mode": "none",
++   "@preset_modes": [
++    "none",
++    "boost"
++   ],
++   "@supported_features": 16,
++   "@target_temp_step": 0.5,
++   "@temperature_unit": "°C",
++   "state": "off"
++  },
+   "number.atlanticelectricaltoweldryer_consigne_de_derogation": {
+    "@device_class": "temperature",
+@@ -10,4 +28,10 @@
+    "@unit_of_measurement": "°C",
+    "state": "0.0"
++  },
++  "sensor.atlanticelectricaltoweldryer_boost_restant": {
++   "@device_class": "duration",
++   "@friendly_name": "AtlanticElectricalTowelDryer Boost restant",
++   "@unit_of_measurement": "min",
++   "state": "0"
+   },
+   "sensor.atlanticelectricaltoweldryer_consigne": {
+@@ -25,14 +49,7 @@
+    "state": "5.0"
+   },
+-  "sensor.atlanticelectricaltoweldryer_temp_exterieure": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "AtlanticElectricalTowelDryer Temp. extérieure",
+-   "@state_class": "measurement",
+-   "@unit_of_measurement": "°C",
+-   "state": "0.0"
+-  },
+-  "sensor.atlanticelectricaltoweldryer_temp_exterieure_2": {
+-   "@device_class": "temperature",
+-   "@friendly_name": "AtlanticElectricalTowelDryer Temp. extérieure",
++  "sensor.atlanticelectricaltoweldryer_temp_de_la_piece": {
++   "@device_class": "temperature",
++   "@friendly_name": "AtlanticElectricalTowelDryer Temp. de la pièce",
+    "@state_class": "measurement",
+    "@unit_of_measurement": "°C",
