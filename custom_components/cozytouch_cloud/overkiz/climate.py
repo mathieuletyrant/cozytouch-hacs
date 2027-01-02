@@ -280,8 +280,13 @@ class OverkizTowelDryerClimate(OverkizClimate):
     """
 
     _attr_translation_key = "overkiz_towel_dryer"
-    _attr_min_temp = 7
-    _attr_max_temp = 28
+    _attr_min_temp = writes.DRYER_FROST
+
+    @property
+    def max_temp(self) -> float:
+        """What the dryer declares, or the app's 28."""
+        declared = state(self.device or {}, "core:MaximumTargetTemperatureState")
+        return 28 if declared is None else declared
 
     @property
     def _on_central_heating(self) -> bool:
@@ -336,13 +341,7 @@ class OverkizTowelDryerClimate(OverkizClimate):
     def _target(self) -> float | None:
         if self._on_central_heating:
             return None
-        on_program = self.hvac_mode == HVACMode.AUTO
-        return state(
-            self.device or {},
-            "io:EffectiveTemperatureSetpointState"
-            if on_program
-            else "core:TargetTemperatureState",
-        )
+        return writes.dryer_setpoint(self.device or {})
 
     @property
     def _measured(self) -> float | None:

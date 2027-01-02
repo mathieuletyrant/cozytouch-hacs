@@ -4093,21 +4093,31 @@ taken beside that screen reads winter mode `on`, `io:WinterModeSupportedState`
 true. `core:OperatingModeState` does not say it : it reads `external`,
 manual, as on two Sauter Asama with no water circuit in the public fixtures
 of Home Assistant and `pyoverkiz`, and those report no winter mode at all.
-One dryer in one of its two positions, so this is a reading and not a
-proof : a dump with it back on its element should read `off`. Atlantic's
-app was not read for it, its download being refused to this session.
+Atlantic's app decides the same way (Android 3.35.0, read 2027-01-02) : both
+states together are its winter mode, where it shows no temperature, keeps
+the boost, and refuses a program or an absence. The dryer was seen in that
+position only : a dump with it back on its element should read `off`.
 
 So in winter mode the climate entity shows neither temperature and offers
 the boost alone. Its mode is its own element's : heat while boosted, off
 otherwise, the element being unpowered. The room sensor stays, 20.25 there.
 
-On its own element it takes the official integration's commands :
-`external` is heat, `internal` (its program) is auto, `standby` is off ;
-the setpoint is `setTargetTemperature` in manual and an override on the
-program ; boost and drying are `setTowelDryerTemporaryState`, ended by
-`permanentHeating`. `auto`, which the official integration also writes, is
-read as auto and never sent. No duration is sent : the dryer holds its own
-(60 and 120 minutes there). The 7 to 28 degrees are homebridge-tahoma's.
+On its own element it is written as that app writes it : `external` is
+heat, `internal` (its program) is auto, `standby` is off ; boost and drying
+are `setTowelDryerTemporaryState`, ended by `permanentHeating`. `auto`, the
+app's fourth mode, is read as auto and never sent. The app follows a boost
+with the minutes chosen ; none are sent here, so the dryer holds its own (60
+and 120 there).
+
+The setpoint is `setTargetTemperature`, but while the program holds `eco`
+(`io:TargetHeatingLevelState`) : there it is an override,
+`setDerogatedTargetTemperature`, and 0 to end it when the eco setpoint is
+asked for. That one is the setpoint less
+`io:SetpointLoweringTemperatureInProgModeState`, held within 10 and 19, and
+is what the card shows then. From a setpoint of 7, frost protection,
+`cancelHeatingLevel` goes first ; the app also splits that write in two on
+the eco side of a program, which is left out. The top is
+`core:MaximumTargetTemperatureState`, 28 where it is not declared, as here.
 
 `core:BoostModeDurationState` is the minutes left : 38, then 36 in a later
 dump, with the app at 43 a few minutes before. On a water heater the same

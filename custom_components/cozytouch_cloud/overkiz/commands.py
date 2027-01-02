@@ -100,6 +100,9 @@ class Command(StrEnum):
     # setDerogatedTargetTemperature
     SET_TOWEL_DRYER_OPERATING_MODE = "setTowelDryerOperatingMode"
     SET_TOWEL_DRYER_TEMPORARY_STATE = "setTowelDryerTemporaryState"
+    REFRESH_DEROGATED_TARGET_TEMPERATURE = "refreshDerogatedTargetTemperature"
+    CANCEL_HEATING_LEVEL = "cancelHeatingLevel"
+    REFRESH_HEATING_LEVEL = "refreshHeatingLevel"
     REFRESH_TOWEL_DRYER_TEMPORARY_STATE = "refreshTowelDryerTemporaryState"
     REFRESH_EFFECTIVE_TEMPERATURE_SETPOINT = "refreshEffectiveTemperatureSetpoint"
 
@@ -192,8 +195,11 @@ COMMANDS: dict[Command, Spec] = {
     **_specs(
         Target.TOWEL_DRYER,
         {
-            Command.SET_TOWEL_DRYER_OPERATING_MODE: ((str,), Source.OFFICIAL),
-            Command.SET_TOWEL_DRYER_TEMPORARY_STATE: ((str,), Source.OFFICIAL),
+            Command.SET_TOWEL_DRYER_OPERATING_MODE: ((str,), Source.APP),
+            Command.SET_TOWEL_DRYER_TEMPORARY_STATE: ((str,), Source.APP),
+            Command.CANCEL_HEATING_LEVEL: ((str,), Source.APP),
+            Command.REFRESH_HEATING_LEVEL: ((), Source.APP),
+            Command.REFRESH_DEROGATED_TARGET_TEMPERATURE: ((), Source.DECLARED),
             Command.REFRESH_TOWEL_DRYER_TEMPORARY_STATE: ((), Source.DECLARED),
             Command.REFRESH_EFFECTIVE_TEMPERATURE_SETPOINT: ((), Source.DECLARED),
         },

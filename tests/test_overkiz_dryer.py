@@ -5,8 +5,7 @@ heated by the boiler's water when `core:WinterModeState` is on, where its
 box regulates nothing and its boost is the one thing the app leaves.
 
 Pins what its climate entity shows in both cases and which command each
-change is. That winter mode means central heating is read off one dump
-beside the app's screen and the manual ; nothing here was sent to a dryer
+change is, as the Android app does (3.35.0). Nothing here was sent to a dryer
 by this integration, so a green run says the sequences did not move, never
 that a dryer obeys them.
 """
@@ -38,6 +37,8 @@ DEVICES = json.loads(FIXTURE.read_text())["data"]["overkizSetup"]["devices"]
 DRYER = "io://0000-0000-0001/1#1"
 WINTER = "core:WinterModeState"
 MODE = "core:OperatingModeState"
+LEVEL = "io:TargetHeatingLevelState"
+TARGET = "core:TargetTemperatureState"
 TEMPORARY = "io:TowelDryerTemporaryStateState"
 
 
@@ -114,8 +115,8 @@ def test_on_central_heating_nothing_but_the_boost_is_sent():
     ("mode", "shown", "target"),
     [
         ("external", HVACMode.HEAT, 21.0),
-        ("internal", HVACMode.AUTO, 16.0),
-        ("auto", HVACMode.AUTO, 16.0),
+        ("internal", HVACMode.AUTO, 17.5),
+        ("auto", HVACMode.AUTO, 21.0),
         ("standby", HVACMode.OFF, 21.0),
     ],
 )
@@ -160,6 +161,57 @@ def test_a_setpoint_is_an_override_on_the_program(mode, command):
     dryer, made = the_dryer(states={MODE: mode})
     asyncio.run(dryer.async_set_temperature(temperature=19.5))
     assert sent(made) == [(command, [19.5])]
+
+
+PROG_ECO = {MODE: "internal", LEVEL: "eco"}
+
+
+@pytest.mark.parametrize(
+    ("states", "expected"),
+    [
+        ({MODE: "auto"}, [("setTargetTemperature", [19.5])]),
+        ({MODE: "internal", LEVEL: "comfort"}, [("setTargetTemperature", [19.5])]),
+        (PROG_ECO | {TARGET: 21.0}, [("setDerogatedTargetTemperature", [19.5])]),
+        # Out of the frost protection.
+        (
+            {TARGET: 7.0},
+            [
+                ("cancelHeatingLevel", ["frostprotection"]),
+                ("setTargetTemperature", [19.5]),
+                ("refreshHeatingLevel", []),
+            ],
+        ),
+    ],
+)
+def test_a_setpoint_is_written_as_the_app_writes_it(states, expected):
+    dryer, made = the_dryer(states=states)
+    asyncio.run(dryer.async_set_temperature(temperature=19.5))
+    assert sent(made) == expected
+
+
+def test_the_eco_setpoint_ends_the_override():
+    dryer, made = the_dryer(states=PROG_ECO)
+    asyncio.run(dryer.async_set_temperature(temperature=17.5))
+    assert sent(made) == [("setDerogatedTargetTemperature", [0.0])]
+
+
+@pytest.mark.parametrize(
+    ("states", "shown"),
+    [
+        (PROG_ECO | {"core:DerogatedTargetTemperatureState": 20.0}, 20.0),
+        ({MODE: "internal", LEVEL: "comfort"}, 21.0),
+        (PROG_ECO | {TARGET: 7.0}, 7.0),
+        (PROG_ECO | {TARGET: 24.0}, 19.0),
+    ],
+)
+def test_on_its_program_it_shows_the_setpoint_in_force(states, shown):
+    dryer, _ = the_dryer(states=states)
+    assert dryer._target == shown
+
+
+def test_winter_mode_counts_only_where_the_dryer_supports_it():
+    dryer, _ = the_dryer(states={WINTER: "on", "io:WinterModeSupportedState": False})
+    assert dryer.hvac_mode == HVACMode.HEAT
 
 
 def test_ending_a_boost_puts_it_back_to_heating():
