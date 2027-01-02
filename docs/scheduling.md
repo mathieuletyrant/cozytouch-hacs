@@ -132,8 +132,8 @@ quarter hour, at least one range, and a minimum total per day, eight hours on
 every tank seen so far. They apply while *Heating Allowed* is on *During
 custom time slots* ; otherwise they are kept and wait.
 
-The ranges are written the way the Cozytouch app writes them, but no owner
-has confirmed a write from Home Assistant yet.
+The ranges are written the way the Cozytouch app writes them, and the owner of
+a Calypso Split has confirmed that it works.
 
 ## Triggering on the program
 

@@ -7692,9 +7692,10 @@ The calendar is read-only for the same minimum : an event deleted or
 shortened alone would be refused most of the time. No Assist tool and no
 device trigger cover these ranges.
 
-Limits. No write of ours has reached a real tank : the string is the app's,
-checked on the test HA against its fake cloud. Nor was a write while 230 is
-0 ever seen, from the app either.
+The Calypso's owner tried the build 2000.1.1b352 (#352) and reports that it
+works, 2027-01-02. That is their word, with no dump after, and it does not
+say whether heating was permanent (230 = 0) when they wrote. The string is
+the app's, checked on the test HA too. No other model has been tried.
 
 ## A heater chooses its boost where it declares both (issue #319)
 

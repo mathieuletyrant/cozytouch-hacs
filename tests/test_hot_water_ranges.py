@@ -8,7 +8,7 @@ midnight is stored 1440, as a Duralis reports it.
 
 Pinned here : that our write of that edit is the app's, string for string,
 and that what the tank declares it refuses is refused before anything is
-sent. No write of ours has reached a real tank.
+sent. The Calypso's owner reports that the writes work on their tank.
 """
 
 import asyncio
