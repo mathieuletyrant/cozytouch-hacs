@@ -60,3 +60,5 @@ Salut @astrmn
 Le protocole Overkiz est assez nouveau sur l'intégration, donc désolé du problème :) 
 Je t'ai préparé une version beta `2000.1.1b353`, tu peux l'essayer ? 
 
+Sur place, essaie le boost depuis HA, puis passe le sèche-serviette en électrique, vérifie les modes et la consigne, et envoie-moi un diagnostic dans cette position.
+
