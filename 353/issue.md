@@ -72,3 +72,9 @@ Pas besoin de t'excuser. Merci à toi de permettre l'intégration ;-)
 j'ai testé la V2000.1.1b353 et ça semble fonctionner. À distance je ne peux pas lancer la commande boost, que ce soit via Cozytouch ou HA. J'ai le message d'erreur BAD_MAC_ERROR depuis un certain moment. Je pense que je dois rappareiller le radiateur avec mon Application.
 
 Quand je serai sur place, je ferai les test et te fournirai le fichier diagnostique. Merci déjà pour la première partie!
+
+---
+
+mathieuletyrant :
+
+Yes parfait, j'attends ton retour avant de publier ça :) 
