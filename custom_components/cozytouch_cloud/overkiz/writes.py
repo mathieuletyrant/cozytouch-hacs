@@ -292,8 +292,109 @@ def heater_refreshes(heater: dict) -> list[Step]:
     )
 
 
+# A towel dryer : see docs/decisions.md, *A towel dryer on central heating*.
+DRYER_MODE = "core:OperatingModeState"
+DRYER_TARGET = "core:TargetTemperatureState"
+DRYER_LEVEL = "io:TargetHeatingLevelState"
+DRYER_FROST = 7
+DRYER_TEMPORARY = "io:TowelDryerTemporaryStateState"
+DRYER_MANUAL, DRYER_PROG, DRYER_OFF = "external", "internal", "standby"
+DRYER_NORMAL, DRYER_BOOST, DRYER_DRYING = "permanentHeating", "boost", "drying"
+
+
+def is_towel_dryer(device: dict) -> bool:
+    """Whether a device is a towel dryer, by the command only one takes."""
+    return Command.SET_TOWEL_DRYER_OPERATING_MODE in commands(device)
+
+
+def dryer_on_central_heating(dryer: dict) -> bool:
+    """Whether the boiler heats it, which leaves its own box the boost alone."""
+    return (
+        state(dryer, "io:WinterModeSupportedState") is True
+        and state(dryer, "core:WinterModeState") == "on"
+    )
+
+
+def dryer_set_mode(dryer: dict, mode: str) -> list[Step]:
+    """Manual, its program or off."""
+    if dryer_on_central_heating(dryer):
+        raise NotPossible("the central heating is driving it")
+    return [(Command.SET_TOWEL_DRYER_OPERATING_MODE, [mode])]
+
+
+def dryer_set_temporary(dryer: dict, temporary: str) -> list[Step]:
+    """Start a boost or a drying, for the time the dryer holds, or end it."""
+    if temporary == DRYER_DRYING and dryer_on_central_heating(dryer):
+        raise NotPossible("the central heating is driving it")
+    return [(Command.SET_TOWEL_DRYER_TEMPORARY_STATE, [temporary])]
+
+
+def _dryer_eco(dryer: dict) -> float | None:
+    """The setpoint its program holds outside the comfort periods."""
+    target = state(dryer, DRYER_TARGET)
+    lowering = state(dryer, "io:SetpointLoweringTemperatureInProgModeState")
+    if target is None or lowering is None:
+        return None
+    return min(19.0, max(10.0, target - lowering))
+
+
+def _dryer_in_eco(dryer: dict) -> bool:
+    """Whether its program holds the eco setpoint now."""
+    return (
+        state(dryer, DRYER_MODE) == DRYER_PROG
+        and state(dryer, DRYER_LEVEL) == "eco"
+        and _dryer_eco(dryer) is not None
+    )
+
+
+def dryer_setpoint(dryer: dict) -> float | None:
+    """The setpoint the app shows : on the program, the override or the eco."""
+    target = state(dryer, DRYER_TARGET)
+    if target is None or target <= DRYER_FROST or not _dryer_in_eco(dryer):
+        return target
+    return state(dryer, "core:DerogatedTargetTemperatureState") or _dryer_eco(dryer)
+
+
+def dryer_set_temperature(dryer: dict, temperature: float) -> list[Step]:
+    """The setpoint, or an override of the eco one its program holds."""
+    if dryer_on_central_heating(dryer):
+        raise NotPossible("the central heating is driving it")
+    target = state(dryer, DRYER_TARGET)
+    write = (Command.SET_TARGET_TEMPERATURE, [temperature])
+    if target is not None and target <= DRYER_FROST:
+        if temperature <= DRYER_FROST:
+            return [write]
+        return [
+            (Command.CANCEL_HEATING_LEVEL, ["frostprotection"]),
+            write,
+            (Command.REFRESH_HEATING_LEVEL, []),
+        ]
+    if _dryer_in_eco(dryer):
+        # 0 ends the override.
+        override = 0.0 if temperature == _dryer_eco(dryer) else temperature
+        return [(Command.SET_DEROGATED_TARGET_TEMPERATURE, [override])]
+    return [write]
+
+
+def dryer_refreshes(dryer: dict) -> list[Step]:
+    """What a towel dryer is asked to read again after a change."""
+    return _declared(
+        dryer,
+        [
+            Command.REFRESH_OPERATING_MODE,
+            Command.REFRESH_TARGET_TEMPERATURE,
+            Command.REFRESH_DEROGATED_TARGET_TEMPERATURE,
+            Command.REFRESH_EFFECTIVE_TEMPERATURE_SETPOINT,
+            Command.REFRESH_TOWEL_DRYER_TEMPORARY_STATE,
+            Command.REFRESH_BOOST_MODE_DURATION,
+        ],
+    )
+
+
 def refreshes(device: dict, main: dict | None) -> list[Step]:
     """The refreshes that follow a change to a device, by what it is."""
+    if is_towel_dryer(device):
+        return dryer_refreshes(device)
     if is_heater(device):
         return heater_refreshes(device)
     if is_hot_water(device):

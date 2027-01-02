@@ -266,6 +266,14 @@ overturn one, edit the line here in the same pull request.
   names none of these four states (read 2026-12-23), do not look there
   again. The
   `aeromax` family. `docs/decisions.md`, *A water heater on no heat pump*.
+- **A mixed towel dryer on the boiler's water reads `core:WinterModeState`
+  on** (#353, Riviera 2 M, over Overkiz, the `naema` family's), with
+  `io:WinterModeSupportedState` true : the Android app's own test (3.35.0,
+  2027-01-02). It leaves the boost alone there, so the climate entity does
+  too. `core:OperatingModeState` `external` is manual, not that : two Asama
+  with no water circuit read it. Modes and setpoint are written as the app
+  writes them ; no command has reached a dryer yet. `docs/decisions.md`, *A
+  towel dryer on central heating*.
 - **The domain moves to `cozytouch_cloud`** : `cozytouch` is HA's own virtual
   integration (supported_by overkiz). The Marketplace refuses an update across
   a domain change and an uninstall while an entry exists, so a release in

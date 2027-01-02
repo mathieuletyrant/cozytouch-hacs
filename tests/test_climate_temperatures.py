@@ -4,15 +4,16 @@ Home Assistant 2026.11 moved the climate temperatures to `native_*` names and
 reads the old ones through a shim that logs a warning, until 2027.11. The
 floor `hacs.json` declares has only the old names, so the entity declares one
 set or the other, never both, depending on what the installed release reads.
-The Overkiz zone is held to the same : the warning is logged when the class
-is defined, so every install gets it, a zone or not (issue #270).
+What the Overkiz zone and towel dryer share is held to the same : the warning
+is logged when the class is defined, so every install gets it, a zone or not
+(issue #270).
 These pin that on whichever release the job installed. See docs/decisions.md.
 """
 
 import pytest
 
 from custom_components.cozytouch_cloud.magellan.climate import CozytouchClimate
-from custom_components.cozytouch_cloud.overkiz.climate import OverkizZoneClimate
+from custom_components.cozytouch_cloud.overkiz.climate import OverkizClimate
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.const import UnitOfTemperature
 
@@ -28,7 +29,7 @@ def native_release():
     return hasattr(ClimateEntity, "native_current_temperature")
 
 
-@pytest.mark.parametrize("entity", [CozytouchClimate, OverkizZoneClimate])
+@pytest.mark.parametrize("entity", [CozytouchClimate, OverkizClimate])
 def test_the_entity_declares_the_names_the_installed_release_reads(entity):
     declared = vars(entity).keys()
     wanted, unwanted = (NATIVE, DEPRECATED) if native_release() else (

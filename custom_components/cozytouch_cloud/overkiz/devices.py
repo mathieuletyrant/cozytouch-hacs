@@ -185,6 +185,15 @@ def owner(url: str, devices: dict[str, dict]) -> str | None:
     return main if main in devices and is_appliance(devices[main]) else None
 
 
+# The part that reads the room on a towel dryer ; part 5 reads 0 on both seen.
+DRYER_ROOM_PART = 7
+
+
+def dryer_sensor(url: str, devices: dict[str, dict]) -> dict | None:
+    """The sensor reading the room a towel dryer is in, None without one."""
+    return devices.get(f"{address(url)}#{DRYER_ROOM_PART}")
+
+
 def zone_sensor(url: str, devices: dict[str, dict]) -> dict | None:
     """The temperature sensor of a zone, None when it has none."""
     number = part(url)

@@ -21,6 +21,7 @@ from homeassistant.const import (
 from .absence import STATES as ABSENCE_STATES, absence_date, is_dated_here
 from .coordinator import OverkizCoordinator
 from .devices import (
+    DRYER_ROOM_PART,
     attribute,
     declared,
     declared_values,
@@ -29,13 +30,14 @@ from .devices import (
     main_of,
     option,
     owner,
+    part,
     state,
 )
 from .entity import OverkizEntity
 from .number import number_for
 from .select import select_for
 from .switch import switch_for
-from .writes import HEATER_BOOST_DAYS, is_heater
+from .writes import HEATER_BOOST_DAYS, is_heater, is_towel_dryer
 
 ENERGY_UNITS = {
     "core:ElectricalEnergyInWh": UnitOfEnergy.WATT_HOUR,
@@ -161,6 +163,14 @@ HEATER = (
 )
 
 
+DRYER_BOOST_REMAINING = SensorEntityDescription(
+    key=HEATER_BOOST_DAYS,
+    translation_key="overkiz_boost_remaining",
+    device_class=SensorDeviceClass.DURATION,
+    native_unit_of_measurement=UnitOfTime.MINUTES,
+)
+
+
 def slots(value) -> str | None:
     """The slots a heater may heat in, as one line ; an unused one left out."""
     if not isinstance(value, dict):
@@ -223,7 +233,19 @@ def _is_a_control(device: dict, main: dict | None, key: str) -> bool:
     )
 
 
-def _temperature_name(device: dict) -> str:
+def _reads_nothing(device: dict, main: dict | None) -> bool:
+    """A towel dryer's other temperature, 0 on every one seen."""
+    return (
+        main is not None
+        and is_towel_dryer(main)
+        and state(device, "core:TemperatureState") is not None
+        and part(device["deviceURL"]) != DRYER_ROOM_PART
+    )
+
+
+def _temperature_name(device: dict, main: dict | None) -> str:
+    if main is not None and is_towel_dryer(main):
+        return "overkiz_room_temperature"
     return (
         "overkiz_water_temperature"
         if is_hot_water(device)
@@ -260,11 +282,16 @@ def _descriptions(
         and not _is_a_control(device, main, description.key)
     )
 
-    if state(device, "core:TemperatureState") is not None:
+    if is_towel_dryer(device) and state(device, HEATER_BOOST_DAYS) is not None:
+        found.append(DRYER_BOOST_REMAINING)
+
+    if state(
+        device, "core:TemperatureState"
+    ) is not None and not _reads_nothing(device, main):
         found.append(
             _temperature(
                 "core:TemperatureState",
-                None if zone_owned else _temperature_name(device),
+                None if zone_owned else _temperature_name(device, main),
             )
         )
 
@@ -342,7 +369,7 @@ def build_sensors(coordinator: OverkizCoordinator) -> list[OverkizSensor]:
 
 
 def replaced(coordinator: OverkizCoordinator, unique_ids: list[str]) -> list[str]:
-    """The sensors of an earlier version whose state is a control now.
+    """The sensors of an earlier version whose state is a control now, or nothing.
 
     Only where the device is listed and takes the command : a sensor whose
     device is missing from one read is left alone.
@@ -355,7 +382,13 @@ def replaced(coordinator: OverkizCoordinator, unique_ids: list[str]) -> list[str
         if (
             unique_id.startswith("overkiz_")
             and device is not None
-            and _is_a_control(device, main_of(url, devices), key)
+            and (
+                _is_a_control(device, main_of(url, devices), key)
+                or (
+                    key == "core:TemperatureState"
+                    and _reads_nothing(device, main_of(url, devices))
+                )
+            )
         ):
             gone.append(unique_id)
     return gone

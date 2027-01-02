@@ -4078,6 +4078,57 @@ session and daily here, and a 429 is still not told apart from any other
 refusal. Sent to the fake cloud only (2026-12-14) : nothing here has
 reached a heater.
 
+### A towel dryer on central heating
+
+A Thermor Riviera 2 "mixte" (#353, 2027-01-02 ; `RIVIERA 2 M`, the
+`AtlanticElectricalTowelDryer_IC3` component, beside #252's Naema on the same
+account) is heated by the boiler's water or by its own electric element.
+It had sensors and no climate entity. It is told by the command only a
+towel dryer takes, `setTowelDryerOperatingMode`.
+
+**`core:WinterModeState` on is read as "the boiler heats it".** Its manual
+says the control box then regulates nothing and only the boost key works ;
+the app shows no setpoint, no temperature, and the boost switch ; the dump
+taken beside that screen reads winter mode `on`, `io:WinterModeSupportedState`
+true. `core:OperatingModeState` does not say it : it reads `external`,
+manual, as on two Sauter Asama with no water circuit in the public fixtures
+of Home Assistant and `pyoverkiz`, and those report no winter mode at all.
+Atlantic's app decides the same way (Android 3.35.0, read 2027-01-02) : both
+states together are its winter mode, where it shows no temperature, keeps
+the boost, and refuses a program or an absence. The dryer was seen in that
+position only : a dump with it back on its element should read `off`.
+
+So in winter mode the climate entity shows neither temperature and offers
+the boost alone. Its mode is its own element's : heat while boosted, off
+otherwise, the element being unpowered. The room sensor stays, 20.25 there.
+
+On its own element it is written as that app writes it : `external` is
+heat, `internal` (its program) is auto, `standby` is off ; boost and drying
+are `setTowelDryerTemporaryState`, ended by `permanentHeating`. `auto`, the
+app's fourth mode, is read as auto and never sent. The app follows a boost
+with the minutes chosen ; none are sent here, so the dryer holds its own (60
+and 120 there).
+
+The setpoint is `setTargetTemperature`, but while the program holds `eco`
+(`io:TargetHeatingLevelState`) : there it is an override,
+`setDerogatedTargetTemperature`, and 0 to end it when the eco setpoint is
+asked for. That one is the setpoint less
+`io:SetpointLoweringTemperatureInProgModeState`, held within 10 and 19, and
+is what the card shows then. From a setpoint of 7, frost protection,
+`cancelHeatingLevel` goes first ; the app also splits that write in two on
+the eco side of a program, which is left out. The top is
+`core:MaximumTargetTemperatureState`, 28 where it is not declared, as here.
+
+`core:BoostModeDurationState` is the minutes left : 38, then 36 in a later
+dump, with the app at 43 a few minutes before. On a water heater the same
+state is days.
+
+Part 7 is the room, the official integration's index. Part 5 reads 0 here
+and on an Asama Connect, and both were called "outside" : part 7 is named
+after the room and part 5 makes no sensor any more.
+
+Sent to the fake cloud only : nothing here has reached a towel dryer.
+
 **A zone control is driven apart, as the app does**, and none has been
 seen : no dump, the fake holds none. It is told by `ZoneControl` in the
 main component's controllable name or widget, the app's own test. Read in
