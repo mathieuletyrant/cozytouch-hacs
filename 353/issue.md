@@ -26,6 +26,9 @@ Cozytouch:
 Overkiz:
 <img width="1179" height="777" alt="Capture d’écran 2027-01-02 à 12 39 22" src="https://github.com/user-attachments/assets/1211f2c1-07b6-4e24-b7ab-772c5c14f273" />
 <img width="397" height="522" alt="Capture d’écran 2027-01-02 à 12 39 29" src="https://github.com/user-attachments/assets/26fa9a9d-9263-4c02-afba-2d267749af6b" />
+<img width="563" height="579" alt="Capture d’écran 2027-01-02 à 12 58 13" src="https://github.com/user-attachments/assets/3d122151-ec54-4d1a-97e1-548afe530d51" />
+<img width="154" height="228" alt="Capture d’écran 2027-01-02 à 12 58 36" src="https://github.com/user-attachments/assets/907e6229-0a58-4dcb-b699-c30c2de0b027" />
+<img width="156" height="192" alt="Capture d’écran 2027-01-02 à 12 58 44" src="https://github.com/user-attachments/assets/a00be2c7-d5fc-43f2-b05f-c9bb0ab501f1" />
 
 
 ### What the Cozytouch app offers for it
