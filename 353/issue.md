@@ -62,3 +62,13 @@ Je t'ai préparé une version beta `2000.1.1b353`, tu peux l'essayer ?
 
 Sur place, essaie le boost depuis HA, puis passe le sèche-serviette en électrique, vérifie les modes et la consigne, et envoie-moi un diagnostic dans cette position.
 
+
+---
+
+astrmn :
+
+Pas besoin de t'excuser. Merci à toi de permettre l'intégration ;-)
+
+j'ai testé la V2000.1.1b353 et ça semble fonctionner. À distance je ne peux pas lancer la commande boost, que ce soit via Cozytouch ou HA. J'ai le message d'erreur BAD_MAC_ERROR depuis un certain moment. Je pense que je dois rappareiller le radiateur avec mon Application.
+
+Quand je serai sur place, je ferai les test et te fournirai le fichier diagnostique. Merci déjà pour la première partie!
