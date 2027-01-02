@@ -1,0 +1,11 @@
+--- before
++++ after
+@@ -14,4 +14,8 @@
+    "@friendly_name": "AQUEO ACI HYB VM 150L 2200M Disponible",
+    "state": "on"
++  },
++  "calendar.aqueo_aci_hyb_vm_150l_2200m_plages_de_chauffe_eau_chaude": {
++   "@friendly_name": "AQUEO ACI HYB VM 150L 2200M Plages de chauffe eau chaude",
++   "state": "off"
+   },
+   "calendar.aqueo_aci_hyb_vm_150l_2200m_programme_eau_chaude": {

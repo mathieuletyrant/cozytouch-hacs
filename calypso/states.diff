@@ -1,0 +1,11 @@
+--- before
++++ after
+@@ -14,4 +14,8 @@
+    "@friendly_name": "Calypso SPLIT VS 270L Disponible",
+    "state": "on"
++  },
++  "calendar.calypso_split_vs_270l_plages_de_chauffe_eau_chaude": {
++   "@friendly_name": "Calypso SPLIT VS 270L Plages de chauffe eau chaude",
++   "state": "off"
+   },
+   "datetime.calypso_split_vs_270l_absence_debut": {
